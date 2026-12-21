@@ -21,7 +21,7 @@ test('SITE_TITLE is set to the full Honours Physics Practical Lab Bangla name', 
 
 test('all 7 sectors exist in syllabus order with exact counts and combined English · Bangla headlines', () => {
   const expected = [
-    { id: 'mechanics', headline: 'Mechanics Lab · বলবিদ্যা ল্যাব', total: 9, ready: 3 },
+    { id: 'mechanics', headline: 'Mechanics Lab · বলবিদ্যা ল্যাব', total: 9, ready: 4 },
     { id: 'heat', headline: 'Heat Lab · তাপ ল্যাব', total: 7, ready: 1 },
     { id: 'electricity', headline: 'Electricity Lab · তড়িৎ ল্যাব', total: 7, ready: 1 },
     { id: 'vibration-waves', headline: 'Vibration and Waves Lab · কম্পন ও তরঙ্গ ল্যাব', total: 6, ready: 1 },
@@ -46,7 +46,7 @@ test('all 7 sectors exist in syllabus order with exact counts and combined Engli
   });
 
   assert.equal(EXPERIMENTS_REGISTRY.length, 56);
-  assert.equal(getReadyExperiments().length, 6);
+  assert.equal(getReadyExperiments().length, 7);
 });
 
 test('every registry entry has unique slug, valid sector, English title, Bangla subtitle, and ready entries have routes and lazy components', () => {
@@ -74,7 +74,7 @@ test('every registry entry has unique slug, valid sector, English title, Bangla 
   }
 });
 
-test('ready route helpers return only the 6 existing experiments with English primary document titles', () => {
+test('ready route helpers return only the 7 ready experiments with English primary document titles', () => {
   const slugs = getExperimentSlugs();
   assert.deepEqual(
     slugs.sort(),
@@ -82,6 +82,7 @@ test('ready route helpers return only the 6 existing experiments with English pr
       'flywheel',
       'katers-pendulum',
       'lees-disc',
+      'measuring-instruments',
       'meter-bridge',
       'searles-apparatus',
       'sonometer',
@@ -89,7 +90,7 @@ test('ready route helpers return only the 6 existing experiments with English pr
   );
 
   assert.equal(buildDocumentTitle('home'), SITE_TITLE);
-  assert.equal(getExperimentById('measuring-instruments'), undefined);
+  assert.equal(getExperimentById('compound-pendulum'), undefined);
 
   for (const slug of slugs) {
     const entry = getExperimentById(slug);

@@ -7,6 +7,7 @@ import {
   getLearningGuide,
   toBanglaDigits,
 } from './learningGuides';
+import { MEASURING_TABS } from './measuringInstrumentsContent';
 
 test('GUIDE_TEXTS matches every exact Bangla string character by character', () => {
   assert.equal(GUIDE_TEXTS.instrumentHeading, 'যন্ত্র পরিচিতি (Instrument Guide)');
@@ -44,6 +45,7 @@ test('every ready experiment has a complete Instrument Guide and 8–10 real-lab
   ];
 
   for (const exp of getReadyExperiments()) {
+    if (exp.id === 'measuring-instruments') continue;
     const guide = getLearningGuide(exp.id);
     assert.ok(guide, `Missing learning guide for ${exp.id}`);
     assert.equal(guide, EXPERIMENT_LEARNING_GUIDES[exp.id]);
@@ -89,3 +91,44 @@ test('every ready experiment has a complete Instrument Guide and 8–10 real-lab
     });
   }
 });
+
+test('all 4 Measuring Instruments tabs have complete guides and 8 real-lab steps', () => {
+  const expectedLabels = [
+    'স্লাইড ক্যালিপার্স (Slide Calipers)',
+    'স্ক্রু গেজ (Screw Gauge)',
+    'স্ফেরোমিটার (Spherometer)',
+    'AVO মিটার (AVO Meter)',
+  ];
+  const forbiddenUiTerms = [
+    'ক্লিক',
+    'বাটন',
+    'স্লাইডার',
+    'মাউস',
+    'টাচ',
+    'সিমুলেশন',
+    'ওয়েবসাইট',
+    'রিডিং যোগ করুন',
+  ];
+
+  const tabs = Object.values(MEASURING_TABS);
+  assert.deepEqual(tabs.map((t) => t.label), expectedLabels);
+
+  for (const tab of tabs) {
+    assert.ok(tab.precautions.length >= 4);
+    assert.ok(tab.guide.instruments.length >= 4);
+    assert.equal(tab.guide.steps.length, 8);
+    const partKeys = new Set(tab.guide.instruments.map((i) => i.partKey));
+    for (const step of tab.guide.steps) {
+      for (const term of forbiddenUiTerms) {
+        assert.ok(
+          !step.title.includes(term) && !step.instruction.includes(term),
+          `Step ${step.stepNumber} in ${tab.id} contains UI term "${term}"`
+        );
+      }
+      if (step.highlightPartKey) {
+        assert.ok(partKeys.has(step.highlightPartKey), `Unknown partKey ${step.highlightPartKey} in ${tab.id}`);
+      }
+    }
+  }
+});
+

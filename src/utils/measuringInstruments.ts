@@ -1,0 +1,602 @@
+export type InstrumentTabId =
+  | 'slide-calipers'
+  | 'screw-gauge'
+  | 'spherometer'
+  | 'avo-meter';
+
+export type ZeroErrorMode = 'none' | 'positive' | 'negative';
+
+export interface MeasuringPracticeReading {
+  id: string;
+  index: number;
+  instrumentTab: InstrumentTabId;
+  instrumentLabel: string;
+  objectLabel: string;
+  readingText: string;
+  trueValueText: string;
+  readingValue: number;
+  trueValue: number;
+  unit: string;
+  absError: number;
+  pctError: number;
+  isCorrect: boolean;
+}
+
+export interface MeasuringSummary {
+  count: number;
+  correctCount: number;
+  averageAbsError: number | null;
+  averagePctError: number | null;
+  accuracyPct: number | null;
+}
+
+export function roundTo(value: number, decimals: number): number {
+  const factor = Math.pow(10, decimals);
+  return Math.round(value * factor) / factor;
+}
+
+export function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+// ============================================================================
+// 1. SLIDE CALIPERS (Vernier Calipers) — VC = 0.01 cm (0.1 mm)
+// ============================================================================
+
+export const VERNIER_MSD_CM = 0.1;
+export const VERNIER_DIVISIONS = 10;
+export const VERNIER_CONSTANT_CM = VERNIER_MSD_CM / VERNIER_DIVISIONS; // 0.01 cm
+
+export type CalipersObjectId = 'coin' | 'ball' | 'cylinder' | 'block';
+
+export interface CalipersObjectSpec {
+  id: CalipersObjectId;
+  englishName: string;
+  banglaName: string;
+  trueSizeCm: number;
+}
+
+export const CALIPERS_OBJECTS: CalipersObjectSpec[] = [
+  { id: 'coin', englishName: 'Coin', banglaName: 'মুদ্রা', trueSizeCm: 2.46 },
+  { id: 'ball', englishName: 'Steel Ball', banglaName: 'স্টিল বল', trueSizeCm: 1.64 },
+  { id: 'cylinder', englishName: 'Cylinder', banglaName: 'সিলিন্ডার', trueSizeCm: 3.28 },
+  { id: 'block', englishName: 'Rectangular Block', banglaName: 'আয়তাকার ব্লক', trueSizeCm: 4.73 },
+];
+
+export const CALIPERS_ZERO_ERROR_CM: Record<ZeroErrorMode, number> = {
+  none: 0,
+  positive: 0.03,
+  negative: -0.02,
+};
+
+export interface CalipersReadingBreakdown {
+  /** Exact jaw position shown on the scale (cm) */
+  observedCm: number;
+  /** Main scale reading just left of vernier zero (cm) */
+  msrCm: number;
+  /** Coinciding vernier division (0–9) */
+  vsrDiv: number;
+  /** Uncorrected total reading MSR + VC × VSR (cm) */
+  totalReadingCm: number;
+  /** Zero error applied (cm) */
+  zeroErrorCm: number;
+  /** Corrected reading = total − zeroError (cm) */
+  correctedCm: number;
+  /** Vernier zero-error division count (with sign) */
+  zeroErrorDiv: number;
+}
+
+/**
+ * Computes exact Vernier reading breakdown using integer hundredths of cm
+ * so displayed scale ticks and calculated numbers always agree identically.
+ */
+export function computeCalipersReading(
+  jawCm: number,
+  zeroErrorMode: ZeroErrorMode
+): CalipersReadingBreakdown {
+  const zeroErrorCm = CALIPERS_ZERO_ERROR_CM[zeroErrorMode];
+  const zeroErrorDiv = Math.round(zeroErrorCm / VERNIER_CONSTANT_CM);
+  const clampedHundredths = clamp(Math.round(jawCm * 100), 0, 600);
+  const msrTenths = Math.floor(clampedHundredths / 10);
+  const vsrDiv = clampedHundredths % 10;
+  const msrCm = roundTo(msrTenths / 10, 2);
+  const totalReadingCm = roundTo(clampedHundredths / 100, 2);
+  const correctedCm = roundTo(totalReadingCm - zeroErrorCm, 2);
+
+  return {
+    observedCm: totalReadingCm,
+    msrCm,
+    vsrDiv,
+    totalReadingCm,
+    zeroErrorCm,
+    correctedCm,
+    zeroErrorDiv,
+  };
+}
+
+/** Computes the observed jaw position that corresponds to a true object size under zero error. */
+export function calipersObservedForObject(
+  trueSizeCm: number,
+  zeroErrorMode: ZeroErrorMode
+): number {
+  return roundTo(clamp(trueSizeCm + CALIPERS_ZERO_ERROR_CM[zeroErrorMode], 0, 6.0), 2);
+}
+
+export function generateCalipersPractice(rng: () => number = Math.random): {
+  trueSizeCm: number;
+  objectLabel: string;
+} {
+  const pick = CALIPERS_OBJECTS[Math.floor(rng() * CALIPERS_OBJECTS.length)];
+  const offsetHundredths = Math.floor(rng() * 140) - 40; // -0.40 .. +0.99 cm variation
+  const trueSizeCm = roundTo(clamp(pick.trueSizeCm + offsetHundredths / 100, 0.85, 5.45), 2);
+  return {
+    trueSizeCm,
+    objectLabel: `${pick.englishName} (${pick.banglaName})`,
+  };
+}
+
+// ============================================================================
+// 2. SCREW GAUGE (Micrometer) — Pitch = 0.5 mm, 50 div => LC = 0.01 mm
+// ============================================================================
+
+export const SCREW_PITCH_MM = 0.5;
+export const SCREW_THIMBLE_DIVS = 50;
+export const SCREW_LC_MM = SCREW_PITCH_MM / SCREW_THIMBLE_DIVS; // 0.01 mm
+
+export type ScrewObjectId = 'thin-wire' | 'copper-wire' | 'glass-slide' | 'metal-sheet';
+
+export interface ScrewObjectSpec {
+  id: ScrewObjectId;
+  englishName: string;
+  banglaName: string;
+  trueThicknessMm: number;
+}
+
+export const SCREW_OBJECTS: ScrewObjectSpec[] = [
+  { id: 'thin-wire', englishName: 'Thin Wire', banglaName: 'সরু তার', trueThicknessMm: 0.64 },
+  { id: 'copper-wire', englishName: 'Copper Wire', banglaName: 'তামার তার', trueThicknessMm: 1.28 },
+  { id: 'glass-slide', englishName: 'Glass Slide', banglaName: 'কাচের স্লাইড', trueThicknessMm: 1.15 },
+  { id: 'metal-sheet', englishName: 'Metal Sheet', banglaName: 'ধাতব পাত', trueThicknessMm: 2.37 },
+];
+
+export const SCREW_ZERO_ERROR_MM: Record<ZeroErrorMode, number> = {
+  none: 0,
+  positive: 0.04,
+  negative: -0.03,
+};
+
+export interface ScrewGaugeBreakdown {
+  observedMm: number;
+  sleeveReadingMm: number;
+  thimbleDiv: number;
+  totalReadingMm: number;
+  zeroErrorMm: number;
+  zeroErrorDiv: number;
+  correctedMm: number;
+}
+
+export function computeScrewGaugeReading(
+  positionMm: number,
+  zeroErrorMode: ZeroErrorMode
+): ScrewGaugeBreakdown {
+  const zeroErrorMm = SCREW_ZERO_ERROR_MM[zeroErrorMode];
+  const zeroErrorDiv = Math.round(zeroErrorMm / SCREW_LC_MM);
+  const clampedHundredths = clamp(Math.round(positionMm * 100), 0, 500);
+  const halfMmSteps = Math.floor(clampedHundredths / 50);
+  const thimbleDiv = clampedHundredths % 50;
+  const sleeveReadingMm = roundTo(halfMmSteps * 0.5, 2);
+  const totalReadingMm = roundTo(clampedHundredths / 100, 2);
+  const correctedMm = roundTo(totalReadingMm - zeroErrorMm, 2);
+
+  return {
+    observedMm: totalReadingMm,
+    sleeveReadingMm,
+    thimbleDiv,
+    totalReadingMm,
+    zeroErrorMm,
+    zeroErrorDiv,
+    correctedMm,
+  };
+}
+
+export function screwObservedForObject(
+  trueThicknessMm: number,
+  zeroErrorMode: ZeroErrorMode
+): number {
+  return roundTo(clamp(trueThicknessMm + SCREW_ZERO_ERROR_MM[zeroErrorMode], 0, 5.0), 2);
+}
+
+export function generateScrewPractice(rng: () => number = Math.random): {
+  trueThicknessMm: number;
+  objectLabel: string;
+} {
+  const pick = SCREW_OBJECTS[Math.floor(rng() * SCREW_OBJECTS.length)];
+  const delta = Math.floor(rng() * 140) - 35;
+  const trueThicknessMm = roundTo(clamp(pick.trueThicknessMm + delta / 100, 0.32, 4.45), 2);
+  return {
+    trueThicknessMm,
+    objectLabel: `${pick.englishName} (${pick.banglaName})`,
+  };
+}
+
+// ============================================================================
+// 3. SPHEROMETER — Pitch = 1.0 mm, 100 div => LC = 0.01 mm
+// Formula: R = d²/(6h) + h/2   (with d, h, R all in cm)
+// ============================================================================
+
+export const SPHEROMETER_PITCH_MM = 1.0;
+export const SPHEROMETER_CIRCULAR_DIVS = 100;
+export const SPHEROMETER_LC_MM = SPHEROMETER_PITCH_MM / SPHEROMETER_CIRCULAR_DIVS; // 0.01 mm
+
+export type SpherometerSurfaceId = 'flat' | 'convex-lens' | 'watch-glass' | 'concave-mirror';
+
+export interface SpherometerSurfaceSpec {
+  id: SpherometerSurfaceId;
+  englishName: string;
+  banglaName: string;
+  /** True radius of curvature in cm; Infinity for flat glass plate */
+  radiusCm: number | null;
+}
+
+export const SPHEROMETER_SURFACES: SpherometerSurfaceSpec[] = [
+  { id: 'flat', englishName: 'Flat Glass Plate', banglaName: 'সমতল কাচ প্লেট', radiusCm: null },
+  { id: 'convex-lens', englishName: 'Convex Lens', banglaName: 'উত্তল লেন্স', radiusCm: 20.0 },
+  { id: 'watch-glass', englishName: 'Watch Glass', banglaName: 'ওয়াচ গ্লাস', radiusCm: 12.5 },
+  { id: 'concave-mirror', englishName: 'Concave Mirror', banglaName: 'অবতল দর্পণ', radiusCm: 30.0 },
+];
+
+/** Calculates exact sagitta height h (in cm) for a spherical surface of radius R and leg side d (cm). */
+export function calculateSagittaCm(radiusCm: number, legSideDCm: number): number {
+  const inside = radiusCm * radiusCm - (legSideDCm * legSideDCm) / 3;
+  if (inside <= 0) return 0;
+  return radiusCm - Math.sqrt(inside);
+}
+
+/** Exact spherometer formula: R = d² / (6h) + h / 2  (d, h in cm -> R in cm). */
+export function calculateRadiusOfCurvatureCm(legSideDCm: number, sagittaHCm: number): number | null {
+  if (sagittaHCm <= 0.0001 || legSideDCm <= 0) return null;
+  return (legSideDCm * legSideDCm) / (6 * sagittaHCm) + sagittaHCm / 2;
+}
+
+export interface SpherometerBreakdown {
+  legSideDCm: number;
+  hMm: number;
+  hCm: number;
+  mainScaleMm: number;
+  circularDiv: number;
+  radiusCm: number | null;
+}
+
+export function computeSpherometerReading(
+  legSideDCm: number,
+  hMm: number
+): SpherometerBreakdown {
+  const safeD = clamp(legSideDCm, 3.0, 6.0);
+  const clampedHundredthsMm = clamp(Math.round(hMm * 100), 0, 500); // 0.00 to 5.00 mm
+  const mainScaleMm = Math.floor(clampedHundredthsMm / 100);
+  const circularDiv = clampedHundredthsMm % 100;
+  const exactHMm = clampedHundredthsMm / 100;
+  const hCm = exactHMm / 10;
+  const radiusCm = calculateRadiusOfCurvatureCm(safeD, hCm);
+
+  return {
+    legSideDCm: roundTo(safeD, 1),
+    hMm: roundTo(exactHMm, 2),
+    hCm: roundTo(hCm, 4),
+    mainScaleMm,
+    circularDiv,
+    radiusCm: radiusCm !== null ? roundTo(radiusCm, 2) : null,
+  };
+}
+
+export function generateSpherometerPractice(rng: () => number = Math.random): {
+  legSideDCm: number;
+  hMm: number;
+  trueRadiusCm: number;
+  objectLabel: string;
+} {
+  const dOptions = [3.5, 4.0, 4.5, 5.0];
+  const d = dOptions[Math.floor(rng() * dOptions.length)];
+  const rOptions = [10.0, 12.5, 15.0, 18.0, 20.0, 25.0, 30.0];
+  const rTarget = rOptions[Math.floor(rng() * rOptions.length)];
+  const hMm = roundTo(calculateSagittaCm(rTarget, d) * 10, 2);
+  const exactR = calculateRadiusOfCurvatureCm(d, hMm / 10) ?? rTarget;
+  return {
+    legSideDCm: d,
+    hMm,
+    trueRadiusCm: roundTo(exactR, 2),
+    objectLabel: `Curved Surface (d=${d.toFixed(1)} cm, h=${hMm.toFixed(2)} mm)`,
+  };
+}
+
+// ============================================================================
+// 4. AVO METER (Analog Multimeter)
+// ============================================================================
+
+export type AvoMode = 'DCV' | 'ACV' | 'DCA' | 'OHM';
+
+export interface AvoRangeOption {
+  id: string;
+  label: string;
+  maxValue: number; // full-scale value for V/A; multiplier for OHM
+  unit: string;
+}
+
+export const AVO_RANGES: Record<AvoMode, AvoRangeOption[]> = {
+  DCV: [
+    { id: '2.5V', label: '2.5 V', maxValue: 2.5, unit: 'V' },
+    { id: '10V', label: '10 V', maxValue: 10, unit: 'V' },
+    { id: '50V', label: '50 V', maxValue: 50, unit: 'V' },
+  ],
+  ACV: [
+    { id: '10V', label: '10 V', maxValue: 10, unit: 'V' },
+    { id: '50V', label: '50 V', maxValue: 50, unit: 'V' },
+    { id: '250V', label: '250 V', maxValue: 250, unit: 'V' },
+  ],
+  DCA: [
+    { id: '50mA', label: '50 mA', maxValue: 50, unit: 'mA' },
+    { id: '250mA', label: '250 mA', maxValue: 250, unit: 'mA' },
+    { id: '1A', label: '1 A', maxValue: 1000, unit: 'mA' },
+  ],
+  OHM: [
+    { id: 'x1', label: '×1 Ω', maxValue: 1, unit: 'Ω' },
+    { id: 'x10', label: '×10 Ω', maxValue: 10, unit: 'Ω' },
+    { id: 'x100', label: '×100 Ω', maxValue: 100, unit: 'Ω' },
+  ],
+};
+
+export type AvoCircuitId = 'battery-dc' | 'transformer-ac' | 'lamp-current' | 'resistor-47' | 'resistor-470';
+
+export interface AvoCircuitSpec {
+  id: AvoCircuitId;
+  englishName: string;
+  banglaName: string;
+  expectedMode: AvoMode;
+  trueValue: number; // V, V, mA, Ω, Ω
+  unit: string;
+  connectionType: 'parallel' | 'series' | 'isolated';
+}
+
+export const AVO_CIRCUITS: AvoCircuitSpec[] = [
+  {
+    id: 'battery-dc',
+    englishName: 'DC Battery (6.0 V)',
+    banglaName: 'ডিসি ব্যাটারি (6.0 V)',
+    expectedMode: 'DCV',
+    trueValue: 6.0,
+    unit: 'V',
+    connectionType: 'parallel',
+  },
+  {
+    id: 'transformer-ac',
+    englishName: 'AC Supply (12.0 V)',
+    banglaName: 'এসি সাপ্লাই (12.0 V)',
+    expectedMode: 'ACV',
+    trueValue: 12.0,
+    unit: 'V',
+    connectionType: 'parallel',
+  },
+  {
+    id: 'lamp-current',
+    englishName: 'Lamp Circuit Current (180 mA)',
+    banglaName: 'বাতির কারেন্ট (180 mA)',
+    expectedMode: 'DCA',
+    trueValue: 180,
+    unit: 'mA',
+    connectionType: 'series',
+  },
+  {
+    id: 'resistor-47',
+    englishName: 'Resistor (47 Ω)',
+    banglaName: 'রোধক (47 Ω)',
+    expectedMode: 'OHM',
+    trueValue: 47,
+    unit: 'Ω',
+    connectionType: 'isolated',
+  },
+  {
+    id: 'resistor-470',
+    englishName: 'Resistor (470 Ω)',
+    banglaName: 'রোধক (470 Ω)',
+    expectedMode: 'OHM',
+    trueValue: 470,
+    unit: 'Ω',
+    connectionType: 'isolated',
+  },
+];
+
+export type AvoWarningType =
+  | 'none'
+  | 'wrong-mode'
+  | 'live-ohm-danger'
+  | 'overload'
+  | 'too-small';
+
+export interface AvoMeterReading {
+  needleFraction: number; // 0 = far left, 1 = far right
+  warning: AvoWarningType;
+  warningBangla: string | null;
+  displayedText: string;
+  isOptimalRange: boolean;
+  /** Pointer scale value before multiplier (useful for Ω readings) */
+  scaleReading: number;
+}
+
+/**
+ * Maps a positive resistance reading onto a realistic analog ohmmeter scale:
+ *   ∞ on far left (0.0), center ≈ 20 on base ×1 scale (0.5), 0 Ω on far right (1.0).
+ */
+export function resistanceToOhmFraction(resistanceOhm: number, multiplier: number): number {
+  const scaled = resistanceOhm / Math.max(1, multiplier);
+  if (scaled <= 0) return 1;
+  // Standard analog half-scale resistance R_half = 20 on ×1 dial
+  const halfScale = 20;
+  return clamp(halfScale / (halfScale + scaled), 0.02, 0.995);
+}
+
+export function computeAvoReading(
+  mode: AvoMode,
+  rangeId: string,
+  circuitId: AvoCircuitId,
+  circuitLiveForOhm: boolean = false,
+  zeroAdjusted: boolean = true
+): AvoMeterReading {
+  const circuit = AVO_CIRCUITS.find((c) => c.id === circuitId) ?? AVO_CIRCUITS[0];
+  const ranges = AVO_RANGES[mode];
+  const range = ranges.find((r) => r.id === rangeId) ?? ranges[0];
+  const zeroDrift = zeroAdjusted ? 0 : 0.05; // 5% unzeroed needle error demo
+
+  if (mode === 'OHM' && circuitLiveForOhm) {
+    return {
+      needleFraction: 1,
+      warning: 'live-ohm-danger',
+      warningBangla: 'সতর্কতা! লাইভ (চালু) সার্কিটে কখনো Resistance (Ω) মাপবে না — AVO মিটার স্থায়ীভাবে নষ্ট হতে পারে।',
+      displayedText: 'DANGER',
+      isOptimalRange: false,
+      scaleReading: 0,
+    };
+  }
+
+  if (mode !== circuit.expectedMode) {
+    return {
+      needleFraction: mode === 'OHM' ? 0.02 : 0.04,
+      warning: 'wrong-mode',
+      warningBangla: `ভুল মোড নির্বাচিত! এই সার্কিটের জন্য ${circuit.expectedMode} মোড নির্বাচন করো।`,
+      displayedText: '—',
+      isOptimalRange: false,
+      scaleReading: 0,
+    };
+  }
+
+  if (mode === 'OHM') {
+    const mult = range.maxValue;
+    const baseScale = circuit.trueValue / mult;
+    const frac = clamp(resistanceToOhmFraction(circuit.trueValue, mult) - zeroDrift, 0.01, 0.995);
+    if (baseScale > 200) {
+      return {
+        needleFraction: frac,
+        warning: 'too-small',
+        warningBangla: 'রেঞ্জ খুব ছোট (কাঁটা ∞-এর কাছে চেপে আছে) — বড় গুণক (যেমন ×10 বা ×100) নাও।',
+        displayedText: `${circuit.trueValue} Ω`,
+        isOptimalRange: false,
+        scaleReading: roundTo(baseScale, 1),
+      };
+    }
+    if (baseScale < 2) {
+      return {
+        needleFraction: frac,
+        warning: 'too-small',
+        warningBangla: 'রেঞ্জ খুব বড় (কাঁটা ০-এর কাছে চেপে আছে) — ছোট গুণক নাও যাতে কাঁটা মাঝামাঝি থাকে।',
+        displayedText: `${circuit.trueValue} Ω`,
+        isOptimalRange: false,
+        scaleReading: roundTo(baseScale, 2),
+      };
+    }
+    return {
+      needleFraction: frac,
+      warning: 'none',
+      warningBangla: null,
+      displayedText: `${circuit.trueValue} Ω`,
+      isOptimalRange: true,
+      scaleReading: roundTo(baseScale, 1),
+    };
+  }
+
+  // Linear V or mA scales
+  const ratio = circuit.trueValue / range.maxValue;
+  const displayedVal = roundTo(circuit.trueValue + (zeroAdjusted ? 0 : range.maxValue * zeroDrift), 2);
+  if (ratio > 1) {
+    return {
+      needleFraction: 1,
+      warning: 'overload',
+      warningBangla: `ওভারলোড! মান (${circuit.trueValue} ${circuit.unit}) এই রেঞ্জের (${range.label}) চেয়ে বড় — বড় রেঞ্জ নির্বাচন করো।`,
+      displayedText: 'OVERLOAD',
+      isOptimalRange: false,
+      scaleReading: range.maxValue,
+    };
+  }
+  if (ratio < 0.16) {
+    return {
+      needleFraction: clamp(ratio + zeroDrift, 0.01, 1),
+      warning: 'too-small',
+      warningBangla: `রেঞ্জ খুব বড়! কাঁটা খুব কম নড়ছে — আরও সঠিক পাঠ পেতে ছোট রেঞ্জ নির্বাচন করো।`,
+      displayedText: `${displayedVal} ${circuit.unit}`,
+      isOptimalRange: false,
+      scaleReading: displayedVal,
+    };
+  }
+
+  return {
+    needleFraction: clamp(ratio + zeroDrift, 0.01, 1),
+    warning: 'none',
+    warningBangla: null,
+    displayedText: `${displayedVal} ${circuit.unit}`,
+    isOptimalRange: true,
+    scaleReading: displayedVal,
+  };
+}
+
+// ============================================================================
+// PRACTICE CHECK & SUMMARY HELPERS
+// ============================================================================
+
+export interface PracticeCheckResult {
+  isCorrect: boolean;
+  enteredValue: number;
+  absError: number;
+  pctError: number;
+  explanationBangla: string;
+}
+
+export function checkPracticeAnswer(
+  rawInput: string,
+  trueValue: number,
+  toleranceAbs: number,
+  unit: string,
+  formulaHintBangla: string
+): PracticeCheckResult | null {
+  const trimmed = rawInput.trim();
+  if (!trimmed) return null;
+  const entered = Number(trimmed);
+  if (!Number.isFinite(entered)) return null;
+
+  const absError = roundTo(Math.abs(entered - trueValue), 3);
+  const pctError = trueValue > 0 ? roundTo((absError / trueValue) * 100, 2) : 0;
+  const isCorrect = absError <= toleranceAbs + 1e-9;
+
+  const explanationBangla = isCorrect
+    ? `সঠিক উত্তর! তোমার মান ${entered} ${unit} (সঠিক মান ${trueValue.toFixed(2)} ${unit}, ত্রুটি ${absError.toFixed(2)} ${unit})।`
+    : `ভুল হয়েছে — তোমার মান ${entered} ${unit}, কিন্তু সঠিক মান ${trueValue.toFixed(2)} ${unit} (পার্থক্য ${absError.toFixed(2)} ${unit})। ${formulaHintBangla}`;
+
+  return {
+    isCorrect,
+    enteredValue: entered,
+    absError,
+    pctError,
+    explanationBangla,
+  };
+}
+
+export function computeMeasuringSummary(
+  readings: MeasuringPracticeReading[]
+): MeasuringSummary {
+  if (readings.length === 0) {
+    return {
+      count: 0,
+      correctCount: 0,
+      averageAbsError: null,
+      averagePctError: null,
+      accuracyPct: null,
+    };
+  }
+  const correctCount = readings.filter((r) => r.isCorrect).length;
+  const sumAbs = readings.reduce((acc, r) => acc + r.absError, 0);
+  const sumPct = readings.reduce((acc, r) => acc + r.pctError, 0);
+  return {
+    count: readings.length,
+    correctCount,
+    averageAbsError: roundTo(sumAbs / readings.length, 3),
+    averagePctError: roundTo(sumPct / readings.length, 2),
+    accuracyPct: roundTo((correctCount / readings.length) * 100, 1),
+  };
+}

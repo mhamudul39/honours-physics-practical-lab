@@ -16,6 +16,17 @@ interface HomePageProps {
 
 const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
   switch (id) {
+    case 'measuring-instruments':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          <rect x="18" y="20" width="144" height="16" rx="2" fill="#94a3b8" />
+          <path d="M 18 36 L 34 36 L 34 62 L 24 62 L 18 52 Z" fill="#cbd5e1" />
+          <path d="M 68 36 L 84 36 L 84 62 L 74 62 L 68 52 Z" fill="#cbd5e1" />
+          <rect x="66" y="34" width="44" height="14" rx="2" fill="#e2e8f0" stroke="#334155" strokeWidth="1" />
+          <line x1="34" y1="48" x2="68" y2="48" stroke="#fbbf24" strokeWidth="3" strokeLinecap="round" />
+          <line x1="80" y1="20" x2="80" y2="46" stroke="#ef4444" strokeWidth="1.5" strokeDasharray="2 2" />
+        </svg>
+      );
     case 'katers-pendulum':
       return (
         <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">

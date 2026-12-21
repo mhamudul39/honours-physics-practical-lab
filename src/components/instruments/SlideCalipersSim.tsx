@@ -1,0 +1,300 @@
+import React from 'react';
+import { HighlightGroup } from '../ExperimentShell';
+import {
+  CALIPERS_OBJECTS,
+  CalipersObjectId,
+  CalipersReadingBreakdown,
+  ZeroErrorMode,
+} from '../../utils/measuringInstruments';
+
+interface SlideCalipersSimProps {
+  objectId: CalipersObjectId;
+  practiceMode: boolean;
+  trueObjectSizeCm: number;
+  jawPositionCm: number;
+  reading: CalipersReadingBreakdown;
+  zeroErrorMode: ZeroErrorMode;
+}
+
+const PX_PER_MM = 11.2; // 1 cm = 112 px, 6 cm = 672 px
+const SCALE_X0 = 118;
+const SCALE_Y = 128;
+
+export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
+  objectId,
+  practiceMode,
+  trueObjectSizeCm,
+  jawPositionCm,
+  reading,
+  zeroErrorMode,
+}) => {
+  // Position of vernier zero line on main scale (exact pixel math)
+  const jawOffsetPx = jawPositionCm * 10 * PX_PER_MM;
+  const vernierZeroX = SCALE_X0 + jawOffsetPx;
+  const vsdStepPx = 0.9 * PX_PER_MM; // 10 VSD = 9 MSD exact physics
+
+  // Object drawn between fixed jaw right edge (SCALE_X0 - 4) and moving jaw left edge
+  const jawInnerFixedX = SCALE_X0;
+  const objWidthPx = Math.max(24, trueObjectSizeCm * 10 * PX_PER_MM);
+  const objCenterX = jawInnerFixedX + objWidthPx / 2;
+
+  // Zero-error zoom inset offset in px
+  const zeroShiftPx = reading.zeroErrorDiv * 4.5;
+
+  const activeObj = CALIPERS_OBJECTS.find((o) => o.id === objectId) ?? CALIPERS_OBJECTS[0];
+  const coincX = vernierZeroX + reading.vsrDiv * vsdStepPx;
+
+  return (
+    <div className="rounded-xl border border-slate-800 bg-[#0d1424] overflow-hidden">
+      <svg
+        viewBox="0 0 920 340"
+        className="block w-full max-h-[220px] sm:max-h-[320px] md:max-h-none h-auto select-none"
+        role="img"
+        aria-label="Slide Calipers Vernier simulation"
+      >
+        <defs>
+          <linearGradient id="sc-steel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#e2e8f0" />
+            <stop offset="45%" stopColor="#94a3b8" />
+            <stop offset="100%" stopColor="#475569" />
+          </linearGradient>
+          <linearGradient id="sc-brass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fcd34d" />
+            <stop offset="100%" stopColor="#b45309" />
+          </linearGradient>
+          <linearGradient id="sc-obj" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fbbf24" />
+            <stop offset="100%" stopColor="#d97706" />
+          </linearGradient>
+        </defs>
+
+        {/* Subtle workshop grid */}
+        <rect x="0" y="0" width="920" height="340" fill="#0b1120" />
+        <line x1="20" y1="296" x2="900" y2="296" stroke="#1e293b" strokeWidth="1" />
+
+        {/* Fixed jaw + main scale beam */}
+        <HighlightGroup partKey="main-scale">
+          {/* Upper inner-measuring jaw */}
+          <path d={`M ${SCALE_X0 - 26} ${SCALE_Y - 58} L ${SCALE_X0 - 2} ${SCALE_Y - 58} L ${SCALE_X0} ${SCALE_Y - 22} L ${SCALE_X0 - 26} ${SCALE_Y - 22} Z`} fill="url(#sc-steel)" stroke="#334155" strokeWidth="1.2" />
+          {/* Main steel beam */}
+          <rect x={SCALE_X0 - 26} y={SCALE_Y - 22} width="772" height="58" rx="4" fill="url(#sc-steel)" stroke="#334155" strokeWidth="1.4" />
+          {/* Main scale bottom tick marks (0 to 6 cm, every mm) */}
+          {Array.from({ length: 61 }).map((_, mm) => {
+            const x = SCALE_X0 + mm * PX_PER_MM;
+            const isCm = mm % 10 === 0;
+            const isHalf = mm % 5 === 0 && !isCm;
+            const tickH = isCm ? 20 : isHalf ? 14 : 9;
+            return (
+              <g key={mm}>
+                <line
+                  x1={x}
+                  y1={SCALE_Y + 36}
+                  x2={x}
+                  y2={SCALE_Y + 36 - tickH}
+                  stroke="#0f172a"
+                  strokeWidth={isCm ? 1.7 : 1}
+                />
+                {isCm && (
+                  <text
+                    x={x}
+                    y={SCALE_Y + 11}
+                    textAnchor="middle"
+                    fill="#0f172a"
+                    fontSize="13"
+                    fontWeight="700"
+                    fontFamily="IBM Plex Mono, monospace"
+                  >
+                    {mm / 10}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+          <text x={SCALE_X0 + 695} y={SCALE_Y + 11} fill="#0f172a" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            cm
+          </text>
+        </HighlightGroup>
+
+        {/* Fixed outer jaw */}
+        <HighlightGroup partKey="jaws">
+          <path
+            d={`M ${SCALE_X0 - 26} ${SCALE_Y + 36} L ${SCALE_X0} ${SCALE_Y + 36} L ${SCALE_X0} ${SCALE_Y + 126} L ${SCALE_X0 - 12} ${SCALE_Y + 126} L ${SCALE_X0 - 26} ${SCALE_Y + 90} Z`}
+            fill="url(#sc-steel)"
+            stroke="#334155"
+            strokeWidth="1.4"
+          />
+
+          {/* Object resting between jaws */}
+          <g opacity={jawPositionCm > 0.3 ? 1 : 0.35}>
+            {objectId === 'coin' && (
+              <ellipse
+                cx={objCenterX}
+                cy={SCALE_Y + 92}
+                rx={objWidthPx / 2}
+                ry={18}
+                fill="url(#sc-obj)"
+                stroke="#fef3c7"
+                strokeWidth="1.4"
+              />
+            )}
+            {objectId === 'ball' && (
+              <circle
+                cx={objCenterX}
+                cy={SCALE_Y + 92}
+                r={Math.min(40, objWidthPx / 2)}
+                fill="#38bdf8"
+                stroke="#e0f2fe"
+                strokeWidth="1.4"
+              />
+            )}
+            {objectId === 'cylinder' && (
+              <rect
+                x={jawInnerFixedX}
+                y={SCALE_Y + 64}
+                width={objWidthPx}
+                height={52}
+                rx="10"
+                fill="#10b981"
+                stroke="#d1fae5"
+                strokeWidth="1.4"
+              />
+            )}
+            {objectId === 'block' && (
+              <rect
+                x={jawInnerFixedX}
+                y={SCALE_Y + 68}
+                width={objWidthPx}
+                height={46}
+                rx="2"
+                fill="url(#sc-obj)"
+                stroke="#fef3c7"
+                strokeWidth="1.4"
+              />
+            )}
+            <text
+              x={objCenterX}
+              y={SCALE_Y + 148}
+              textAnchor="middle"
+              fill="#cbd5e1"
+              fontSize="11.5"
+              fontFamily="IBM Plex Mono, monospace"
+            >
+              {practiceMode ? 'Practice Object (?)' : `${activeObj.englishName} (${trueObjectSizeCm.toFixed(2)} cm)`}
+            </text>
+          </g>
+        </HighlightGroup>
+
+        {/* Moving Vernier carriage + outer jaw */}
+        <HighlightGroup partKey="vernier-scale">
+          {/* Upper inner moving jaw */}
+          <path
+            d={`M ${vernierZeroX} ${SCALE_Y - 58} L ${vernierZeroX + 24} ${SCALE_Y - 58} L ${vernierZeroX + 24} ${SCALE_Y - 22} L ${vernierZeroX} ${SCALE_Y - 22} Z`}
+            fill="url(#sc-steel)"
+            stroke="#334155"
+            strokeWidth="1.2"
+          />
+          {/* Moving outer jaw */}
+          <path
+            d={`M ${vernierZeroX} ${SCALE_Y + 36} L ${vernierZeroX + 26} ${SCALE_Y + 36} L ${vernierZeroX + 26} ${SCALE_Y + 90} L ${vernierZeroX + 12} ${SCALE_Y + 126} L ${vernierZeroX} ${SCALE_Y + 126} Z`}
+            fill="url(#sc-steel)"
+            stroke="#334155"
+            strokeWidth="1.4"
+          />
+          {/* Vernier plate */}
+          <rect
+            x={vernierZeroX - 6}
+            y={SCALE_Y + 36}
+            width={118}
+            height={36}
+            rx="3"
+            fill="#cbd5e1"
+            stroke="#334155"
+            strokeWidth="1.3"
+          />
+          {/* Vernier division ticks (10 divisions = 9 MSD) */}
+          {Array.from({ length: 11 }).map((_, idx) => {
+            const x = vernierZeroX + idx * vsdStepPx;
+            const isMatch = idx === reading.vsrDiv;
+            return (
+              <g key={idx}>
+                <line
+                  x1={x}
+                  y1={SCALE_Y + 36}
+                  x2={x}
+                  y2={SCALE_Y + (idx % 5 === 0 ? 54 : 49)}
+                  stroke={isMatch ? '#ef4444' : '#0f172a'}
+                  strokeWidth={isMatch ? 2.4 : 1.1}
+                />
+                {(idx === 0 || idx === 5 || idx === 10 || isMatch) && (
+                  <text
+                    x={x}
+                    y={SCALE_Y + 66}
+                    textAnchor="middle"
+                    fill={isMatch ? '#dc2626' : '#0f172a'}
+                    fontSize={isMatch ? '11.5' : '10'}
+                    fontWeight={isMatch ? '700' : '600'}
+                    fontFamily="IBM Plex Mono, monospace"
+                  >
+                    {idx}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+
+          {/* Coincidence vertical highlight guide line */}
+          <line
+            x1={coincX}
+            y1={SCALE_Y + 18}
+            x2={coincX}
+            y2={SCALE_Y + 58}
+            stroke="#ef4444"
+            strokeWidth="1.8"
+            strokeDasharray="3 2"
+          />
+          <circle cx={coincX} cy={SCALE_Y + 36} r="3.5" fill="#ef4444" />
+        </HighlightGroup>
+
+        {/* Lock screw on top of vernier carriage */}
+        <HighlightGroup partKey="lock-screw">
+          <rect x={vernierZeroX + 46} y={SCALE_Y - 34} width="18" height="12" rx="2" fill="url(#sc-brass)" stroke="#78350f" strokeWidth="1" />
+          <line x1={vernierZeroX + 55} y1={SCALE_Y - 22} x2={vernierZeroX + 55} y2={SCALE_Y - 12} stroke="#92400e" strokeWidth="3" />
+        </HighlightGroup>
+
+        {/* Live Vernier coincidence callout pill */}
+        <g>
+          <rect x="24" y="18" width="320" height="36" rx="8" fill="#111827" stroke="#334155" strokeWidth="1.2" />
+          <text x="38" y="40" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
+            MSR: <tspan fill="#fbbf24" fontWeight="700">{reading.msrCm.toFixed(1)} cm</tspan>
+            {'  ·  '}
+            VSR: <tspan fill="#f87171" fontWeight="700">{reading.vsrDiv}</tspan>
+            {'  ·  '}
+            VC: <tspan fill="#38bdf8" fontWeight="700">0.01 cm</tspan>
+          </text>
+        </g>
+
+        {/* Zero Error Zoom Inset */}
+        <HighlightGroup partKey="zero-error">
+          <g transform="translate(672, 16)">
+            <rect x="0" y="0" width="224" height="72" rx="8" fill="#111827" stroke={zeroErrorMode === 'none' ? '#334155' : '#f59e0b'} strokeWidth="1.3" />
+            <text x="112" y="18" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+              ZERO ERROR CHECK (Closed)
+            </text>
+            {/* Reference main scale 0 */}
+            <line x1="94" y1="26" x2="94" y2="42" stroke="#38bdf8" strokeWidth="2" />
+            <text x="94" y="34" dx="-10" textAnchor="end" fill="#38bdf8" fontSize="10" fontFamily="IBM Plex Mono, monospace">M0</text>
+            <line x1="22" y1="42" x2="202" y2="42" stroke="#475569" strokeWidth="1.5" />
+            {/* Vernier 0 shifted */}
+            <line x1={94 + zeroShiftPx} y1="42" x2={94 + zeroShiftPx} y2="58" stroke={zeroErrorMode === 'none' ? '#34d399' : '#fbbf24'} strokeWidth="2.2" />
+            <text x={94 + zeroShiftPx} y="54" dx="8" fill={zeroErrorMode === 'none' ? '#34d399' : '#fbbf24'} fontSize="10" fontFamily="IBM Plex Mono, monospace">V0</text>
+            <text x="112" y="66" textAnchor="middle" fill={zeroErrorMode === 'none' ? '#34d399' : '#fbbf24'} fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              {zeroErrorMode === 'none'
+                ? '0.00 cm (No error)'
+                : `${reading.zeroErrorCm > 0 ? '+' : ''}${reading.zeroErrorCm.toFixed(2)} cm (${reading.zeroErrorDiv > 0 ? '+' : ''}${reading.zeroErrorDiv} div)`}
+            </text>
+          </g>
+        </HighlightGroup>
+      </svg>
+    </div>
+  );
+};

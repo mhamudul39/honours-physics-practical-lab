@@ -50,6 +50,8 @@ interface ExperimentShellProps {
   footerFormula: string;
   /** Optional override; defaults automatically to EXPERIMENT_LEARNING_GUIDES[experimentId] */
   learningGuide?: ExperimentLearningGuide;
+  /** Optional slot displayed right below the title/subtitle and above the guides (e.g. instrument tabs) */
+  topSlot?: React.ReactNode;
   /** Thumb-reachable sticky control bar shown on mobile (< md) only */
   mobileStickyBar?: React.ReactNode;
   children: React.ReactNode;
@@ -69,6 +71,7 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
   onOpenReport,
   footerFormula,
   learningGuide,
+  topSlot,
   mobileStickyBar,
   children,
   reportModal,
@@ -179,6 +182,8 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
                 {displaySubtitle}
               </p>
             </section>
+
+            {topSlot}
 
             {/* Standing template order: 1. Instrument Guide, 2. Step-by-Step Guide */}
             {resolvedGuide && (

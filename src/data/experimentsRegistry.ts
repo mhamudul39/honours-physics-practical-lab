@@ -143,11 +143,17 @@ function comingSoonEntry(entry: {
  */
 export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
   // 1. Mechanics Lab · বলবিদ্যা ল্যাব
-  comingSoonEntry({
+  readyEntry({
     id: 'measuring-instruments',
     sector: 'mechanics',
     englishName: 'Measuring Instruments: Slide Calipers, Screw Gauge, Spherometer, AVO Meter',
     banglaName: 'যন্ত্র পরিচিতি',
+    formula: 'VC = 0.01 cm | LC = 0.01 mm | R = d²/(6h) + h/2',
+    component: React.lazy(() =>
+      import('../pages/MeasuringInstrumentsPage').then((m) => ({
+        default: m.MeasuringInstrumentsPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'compound-pendulum',
