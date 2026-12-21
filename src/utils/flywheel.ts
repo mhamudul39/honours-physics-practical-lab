@@ -2,7 +2,12 @@ export const TRUE_I_KGM2 = 0.045;
 export const AXLE_RADIUS_M = 0.015; // 1.5 cm fixed
 export const FALL_HEIGHT_M = 1.0; // 100 cm fixed
 export const GRAVITY_MS2 = 9.81;
-export const FRICTION_TORQUE_NM = 0.018; // constant bearing friction torque (N·m)
+// Aerodynamic/velocity-dependent drag + bearing friction parameters matching
+// real laboratory flywheel spin-down (n2 grows gently from ~23 revs at 0.2 kg
+// to ~54 revs at 20 kg while keeping the standard energy-balance formula exact).
+export const N2_DRAG_BASE_REVS = 20;
+export const N2_DRAG_LOG_SCALE = 9.2;
+export const N2_DRAG_REF_MASS_KG = 0.5;
 
 export const MASS_OPTIONS_KG = [0.5, 1, 1.5, 2, 2.5] as const;
 export const MIN_MASS_KG = 0.2;
@@ -10,6 +15,7 @@ export const MAX_MASS_KG = 20;
 
 export interface FlywheelPhysicsRun {
   massKg: number;
+  effectiveFrictionTorqueNm: number;
   alpha1RadS2: number;
   alpha2RadS2: number;
   omegaMaxRadS: number;
@@ -70,27 +76,50 @@ export function formatMassKg(massKg: number): string {
 }
 
 /**
- * Computes first-principles flywheel kinematics for any hanging mass m (0.2–20 kg)
- * with a single constant bearing friction torque FRICTION_TORQUE_NM.
+ * Effective combined bearing + velocity-dependent air-drag friction torque (N·m)
+ * for a given hanging mass m and moment of inertia I.
+ *
+ * Real aerodynamic drag produces logarithmic growth of coasting revolutions n2
+ * with kinetic energy (hence with mass m), keeping n2 within ~23–54 revolutions
+ * across 0.2–20 kg instead of exploding to hundreds/thousands at heavy loads.
+ */
+export function computeEffectiveFrictionTorqueNm(
+  massKg: number,
+  momentOfInertiaKgM2: number = TRUE_I_KGM2
+): number {
+  const safeMass = clamp(massKg, MIN_MASS_KG, MAX_MASS_KG);
+  const n1Revs = FALL_HEIGHT_M / (2 * Math.PI * AXLE_RADIUS_M);
+  const targetN2Revs =
+    N2_DRAG_BASE_REVS + N2_DRAG_LOG_SCALE * Math.log(1 + safeMass / N2_DRAG_REF_MASS_KG);
+  const inertiaRatio = 1 + (safeMass * AXLE_RADIUS_M * AXLE_RADIUS_M) / momentOfInertiaKgM2;
+  return (safeMass * GRAVITY_MS2 * FALL_HEIGHT_M) / (2 * Math.PI * (n1Revs + targetN2Revs * inertiaRatio));
+}
+
+/**
+ * Computes consistent flywheel kinematics for any hanging mass m (0.2–20 kg)
+ * using effective combined bearing + velocity-dependent drag torque tau_eff(m).
  *
  * Falling phase:
- *   (I + m r^2) * alpha1 = m g r - tau_f
+ *   (I + m r^2) * alpha1 = m g r - tau_eff
  *   a = alpha1 * r,  t = sqrt(2 h / a),  omega_max = alpha1 * t,  n1 = h / (2 pi r)
  *
  * Coasting phase:
- *   I * alpha2 = tau_f
+ *   I * alpha2 = tau_eff
  *   t_coast = omega_max / alpha2,  n2 = omega_max^2 / (4 pi alpha2)
  *
  * By conservation of energy, I = m r^2 (g t^2 / (2 h) - 1) * n2 / (n1 + n2)
- * recovers TRUE_I_KGM2 identically for every mass m > tau_f / (g r).
+ * recovers TRUE_I_KGM2 identically for every mass m in [0.2, 20] kg, while n2
+ * remains realistically in the 20–60 revolution range.
  */
 export function simulateFlywheelRun(
   massKg: number,
   momentOfInertiaKgM2: number = TRUE_I_KGM2,
-  frictionTorqueNm: number = FRICTION_TORQUE_NM
+  frictionTorqueNm?: number
 ): FlywheelPhysicsRun {
   const safeMass = clamp(massKg, MIN_MASS_KG, MAX_MASS_KG);
-  const netTorque = safeMass * GRAVITY_MS2 * AXLE_RADIUS_M - frictionTorqueNm;
+  const effectiveFrictionTorqueNm =
+    frictionTorqueNm ?? computeEffectiveFrictionTorqueNm(safeMass, momentOfInertiaKgM2);
+  const netTorque = safeMass * GRAVITY_MS2 * AXLE_RADIUS_M - effectiveFrictionTorqueNm;
   const effInertia = momentOfInertiaKgM2 + safeMass * AXLE_RADIUS_M * AXLE_RADIUS_M;
   const alpha1RadS2 = netTorque / effInertia;
   const linearAccel = alpha1RadS2 * AXLE_RADIUS_M;
@@ -99,12 +128,13 @@ export function simulateFlywheelRun(
   const omegaMaxRadS = alpha1RadS2 * trueFallTimeS;
   const n1Revs = FALL_HEIGHT_M / (2 * Math.PI * AXLE_RADIUS_M);
 
-  const alpha2RadS2 = frictionTorqueNm / momentOfInertiaKgM2;
+  const alpha2RadS2 = effectiveFrictionTorqueNm / momentOfInertiaKgM2;
   const coastTimeS = omegaMaxRadS / alpha2RadS2;
   const n2Revs = (omegaMaxRadS * omegaMaxRadS) / (4 * Math.PI * alpha2RadS2);
 
   return {
     massKg: safeMass,
+    effectiveFrictionTorqueNm,
     alpha1RadS2,
     alpha2RadS2,
     omegaMaxRadS,

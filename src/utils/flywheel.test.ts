@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {
   AXLE_RADIUS_M,
   FALL_HEIGHT_M,
-  FRICTION_TORQUE_NM,
   MASS_OPTIONS_KG,
   TRUE_I_KGM2,
   calculateMomentOfInertia,
+  computeEffectiveFrictionTorqueNm,
   computeFlywheelSummary,
   createFlywheelReading,
   formatMassKg,
@@ -17,24 +17,33 @@ import {
   simulateFlywheelRun,
 } from './flywheel.ts';
 
-test('first-principles constant friction model inverts exactly to TRUE_I_KGM2 across 0.2–20 kg', () => {
+test('drag-matched flywheel model keeps n2 in 20–60 revs and inverts exactly to TRUE_I_KGM2 across 0.2–20 kg', () => {
   const testMasses = [0.2, 0.5, 1, 2.5, 5, 10, 20];
   const expectedN1 = FALL_HEIGHT_M / (2 * Math.PI * AXLE_RADIUS_M);
   let prevOmega = 0;
   let prevN2 = 0;
+  let prevFriction = 0;
 
   for (const m of testMasses) {
     const run = simulateFlywheelRun(m);
+    const expectedTau = computeEffectiveFrictionTorqueNm(m, TRUE_I_KGM2);
 
     // n1 is strictly determined by h and axle radius r
     assert.ok(Math.abs(run.n1Revs - expectedN1) < 1e-10);
 
-    // Constant friction deceleration alpha2 = tau_f / I
-    assert.ok(Math.abs(run.alpha2RadS2 - FRICTION_TORQUE_NM / TRUE_I_KGM2) < 1e-10);
+    // Coasting deceleration matches effective drag + bearing friction torque
+    assert.ok(Math.abs(run.effectiveFrictionTorqueNm - expectedTau) < 1e-12);
+    assert.ok(Math.abs(run.alpha2RadS2 - run.effectiveFrictionTorqueNm / TRUE_I_KGM2) < 1e-10);
+    assert.ok(run.effectiveFrictionTorqueNm > prevFriction, `friction should grow with mass/speed at ${m} kg`);
+    prevFriction = run.effectiveFrictionTorqueNm;
 
-    // Heavier mass produces higher final angular velocity and more coasting revolutions
+    // Heavier mass produces higher final angular velocity and gently increasing n2 within 20–60 revs
     assert.ok(run.omegaMaxRadS > prevOmega, `omega should increase with mass at ${m} kg`);
     assert.ok(run.n2Revs > prevN2, `n2 should increase with mass at ${m} kg`);
+    assert.ok(
+      run.n2Revs >= 20 && run.n2Revs <= 60,
+      `n2 (${run.n2Revs.toFixed(2)}) out of realistic 20–60 range at m=${m} kg`
+    );
     prevOmega = run.omegaMaxRadS;
     prevN2 = run.n2Revs;
 
@@ -46,16 +55,21 @@ test('first-principles constant friction model inverts exactly to TRUE_I_KGM2 ac
   }
 });
 
-test('measured readings stay within 2% of 0.045 and timing error stays below 1% of t for m = 0.2, 0.5, 1, 2.5, 5, 10, 20 kg', () => {
+test('measured readings keep n2 in 20–60, I within 2% of 0.045, and timing error below 1% for m = 0.2, 0.5, 1, 2.5, 5, 10, 20 kg', () => {
   const testMasses = [0.2, 0.5, 1, 2.5, 5, 10, 20];
 
   for (const m of testMasses) {
     const run = simulateFlywheelRun(m);
-    for (let trial = 0; trial < 200; trial++) {
+    for (let trial = 0; trial < 500; trial++) {
       const errT = sampleFallTimeErrorS(run.trueFallTimeS);
       const errN2 = sampleN2ErrorRevs(run.n2Revs);
       const measuredT = roundTo(run.trueFallTimeS + errT, 2);
       const measuredN2 = Math.max(0.5, roundTo(run.n2Revs + errN2, 1));
+
+      assert.ok(
+        measuredN2 >= 20 && measuredN2 <= 60,
+        `Measured n2 (${measuredN2}) out of 20–60 range at m=${m} kg`
+      );
 
       const relTErr = Math.abs(measuredT - run.trueFallTimeS) / run.trueFallTimeS;
       assert.ok(
