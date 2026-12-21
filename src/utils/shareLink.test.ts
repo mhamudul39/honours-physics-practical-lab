@@ -26,8 +26,8 @@ test('resolveRouteFromHash ignores in-page section anchors and falls back unknow
   assert.equal(resolveRouteFromHash('#data-table'), null);
   assert.equal(resolveRouteFromHash('#calculation'), null);
   assert.equal(resolveRouteFromHash('#viva'), null);
-  assert.equal(resolveRouteFromHash('#sector-mechanics'), null);
-  assert.equal(resolveRouteFromHash('#sector-modern-nuclear'), null);
+  assert.equal(resolveRouteFromHash('#course-mechanics-properties-of-matter'), null);
+  assert.equal(resolveRouteFromHash('#course-spectroscopy-crystallography'), null);
   assert.equal(resolveRouteFromHash('#/ohms-law'), 'home');
   assert.equal(resolveRouteFromHash('#/does-not-exist'), 'home');
 });

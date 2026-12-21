@@ -2,11 +2,12 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { HOME_TEXTS, SHARE_TEXTS } from '../data/experimentsContent';
 import {
+  COURSES,
   EXPERIMENTS_REGISTRY,
   ExperimentRegistryEntry,
-  SECTORS,
   SITE_TITLE,
-  buildSectorSections,
+  buildCourseSections,
+  getExperimentCounts,
 } from '../data/experimentsRegistry';
 import { CopyLinkButton } from '../components/CopyLinkButton';
 
@@ -113,10 +114,12 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
 export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
   const [searchQuery, setSearchQuery] = useState('');
 
-  const visibleSectorSections = useMemo(
-    () => buildSectorSections(SECTORS, EXPERIMENTS_REGISTRY, searchQuery),
+  const visibleCourseSections = useMemo(
+    () => buildCourseSections(COURSES, EXPERIMENTS_REGISTRY, searchQuery),
     [searchQuery]
   );
+
+  const counts = useMemo(() => getExperimentCounts(EXPERIMENTS_REGISTRY), []);
 
   const isSearching = searchQuery.trim().length > 0;
 
@@ -138,6 +141,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
             </h3>
             <p className="text-sm text-slate-400 leading-snug">
               {entry.banglaName}
+            </p>
+            <p className="text-xs text-slate-500 leading-relaxed line-clamp-1 pt-0.5">
+              {entry.descriptionBn}
             </p>
           </div>
 
@@ -179,6 +185,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
             <p className="text-sm text-slate-300 leading-snug">
               {entry.banglaName}
             </p>
+            <p className="text-xs text-slate-400 leading-relaxed line-clamp-1 pt-0.5">
+              {entry.descriptionBn}
+            </p>
           </div>
         </div>
 
@@ -213,29 +222,39 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
   return (
     <div className="min-h-screen bg-[#0b1120] text-slate-100 flex flex-col overflow-x-clip">
       <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0b1120]/95 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
           <a
             href="#/"
             onClick={(e) => {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="text-base sm:text-lg font-semibold tracking-tight text-slate-100 whitespace-nowrap shrink-0"
+            className="text-sm sm:text-lg font-semibold tracking-tight text-slate-100 truncate min-w-0"
           >
             {SITE_TITLE}
           </a>
-          <nav className="hidden sm:flex items-center gap-4 text-sm">
-            <a
-              href="#/"
-              onClick={(e) => {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="text-amber-300 hover:text-amber-200 font-medium transition-colors whitespace-nowrap shrink-0"
+          <div className="flex items-center gap-3 shrink-0">
+            <span
+              data-testid="experiment-counts-badge"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-slate-700 bg-[#111827] text-[11px] sm:text-xs font-mono text-slate-200 whitespace-nowrap"
             >
-              {SHARE_TEXTS.home}
-            </a>
-          </nav>
+              <span className="tabular-nums">{counts.total} Total</span>
+              <span className="text-slate-600" aria-hidden="true">·</span>
+              <span className="text-emerald-400 font-semibold tabular-nums">{counts.ready} Ready</span>
+            </span>
+            <nav className="hidden sm:flex items-center gap-4 text-sm">
+              <a
+                href="#/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="text-amber-300 hover:text-amber-200 font-medium transition-colors whitespace-nowrap shrink-0"
+              >
+                {SHARE_TEXTS.home}
+              </a>
+            </nav>
+          </div>
         </div>
       </header>
 
@@ -274,7 +293,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
           </div>
         </section>
 
-        {visibleSectorSections.length === 0 ? (
+        {visibleCourseSections.length === 0 ? (
           <section
             data-testid="search-empty-state"
             className="rounded-xl border border-slate-800 bg-[#111827]/70 px-6 py-10 text-center space-y-3"
@@ -293,16 +312,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
             </button>
           </section>
         ) : (
-          visibleSectorSections.map((section) => (
+          visibleCourseSections.map((section) => (
             <section
               key={section.sectionId}
               id={section.sectionId}
               data-testid={`section-${section.sectionId}`}
               className="scroll-mt-20 space-y-4"
             >
-              <h2 className="text-lg sm:text-xl font-semibold text-slate-100 border-b border-slate-800 pb-2">
-                {section.headline}
-              </h2>
+              <div className="border-b border-slate-800 pb-2.5 space-y-0.5">
+                <h2 className="text-lg sm:text-xl font-semibold text-slate-100 leading-snug">
+                  {section.course.englishName}
+                </h2>
+                <p className="text-sm text-slate-400 leading-snug">
+                  {section.course.banglaName}
+                </p>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                 {section.experiments.map(renderCard)}
               </div>
