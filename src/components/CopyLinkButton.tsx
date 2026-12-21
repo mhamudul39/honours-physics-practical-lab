@@ -46,8 +46,8 @@ export const CopyLinkButton: React.FC<CopyLinkButtonProps> = ({
 
   const baseStyles =
     variant === 'card'
-      ? 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0'
-      : 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0';
+      ? 'inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 px-3 py-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0'
+      : 'inline-flex items-center justify-center gap-1.5 min-h-[40px] md:min-h-0 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0';
 
   const toneStyles = copied
     ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
@@ -77,7 +77,7 @@ export const CopyLinkButton: React.FC<CopyLinkButtonProps> = ({
           role="status"
           aria-live="polite"
           data-testid="copy-link-toast"
-          className="sm:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium shadow-lg whitespace-nowrap"
+          className="sm:hidden fixed bottom-32 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium shadow-lg whitespace-nowrap"
         >
           {SHARE_TEXTS.linkCopied}
         </span>

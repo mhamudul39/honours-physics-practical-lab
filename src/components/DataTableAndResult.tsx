@@ -92,16 +92,21 @@ export const DataTableAndResult: React.FC<DataTableAndResultProps> = ({
           )}
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto md:overflow-visible">
           <table className="w-full text-left border-collapse" data-testid="readings-table">
             <thead>
-              <tr className="border-b border-slate-800 bg-[#0d1424] text-xs font-mono text-slate-400">
-                <th className="py-3 px-4 font-medium">#</th>
-                <th className="py-3 px-4 font-medium">S (Ω)</th>
-                <th className="py-3 px-4 font-medium">l (cm)</th>
-                <th className="py-3 px-4 font-medium">100 − l (cm)</th>
-                <th className="py-3 px-4 font-medium">X = S·l / (100 − l) (Ω)</th>
-                <th className="py-3 px-4 font-medium text-right">Action</th>
+              <tr className="border-b border-slate-800 bg-[#0d1424] text-[11px] sm:text-xs font-mono text-slate-400">
+                <th className="py-2.5 px-2 sm:py-3 sm:px-4 font-medium">#</th>
+                <th className="py-2.5 px-2 sm:py-3 sm:px-4 font-medium">S (Ω)</th>
+                <th className="py-2.5 px-2 sm:py-3 sm:px-4 font-medium">l (cm)</th>
+                <th className="hidden sm:table-cell py-3 px-4 font-medium">100 − l (cm)</th>
+                <th className="py-2.5 px-2 sm:py-3 sm:px-4 font-medium">
+                  <span className="sm:hidden">X (Ω)</span>
+                  <span className="hidden sm:inline">X = S·l / (100 − l) (Ω)</span>
+                </th>
+                <th className="py-2.5 px-2 sm:py-3 sm:px-4 font-medium text-right">
+                  <span className="sr-only sm:not-sr-only">Action</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -109,7 +114,7 @@ export const DataTableAndResult: React.FC<DataTableAndResultProps> = ({
                 <tr>
                   <td
                     colSpan={6}
-                    className="py-10 px-4 text-center text-sm font-mono text-slate-500"
+                    className="py-8 sm:py-10 px-3 sm:px-4 text-center text-xs sm:text-sm font-mono text-slate-500"
                   >
                     — {EXACT_BANGLA_TEXTS.addReadingButton} —
                   </td>
@@ -118,21 +123,23 @@ export const DataTableAndResult: React.FC<DataTableAndResultProps> = ({
                 readings.map((row) => (
                   <tr
                     key={row.id}
-                    className="border-b border-slate-800/70 last:border-b-0 hover:bg-slate-800/35 transition-colors text-sm font-mono tabular-nums"
+                    className="border-b border-slate-800/70 last:border-b-0 hover:bg-slate-800/35 transition-colors text-xs sm:text-sm font-mono tabular-nums"
                   >
-                    <td className="py-3 px-4 text-slate-400">{row.index}</td>
-                    <td className="py-3 px-4 text-slate-100">{row.knownS.toFixed(1)}</td>
-                    <td className="py-3 px-4 text-sky-300">{row.balanceL.toFixed(1)}</td>
-                    <td className="py-3 px-4 text-slate-300">{row.complementL.toFixed(1)}</td>
-                    <td className="py-3 px-4 font-semibold text-amber-400">
+                    <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-slate-400">{row.index}</td>
+                    <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-slate-100">{row.knownS.toFixed(1)}</td>
+                    <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-sky-300">
+                      {row.balanceL.toFixed(1)}
+                    </td>
+                    <td className="hidden sm:table-cell py-3 px-4 text-slate-300">{row.complementL.toFixed(1)}</td>
+                    <td className="py-2.5 px-2 sm:py-3 sm:px-4 font-semibold text-amber-400">
                       {row.calculatedX.toFixed(2)}
                     </td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-2 px-1.5 sm:py-3 sm:px-4 text-right">
                       <button
                         type="button"
                         onClick={() => onDeleteReading(row.id)}
                         aria-label={`Delete reading #${row.index}`}
-                        className="inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-md text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>

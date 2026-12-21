@@ -6,6 +6,7 @@ import {
   roundTo,
   MAX_GALVO_DEFLECTION,
 } from '../utils/meterBridge';
+import { HighlightGroup } from './ExperimentShell';
 
 interface MeterBridgeApparatusProps {
   knownS: number;
@@ -189,11 +190,11 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
 
   return (
     <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="md:overflow-x-auto">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-          className="block w-full min-w-[760px] min-h-[400px] h-auto select-none"
+          className="block w-full max-h-[215px] sm:max-h-[340px] md:max-h-none md:min-w-[760px] md:min-h-[400px] h-auto select-none"
           data-testid="meter-bridge-svg"
           role="img"
           aria-label={EXACT_BANGLA_TEXTS.apparatusHeading}
@@ -423,6 +424,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
           />
 
           {/* === LEFT GAP: UNKNOWN RESISTANCE COIL X === */}
+          <HighlightGroup partKey="unknownX">
           <g>
             <path
               d="M 256 317 L 256 280 L 284 280
@@ -460,8 +462,10 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               X
             </text>
           </g>
+          </HighlightGroup>
 
           {/* === RIGHT GAP: RESISTANCE BOX === */}
+          <HighlightGroup partKey="resistanceBox">
           <g filter="url(#softShadow)">
             <rect
               x="576"
@@ -537,6 +541,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               {EXACT_BANGLA_TEXTS.labels.resistanceBox}
             </text>
           </g>
+          </HighlightGroup>
 
           {/* === METER SCALE RULER (0 to 100 cm) === */}
           <g>
@@ -565,6 +570,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
           </g>
 
           {/* === 100 CM CONSTANTAN WIRE === */}
+          <HighlightGroup partKey="wire">
           <g>
             {/* Shadow under wire */}
             <line
@@ -631,6 +637,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               {EXACT_BANGLA_TEXTS.labels.wire100cm}
             </text>
           </g>
+          </HighlightGroup>
 
           {/* === BRASS BINDING SCREWS / TERMINALS === */}
           {[
@@ -652,6 +659,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
           ))}
 
           {/* === BATTERY (DC Lab Source) === */}
+          <HighlightGroup partKey="battery">
           <g filter="url(#softShadow)">
             <rect
               x="96"
@@ -721,8 +729,10 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               {EXACT_BANGLA_TEXTS.labels.battery}
             </text>
           </g>
+          </HighlightGroup>
 
           {/* === PLUG KEY (interactive toggle) === */}
+          <HighlightGroup partKey="plugKey">
           <g
             role="button"
             tabIndex={0}
@@ -792,8 +802,10 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               {EXACT_BANGLA_TEXTS.labels.plugKey}
             </text>
           </g>
+          </HighlightGroup>
 
           {/* === CENTER-ZERO GALVANOMETER === */}
+          <HighlightGroup partKey="galvanometer">
           <g filter="url(#softShadow)">
             {/* Housing casing */}
             <circle
@@ -889,6 +901,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               {EXACT_BANGLA_TEXTS.labels.galvanometer}
             </text>
           </g>
+          </HighlightGroup>
 
           {/* === FLEXIBLE BLACK LEAD: GALVANOMETER (-) -> JOCKEY === */}
           <path
@@ -921,6 +934,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
           />
 
           {/* === DRAGGABLE JOCKEY === */}
+          <HighlightGroup partKey="jockey">
           <g
             role="slider"
             tabIndex={0}
@@ -1059,19 +1073,20 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               {jockeyL.toFixed(1)}
             </text>
           </g>
+          </HighlightGroup>
         </svg>
       </div>
 
       {/* Responsive Wire Legend Strip (always visible on mobile & desktop without horizontal scrolling) */}
-      <div className="border-t border-slate-800 bg-[#0b1222] px-4 py-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm">
-        <span className="inline-flex items-center gap-2.5 text-red-200 font-medium">
-          <span className="inline-block w-7 h-1 rounded-full bg-red-500 shrink-0" aria-hidden="true" />
+      <div className="border-t border-slate-800 bg-[#0b1222] px-2.5 py-2 sm:px-4 sm:py-3 flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-1 sm:gap-y-2 text-[11px] sm:text-sm">
+        <span className="inline-flex items-center gap-1.5 sm:gap-2.5 text-red-200 font-medium whitespace-nowrap">
+          <span className="inline-block w-5 sm:w-7 h-1 rounded-full bg-red-500 shrink-0" aria-hidden="true" />
           {EXACT_BANGLA_TEXTS.labels.positiveRedWire}
         </span>
         <span className="hidden sm:inline text-slate-700" aria-hidden="true">|</span>
-        <span className="inline-flex items-center gap-2.5 text-slate-200 font-medium">
+        <span className="inline-flex items-center gap-1.5 sm:gap-2.5 text-slate-200 font-medium whitespace-nowrap">
           <span
-            className="inline-block w-7 h-1.5 rounded-full bg-slate-950 ring-1 ring-slate-500 shrink-0"
+            className="inline-block w-5 sm:w-7 h-1.5 rounded-full bg-slate-950 ring-1 ring-slate-500 shrink-0"
             aria-hidden="true"
           />
           {EXACT_BANGLA_TEXTS.labels.negativeBlackWire}

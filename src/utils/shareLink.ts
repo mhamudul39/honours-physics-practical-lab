@@ -2,6 +2,8 @@ import { getExperimentSlugs } from '../data/experimentsRegistry';
 
 const IN_PAGE_SECTION_ANCHORS = new Set([
   'top',
+  'instrument-guide',
+  'step-guide',
   'apparatus',
   'readings',
   'data-table',

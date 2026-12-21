@@ -2,9 +2,11 @@ export const TRUE_I_KGM2 = 0.045;
 export const AXLE_RADIUS_M = 0.015; // 1.5 cm fixed
 export const FALL_HEIGHT_M = 1.0; // 100 cm fixed
 export const GRAVITY_MS2 = 9.81;
-export const FRICTION_TORQUE_NM = 0.012; // realistic bearing friction
+export const FRICTION_TORQUE_NM = 0.018; // constant bearing friction torque (N·m)
 
 export const MASS_OPTIONS_KG = [0.5, 1, 1.5, 2, 2.5] as const;
+export const MIN_MASS_KG = 0.2;
+export const MAX_MASS_KG = 20;
 
 export interface FlywheelPhysicsRun {
   massKg: number;
@@ -43,28 +45,53 @@ export function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * Realistic load-dependent bearing friction torque (N·m) calibrated so that
- * coasting revolutions n2 stay strictly between 20 and 40 across all lab masses
- * (≈25 rev at 0.5 kg up to ≈37 rev at 2.5 kg), while remaining 100% consistent
- * with TRUE_I_KGM2 = 0.045 kg·m² under the standard Flywheel energy balance.
+ * Parses and validates a user-entered custom hanging mass (kg).
+ * Accepts numbers in [MIN_MASS_KG, MAX_MASS_KG] rounded to 3 decimal places.
  */
-export function computeBearingFrictionTorqueNm(massKg: number): number {
-  const n1Revs = FALL_HEIGHT_M / (2 * Math.PI * AXLE_RADIUS_M);
-  const targetN2Revs = 22 + 6 * massKg;
-  const weightTorque = massKg * GRAVITY_MS2 * AXLE_RADIUS_M;
-  return (weightTorque * n1Revs) / (n1Revs + targetN2Revs);
+export function parseCustomMassKg(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed)) return null;
+  if (parsed < MIN_MASS_KG || parsed > MAX_MASS_KG) return null;
+  return roundTo(parsed, 3);
 }
 
 /**
- * Computes exact, energy-consistent flywheel kinematics for a given hanging mass m.
+ * Formats mass values cleanly: keeps 1 decimal for standard tenths (e.g. 1.0, 2.5)
+ * and shows up to 3 trimmed decimals for finer custom values (e.g. 1.25, 0.375).
+ */
+export function formatMassKg(massKg: number): string {
+  const rounded = roundTo(massKg, 3);
+  if (Math.abs(rounded * 10 - Math.round(rounded * 10)) < 1e-6) {
+    return rounded.toFixed(1);
+  }
+  return rounded.toFixed(3).replace(/0+$/, '');
+}
+
+/**
+ * Computes first-principles flywheel kinematics for any hanging mass m (0.2–20 kg)
+ * with a single constant bearing friction torque FRICTION_TORQUE_NM.
+ *
+ * Falling phase:
+ *   (I + m r^2) * alpha1 = m g r - tau_f
+ *   a = alpha1 * r,  t = sqrt(2 h / a),  omega_max = alpha1 * t,  n1 = h / (2 pi r)
+ *
+ * Coasting phase:
+ *   I * alpha2 = tau_f
+ *   t_coast = omega_max / alpha2,  n2 = omega_max^2 / (4 pi alpha2)
+ *
+ * By conservation of energy, I = m r^2 (g t^2 / (2 h) - 1) * n2 / (n1 + n2)
+ * recovers TRUE_I_KGM2 identically for every mass m > tau_f / (g r).
  */
 export function simulateFlywheelRun(
   massKg: number,
   momentOfInertiaKgM2: number = TRUE_I_KGM2,
-  frictionTorqueNm: number = computeBearingFrictionTorqueNm(massKg)
+  frictionTorqueNm: number = FRICTION_TORQUE_NM
 ): FlywheelPhysicsRun {
-  const netTorque = massKg * GRAVITY_MS2 * AXLE_RADIUS_M - frictionTorqueNm;
-  const effInertia = momentOfInertiaKgM2 + massKg * AXLE_RADIUS_M * AXLE_RADIUS_M;
+  const safeMass = clamp(massKg, MIN_MASS_KG, MAX_MASS_KG);
+  const netTorque = safeMass * GRAVITY_MS2 * AXLE_RADIUS_M - frictionTorqueNm;
+  const effInertia = momentOfInertiaKgM2 + safeMass * AXLE_RADIUS_M * AXLE_RADIUS_M;
   const alpha1RadS2 = netTorque / effInertia;
   const linearAccel = alpha1RadS2 * AXLE_RADIUS_M;
 
@@ -77,7 +104,7 @@ export function simulateFlywheelRun(
   const n2Revs = (omegaMaxRadS * omegaMaxRadS) / (4 * Math.PI * alpha2RadS2);
 
   return {
-    massKg,
+    massKg: safeMass,
     alpha1RadS2,
     alpha2RadS2,
     omegaMaxRadS,
@@ -104,21 +131,42 @@ export function calculateMomentOfInertia(
 }
 
 /**
- * Samples random stopwatch error (±0.10 to ±0.20 s) per trial.
+ * Samples random stopwatch timing error scaled relative to fall time t
+ * (0.2%–0.65% of t, capped at 0.15 s, and guarded so the 0.01 s-rounded
+ * measurement never exceeds 0.8% of t). Keeps calculated I within 2% of 0.045
+ * even for heavy masses with short fall times (t ≈ 1.5 s at 20 kg).
  */
-export function sampleFallTimeErrorS(rng: () => number = Math.random): number {
+export function sampleFallTimeErrorS(
+  trueFallTimeS: number = 6,
+  rng: () => number = Math.random
+): number {
+  const safeT = Math.max(0.5, trueFallTimeS);
   const sign = rng() < 0.5 ? -1 : 1;
-  const mag = 0.1 + rng() * 0.1;
-  return roundTo(sign * mag, 2);
+  const relMag = 0.002 + rng() * 0.0045;
+  const rawErr = sign * Math.min(0.15, safeT * relMag);
+  let measuredT = roundTo(safeT + rawErr, 2);
+  const maxAbsDelta = safeT * 0.008;
+  if (Math.abs(measuredT - safeT) > maxAbsDelta) {
+    measuredT = roundTo(measuredT - Math.sign(measuredT - safeT) * 0.01, 2);
+  }
+  return roundTo(measuredT - safeT, 4);
 }
 
 /**
- * Samples small random variation in coasting revolutions n2 (±0.4 to ±1.2 rev)
- * so repeated runs with the same mass yield realistically distinct readings.
+ * Samples small proportional random counting variation in coasting revolutions n2
+ * while ensuring its contribution to calculated I stays below 0.2% across all masses.
  */
-export function sampleN2ErrorRevs(rng: () => number = Math.random): number {
+export function sampleN2ErrorRevs(
+  n2Revs: number = 30,
+  rng: () => number = Math.random
+): number {
+  const n1Revs = FALL_HEIGHT_M / (2 * Math.PI * AXLE_RADIUS_M);
+  const maxByErrorBudget = (0.0018 * n2Revs * (n1Revs + n2Revs)) / n1Revs;
+  const maxErr = Math.min(3.0, n2Revs * 0.01, maxByErrorBudget);
+  if (maxErr < 0.1) return 0;
   const sign = rng() < 0.5 ? -1 : 1;
-  const mag = 0.4 + rng() * 0.8;
+  const minErr = Math.min(0.1, maxErr);
+  const mag = minErr + rng() * (maxErr - minErr);
   return roundTo(sign * mag, 1);
 }
 
@@ -132,7 +180,7 @@ export function createFlywheelReading(
 ): FlywheelReading {
   const t = roundTo(Math.max(0.5, measuredFallTimeS), 2);
   const n1 = roundTo(n1Revs, 2);
-  const n2 = roundTo(n2Revs, 1);
+  const n2 = roundTo(Math.max(0.5, n2Revs), 1);
   const calculatedI = calculateMomentOfInertia(massKg, t, n1, n2);
   return {
     id,

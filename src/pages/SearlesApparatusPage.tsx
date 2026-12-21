@@ -20,7 +20,8 @@ import {
   formatSciPa,
   roundTo,
 } from '../utils/searlesApparatus';
-import { ExperimentShell } from '../components/ExperimentShell';
+import { ExperimentShell, HighlightGroup } from '../components/ExperimentShell';
+import { MobileStickyBar } from '../components/MobileStickyBar';
 import { CalculationSection, CalculationStep } from '../components/CalculationSection';
 import { ResultSection } from '../components/ResultSection';
 import { PrecautionsSection } from '../components/PrecautionsSection';
@@ -156,14 +157,63 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
           ]}
         />
       }
+      mobileStickyBar={
+        <MobileStickyBar>
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono tabular-nums shrink-0">
+              <span className="text-amber-400">M:{loadKg.toFixed(1)}</span>
+              <span className="text-sky-300">e:{extensionMm.toFixed(2)}</span>
+            </div>
+            <input
+              type="range"
+              aria-label="Load M (kg)"
+              min={MIN_LOAD_KG}
+              max={MAX_LOAD_KG}
+              step={LOAD_STEP_KG}
+              value={loadKg}
+              onChange={(e) => setLoadKg(parseFloat(e.target.value))}
+              className="lab-slider flex-1 min-w-0 cursor-pointer"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleLoadStep(-LOAD_STEP_KG)}
+              disabled={loadKg <= MIN_LOAD_KG}
+              aria-label="Decrease load 0.5 kg"
+              className="inline-flex items-center justify-center min-h-[44px] w-11 rounded-lg border border-slate-700 bg-slate-800 text-slate-100 disabled:opacity-40 shrink-0 cursor-pointer"
+            >
+              <Minus className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleLoadStep(LOAD_STEP_KG)}
+              disabled={loadKg >= MAX_LOAD_KG}
+              aria-label="Increase load 0.5 kg"
+              className="inline-flex items-center justify-center min-h-[44px] w-11 rounded-lg border border-slate-700 bg-slate-800 text-slate-100 disabled:opacity-40 shrink-0 cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleAddReading}
+              data-testid="sr-mobile-add-reading"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 active:bg-amber-400 cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{SEARLES_TEXTS.addReadingButton}</span>
+            </button>
+          </div>
+        </MobileStickyBar>
+      }
     >
       {/* Section 1: Apparatus Setup */}
-      <section id="apparatus" className="scroll-mt-20 space-y-3">
+      <section id="apparatus" className="scroll-mt-20 space-y-2 md:space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold text-slate-100">
+          <h2 className="text-base md:text-lg font-semibold text-slate-100">
             {SEARLES_TEXTS.apparatusHeading}
           </h2>
-          <div className="flex items-center gap-3 text-xs font-mono text-slate-400 tabular-nums">
+          <div className="flex items-center gap-2 md:gap-3 text-xs font-mono text-slate-400 tabular-nums">
             <span>M: <strong className="text-amber-400">{loadKg.toFixed(1)} kg</strong></span>
             <span aria-hidden="true">·</span>
             <span>e: <strong className="text-sky-300">{extensionMm.toFixed(3)} mm</strong></span>
@@ -171,10 +221,10 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
         </div>
 
         <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="md:overflow-x-auto">
             <svg
               viewBox="0 0 920 460"
-              className="block w-full min-w-[720px] min-h-[400px] h-auto select-none"
+              className="block w-full max-h-[215px] sm:max-h-[340px] md:max-h-none md:min-w-[720px] md:min-h-[400px] h-auto select-none"
               data-testid="searles-svg"
               role="img"
               aria-label={SEARLES_TEXTS.apparatusHeading}
@@ -200,29 +250,35 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
               <circle cx="430" cy="50" r="6" fill="#eab308" stroke="#78350f" />
 
               {/* Reference Wire (Left - constant length) */}
-              <line x1="290" y1="50" x2="290" y2="230" stroke="#94a3b8" strokeWidth="2.4" />
+              <HighlightGroup partKey="referenceWire">
+                <line x1="290" y1="50" x2="290" y2="230" stroke="#94a3b8" strokeWidth="2.4" />
+              </HighlightGroup>
 
               {/* Experimental Test Wire (Right - stretches by dropPx) */}
-              <line
-                x1="430"
-                y1="50"
-                x2="430"
-                y2={230 + dropPx}
-                stroke="#f59e0b"
-                strokeWidth="2.6"
-                style={{ transition: 'all 220ms cubic-bezier(0.16, 1, 0.3, 1)' }}
-              />
+              <HighlightGroup partKey="testWire">
+                <line
+                  x1="430"
+                  y1="50"
+                  x2="430"
+                  y2={230 + dropPx}
+                  stroke="#f59e0b"
+                  strokeWidth="2.6"
+                  style={{ transition: 'all 220ms cubic-bezier(0.16, 1, 0.3, 1)' }}
+                />
+              </HighlightGroup>
 
               {/* Left Reference Frame */}
-              <g>
-                <rect x="260" y="220" width="60" height="72" rx="5" fill="none" stroke="#94a3b8" strokeWidth="4" />
-                {/* Constant dead load */}
-                <line x1="290" y1="292" x2="290" y2="334" stroke="#94a3b8" strokeWidth="2" />
-                <rect x="268" y="334" width="44" height="20" rx="3" fill="#475569" stroke="#cbd5e1" strokeWidth="1.2" />
-                <text x="290" y="348" textAnchor="middle" fill="#f8fafc" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-                  Dead
-                </text>
-              </g>
+              <HighlightGroup partKey="frame">
+                <g>
+                  <rect x="260" y="220" width="60" height="72" rx="5" fill="none" stroke="#94a3b8" strokeWidth="4" />
+                  {/* Constant dead load */}
+                  <line x1="290" y1="292" x2="290" y2="334" stroke="#94a3b8" strokeWidth="2" />
+                  <rect x="268" y="334" width="44" height="20" rx="3" fill="#475569" stroke="#cbd5e1" strokeWidth="1.2" />
+                  <text x="290" y="348" textAnchor="middle" fill="#f8fafc" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+                    Dead
+                  </text>
+                </g>
+              </HighlightGroup>
 
               {/* Right Test Frame (moves downward by dropPx) */}
               <g
@@ -231,46 +287,53 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                   transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
                 }}
               >
-                <rect x="400" y="220" width="60" height="72" rx="5" fill="none" stroke="#f59e0b" strokeWidth="4" />
+                <HighlightGroup partKey="frame">
+                  <rect x="400" y="220" width="60" height="72" rx="5" fill="none" stroke="#f59e0b" strokeWidth="4" />
+                </HighlightGroup>
                 {/* Hanger rod */}
                 <line x1="430" y1="292" x2="430" y2="322" stroke="#e2e8f0" strokeWidth="2.2" />
                 {/* Slotted weights in 0.5 kg steps */}
-                {Array.from({ length: Math.min(10, numWeights) }).map((_, i) => (
-                  <rect
-                    key={i}
-                    x="402"
-                    y={322 + i * 7.5}
-                    width="56"
-                    height="6"
-                    rx="1.5"
-                    fill="url(#slBrass)"
-                    stroke="#451a03"
-                    strokeWidth="0.7"
-                  />
-                ))}
+                <HighlightGroup partKey="weight">
+                  {Array.from({ length: Math.min(10, numWeights) }).map((_, i) => (
+                    <rect
+                      key={i}
+                      x="402"
+                      y={322 + i * 7.5}
+                      width="56"
+                      height="6"
+                      rx="1.5"
+                      fill="url(#slBrass)"
+                      stroke="#451a03"
+                      strokeWidth="0.7"
+                    />
+                  ))}
+                </HighlightGroup>
               </g>
 
               {/* Spirit Level bridge between the two frames */}
-              <line
-                x1="320"
-                y1="256"
-                x2="400"
-                y2={256 + dropPx}
-                stroke="#10b981"
-                strokeWidth="4"
-                strokeLinecap="round"
-                style={{ transition: 'all 220ms cubic-bezier(0.16, 1, 0.3, 1)' }}
-              />
-              {/* Bubble inside spirit level */}
-              <circle
-                cx={360 + Math.min(18, dropPx * 0.45)}
-                cy={256 + dropPx / 2}
-                r="4"
-                fill="#ecfdf5"
-                style={{ transition: 'all 220ms cubic-bezier(0.16, 1, 0.3, 1)' }}
-              />
+              <HighlightGroup partKey="frame">
+                <line
+                  x1="320"
+                  y1="256"
+                  x2="400"
+                  y2={256 + dropPx}
+                  stroke="#10b981"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  style={{ transition: 'all 220ms cubic-bezier(0.16, 1, 0.3, 1)' }}
+                />
+                {/* Bubble inside spirit level */}
+                <circle
+                  cx={360 + Math.min(18, dropPx * 0.45)}
+                  cy={256 + dropPx / 2}
+                  r="4"
+                  fill="#ecfdf5"
+                  style={{ transition: 'all 220ms cubic-bezier(0.16, 1, 0.3, 1)' }}
+                />
+              </HighlightGroup>
 
               {/* Magnified Micrometer Screw Gauge Panel on Right */}
+              <HighlightGroup partKey="screwGauge">
               <g transform="translate(585, 114)">
                 <rect x="0" y="0" width="286" height="206" rx="12" fill="#1e293b" stroke="#475569" strokeWidth="1.6" />
                 <text x="143" y="28" textAnchor="middle" fill="#f1f5f9" fontSize="14.5" fontWeight="600">
@@ -340,6 +403,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                   e = {extensionMm.toFixed(3)} mm
                 </text>
               </g>
+              </HighlightGroup>
 
               {/* Clear Bangla Labels */}
               <g fontSize="13.5" fontWeight="600">
@@ -366,10 +430,10 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
 
       {/* Section 2: Interactive Controls */}
       <section id="readings" className="scroll-mt-20">
-        <div className="rounded-xl border border-slate-800 bg-[#111827] p-5 flex flex-col justify-between space-y-5">
-          <div className="space-y-3">
+        <div className="rounded-xl border border-slate-800 bg-[#111827] p-3.5 md:p-5 flex flex-col justify-between space-y-3 md:space-y-5">
+          <div className="space-y-2 md:space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-slate-200">
+              <span className="text-[15px] md:text-sm font-medium text-slate-200">
                 {SEARLES_TEXTS.labels.weight} — M (kg)
               </span>
               <span className="text-sm font-mono font-semibold text-amber-400 tabular-nums">
@@ -377,12 +441,12 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 md:gap-3">
               <button
                 type="button"
                 onClick={() => handleLoadStep(-LOAD_STEP_KG)}
                 disabled={loadKg <= MIN_LOAD_KG}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 text-sm font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-100 hover:border-amber-500/50 disabled:opacity-40 cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 py-2.5 text-sm font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-100 hover:border-amber-500/50 disabled:opacity-40 cursor-pointer"
               >
                 <Minus className="w-4 h-4" />
                 0.5 kg
@@ -392,7 +456,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                 onClick={() => handleLoadStep(LOAD_STEP_KG)}
                 disabled={loadKg >= MAX_LOAD_KG}
                 data-testid="sr-add-weight"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 text-sm font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-100 hover:border-amber-500/50 disabled:opacity-40 cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 py-2.5 text-sm font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-100 hover:border-amber-500/50 disabled:opacity-40 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 0.5 kg
@@ -411,7 +475,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3 py-3 border-y border-slate-800 text-center">
+          <div className="grid grid-cols-3 gap-2 md:gap-3 py-2 md:py-3 border-y border-slate-800 text-center">
             <div>
               <div className="text-[11px] font-mono text-slate-400">M (kg)</div>
               <div className="text-base font-mono font-semibold text-amber-400 tabular-nums mt-0.5">
@@ -426,7 +490,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             </div>
             <div>
               <div className="text-[11px] font-mono text-slate-400">L / r (cm)</div>
-              <div className="text-sm font-mono font-semibold text-slate-200 tabular-nums mt-1">
+              <div className="text-xs sm:text-sm font-mono font-semibold text-slate-200 tabular-nums mt-1">
                 200 / 0.025
               </div>
             </div>
@@ -436,7 +500,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             type="button"
             onClick={handleAddReading}
             data-testid="sr-add-reading"
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             {SEARLES_TEXTS.addReadingButton}
@@ -447,49 +511,51 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
       {/* Section 3: Data Table */}
       <section id="data-table" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-          <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-slate-800">
-            <h2 className="text-lg font-semibold text-slate-100">{SEARLES_TEXTS.tableHeading}</h2>
+          <div className="flex items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
+            <h2 className="text-base md:text-lg font-semibold text-slate-100">{SEARLES_TEXTS.tableHeading}</h2>
             {readings.length > 0 && (
               <button
                 type="button"
                 onClick={() => setReadings([])}
-                className="px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-red-300 rounded-md border border-slate-700 cursor-pointer"
+                className="min-h-[36px] md:min-h-0 px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-red-300 rounded-md border border-slate-700 cursor-pointer"
               >
                 Clear
               </button>
             )}
           </div>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto md:overflow-visible">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-800 bg-[#0d1424] text-xs font-mono text-slate-400">
-                  <th className="py-3 px-4">#</th>
-                  <th className="py-3 px-4">M (kg)</th>
-                  <th className="py-3 px-4">e (mm)</th>
-                  <th className="py-3 px-4">Y (Pa)</th>
-                  <th className="py-3 px-4 text-right">Action</th>
+                <tr className="border-b border-slate-800 bg-[#0d1424] text-[11px] sm:text-xs font-mono text-slate-400">
+                  <th className="py-2.5 px-2 sm:py-3 sm:px-4">#</th>
+                  <th className="py-2.5 px-2 sm:py-3 sm:px-4">M<span className="hidden sm:inline"> (kg)</span></th>
+                  <th className="py-2.5 px-2 sm:py-3 sm:px-4">e<span className="hidden sm:inline"> (mm)</span></th>
+                  <th className="py-2.5 px-2 sm:py-3 sm:px-4">Y<span className="hidden sm:inline"> (Pa)</span></th>
+                  <th className="py-2.5 px-1.5 sm:py-3 sm:px-4 text-right">
+                    <span className="sr-only sm:not-sr-only">Action</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {readings.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-sm font-mono text-slate-500">
+                    <td colSpan={5} className="py-8 text-center text-xs sm:text-sm font-mono text-slate-500">
                       — {SEARLES_TEXTS.addReadingButton} —
                     </td>
                   </tr>
                 ) : (
                   readings.map((r) => (
-                    <tr key={r.id} className="border-b border-slate-800/70 last:border-b-0 text-sm font-mono tabular-nums">
-                      <td className="py-3 px-4 text-slate-400">{r.index}</td>
-                      <td className="py-3 px-4 text-slate-100">{r.loadKg.toFixed(1)}</td>
-                      <td className="py-3 px-4 text-sky-300">{r.extensionMm.toFixed(3)}</td>
-                      <td className="py-3 px-4 font-semibold text-amber-400">{formatSciPa(r.calculatedYPa)}</td>
-                      <td className="py-3 px-4 text-right">
+                    <tr key={r.id} className="border-b border-slate-800/70 last:border-b-0 text-xs sm:text-sm font-mono tabular-nums">
+                      <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-slate-400">{r.index}</td>
+                      <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-slate-100">{r.loadKg.toFixed(1)}</td>
+                      <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-sky-300">{r.extensionMm.toFixed(3)}</td>
+                      <td className="py-2.5 px-2 sm:py-3 sm:px-4 font-semibold text-amber-400">{formatSciPa(r.calculatedYPa)}</td>
+                      <td className="py-2 px-1 sm:py-3 sm:px-4 text-right">
                         <button
                           type="button"
                           onClick={() => handleDeleteReading(r.id)}
                           aria-label={`Delete reading #${r.index}`}
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
+                          className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-md text-slate-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

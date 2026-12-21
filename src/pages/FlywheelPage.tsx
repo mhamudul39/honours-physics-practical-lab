@@ -10,17 +10,22 @@ import {
   FALL_HEIGHT_M,
   FlywheelReading,
   MASS_OPTIONS_KG,
+  MAX_MASS_KG,
+  MIN_MASS_KG,
   TRUE_I_KGM2,
   calculateMomentOfInertia,
   clamp,
   computeFlywheelSummary,
   createFlywheelReading,
+  formatMassKg,
+  parseCustomMassKg,
   roundTo,
   sampleFallTimeErrorS,
   sampleN2ErrorRevs,
   simulateFlywheelRun,
 } from '../utils/flywheel';
-import { ExperimentShell } from '../components/ExperimentShell';
+import { ExperimentShell, HighlightGroup } from '../components/ExperimentShell';
+import { MobileStickyBar } from '../components/MobileStickyBar';
 import { CalculationSection, CalculationStep } from '../components/CalculationSection';
 import { ResultSection } from '../components/ResultSection';
 import { PrecautionsSection } from '../components/PrecautionsSection';
@@ -41,9 +46,12 @@ const WEIGHT_TOP_Y = 262;
 const FLOOR_TOP_Y = 424;
 const FALL_DURATION_REAL_S = 2.4;
 const COAST_DURATION_REAL_S = 3.8;
+const getWeightHeightPx = (m: number) => clamp(16 + m * 8, 20, 56);
 
 export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
   const [massKg, setMassKg] = useState<number>(1);
+  const [customMassText, setCustomMassText] = useState<string>('1.0');
+  const [customMassError, setCustomMassError] = useState<string | null>(null);
   const [phase, setPhase] = useState<RunPhase>('idle');
   const [measuredResult, setMeasuredResult] = useState<{
     massKg: number;
@@ -67,6 +75,9 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
   const liveTimeRef = useRef<HTMLDivElement | null>(null);
   const liveN1Ref = useRef<HTMLDivElement | null>(null);
   const liveN2Ref = useRef<HTMLDivElement | null>(null);
+  const mobileTimeRef = useRef<HTMLSpanElement | null>(null);
+  const mobileN1Ref = useRef<HTMLSpanElement | null>(null);
+  const mobileN2Ref = useRef<HTMLSpanElement | null>(null);
 
   const rafRef = useRef<number | null>(null);
   const animStateRef = useRef({
@@ -87,8 +98,8 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
   const calculationSteps = useMemo<CalculationStep[]>(
     () =>
       readings.map((r) => ({
-        title: `Reading #${r.index} (m = ${r.massKg.toFixed(1)} kg)`,
-        expression: `I = ${r.massKg.toFixed(1)} × (${AXLE_RADIUS_M})² × (9.81×${r.fallTimeS.toFixed(2)}² / (2×${FALL_HEIGHT_M}) − 1) × [${r.n2.toFixed(1)} / (${r.n1.toFixed(2)} + ${r.n2.toFixed(1)})]`,
+        title: `Reading #${r.index} (m = ${formatMassKg(r.massKg)} kg)`,
+        expression: `I = ${formatMassKg(r.massKg)} × (${AXLE_RADIUS_M})² × (9.81×${r.fallTimeS.toFixed(2)}² / (2×${FALL_HEIGHT_M}) − 1) × [${r.n2.toFixed(1)} / (${r.n1.toFixed(2)} + ${r.n2.toFixed(1)})]`,
         result: `I = ${r.calculatedI.toFixed(5)} kg·m²`,
       })),
     [readings]
@@ -142,6 +153,16 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     if (liveN2Ref.current) {
       liveN2Ref.current.textContent = '0.0';
     }
+    if (mobileTimeRef.current) {
+      mobileTimeRef.current.textContent = '0.00s';
+      mobileTimeRef.current.style.color = '';
+    }
+    if (mobileN1Ref.current) {
+      mobileN1Ref.current.textContent = '0.00';
+    }
+    if (mobileN2Ref.current) {
+      mobileN2Ref.current.textContent = '0.0';
+    }
   };
 
   const stopRaf = () => {
@@ -156,15 +177,52 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     return () => stopRaf();
   }, []);
 
-  const handleSelectMass = (m: number) => {
+  const applyMassKg = (m: number, syncInputText: boolean) => {
     stopRaf();
     setMassKg(m);
+    if (syncInputText) {
+      setCustomMassText(formatMassKg(m));
+    }
+    setCustomMassError(null);
     setPhase('idle');
     setMeasuredResult(null);
     animStateRef.current.phase = 'idle';
     animStateRef.current.phaseElapsedRealS = 0;
     animStateRef.current.run = simulateFlywheelRun(m);
     resetVisuals();
+  };
+
+  const handleSelectMass = (m: number) => {
+    applyMassKg(m, true);
+  };
+
+  const handleCustomMassChange = (raw: string) => {
+    setCustomMassText(raw);
+    if (!raw.trim()) {
+      setCustomMassError(null);
+      return;
+    }
+    const parsed = parseCustomMassKg(raw);
+    if (parsed !== null) {
+      applyMassKg(parsed, false);
+    } else {
+      const n = Number(raw.trim());
+      if (Number.isFinite(n) && n > MAX_MASS_KG) {
+        setCustomMassError(`${MIN_MASS_KG}–${MAX_MASS_KG} kg`);
+      } else {
+        setCustomMassError(null);
+      }
+    }
+  };
+
+  const handleCustomMassSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = parseCustomMassKg(customMassText);
+    if (parsed === null) {
+      setCustomMassError(`${MIN_MASS_KG}–${MAX_MASS_KG} kg`);
+      return;
+    }
+    applyMassKg(parsed, true);
   };
 
   const handleStop = () => {
@@ -180,8 +238,8 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
   const handleStart = () => {
     stopRaf();
     const run = simulateFlywheelRun(massKg);
-    const errS = sampleFallTimeErrorS();
-    const errN2 = sampleN2ErrorRevs();
+    const errS = sampleFallTimeErrorS(run.trueFallTimeS);
+    const errN2 = sampleN2ErrorRevs(run.n2Revs);
     animStateRef.current = {
       running: true,
       phase: 'falling',
@@ -206,7 +264,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
       st.phaseElapsedRealS += dt;
 
       const r = st.run;
-      const wHeight = 16 + r.massKg * 8;
+      const wHeight = getWeightHeightPx(r.massKg);
       const fallDistPx = FLOOR_TOP_Y - wHeight - WEIGHT_TOP_Y;
       const measuredT = roundTo(r.trueFallTimeS + st.pendingErrorS, 2);
 
@@ -243,8 +301,14 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         if (liveTimeRef.current) {
           liveTimeRef.current.textContent = `${displayT.toFixed(2)} s`;
         }
+        if (mobileTimeRef.current) {
+          mobileTimeRef.current.textContent = `${displayT.toFixed(2)}s`;
+        }
         if (liveN1Ref.current) {
           liveN1Ref.current.textContent = n1Now.toFixed(2);
+        }
+        if (mobileN1Ref.current) {
+          mobileN1Ref.current.textContent = n1Now.toFixed(2);
         }
 
         // Exact moment thread finishes unwinding & weight hits the floor:
@@ -261,12 +325,19 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
             liveTimeRef.current.textContent = `${measuredT.toFixed(2)} s`;
             liveTimeRef.current.style.color = '#34d399';
           }
+          if (mobileTimeRef.current) {
+            mobileTimeRef.current.textContent = `${measuredT.toFixed(2)}s`;
+            mobileTimeRef.current.style.color = '#34d399';
+          }
           if (phaseLabelRef.current) {
             phaseLabelRef.current.textContent = 'LOCKED · COASTING';
             phaseLabelRef.current.setAttribute('fill', '#34d399');
           }
           if (liveN1Ref.current) {
             liveN1Ref.current.textContent = r.n1Revs.toFixed(2);
+          }
+          if (mobileN1Ref.current) {
+            mobileN1Ref.current.textContent = r.n1Revs.toFixed(2);
           }
           if (coilGroupRef.current) {
             coilGroupRef.current.setAttribute('opacity', '0');
@@ -290,7 +361,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         const thetaCoast =
           r.omegaMaxRadS * simCoastT - 0.5 * r.alpha2RadS2 * simCoastT * simCoastT;
         const totalDeg = ((thetaFall + thetaCoast) * 180) / Math.PI;
-        const measuredN2 = Math.max(10, roundTo(r.n2Revs + st.pendingN2Err, 1));
+        const measuredN2 = Math.max(0.5, roundTo(r.n2Revs + st.pendingN2Err, 1));
         const n2Now = (thetaCoast / (2 * Math.PI)) * (measuredN2 / r.n2Revs);
 
         if (wheelRef.current) {
@@ -302,6 +373,9 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         // Stopwatch intentionally untouched here — already auto-stopped & locked at touchdown
         if (liveN2Ref.current) {
           liveN2Ref.current.textContent = n2Now.toFixed(1);
+        }
+        if (mobileN2Ref.current) {
+          mobileN2Ref.current.textContent = n2Now.toFixed(1);
         }
 
         if (u >= 1) {
@@ -316,6 +390,9 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           }
           if (liveN2Ref.current) {
             liveN2Ref.current.textContent = n2Final.toFixed(1);
+          }
+          if (mobileN2Ref.current) {
+            mobileN2Ref.current.textContent = n2Final.toFixed(1);
           }
           setMeasuredResult({
             massKg: r.massKg,
@@ -355,8 +432,8 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
       return;
     }
     const run = simulateFlywheelRun(massKg);
-    const t = roundTo(run.trueFallTimeS + sampleFallTimeErrorS(), 2);
-    const n2 = Math.max(10, roundTo(run.n2Revs + sampleN2ErrorRevs(), 1));
+    const t = roundTo(run.trueFallTimeS + sampleFallTimeErrorS(run.trueFallTimeS), 2);
+    const n2 = Math.max(0.5, roundTo(run.n2Revs + sampleN2ErrorRevs(run.n2Revs), 1));
     const mNow = massKg;
     setReadings((prev) => [
       ...prev,
@@ -395,7 +472,8 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     padT + plotH - ((clamp(val, iMin, iMax) - iMin) / (iMax - iMin)) * plotH;
 
   const isRunning = phase === 'falling' || phase === 'coasting';
-  const weightHeightPx = 16 + massKg * 8;
+  const weightHeightPx = getWeightHeightPx(massKg);
+  const formattedMass = formatMassKg(massKg);
 
   return (
     <ExperimentShell
@@ -417,7 +495,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           columns={['#', 'm (kg)', 't (s)', 'n₁', 'n₂', 'I (kg·m²)']}
           rows={readings.map((r) => [
             r.index,
-            r.massKg.toFixed(1),
+            formatMassKg(r.massKg),
             r.fallTimeS.toFixed(2),
             r.n1.toFixed(2),
             r.n2.toFixed(1),
@@ -443,16 +521,66 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           ]}
         />
       }
+      mobileStickyBar={
+        <MobileStickyBar>
+          <div className="flex items-center justify-between gap-2 text-xs font-mono tabular-nums px-0.5">
+            <span className="text-slate-300">
+              m:<strong className="text-amber-400">{formattedMass}kg</strong>
+            </span>
+            <span className="text-slate-300">
+              t:<strong ref={mobileTimeRef} className="text-amber-400">0.00s</strong>
+            </span>
+            <span className="text-slate-300">
+              n₁:<strong ref={mobileN1Ref} className="text-sky-300">0.00</strong>
+            </span>
+            <span className="text-slate-300">
+              n₂:<strong ref={mobileN2Ref} className="text-emerald-400">0.0</strong>
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {!isRunning ? (
+              <button
+                type="button"
+                onClick={handleStart}
+                data-testid="fw-mobile-start"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 text-xs font-semibold rounded-lg bg-emerald-500 text-slate-950 active:bg-emerald-400 shrink-0 whitespace-nowrap cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                {FLYWHEEL_TEXTS.labels.startButton}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleStop}
+                data-testid="fw-mobile-stop"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 text-xs font-semibold rounded-lg bg-red-500 text-white active:bg-red-400 shrink-0 whitespace-nowrap cursor-pointer"
+              >
+                <Square className="w-3.5 h-3.5" aria-hidden="true" />
+                {FLYWHEEL_TEXTS.labels.stopButton}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleAddReading}
+              data-testid="fw-mobile-add-reading"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 active:bg-amber-400 cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{FLYWHEEL_TEXTS.addReadingButton}</span>
+            </button>
+          </div>
+        </MobileStickyBar>
+      }
     >
       {/* Section 1: Apparatus Setup */}
-      <section id="apparatus" className="scroll-mt-20 space-y-3">
+      <section id="apparatus" className="scroll-mt-20 space-y-2 md:space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold text-slate-100">
+          <h2 className="text-base md:text-lg font-semibold text-slate-100">
             {FLYWHEEL_TEXTS.apparatusHeading}
           </h2>
-          <div className="flex items-center gap-3 text-xs font-mono text-slate-400 tabular-nums">
+          <div className="flex items-center gap-2 md:gap-3 text-xs font-mono text-slate-400 tabular-nums">
             <span>
-              m: <strong className="text-amber-400">{massKg.toFixed(1)} kg</strong>
+              m: <strong className="text-amber-400">{formattedMass} kg</strong>
             </span>
             <span aria-hidden="true">·</span>
             <span>r: 1.5 cm</span>
@@ -462,10 +590,10 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         </div>
 
         <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="md:overflow-x-auto">
             <svg
               viewBox="0 0 920 460"
-              className="block w-full min-w-[740px] min-h-[400px] h-auto select-none"
+              className="block w-full max-h-[215px] sm:max-h-[340px] md:max-h-none md:min-w-[740px] md:min-h-[400px] h-auto select-none"
               data-testid="flywheel-svg"
               role="img"
               aria-label={FLYWHEEL_TEXTS.apparatusHeading}
@@ -501,96 +629,104 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
 
               {/* Rotating Flywheel Disc */}
               <g ref={wheelRef} transform={`rotate(0 ${WHEEL_CX} ${WHEEL_CY})`}>
-                {/* Outer heavy cast-iron rim */}
-                <circle
-                  cx={WHEEL_CX}
-                  cy={WHEEL_CY}
-                  r={WHEEL_R}
-                  fill="url(#fwRim)"
-                  stroke="#94a3b8"
-                  strokeWidth="12"
-                />
-                <circle
-                  cx={WHEEL_CX}
-                  cy={WHEEL_CY}
-                  r={WHEEL_R - 18}
-                  fill="#0b1120"
-                  stroke="#475569"
-                  strokeWidth="2"
-                />
-                {/* 6 radial spokes */}
-                {[0, 60, 120, 180, 240, 300].map((deg) => {
-                  const rad = (deg * Math.PI) / 180;
-                  const x2 = WHEEL_CX + Math.cos(rad) * (WHEEL_R - 18);
-                  const y2 = WHEEL_CY + Math.sin(rad) * (WHEEL_R - 18);
-                  return (
-                    <line
-                      key={deg}
-                      x1={WHEEL_CX}
-                      y1={WHEEL_CY}
-                      x2={x2}
-                      y2={y2}
-                      stroke="#64748b"
-                      strokeWidth="11"
-                      strokeLinecap="round"
-                    />
-                  );
-                })}
-                {/* Inner hub */}
-                <circle cx={WHEEL_CX} cy={WHEEL_CY} r="28" fill="#475569" stroke="#cbd5e1" strokeWidth="2" />
-                {/* Bright white chalk mark on top of rim */}
-                <circle
-                  ref={rimDotRef}
-                  cx={WHEEL_CX}
-                  cy={WHEEL_CY - WHEEL_R}
-                  r="8"
-                  fill="#f8fafc"
-                  stroke="#f59e0b"
-                  strokeWidth="2.5"
-                />
-              </g>
-
-              {/* Horizontal brass Axle extending rightward cleanly past the wheel */}
-              <rect
-                x={WHEEL_CX - 14}
-                y={WHEEL_CY - 14}
-                width="244"
-                height="28"
-                rx="6"
-                fill="url(#fwAxle)"
-                stroke="#78350f"
-                strokeWidth="1.5"
-              />
-              {/* Small Axle Peg */}
-              <rect x="424" y={WHEEL_CY - 28} width="6" height="16" rx="2" fill="#e2e8f0" stroke="#475569" />
-              <circle cx="427" cy={WHEEL_CY - 28} r="4" fill="#fbbf24" />
-
-              {/* Thread coils wrapped on the axle drum */}
-              <g ref={coilGroupRef} opacity="1">
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <line
-                    key={i}
-                    x1={412 + i * 5}
-                    y1={WHEEL_CY - 14}
-                    x2={414 + i * 5}
-                    y2={WHEEL_CY + 14}
-                    stroke="#fef08a"
-                    strokeWidth="2.4"
+                <HighlightGroup partKey="wheel">
+                  {/* Outer heavy cast-iron rim */}
+                  <circle
+                    cx={WHEEL_CX}
+                    cy={WHEEL_CY}
+                    r={WHEEL_R}
+                    fill="url(#fwRim)"
+                    stroke="#94a3b8"
+                    strokeWidth="12"
                   />
-                ))}
+                  <circle
+                    cx={WHEEL_CX}
+                    cy={WHEEL_CY}
+                    r={WHEEL_R - 18}
+                    fill="#0b1120"
+                    stroke="#475569"
+                    strokeWidth="2"
+                  />
+                  {/* 6 radial spokes */}
+                  {[0, 60, 120, 180, 240, 300].map((deg) => {
+                    const rad = (deg * Math.PI) / 180;
+                    const x2 = WHEEL_CX + Math.cos(rad) * (WHEEL_R - 18);
+                    const y2 = WHEEL_CY + Math.sin(rad) * (WHEEL_R - 18);
+                    return (
+                      <line
+                        key={deg}
+                        x1={WHEEL_CX}
+                        y1={WHEEL_CY}
+                        x2={x2}
+                        y2={y2}
+                        stroke="#64748b"
+                        strokeWidth="11"
+                        strokeLinecap="round"
+                      />
+                    );
+                  })}
+                  {/* Inner hub */}
+                  <circle cx={WHEEL_CX} cy={WHEEL_CY} r="28" fill="#475569" stroke="#cbd5e1" strokeWidth="2" />
+                </HighlightGroup>
+                <HighlightGroup partKey="chalkMark">
+                  {/* Bright white chalk mark on top of rim */}
+                  <circle
+                    ref={rimDotRef}
+                    cx={WHEEL_CX}
+                    cy={WHEEL_CY - WHEEL_R}
+                    r="8"
+                    fill="#f8fafc"
+                    stroke="#f59e0b"
+                    strokeWidth="2.5"
+                  />
+                </HighlightGroup>
               </g>
 
-              {/* Vertical hanging thread (unwinds downward in open space) */}
-              <line
-                ref={threadLineRef}
-                x1={THREAD_X}
-                y1={WHEEL_CY + 14}
-                x2={THREAD_X}
-                y2={WEIGHT_TOP_Y}
-                stroke="#fde047"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-              />
+              <HighlightGroup partKey="axle">
+                {/* Horizontal brass Axle extending rightward cleanly past the wheel */}
+                <rect
+                  x={WHEEL_CX - 14}
+                  y={WHEEL_CY - 14}
+                  width="244"
+                  height="28"
+                  rx="6"
+                  fill="url(#fwAxle)"
+                  stroke="#78350f"
+                  strokeWidth="1.5"
+                />
+                {/* Small Axle Peg */}
+                <rect x="424" y={WHEEL_CY - 28} width="6" height="16" rx="2" fill="#e2e8f0" stroke="#475569" />
+                <circle cx="427" cy={WHEEL_CY - 28} r="4" fill="#fbbf24" />
+              </HighlightGroup>
+
+              <HighlightGroup partKey="thread">
+                {/* Thread coils wrapped on the axle drum */}
+                <g ref={coilGroupRef} opacity="1">
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <line
+                      key={i}
+                      x1={412 + i * 5}
+                      y1={WHEEL_CY - 14}
+                      x2={414 + i * 5}
+                      y2={WHEEL_CY + 14}
+                      stroke="#fef08a"
+                      strokeWidth="2.4"
+                    />
+                  ))}
+                </g>
+
+                {/* Vertical hanging thread (unwinds downward in open space) */}
+                <line
+                  ref={threadLineRef}
+                  x1={THREAD_X}
+                  y1={WHEEL_CY + 14}
+                  x2={THREAD_X}
+                  y2={WEIGHT_TOP_Y}
+                  stroke="#fde047"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                />
+              </HighlightGroup>
 
               {/* Height h = 100 cm vertical guide down to exact floor datum */}
               <line x1="504" y1={WEIGHT_TOP_Y + weightHeightPx} x2="504" y2={FLOOR_TOP_Y} stroke="#38bdf8" strokeWidth="1.4" strokeDasharray="4 4" />
@@ -600,64 +736,68 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 h = 100 cm
               </text>
 
-              {/* Hanging Weight (drops cleanly with thread) */}
-              <g ref={weightGroupRef} transform="translate(0, 0)" opacity="1">
-                <rect
-                  x={THREAD_X - 24}
-                  y={WEIGHT_TOP_Y}
-                  width="48"
-                  height={weightHeightPx}
-                  rx="4"
-                  fill="url(#fwWeight)"
-                  stroke="#fef3c7"
-                  strokeWidth="1.2"
-                />
-                <text
-                  x={THREAD_X}
-                  y={WEIGHT_TOP_Y + weightHeightPx / 2 + 4}
-                  textAnchor="middle"
-                  fill="#0f172a"
-                  fontSize="11"
-                  fontFamily="IBM Plex Mono, monospace"
-                  fontWeight="700"
-                >
-                  {massKg.toFixed(1)} kg
-                </text>
-              </g>
+              <HighlightGroup partKey="weight">
+                {/* Hanging Weight (drops cleanly with thread) */}
+                <g ref={weightGroupRef} transform="translate(0, 0)" opacity="1">
+                  <rect
+                    x={THREAD_X - 28}
+                    y={WEIGHT_TOP_Y}
+                    width="56"
+                    height={weightHeightPx}
+                    rx="4"
+                    fill="url(#fwWeight)"
+                    stroke="#fef3c7"
+                    strokeWidth="1.2"
+                  />
+                  <text
+                    x={THREAD_X}
+                    y={WEIGHT_TOP_Y + weightHeightPx / 2 + 4}
+                    textAnchor="middle"
+                    fill="#0f172a"
+                    fontSize={formattedMass.length > 4 ? '9.5' : '11'}
+                    fontFamily="IBM Plex Mono, monospace"
+                    fontWeight="700"
+                  >
+                    {formattedMass} kg
+                  </text>
+                </g>
+              </HighlightGroup>
 
-              {/* Digital Stopwatch Card */}
-              <g transform="translate(650, 128)">
-                <rect x="0" y="0" width="218" height="164" rx="14" fill="#1e293b" stroke="#475569" strokeWidth="1.8" />
-                <rect x="84" y="-12" width="50" height="12" rx="3" fill="#eab308" />
-                <rect x="20" y="24" width="178" height="60" rx="6" fill="#0b1120" stroke="#334155" strokeWidth="1.2" />
-                <text
-                  ref={stopwatchTextRef}
-                  x="109"
-                  y="64"
-                  textAnchor="middle"
-                  fill="#fbbf24"
-                  fontSize="26"
-                  fontFamily="IBM Plex Mono, monospace"
-                  fontWeight="700"
-                >
-                  0.00 s
-                </text>
-                <text
-                  ref={phaseLabelRef}
-                  x="109"
-                  y="112"
-                  textAnchor="middle"
-                  fill="#38bdf8"
-                  fontSize="12"
-                  fontFamily="IBM Plex Mono, monospace"
-                  fontWeight="600"
-                >
-                  READY
-                </text>
-                <text x="109" y="140" textAnchor="middle" fill="#f8fafc" fontSize="14" fontWeight="600">
-                  {FLYWHEEL_TEXTS.labels.stopwatch}
-                </text>
-              </g>
+              <HighlightGroup partKey="stopwatch">
+                {/* Digital Stopwatch Card */}
+                <g transform="translate(650, 128)">
+                  <rect x="0" y="0" width="218" height="164" rx="14" fill="#1e293b" stroke="#475569" strokeWidth="1.8" />
+                  <rect x="84" y="-12" width="50" height="12" rx="3" fill="#eab308" />
+                  <rect x="20" y="24" width="178" height="60" rx="6" fill="#0b1120" stroke="#334155" strokeWidth="1.2" />
+                  <text
+                    ref={stopwatchTextRef}
+                    x="109"
+                    y="64"
+                    textAnchor="middle"
+                    fill="#fbbf24"
+                    fontSize="26"
+                    fontFamily="IBM Plex Mono, monospace"
+                    fontWeight="700"
+                  >
+                    0.00 s
+                  </text>
+                  <text
+                    ref={phaseLabelRef}
+                    x="109"
+                    y="112"
+                    textAnchor="middle"
+                    fill="#38bdf8"
+                    fontSize="12"
+                    fontFamily="IBM Plex Mono, monospace"
+                    fontWeight="600"
+                  >
+                    READY
+                  </text>
+                  <text x="109" y="140" textAnchor="middle" fill="#f8fafc" fontSize="14" fontWeight="600">
+                    {FLYWHEEL_TEXTS.labels.stopwatch}
+                  </text>
+                </g>
+              </HighlightGroup>
 
               {/* Exact Bangla Labels with clear leader lines */}
               <g fontSize="13.5" fontWeight="600">
@@ -695,26 +835,29 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
 
       {/* Section 2: Interactive Controls */}
       <section id="readings" className="scroll-mt-20">
-        <div className="rounded-xl border border-slate-800 bg-[#111827] p-5 flex flex-col justify-between space-y-5">
+        <div className="rounded-xl border border-slate-800 bg-[#111827] p-3.5 md:p-5 flex flex-col justify-between space-y-3 md:space-y-5">
           {/* Mass selector */}
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between text-sm">
+          <div className="space-y-2 md:space-y-2.5">
+            <div className="flex items-center justify-between text-[15px] md:text-sm">
               <span className="font-medium text-slate-200">
                 {FLYWHEEL_TEXTS.labels.weight} — m (kg)
               </span>
-              <span className="font-mono font-semibold text-amber-400 tabular-nums">
-                {massKg.toFixed(1)} kg
+              <span
+                data-testid="fw-active-mass"
+                className="font-mono font-semibold text-amber-400 tabular-nums"
+              >
+                {formattedMass} kg
               </span>
             </div>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-5 gap-1.5 md:gap-2">
               {MASS_OPTIONS_KG.map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => handleSelectMass(m)}
                   data-testid={`fw-mass-${m}`}
-                  className={`py-2 text-xs font-mono font-semibold rounded-lg border transition-colors cursor-pointer ${
-                    massKg === m
+                  className={`min-h-[44px] md:min-h-0 py-2 text-xs font-mono font-semibold rounded-lg border transition-colors cursor-pointer ${
+                    Math.abs(massKg - m) < 1e-6
                       ? 'bg-amber-500 text-slate-950 border-amber-400'
                       : 'bg-[#0b1120] text-slate-300 border-slate-700 hover:border-slate-500'
                   }`}
@@ -723,10 +866,54 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 </button>
               ))}
             </div>
+            <form
+              onSubmit={handleCustomMassSubmit}
+              className="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-1"
+            >
+              <label
+                htmlFor="fw-custom-mass"
+                className="text-xs font-mono text-slate-400 whitespace-nowrap"
+              >
+                Custom m (kg):
+              </label>
+              <div className="relative flex-1 min-w-[120px]">
+                <input
+                  id="fw-custom-mass"
+                  type="number"
+                  inputMode="decimal"
+                  step="any"
+                  min={MIN_MASS_KG}
+                  max={MAX_MASS_KG}
+                  value={customMassText}
+                  onChange={(e) => handleCustomMassChange(e.target.value)}
+                  placeholder={`${MIN_MASS_KG}–${MAX_MASS_KG}`}
+                  data-testid="fw-custom-mass-input"
+                  className="w-full h-11 md:h-9 px-3 pr-10 rounded-lg border border-slate-700 bg-[#0b1120] text-sm font-mono text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/40 tabular-nums"
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400">
+                  kg
+                </span>
+              </div>
+              <button
+                type="submit"
+                data-testid="fw-custom-mass-apply"
+                className="h-11 md:h-9 px-4 text-xs font-mono font-semibold rounded-lg border border-amber-500/60 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Set
+              </button>
+            </form>
+            {customMassError && (
+              <p
+                data-testid="fw-custom-mass-error"
+                className="text-xs font-mono text-red-400"
+              >
+                Range: {customMassError}
+              </p>
+            )}
           </div>
 
           {/* Live Stopwatch + Revolution Counters */}
-          <div className="grid grid-cols-3 gap-3 py-3 border-y border-slate-800 text-center">
+          <div className="grid grid-cols-3 gap-2 md:gap-3 py-2 md:py-3 border-y border-slate-800 text-center">
             <div>
               <div className="text-[11px] font-mono text-slate-400">
                 {FLYWHEEL_TEXTS.labels.time} (t)
@@ -734,7 +921,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
               <div
                 ref={liveTimeRef}
                 data-testid="fw-live-time"
-                className="text-lg font-mono font-semibold text-amber-400 tabular-nums mt-0.5"
+                className="text-base md:text-lg font-mono font-semibold text-amber-400 tabular-nums mt-0.5"
               >
                 0.00 s
               </div>
@@ -746,7 +933,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
               <div
                 ref={liveN1Ref}
                 data-testid="fw-live-n1"
-                className="text-lg font-mono font-semibold text-sky-300 tabular-nums mt-0.5"
+                className="text-base md:text-lg font-mono font-semibold text-sky-300 tabular-nums mt-0.5"
               >
                 0.00
               </div>
@@ -758,7 +945,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
               <div
                 ref={liveN2Ref}
                 data-testid="fw-live-n2"
-                className="text-lg font-mono font-semibold text-emerald-400 tabular-nums mt-0.5"
+                className="text-base md:text-lg font-mono font-semibold text-emerald-400 tabular-nums mt-0.5"
               >
                 0.0
               </div>
@@ -767,7 +954,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
 
           {/* Measured I readout after stop */}
           {measuredResult && (
-            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 flex items-center justify-between text-xs font-mono tabular-nums">
+            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 md:px-4 py-2 md:py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
               <span className="text-emerald-200">
                 t = {measuredResult.fallTimeS.toFixed(2)} s · n₁ = {measuredResult.n1.toFixed(2)} · n₂ = {measuredResult.n2.toFixed(1)}
               </span>
@@ -778,13 +965,13 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           )}
 
           {/* Start / Stop / Reset buttons */}
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2 md:gap-2.5">
             {!isRunning ? (
               <button
                 type="button"
                 onClick={handleStart}
                 data-testid="fw-start"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-4 py-2.5 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer"
               >
                 <Play className="w-4 h-4" />
                 {FLYWHEEL_TEXTS.labels.startButton}
@@ -794,7 +981,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 type="button"
                 onClick={handleStop}
                 data-testid="fw-stop"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-red-500 text-white hover:bg-red-400 transition-colors cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-4 py-2.5 text-sm font-semibold rounded-lg bg-red-500 text-white hover:bg-red-400 transition-colors cursor-pointer"
               >
                 <Square className="w-4 h-4" />
                 {FLYWHEEL_TEXTS.labels.stopButton}
@@ -803,7 +990,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-medium rounded-lg border border-slate-700 text-slate-300 hover:text-white cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 px-3.5 py-2.5 text-xs font-medium rounded-lg border border-slate-700 text-slate-300 hover:text-white cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset
@@ -814,7 +1001,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
             type="button"
             onClick={handleAddReading}
             data-testid="fw-add-reading"
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg border border-amber-500/50 text-amber-300 hover:bg-amber-500/10 transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg border border-amber-500/50 text-amber-300 hover:bg-amber-500/10 transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             {FLYWHEEL_TEXTS.addReadingButton}
@@ -825,53 +1012,60 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
       {/* Section 3: Data Table */}
       <section id="data-table" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-          <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-slate-800">
-            <h2 className="text-lg font-semibold text-slate-100">{FLYWHEEL_TEXTS.tableHeading}</h2>
+          <div className="flex items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
+            <h2 className="text-base md:text-lg font-semibold text-slate-100">{FLYWHEEL_TEXTS.tableHeading}</h2>
             {readings.length > 0 && (
               <button
                 type="button"
                 onClick={() => setReadings([])}
-                className="px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-red-300 rounded-md border border-slate-700 cursor-pointer"
+                className="min-h-[36px] md:min-h-0 px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-red-300 rounded-md border border-slate-700 cursor-pointer"
               >
                 Clear
               </button>
             )}
           </div>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto md:overflow-visible">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-800 bg-[#0d1424] text-xs font-mono text-slate-400">
-                  <th className="py-3 px-4">#</th>
-                  <th className="py-3 px-4">m (kg)</th>
-                  <th className="py-3 px-4">t (s)</th>
-                  <th className="py-3 px-4">n₁</th>
-                  <th className="py-3 px-4">n₂</th>
-                  <th className="py-3 px-4">I (kg·m²)</th>
-                  <th className="py-3 px-4 text-right">Action</th>
+                <tr className="border-b border-slate-800 bg-[#0d1424] text-[11px] sm:text-xs font-mono text-slate-400">
+                  <th className="py-2.5 px-2 sm:py-3 sm:px-4">#</th>
+                  <th className="py-2.5 px-2 sm:py-3 sm:px-4">m<span className="hidden sm:inline"> (kg)</span></th>
+                  <th className="py-2.5 px-2 sm:py-3 sm:px-4">t<span className="hidden sm:inline"> (s)</span></th>
+                  <th className="hidden sm:table-cell py-3 px-4">n₁</th>
+                  <th className="hidden sm:table-cell py-3 px-4">n₂</th>
+                  <th className="py-2.5 px-2 sm:py-3 sm:px-4">I<span className="hidden sm:inline"> (kg·m²)</span></th>
+                  <th className="py-2.5 px-1.5 sm:py-3 sm:px-4 text-right">
+                    <span className="sr-only sm:not-sr-only">Action</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {readings.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-sm font-mono text-slate-500">
+                    <td colSpan={7} className="py-8 text-center text-xs sm:text-sm font-mono text-slate-500">
                       — {FLYWHEEL_TEXTS.addReadingButton} —
                     </td>
                   </tr>
                 ) : (
                   readings.map((r) => (
-                    <tr key={r.id} className="border-b border-slate-800/70 last:border-b-0 text-sm font-mono tabular-nums">
-                      <td className="py-3 px-4 text-slate-400">{r.index}</td>
-                      <td className="py-3 px-4 text-slate-100">{r.massKg.toFixed(1)}</td>
-                      <td className="py-3 px-4 text-sky-300">{r.fallTimeS.toFixed(2)}</td>
-                      <td className="py-3 px-4 text-slate-300">{r.n1.toFixed(2)}</td>
-                      <td className="py-3 px-4 text-emerald-300">{r.n2.toFixed(1)}</td>
-                      <td className="py-3 px-4 font-semibold text-amber-400">{r.calculatedI.toFixed(5)}</td>
-                      <td className="py-3 px-4 text-right">
+                    <tr key={r.id} className="border-b border-slate-800/70 last:border-b-0 text-xs sm:text-sm font-mono tabular-nums">
+                      <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-slate-400">{r.index}</td>
+                      <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-slate-100">{formatMassKg(r.massKg)}</td>
+                      <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-sky-300">
+                        {r.fallTimeS.toFixed(2)}
+                        <div className="sm:hidden text-[10px] text-slate-400">
+                          {r.n1.toFixed(1)}/{r.n2.toFixed(0)}
+                        </div>
+                      </td>
+                      <td className="hidden sm:table-cell py-3 px-4 text-slate-300">{r.n1.toFixed(2)}</td>
+                      <td className="hidden sm:table-cell py-3 px-4 text-emerald-300">{r.n2.toFixed(1)}</td>
+                      <td className="py-2.5 px-2 sm:py-3 sm:px-4 font-semibold text-amber-400">{r.calculatedI.toFixed(5)}</td>
+                      <td className="py-2 px-1 sm:py-3 sm:px-4 text-right">
                         <button
                           type="button"
                           onClick={() => handleDeleteReading(r.id)}
                           aria-label={`Delete reading #${r.index}`}
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
+                          className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-md text-slate-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

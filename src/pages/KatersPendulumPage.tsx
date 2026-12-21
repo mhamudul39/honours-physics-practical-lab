@@ -16,7 +16,8 @@ import {
   createKatersReading,
   roundTo,
 } from '../utils/katersPendulum';
-import { ExperimentShell } from '../components/ExperimentShell';
+import { ExperimentShell, HighlightGroup } from '../components/ExperimentShell';
+import { MobileStickyBar } from '../components/MobileStickyBar';
 import { CalculationSection, CalculationStep } from '../components/CalculationSection';
 import { ResultSection } from '../components/ResultSection';
 import { PrecautionsSection } from '../components/PrecautionsSection';
@@ -215,14 +216,61 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
           ]}
         />
       }
+      mobileStickyBar={
+        <MobileStickyBar>
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono tabular-nums shrink-0">
+              <span className="text-amber-400">T1:{periodData.t1.toFixed(2)}</span>
+              <span className="text-sky-300">T2:{periodData.t2.toFixed(2)}</span>
+            </div>
+            <input
+              type="range"
+              aria-label={`${KATERS_TEXTS.labels.movableMass} x (cm)`}
+              min={MIN_MASS_POS_CM}
+              max={MAX_MASS_POS_CM}
+              step={0.5}
+              value={massPosCm}
+              onChange={(e) => setMassPosCm(roundTo(parseFloat(e.target.value), 1))}
+              className="lab-slider flex-1 min-w-0 cursor-pointer"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveEdge((e) => (e === 1 ? 2 : 1))}
+              className="inline-flex items-center justify-center gap-1 min-h-[44px] px-2.5 text-xs font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-100 shrink-0 whitespace-nowrap cursor-pointer"
+            >
+              <FlipVertical2 className="w-3.5 h-3.5" aria-hidden="true" />
+              E{activeEdge}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsSwinging((s) => !s)}
+              className="inline-flex items-center justify-center min-h-[44px] w-11 rounded-lg border border-slate-700 bg-slate-900 text-slate-100 shrink-0 cursor-pointer"
+              aria-label={isSwinging ? 'Pause' : 'Swing'}
+            >
+              {isSwinging ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={handleAddReading}
+              data-testid="kp-mobile-add-reading"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 active:bg-amber-400 cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{KATERS_TEXTS.addReadingButton}</span>
+            </button>
+          </div>
+        </MobileStickyBar>
+      }
     >
       {/* Section 1: Apparatus Setup */}
-      <section id="apparatus" className="scroll-mt-20 space-y-3">
+      <section id="apparatus" className="scroll-mt-20 space-y-2 md:space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold text-slate-100">
+          <h2 className="text-base md:text-lg font-semibold text-slate-100">
             {KATERS_TEXTS.apparatusHeading}
           </h2>
-          <div className="flex items-center gap-3 text-xs font-mono text-slate-400 tabular-nums">
+          <div className="flex items-center gap-2 md:gap-3 text-xs font-mono text-slate-400 tabular-nums">
             <span>T1: <strong className="text-amber-400">{periodData.t1.toFixed(3)} s</strong></span>
             <span aria-hidden="true">·</span>
             <span>T2: <strong className="text-sky-300">{periodData.t2.toFixed(3)} s</strong></span>
@@ -236,10 +284,10 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
         </div>
 
         <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="md:overflow-x-auto">
             <svg
               viewBox="0 0 900 470"
-              className="block w-full min-w-[700px] min-h-[400px] h-auto select-none"
+              className="block w-full max-h-[215px] sm:max-h-[340px] md:max-h-none md:min-w-[700px] md:min-h-[400px] h-auto select-none"
               data-testid="katers-svg"
               role="img"
               aria-label={KATERS_TEXTS.apparatusHeading}
@@ -291,27 +339,31 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
                 }}
               >
                 {/* Metal Rod */}
-                <rect
-                  x={pivotX - 9}
-                  y={pivotY + rodTopY}
-                  width="18"
-                  height={rodLenPx}
-                  rx="4"
-                  fill="url(#kpBar)"
-                  stroke="#78350f"
-                  strokeWidth="1.4"
-                />
+                <HighlightGroup partKey="rod">
+                  <rect
+                    x={pivotX - 9}
+                    y={pivotY + rodTopY}
+                    width="18"
+                    height={rodLenPx}
+                    rx="4"
+                    fill="url(#kpBar)"
+                    stroke="#78350f"
+                    strokeWidth="1.4"
+                  />
+                </HighlightGroup>
 
                 {/* Fixed heavy mass */}
-                <ellipse
-                  cx={pivotX}
-                  cy={pivotY + heavyMassY}
-                  rx="30"
-                  ry="18"
-                  fill="url(#kpBrass)"
-                  stroke="#78350f"
-                  strokeWidth="1.6"
-                />
+                <HighlightGroup partKey="fixedMass">
+                  <ellipse
+                    cx={pivotX}
+                    cy={pivotY + heavyMassY}
+                    rx="30"
+                    ry="18"
+                    fill="url(#kpBrass)"
+                    stroke="#78350f"
+                    strokeWidth="1.6"
+                  />
+                </HighlightGroup>
 
                 {/* Fixed top small counterbalance mass */}
                 <ellipse
@@ -325,45 +377,49 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
                 />
 
                 {/* Movable / adjustable mass */}
-                <g>
-                  <rect
-                    x={pivotX - 28}
-                    y={pivotY + adjMassY - 12}
-                    width="56"
-                    height="24"
-                    rx="5"
-                    fill="#0284c7"
-                    stroke="#7dd3fc"
-                    strokeWidth="1.5"
-                  />
-                  <text
-                    x={pivotX}
-                    y={pivotY + adjMassY + 4}
-                    textAnchor="middle"
-                    fill="#f8fafc"
-                    fontSize="10"
-                    fontFamily="IBM Plex Mono, monospace"
-                    fontWeight="600"
-                  >
-                    {massPosCm.toFixed(0)} cm
-                  </text>
-                </g>
+                <HighlightGroup partKey="movableMass">
+                  <g>
+                    <rect
+                      x={pivotX - 28}
+                      y={pivotY + adjMassY - 12}
+                      width="56"
+                      height="24"
+                      rx="5"
+                      fill="#0284c7"
+                      stroke="#7dd3fc"
+                      strokeWidth="1.5"
+                    />
+                    <text
+                      x={pivotX}
+                      y={pivotY + adjMassY + 4}
+                      textAnchor="middle"
+                      fill="#f8fafc"
+                      fontSize="10"
+                      fontFamily="IBM Plex Mono, monospace"
+                      fontWeight="600"
+                    >
+                      {massPosCm.toFixed(0)} cm
+                    </text>
+                  </g>
+                </HighlightGroup>
 
                 {/* Active Knife Edge at pivot */}
-                <polygon
-                  points={`${pivotX - 20},${pivotY + 2} ${pivotX + 20},${pivotY + 2} ${pivotX},${pivotY - 10}`}
-                  fill="#e2e8f0"
-                  stroke="#475569"
-                  strokeWidth="1.2"
-                />
+                <HighlightGroup partKey="knifeEdge">
+                  <polygon
+                    points={`${pivotX - 20},${pivotY + 2} ${pivotX + 20},${pivotY + 2} ${pivotX},${pivotY - 10}`}
+                    fill="#e2e8f0"
+                    stroke="#475569"
+                    strokeWidth="1.2"
+                  />
 
-                {/* Second Knife Edge */}
-                <polygon
-                  points={`${pivotX - 20},${pivotY + otherEdgeY - 2} ${pivotX + 20},${pivotY + otherEdgeY - 2} ${pivotX},${pivotY + otherEdgeY + 10}`}
-                  fill="#cbd5e1"
-                  stroke="#475569"
-                  strokeWidth="1.2"
-                />
+                  {/* Second Knife Edge */}
+                  <polygon
+                    points={`${pivotX - 20},${pivotY + otherEdgeY - 2} ${pivotX + 20},${pivotY + otherEdgeY - 2} ${pivotX},${pivotY + otherEdgeY + 10}`}
+                    fill="#cbd5e1"
+                    stroke="#475569"
+                    strokeWidth="1.2"
+                  />
+                </HighlightGroup>
 
                 {/* L = 100 cm dimension line */}
                 <line
@@ -400,6 +456,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
               </g>
 
               {/* Digital Stopwatch Card inside Apparatus */}
+              <HighlightGroup partKey="stopwatch">
               <g transform="translate(650, 128)">
                 <rect x="0" y="0" width="198" height="148" rx="14" fill="#1e293b" stroke="#475569" strokeWidth="1.8" />
                 <rect x="74" y="-12" width="50" height="12" rx="3" fill="#eab308" />
@@ -436,6 +493,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
                   {KATERS_TEXTS.labels.stopwatch}
                 </text>
               </g>
+              </HighlightGroup>
             </svg>
           </div>
         </div>
@@ -443,10 +501,10 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
 
       {/* Section 2: Interactive Controls */}
       <section id="readings" className="scroll-mt-20">
-        <div className="rounded-xl border border-slate-800 bg-[#111827] p-5 flex flex-col justify-between space-y-5">
-          <div className="space-y-2.5">
+        <div className="rounded-xl border border-slate-800 bg-[#111827] p-3.5 md:p-5 flex flex-col justify-between space-y-3 md:space-y-5">
+          <div className="space-y-1.5 md:space-y-2.5">
             <div className="flex items-center justify-between gap-4">
-              <label htmlFor="kp-mass-slider" className="text-sm font-medium text-slate-200">
+              <label htmlFor="kp-mass-slider" className="text-[15px] md:text-sm font-medium text-slate-200">
                 {KATERS_TEXTS.labels.movableMass} (cm)
               </label>
               <span className="text-sm font-mono font-semibold text-sky-300 tabular-nums">
@@ -463,7 +521,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
               onChange={(e) => setMassPosCm(roundTo(parseFloat(e.target.value), 1))}
               className="lab-slider w-full cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] font-mono text-slate-500 tabular-nums">
+            <div className="hidden sm:flex justify-between text-[11px] font-mono text-slate-500 tabular-nums">
               <span>10 cm</span>
               <span>30 cm</span>
               <span>50 cm</span>
@@ -472,7 +530,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 py-3 border-y border-slate-800 text-center">
+          <div className="grid grid-cols-3 gap-2 md:gap-3 py-2 md:py-3 border-y border-slate-800 text-center">
             <div>
               <div className="text-[11px] font-mono text-slate-400">T1 (s)</div>
               <div className="text-base font-mono font-semibold text-amber-400 tabular-nums mt-0.5">
@@ -494,11 +552,11 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
           </div>
 
           {/* Interactive Knife Edge Flip + Stopwatch + Swing Controls */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 md:gap-2.5">
             <button
               type="button"
               onClick={() => setActiveEdge((e) => (e === 1 ? 2 : 1))}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-slate-800/70 text-slate-100 hover:border-amber-500/50 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 px-3 md:px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-slate-800/70 text-slate-100 hover:border-amber-500/50 transition-colors cursor-pointer whitespace-nowrap"
             >
               <FlipVertical2 className="w-4 h-4" aria-hidden="true" />
               Edge {activeEdge} → {activeEdge === 1 ? 2 : 1}
@@ -507,7 +565,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
             <button
               type="button"
               onClick={() => setIsSwinging((s) => !s)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-500 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 px-3 md:px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-500 transition-colors cursor-pointer"
             >
               {isSwinging ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               {isSwinging ? 'Pause' : 'Swing'}
@@ -516,7 +574,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
             <button
               type="button"
               onClick={() => setStopwatchRunning((r) => !r)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-200 hover:bg-sky-500/20 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 px-3 md:px-3.5 py-2 text-xs font-medium rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-200 hover:bg-sky-500/20 transition-colors cursor-pointer"
             >
               {stopwatchRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               {KATERS_TEXTS.labels.stopwatch}
@@ -529,7 +587,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
                 setStopwatchSec(0);
               }}
               aria-label="Reset stopwatch"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-700 text-slate-300 hover:text-white cursor-pointer"
+              className="inline-flex items-center justify-center w-11 h-11 md:w-9 md:h-9 rounded-lg border border-slate-700 text-slate-300 hover:text-white cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -539,7 +597,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
             type="button"
             onClick={handleAddReading}
             data-testid="kp-add-reading"
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             {KATERS_TEXTS.addReadingButton}
@@ -550,51 +608,53 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
       {/* Section 3: Data Table */}
       <section id="data-table" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-          <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-slate-800">
-            <h2 className="text-lg font-semibold text-slate-100">{KATERS_TEXTS.tableHeading}</h2>
+          <div className="flex items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
+            <h2 className="text-base md:text-lg font-semibold text-slate-100">{KATERS_TEXTS.tableHeading}</h2>
             {readings.length > 0 && (
               <button
                 type="button"
                 onClick={() => setReadings([])}
-                className="px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-red-300 rounded-md border border-slate-700 cursor-pointer"
+                className="min-h-[36px] md:min-h-0 px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-red-300 rounded-md border border-slate-700 cursor-pointer"
               >
                 Clear
               </button>
             )}
           </div>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto md:overflow-visible">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-800 bg-[#0d1424] text-xs font-mono text-slate-400">
-                  <th className="py-3 px-4">#</th>
-                  <th className="py-3 px-4">x (cm)</th>
-                  <th className="py-3 px-4">T1 (s)</th>
-                  <th className="py-3 px-4">T2 (s)</th>
-                  <th className="py-3 px-4">g (m/s²)</th>
-                  <th className="py-3 px-4 text-right">Action</th>
+                <tr className="border-b border-slate-800 bg-[#0d1424] text-[11px] sm:text-xs font-mono text-slate-400">
+                  <th className="py-2.5 px-1.5 sm:py-3 sm:px-4">#</th>
+                  <th className="py-2.5 px-1.5 sm:py-3 sm:px-4">x<span className="hidden sm:inline"> (cm)</span></th>
+                  <th className="py-2.5 px-1.5 sm:py-3 sm:px-4">T1<span className="hidden sm:inline"> (s)</span></th>
+                  <th className="py-2.5 px-1.5 sm:py-3 sm:px-4">T2<span className="hidden sm:inline"> (s)</span></th>
+                  <th className="py-2.5 px-1.5 sm:py-3 sm:px-4">g<span className="hidden sm:inline"> (m/s²)</span></th>
+                  <th className="py-2.5 px-1.5 sm:py-3 sm:px-4 text-right">
+                    <span className="sr-only sm:not-sr-only">Action</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {readings.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-sm font-mono text-slate-500">
+                    <td colSpan={6} className="py-8 text-center text-xs sm:text-sm font-mono text-slate-500">
                       — {KATERS_TEXTS.addReadingButton} —
                     </td>
                   </tr>
                 ) : (
                   readings.map((r) => (
-                    <tr key={r.id} className="border-b border-slate-800/70 last:border-b-0 text-sm font-mono tabular-nums">
-                      <td className="py-3 px-4 text-slate-400">{r.index}</td>
-                      <td className="py-3 px-4 text-slate-100">{r.massPosCm.toFixed(1)}</td>
-                      <td className="py-3 px-4 text-amber-300">{r.t1.toFixed(3)}</td>
-                      <td className="py-3 px-4 text-sky-300">{r.t2.toFixed(3)}</td>
-                      <td className="py-3 px-4 font-semibold text-emerald-400">{r.calculatedG.toFixed(3)}</td>
-                      <td className="py-3 px-4 text-right">
+                    <tr key={r.id} className="border-b border-slate-800/70 last:border-b-0 text-xs sm:text-sm font-mono tabular-nums">
+                      <td className="py-2.5 px-1.5 sm:py-3 sm:px-4 text-slate-400">{r.index}</td>
+                      <td className="py-2.5 px-1.5 sm:py-3 sm:px-4 text-slate-100">{r.massPosCm.toFixed(1)}</td>
+                      <td className="py-2.5 px-1.5 sm:py-3 sm:px-4 text-amber-300">{r.t1.toFixed(3)}</td>
+                      <td className="py-2.5 px-1.5 sm:py-3 sm:px-4 text-sky-300">{r.t2.toFixed(3)}</td>
+                      <td className="py-2.5 px-1.5 sm:py-3 sm:px-4 font-semibold text-emerald-400">{r.calculatedG.toFixed(3)}</td>
+                      <td className="py-2 px-1 sm:py-3 sm:px-4 text-right">
                         <button
                           type="button"
                           onClick={() => handleDeleteReading(r.id)}
                           aria-label={`Delete reading #${r.index}`}
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
+                          className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-md text-slate-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

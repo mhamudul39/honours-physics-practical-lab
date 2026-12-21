@@ -20,6 +20,7 @@ import {
   roundTo,
 } from '../utils/meterBridge';
 import { ExperimentShell } from '../components/ExperimentShell';
+import { MobileStickyBar } from '../components/MobileStickyBar';
 import { MeterBridgeApparatus } from '../components/MeterBridgeApparatus';
 import { ReadingsGraph } from '../components/ReadingsGraph';
 import { DataTableAndResult } from '../components/DataTableAndResult';
@@ -172,14 +173,60 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
           ]}
         />
       }
+      mobileStickyBar={
+        <MobileStickyBar>
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 text-xs font-mono tabular-nums shrink-0">
+              <span className="text-sky-300 font-semibold">l:{jockeyL.toFixed(1)}</span>
+              <span className={!keyClosed ? 'text-slate-400' : balanced ? 'text-emerald-400 font-semibold' : 'text-amber-300'}>
+                G:{galvoStatusText}
+              </span>
+            </div>
+            <input
+              type="range"
+              aria-label={`${EXACT_BANGLA_TEXTS.labels.jockey} l (cm)`}
+              min={0.5}
+              max={99.5}
+              step={0.1}
+              value={jockeyL}
+              onChange={(e) => setJockeyL(roundTo(parseFloat(e.target.value), 1))}
+              className="lab-slider flex-1 min-w-0 cursor-pointer"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-pressed={keyClosed}
+              onClick={() => setKeyClosed((prev) => !prev)}
+              className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-xs font-semibold rounded-lg border shrink-0 whitespace-nowrap cursor-pointer ${
+                keyClosed
+                  ? 'bg-emerald-500/15 border-emerald-500/45 text-emerald-300'
+                  : 'bg-slate-800 border-slate-700 text-slate-300'
+              }`}
+            >
+              <Power className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{keyClosed ? 'ON' : 'OFF'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleAddReading}
+              data-testid="mobile-add-reading-btn"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 active:bg-amber-400 cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{EXACT_BANGLA_TEXTS.addReadingButton}</span>
+            </button>
+          </div>
+        </MobileStickyBar>
+      }
     >
       {/* Section 1: Apparatus Setup */}
-      <section id="apparatus" className="scroll-mt-20 space-y-3">
+      <section id="apparatus" className="scroll-mt-20 space-y-2 md:space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold text-slate-100">
+          <h2 className="text-base md:text-lg font-semibold text-slate-100">
             {EXACT_BANGLA_TEXTS.apparatusHeading}
           </h2>
-          <div className="flex items-center gap-3 text-xs font-mono text-slate-400 tabular-nums">
+          <div className="flex items-center gap-2.5 md:gap-3 text-xs font-mono text-slate-400 tabular-nums">
             <span>
               {EXACT_BANGLA_TEXTS.labels.jockey}:{' '}
               <strong className="text-amber-400">{jockeyL.toFixed(1)} cm</strong>
@@ -214,18 +261,18 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
       </section>
 
       {/* Section 2: Interactive Controls */}
-      <section id="readings" className="scroll-mt-20 space-y-4">
-        <h2 className="text-lg font-semibold text-slate-100">
+      <section id="readings" className="scroll-mt-20 space-y-2.5 md:space-y-4">
+        <h2 className="text-base md:text-lg font-semibold text-slate-100">
           {EXACT_BANGLA_TEXTS.readingHeading}
         </h2>
 
-        <div className="rounded-xl border border-slate-800 bg-[#111827] p-5 flex flex-col justify-between space-y-6">
+        <div className="rounded-xl border border-slate-800 bg-[#111827] p-3.5 md:p-5 flex flex-col justify-between space-y-3.5 md:space-y-6">
           {/* Resistance Box S Slider & Numeric Input */}
-          <div className="space-y-2.5">
+          <div className="space-y-1.5 md:space-y-2.5">
             <div className="flex items-center justify-between gap-4">
               <label
                 htmlFor="resistance-s-input"
-                className="text-sm font-medium text-slate-200"
+                className="text-[15px] md:text-sm font-medium text-slate-200"
               >
                 {EXACT_BANGLA_TEXTS.labels.resistanceBox} — S (Ω)
               </label>
@@ -238,7 +285,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
                   step={0.5}
                   value={knownS}
                   onChange={(e) => handleResistanceChange(parseFloat(e.target.value))}
-                  className="w-20 px-2.5 py-1.5 text-right text-sm font-mono tabular-nums rounded-md bg-[#0b1120] border border-slate-700 text-amber-400 focus:outline-none focus:border-amber-500"
+                  className="w-20 min-h-[44px] md:min-h-0 px-2.5 py-1.5 text-right text-sm font-mono tabular-nums rounded-md bg-[#0b1120] border border-slate-700 text-amber-400 focus:outline-none focus:border-amber-500"
                 />
                 <span className="text-xs font-mono text-slate-400">Ω</span>
               </div>
@@ -253,7 +300,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
               onChange={(e) => handleResistanceChange(parseFloat(e.target.value))}
               className="lab-slider w-full cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] font-mono text-slate-500 tabular-nums">
+            <div className="hidden sm:flex justify-between text-[11px] font-mono text-slate-500 tabular-nums">
               <span>1 Ω</span>
               <span>12.5 Ω</span>
               <span>25 Ω</span>
@@ -263,11 +310,11 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
           </div>
 
           {/* Fine Jockey Position Slider */}
-          <div className="space-y-2.5">
+          <div className="space-y-1.5 md:space-y-2.5">
             <div className="flex items-center justify-between gap-4">
               <label
                 htmlFor="jockey-l-slider"
-                className="text-sm font-medium text-slate-200"
+                className="text-[15px] md:text-sm font-medium text-slate-200"
               >
                 {EXACT_BANGLA_TEXTS.labels.jockey} — l (cm)
               </label>
@@ -288,7 +335,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
               onChange={(e) => setJockeyL(roundTo(parseFloat(e.target.value), 1))}
               className="lab-slider w-full cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] font-mono text-slate-500 tabular-nums">
+            <div className="hidden sm:flex justify-between text-[11px] font-mono text-slate-500 tabular-nums">
               <span>0 cm</span>
               <span>25 cm</span>
               <span>50 cm</span>
@@ -298,7 +345,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
           </div>
 
           {/* Live Numeric Readout Strip */}
-          <div className="grid grid-cols-3 gap-3 py-3 border-y border-slate-800/90 text-center">
+          <div className="grid grid-cols-3 gap-2 md:gap-3 py-2 md:py-3 border-y border-slate-800/90 text-center">
             <div>
               <div className="text-[11px] font-mono text-slate-400">l (cm)</div>
               <div className="text-base font-mono font-semibold text-sky-300 tabular-nums mt-0.5">
@@ -329,12 +376,12 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
           </div>
 
           {/* Action Row: Plug Key Toggle + Add Reading Button */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 md:gap-3">
             <button
               type="button"
               aria-pressed={keyClosed}
               onClick={() => setKeyClosed((prev) => !prev)}
-              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-4 py-2.5 text-sm font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 keyClosed
                   ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/20'
                   : 'bg-slate-800/70 border-slate-700 text-slate-300 hover:bg-slate-800'
@@ -348,7 +395,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
               type="button"
               onClick={handleAddReading}
               data-testid="add-reading-btn"
-              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer whitespace-nowrap"
+              className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{EXACT_BANGLA_TEXTS.addReadingButton}</span>
