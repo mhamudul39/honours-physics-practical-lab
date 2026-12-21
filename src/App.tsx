@@ -41,7 +41,7 @@ export default function App() {
 
   if (route !== 'home') {
     const entry = getExperimentById(route);
-    if (entry) {
+    if (entry?.component) {
       const ExperimentComponent = entry.component;
       return (
         <Suspense fallback={<div className="min-h-screen bg-[#0b1120]" />}>

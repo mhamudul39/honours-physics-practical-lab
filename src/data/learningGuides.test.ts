@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EXPERIMENTS_REGISTRY } from './experimentsRegistry';
+import { getReadyExperiments } from './experimentsRegistry';
 import {
   EXPERIMENT_LEARNING_GUIDES,
   GUIDE_TEXTS,
@@ -29,7 +29,7 @@ test('toBanglaDigits formats step counters accurately', () => {
   assert.equal(`ধাপ ${toBanglaDigits(1)}/${toBanglaDigits(8)}`, 'ধাপ ১/৮');
 });
 
-test('every registered experiment has a complete Instrument Guide and 8–10 real-lab steps', () => {
+test('every ready experiment has a complete Instrument Guide and 8–10 real-lab steps', () => {
   const forbiddenUiTerms = [
     'ক্লিক',
     'বাটন',
@@ -43,7 +43,7 @@ test('every registered experiment has a complete Instrument Guide and 8–10 rea
     'শুরু করুন',
   ];
 
-  for (const exp of EXPERIMENTS_REGISTRY) {
+  for (const exp of getReadyExperiments()) {
     const guide = getLearningGuide(exp.id);
     assert.ok(guide, `Missing learning guide for ${exp.id}`);
     assert.equal(guide, EXPERIMENT_LEARNING_GUIDES[exp.id]);

@@ -1,121 +1,119 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  COURSES,
   EXPERIMENTS_REGISTRY,
+  SECTORS,
   SITE_TITLE,
-  buildCourseSections,
   buildDocumentTitle,
+  buildSectorSections,
   filterExperimentsByQuery,
-  formatCourseHeadline,
-  getCourseSectionId,
   getExperimentById,
   getExperimentRoute,
   getExperimentSlugs,
-  getExperimentsByCourse,
-  getSortedCourses,
+  getExperimentsBySector,
+  getReadyExperiments,
+  getSectorSectionId,
 } from './experimentsRegistry';
 
 test('SITE_TITLE is set to the full Honours Physics Practical Lab Bangla name', () => {
   assert.equal(SITE_TITLE, 'অনার্স ফিজিক্স প্র্যাকটিক্যাল ল্যাব');
 });
 
-test('every registry entry has unique slug, valid route, Bangla/English names, valid course, formula, and lazy component', () => {
-  const courseCodes = new Set(COURSES.map((c) => c.code));
-  const seenSlugs = new Set<string>();
+test('all 7 sectors exist in syllabus order with exact counts and combined English · Bangla headlines', () => {
+  const expected = [
+    { id: 'mechanics', headline: 'Mechanics Lab · বলবিদ্যা ল্যাব', total: 9, ready: 3 },
+    { id: 'heat', headline: 'Heat Lab · তাপ ল্যাব', total: 7, ready: 1 },
+    { id: 'electricity', headline: 'Electricity Lab · তড়িৎ ল্যাব', total: 7, ready: 1 },
+    { id: 'vibration-waves', headline: 'Vibration and Waves Lab · কম্পন ও তরঙ্গ ল্যাব', total: 6, ready: 1 },
+    { id: 'optics', headline: 'Optics Lab · আলোক ল্যাব', total: 10, ready: 0 },
+    { id: 'electronics', headline: 'Electronics Lab · ইলেকট্রনিক্স ল্যাব', total: 11, ready: 0 },
+    { id: 'modern-nuclear', headline: 'Modern and Nuclear Lab · আধুনিক ও নিউক্লিয়ার ল্যাব', total: 6, ready: 0 },
+  ] as const;
 
-  assert.ok(EXPERIMENTS_REGISTRY.length >= 6);
-  assert.ok(COURSES.length >= 1);
+  assert.equal(SECTORS.length, expected.length);
+  expected.forEach((exp, idx) => {
+    const sector = SECTORS[idx];
+    assert.equal(sector.id, exp.id);
+    assert.equal(sector.headline, exp.headline);
+
+    const items = getExperimentsBySector(sector.id);
+    assert.equal(items.length, exp.total, `Expected ${exp.total} experiments in ${sector.id}`);
+    assert.equal(
+      items.filter((i) => i.status === 'ready').length,
+      exp.ready,
+      `Expected ${exp.ready} ready experiments in ${sector.id}`
+    );
+  });
+
+  assert.equal(EXPERIMENTS_REGISTRY.length, 56);
+  assert.equal(getReadyExperiments().length, 6);
+});
+
+test('every registry entry has unique slug, valid sector, English title, Bangla subtitle, and ready entries have routes and lazy components', () => {
+  const sectorIds = new Set(SECTORS.map((s) => s.id));
+  const seenSlugs = new Set<string>();
 
   for (const entry of EXPERIMENTS_REGISTRY) {
     assert.ok(!seenSlugs.has(entry.id), `Duplicate slug: ${entry.id}`);
     seenSlugs.add(entry.id);
 
     assert.match(entry.id, /^[a-z0-9-]+$/);
-    assert.equal(entry.route, `/#/${entry.id}`);
-    assert.ok(courseCodes.has(entry.course), `Unknown course "${entry.course}" on ${entry.id}`);
-    assert.ok(entry.banglaName.trim().length > 0);
+    assert.ok(sectorIds.has(entry.sector), `Unknown sector "${entry.sector}" on ${entry.id}`);
     assert.ok(entry.englishName.trim().length > 0);
-    assert.ok(entry.title.includes(entry.banglaName));
-    assert.ok(entry.title.includes(entry.englishName));
-    assert.ok(entry.subtitle.trim().length > 0);
-    assert.ok(entry.formula.trim().length > 0);
-    assert.ok(entry.component !== undefined && entry.component !== null);
+    assert.ok(entry.banglaName.trim().length > 0);
+    assert.equal(entry.title, entry.englishName);
+
+    if (entry.status === 'ready') {
+      assert.equal(entry.route, `/#/${entry.id}`);
+      assert.ok(entry.component !== undefined && entry.component !== null);
+    } else {
+      assert.equal(entry.status, 'coming-soon');
+      assert.equal(entry.route, undefined);
+      assert.equal(entry.component, undefined);
+    }
   }
 });
 
-test('registry helpers return matching entries, routes, courses, and titles', () => {
+test('ready route helpers return only the 6 existing experiments with English primary document titles', () => {
   const slugs = getExperimentSlugs();
-  assert.equal(slugs.length, EXPERIMENTS_REGISTRY.length);
+  assert.deepEqual(
+    slugs.sort(),
+    [
+      'flywheel',
+      'katers-pendulum',
+      'lees-disc',
+      'meter-bridge',
+      'searles-apparatus',
+      'sonometer',
+    ]
+  );
+
   assert.equal(buildDocumentTitle('home'), SITE_TITLE);
+  assert.equal(getExperimentById('measuring-instruments'), undefined);
 
   for (const slug of slugs) {
     const entry = getExperimentById(slug);
     assert.ok(entry);
     assert.equal(getExperimentRoute(slug), `/#/${slug}`);
-    assert.equal(buildDocumentTitle(slug), `${entry.title} | ${SITE_TITLE}`);
+    assert.equal(buildDocumentTitle(slug), `${entry.englishName} | ${SITE_TITLE}`);
   }
-
-  const totalByCourse = COURSES.reduce(
-    (acc, course) => acc + getExperimentsByCourse(course.code).length,
-    0
-  );
-  assert.equal(totalByCourse, EXPERIMENTS_REGISTRY.length);
 });
 
-test('all existing experiments are temporarily assigned under Practical-I', () => {
-  assert.equal(COURSES.length, 1);
-  assert.equal(COURSES[0].code, 'Practical-I');
-  assert.equal(formatCourseHeadline(COURSES[0]), 'Practical-I');
-  assert.equal(getExperimentsByCourse('Practical-I').length, EXPERIMENTS_REGISTRY.length);
-});
+test('sector filtering supports English and Bangla queries and hides empty sectors during search', () => {
+  const allSections = buildSectorSections(SECTORS, EXPERIMENTS_REGISTRY, '');
+  assert.equal(allSections.length, 7);
+  assert.equal(allSections[0].sectionId, getSectorSectionId('mechanics'));
 
-test('formatCourseHeadline formats code, name, and semester cleanly without duplication', () => {
-  assert.equal(
-    formatCourseHeadline({
-      code: 'PHY-1104',
-      name: 'Practical-I',
-      year: 1,
-      semester: '1st Year 1st Semester',
-    }),
-    'PHY-1104 · Practical-I · 1st Year 1st Semester'
-  );
-  assert.equal(
-    formatCourseHeadline({ code: 'Practical-I', name: 'Practical-I', year: 1 }),
-    'Practical-I'
-  );
-});
-
-test('courses sort 1st -> 2nd -> 3rd -> 4th year and empty courses stay visible when not searching', () => {
-  const sampleCourses = [
-    { code: 'PHY-4104', name: 'Practical-IV', year: 4 as const, semesterOrder: 1, semester: '4th Year 1st Semester' },
-    { code: 'PHY-2104', name: 'Practical-II', year: 2 as const, semesterOrder: 1, semester: '2nd Year 1st Semester' },
-    { code: 'PHY-1104', name: 'Practical-I', year: 1 as const, semesterOrder: 1, semester: '1st Year 1st Semester' },
-    { code: 'PHY-3104', name: 'Practical-III', year: 3 as const, semesterOrder: 1, semester: '3rd Year 1st Semester' },
-    { code: 'PHY-1204', name: 'Practical-Ia', year: 1 as const, semesterOrder: 2, semester: '1st Year 2nd Semester' },
-  ];
-
-  const sorted = getSortedCourses(sampleCourses);
-  assert.deepEqual(
-    sorted.map((c) => c.code),
-    ['PHY-1104', 'PHY-1204', 'PHY-2104', 'PHY-3104', 'PHY-4104']
-  );
-
-  const sampleExperiments = [
-    { course: 'PHY-1104', banglaName: 'ফ্লাইহুইল', englishName: 'Flywheel', title: 'ফ্লাইহুইল (Flywheel)' },
-    { course: 'PHY-2104', banglaName: 'মিটার ব্রিজ', englishName: 'Meter Bridge', title: 'মিটার ব্রিজ (Meter Bridge)' },
-  ];
-
-  const allSections = buildCourseSections(sampleCourses, sampleExperiments, '');
-  assert.equal(allSections.length, 5);
-  assert.equal(allSections[1].experiments.length, 0); // empty course stays visible
-  assert.equal(allSections[0].sectionId, getCourseSectionId('PHY-1104'));
-
-  const searchEn = buildCourseSections(sampleCourses, sampleExperiments, 'meter');
+  const searchEn = buildSectorSections(SECTORS, EXPERIMENTS_REGISTRY, 'meter bridge');
   assert.equal(searchEn.length, 1);
-  assert.equal(searchEn[0].course.code, 'PHY-2104');
+  assert.equal(searchEn[0].sector.id, 'electricity');
+  assert.equal(searchEn[0].experiments[0].id, 'meter-bridge');
 
-  const searchBn = filterExperimentsByQuery(sampleExperiments, 'ফ্লাই');
+  const searchBn = buildSectorSections(SECTORS, EXPERIMENTS_REGISTRY, 'ফ্লাইহুইল');
   assert.equal(searchBn.length, 1);
-  assert.equal(searchBn[0].englishName, 'Flywheel');
+  assert.equal(searchBn[0].sector.id, 'mechanics');
+  assert.equal(searchBn[0].experiments[0].id, 'flywheel');
+
+  const searchShared = filterExperimentsByQuery(EXPERIMENTS_REGISTRY, 'Thermocouple');
+  assert.ok(searchShared.length >= 3);
 });

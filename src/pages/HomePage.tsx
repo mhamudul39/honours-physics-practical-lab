@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, FlaskConical, Search, X } from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
 import { HOME_TEXTS, SHARE_TEXTS } from '../data/experimentsContent';
 import {
-  COURSES,
   EXPERIMENTS_REGISTRY,
   ExperimentRegistryEntry,
+  SECTORS,
   SITE_TITLE,
-  buildCourseSections,
+  buildSectorSections,
 } from '../data/experimentsRegistry';
 import { CopyLinkButton } from '../components/CopyLinkButton';
 
@@ -95,79 +95,114 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
         </svg>
       );
     default:
-      return (
-        <div className="w-full h-[76px] flex items-center justify-center text-amber-400/75" aria-hidden="true">
-          <FlaskConical className="w-9 h-9" />
-        </div>
-      );
+      return null;
   }
 };
 
 export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
   const [searchQuery, setSearchQuery] = useState('');
 
-  const allCourseSections = useMemo(
-    () => buildCourseSections(COURSES, EXPERIMENTS_REGISTRY, ''),
-    []
-  );
-
-  const visibleCourseSections = useMemo(
-    () => buildCourseSections(COURSES, EXPERIMENTS_REGISTRY, searchQuery),
+  const visibleSectorSections = useMemo(
+    () => buildSectorSections(SECTORS, EXPERIMENTS_REGISTRY, searchQuery),
     [searchQuery]
   );
 
   const isSearching = searchQuery.trim().length > 0;
 
-  const renderCard = (entry: ExperimentRegistryEntry) => (
-    <article
-      key={entry.id}
-      data-testid={`card-${entry.id}`}
-      onClick={() => onSelectExperiment(entry.id)}
-      className="flex flex-col justify-between gap-4 rounded-xl border border-slate-800 bg-[#111827] p-5 hover:border-amber-500/45 transition-colors cursor-pointer"
-    >
-      <div className="space-y-4">
-        <div className="rounded-lg bg-[#0b1120] border border-slate-800/80 p-3">
-          <MiniDiagram id={entry.id} />
-        </div>
-        <div className="space-y-1">
-          <h3 className="text-lg font-semibold text-slate-100 leading-snug">
-            {entry.banglaName}
-          </h3>
-          <p className="text-sm font-medium text-slate-300 leading-snug">
-            {entry.englishName}
-          </p>
-        </div>
-      </div>
+  const renderCard = (entry: ExperimentRegistryEntry) => {
+    const isReady = entry.status === 'ready';
 
-      <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
-        <div className="text-[11px] font-mono text-slate-400 truncate">
-          {entry.formula}
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <div onClick={(e) => e.stopPropagation()}>
-            <CopyLinkButton experimentId={entry.id} variant="card" />
+    if (!isReady) {
+      return (
+        <article
+          key={entry.id}
+          data-testid={`card-${entry.id}`}
+          data-status="coming-soon"
+          aria-disabled="true"
+          className="flex flex-col justify-between gap-3.5 rounded-xl border border-slate-800/70 bg-[#0e1525] p-4 sm:p-5 opacity-65 select-none"
+        >
+          <div className="space-y-1.5">
+            <h3 className="text-[15px] sm:text-base font-bold text-slate-300 leading-snug">
+              {entry.englishName}
+            </h3>
+            <p className="text-sm text-slate-400 leading-snug">
+              {entry.banglaName}
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectExperiment(entry.id);
-            }}
-            data-testid={`open-${entry.id}`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <span>{HOME_TEXTS.startButton}</span>
-            <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          </button>
+
+          <div className="pt-2.5 border-t border-slate-800/60 flex flex-wrap items-center justify-between gap-2">
+            {entry.formula ? (
+              <span className="text-[11px] font-mono text-slate-500 break-words">
+                {entry.formula}
+              </span>
+            ) : (
+              <span />
+            )}
+            <span
+              data-testid={`badge-coming-soon-${entry.id}`}
+              className="inline-flex items-center px-2.5 py-1 rounded border border-slate-700/80 bg-slate-800/60 text-xs font-medium text-slate-300 whitespace-nowrap shrink-0"
+            >
+              {HOME_TEXTS.comingSoon}
+            </span>
+          </div>
+        </article>
+      );
+    }
+
+    return (
+      <article
+        key={entry.id}
+        data-testid={`card-${entry.id}`}
+        data-status="ready"
+        onClick={() => onSelectExperiment(entry.id)}
+        className="flex flex-col justify-between gap-4 rounded-xl border border-amber-500/35 bg-[#111827] p-4 sm:p-5 hover:border-amber-400/70 transition-colors cursor-pointer"
+      >
+        <div className="space-y-3.5">
+          <div className="rounded-lg bg-[#0b1120] border border-slate-800/80 p-3">
+            <MiniDiagram id={entry.id} />
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-[15px] sm:text-base font-bold text-slate-50 leading-snug">
+              {entry.englishName}
+            </h3>
+            <p className="text-sm text-slate-300 leading-snug">
+              {entry.banglaName}
+            </p>
+          </div>
         </div>
-      </div>
-    </article>
-  );
+
+        <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+          {entry.formula && (
+            <div className="text-[11px] font-mono text-slate-400 break-words">
+              {entry.formula}
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-2">
+            <div onClick={(e) => e.stopPropagation()}>
+              <CopyLinkButton experimentId={entry.id} variant="card" />
+            </div>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectExperiment(entry.id);
+              }}
+              data-testid={`open-${entry.id}`}
+              className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <span>{HOME_TEXTS.startButton}</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </article>
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#0b1120] text-slate-100 flex flex-col overflow-x-clip">
       <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0b1120]/95 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4">
           <a
             href="#/"
             onClick={(e) => {
@@ -178,7 +213,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
           >
             {SITE_TITLE}
           </a>
-          <nav className="hidden sm:flex items-center gap-5 text-sm text-slate-400 overflow-x-auto">
+          <nav className="hidden sm:flex items-center gap-4 text-sm">
             <a
               href="#/"
               onClick={(e) => {
@@ -189,39 +224,17 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
             >
               {SHARE_TEXTS.home}
             </a>
-            {allCourseSections.map((section) => (
-              <button
-                key={section.sectionId}
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  requestAnimationFrame(() => {
-                    document
-                      .getElementById(section.sectionId)
-                      ?.scrollIntoView({ behavior: 'smooth' });
-                  });
-                }}
-                className="hover:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                {section.course.code || section.course.name}
-              </button>
-            ))}
           </nav>
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
-        <section className="flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-slate-800/80 pb-6">
-          <div className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-semibold text-slate-50 tracking-tight">
-              {SITE_TITLE}
-            </h1>
-            <p className="text-sm font-mono text-slate-400">
-              {allCourseSections.map((s) => s.headline).join(' · ')}
-            </p>
-          </div>
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8 sm:space-y-10">
+        <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-5 border-b border-slate-800/80 pb-5 sm:pb-6">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-slate-50 tracking-tight">
+            {SITE_TITLE}
+          </h1>
 
-          <div className="relative w-full md:w-80 shrink-0">
+          <div className="relative w-full md:w-96 shrink-0">
             <Search
               className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
@@ -234,7 +247,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
               placeholder={HOME_TEXTS.searchPlaceholder}
               aria-label={HOME_TEXTS.searchPlaceholder}
               data-testid="experiment-search-input"
-              className="w-full h-10 pl-10 pr-9 rounded-lg border border-slate-700 bg-[#111827] text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/40 transition-colors"
+              className="w-full min-h-[44px] h-11 pl-10 pr-10 rounded-lg border border-slate-700 bg-[#111827] text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/40 transition-colors"
             />
             {isSearching && (
               <button
@@ -242,7 +255,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
                 data-testid="clear-search-btn"
-                className="inline-flex items-center justify-center w-6 h-6 rounded text-slate-400 hover:text-slate-100 absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+                className="inline-flex items-center justify-center w-8 h-8 rounded text-slate-400 hover:text-slate-100 absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -250,25 +263,26 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
           </div>
         </section>
 
-        {visibleCourseSections.length === 0 ? (
+        {visibleSectorSections.length === 0 ? (
           <section
             data-testid="search-empty-state"
             className="rounded-xl border border-slate-800 bg-[#111827]/70 px-6 py-10 text-center space-y-3"
           >
             <p className="text-sm text-slate-300">
-              No matching experiments for <span className="font-mono text-slate-100">"{searchQuery.trim()}"</span>
+              No matching experiments for{' '}
+              <span className="font-mono text-slate-100">"{searchQuery.trim()}"</span>
             </p>
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs font-medium text-slate-200 hover:border-amber-500/50 hover:text-amber-300 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs font-medium text-slate-200 hover:border-amber-500/50 hover:text-amber-300 transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
               Clear
             </button>
           </section>
         ) : (
-          visibleCourseSections.map((section) => (
+          visibleSectorSections.map((section) => (
             <section
               key={section.sectionId}
               id={section.sectionId}
@@ -278,18 +292,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
               <h2 className="text-lg sm:text-xl font-semibold text-slate-100 border-b border-slate-800 pb-2">
                 {section.headline}
               </h2>
-              {section.experiments.length === 0 ? (
-                <p
-                  data-testid={`empty-${section.sectionId}`}
-                  className="text-sm text-slate-400 rounded-xl border border-dashed border-slate-800 bg-[#111827]/50 px-5 py-6"
-                >
-                  {HOME_TEXTS.comingSoon}
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {section.experiments.map(renderCard)}
-                </div>
-              )}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                {section.experiments.map(renderCard)}
+              </div>
             </section>
           ))
         )}

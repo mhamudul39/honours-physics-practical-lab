@@ -38,7 +38,7 @@ export const HOME_TEXTS = {
   title: 'অনার্স ফিজিক্স প্র্যাকটিক্যাল ল্যাব',
   startButton: 'শুরু করুন',
   comingSoon: 'শীঘ্রই আসছে',
-  searchPlaceholder: 'এক্সপেরিমেন্ট খুঁজুন',
+  searchPlaceholder: 'এক্সপেরিমেন্ট খুঁজুন / Search experiment',
 } as const;
 
 export const SHARE_TEXTS = {

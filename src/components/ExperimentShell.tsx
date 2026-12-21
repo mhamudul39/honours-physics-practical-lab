@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState } from 'react';
 import { Home, Printer } from 'lucide-react';
 import { SHARE_TEXTS } from '../data/experimentsContent';
+import { getExperimentById } from '../data/experimentsRegistry';
 import {
   ExperimentLearningGuide,
   getLearningGuide,
@@ -74,6 +75,9 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
 }) => {
   const [highlightedPart, setHighlightedPart] = useState<string | null>(null);
   const resolvedGuide = learningGuide ?? getLearningGuide(experimentId);
+  const registryEntry = getExperimentById(experimentId);
+  const displayTitle = registryEntry ? registryEntry.englishName : title;
+  const displaySubtitle = registryEntry ? registryEntry.banglaName : subtitle;
 
   return (
     <ApparatusHighlightContext.Provider value={highlightedPart}>
@@ -100,7 +104,7 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
                   <span>{SHARE_TEXTS.home}</span>
                 </a>
                 <span className="text-sm sm:text-base font-semibold tracking-tight text-slate-100 truncate whitespace-nowrap">
-                  {title}
+                  {displayTitle}
                 </span>
               </div>
 
@@ -169,10 +173,10 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
           <main id="top" className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-3 md:py-9 space-y-3 md:space-y-8">
             <section className="space-y-0.5 md:space-y-1.5 border-b border-slate-800/80 pb-2.5 md:pb-5">
               <h1 className="text-lg sm:text-2xl md:text-3xl font-semibold text-slate-50 tracking-tight leading-snug">
-                {title}
+                {displayTitle}
               </h1>
               <p className="text-[15px] md:text-base text-slate-300 leading-snug md:leading-relaxed max-w-2xl">
-                {subtitle}
+                {displaySubtitle}
               </p>
             </section>
 

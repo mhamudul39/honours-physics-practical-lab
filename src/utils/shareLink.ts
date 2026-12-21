@@ -29,7 +29,7 @@ export function resolveRouteFromHash(hash: string): string | null {
   if (!cleaned || cleaned === 'home') {
     return 'home';
   }
-  if (IN_PAGE_SECTION_ANCHORS.has(cleaned) || cleaned.startsWith('course-')) {
+  if (IN_PAGE_SECTION_ANCHORS.has(cleaned) || cleaned.startsWith('sector-')) {
     return null;
   }
 
