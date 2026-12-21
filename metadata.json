@@ -1,0 +1,8 @@
+{
+  "name": "অনার্স ফিজিক্স প্র্যাকটিক্যাল ল্যাব",
+  "description": "অনার্স ফিজিক্স প্র্যাকটিক্যাল ল্যাব",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
