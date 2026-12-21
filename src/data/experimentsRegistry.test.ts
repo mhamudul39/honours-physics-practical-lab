@@ -118,3 +118,105 @@ test('sector filtering supports English and Bangla queries and hides empty secto
   const searchShared = filterExperimentsByQuery(EXPERIMENTS_REGISTRY, 'Thermocouple');
   assert.ok(searchShared.length >= 3);
 });
+
+test('home page sections follow exact study progression order with no year/semester labels', () => {
+  const sections = buildSectorSections(SECTORS, EXPERIMENTS_REGISTRY, '');
+  const expectedOrder: Record<string, string[]> = {
+    mechanics: [
+      'measuring-instruments',
+      'compound-pendulum',
+      'katers-pendulum',
+      'flywheel',
+      'youngs-modulus-bending',
+      'searles-apparatus',
+      'surface-tension-water-capillary',
+      'surface-tension-mercury-quincke',
+      'coefficient-of-viscosity-capillary',
+    ],
+    heat: [
+      'specific-heat-calorimeter',
+      'coefficient-of-linear-expansion',
+      'lees-disc',
+      'thermal-conductivity-copper-searle',
+      'platinum-resistance-thermometer',
+      'thermo-emf-thermocouple',
+      'calibration-thermocouple-neutral-temp',
+    ],
+    electricity: [
+      'ohms-law',
+      'kirchhoffs-laws',
+      'meter-bridge',
+      'specific-resistance-wire',
+      'post-office-box',
+      'calibration-of-thermocouple',
+      'millikans-oil-drop',
+    ],
+    'vibration-waves': [
+      'spring-constant-effective-mass',
+      'sonometer',
+      'meldes-experiment',
+      'standing-waves-harmonics',
+      'lissajous-figure',
+      'doppler-effect-ultrasonic',
+    ],
+    optics: [
+      'spectrometer-setup',
+      'refractive-index-prism',
+      'dispersive-power-prism',
+      'newtons-rings',
+      'wavelength-biprism',
+      'specific-rotation-polarimeter',
+      'youngs-double-slit',
+      'single-slit-diffraction',
+      'resolving-power-grating',
+      'michelson-interferometer',
+    ],
+    electronics: [
+      'oscilloscope-function-generator',
+      'iv-si-diode',
+      'iv-zener-diode',
+      'half-wave-rectifier',
+      'full-wave-rectifier',
+      'transistor-characteristics',
+      'transistor-amplifier',
+      'op-amp-amplifier',
+      'ic-555-timer',
+      'logic-gates-boolean',
+      'flip-flops-counters',
+    ],
+    'modern-nuclear': [
+      'e-by-m-electron',
+      'band-gap-semiconductor',
+      'hall-effect',
+      'gm-counter-plateau',
+      'inverse-square-law-gamma',
+      'absorption-coefficient-gamma',
+    ],
+  };
+
+  assert.deepEqual(
+    sections.map((s) => s.sector.id),
+    Object.keys(expectedOrder)
+  );
+
+  for (const section of sections) {
+    assert.deepEqual(
+      section.experiments.map((e) => e.id),
+      expectedOrder[section.sector.id],
+      `Wrong order in sector ${section.sector.id}`
+    );
+    assert.doesNotMatch(section.headline, /year|semester|বর্ষ|সেমিস্টার/i);
+    for (const exp of section.experiments) {
+      assert.doesNotMatch(exp.englishName, /year|semester|stokes/i);
+      assert.doesNotMatch(exp.banglaName, /বর্ষ|সেমিস্টার/i);
+    }
+  }
+
+  const viscosity = EXPERIMENTS_REGISTRY.find((e) => e.id === 'coefficient-of-viscosity-capillary');
+  assert.equal(viscosity?.englishName, 'Coefficient of Viscosity by Capillary Tube');
+
+  const thermoNeutral = EXPERIMENTS_REGISTRY.find(
+    (e) => e.id === 'calibration-thermocouple-neutral-temp'
+  );
+  assert.equal(thermoNeutral?.englishName, 'Calibration of Thermocouple and Neutral Temperature');
+});

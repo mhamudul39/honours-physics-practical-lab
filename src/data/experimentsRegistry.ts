@@ -228,11 +228,17 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
 
   // 2. Heat Lab · তাপ ল্যাব
   comingSoonEntry({
-    id: 'thermal-conductivity-copper-searle',
+    id: 'specific-heat-calorimeter',
     sector: 'heat',
-    englishName: "Thermal Conductivity of Copper by Searle's Apparatus",
-    banglaName: 'সার্লের যন্ত্র দিয়ে তামার তাপ পরিবাহিতা',
-    formula: 'K = m·s·(θ₄−θ₃)·d / [A·t·(θ₁−θ₂)]',
+    englishName: 'Specific Heat by Calorimeter Method',
+    banglaName: 'ক্যালোরিমিটার দিয়ে আপেক্ষিক তাপ',
+  }),
+  comingSoonEntry({
+    id: 'coefficient-of-linear-expansion',
+    sector: 'heat',
+    englishName: 'Coefficient of Linear Expansion',
+    banglaName: 'রৈখিক প্রসারণ গুণাঙ্ক',
+    formula: 'α = ΔL / (L₀ΔT)',
   }),
   readyEntry({
     id: 'lees-disc',
@@ -245,6 +251,13 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
         default: m.LeesDiscPage,
       }))
     ),
+  }),
+  comingSoonEntry({
+    id: 'thermal-conductivity-copper-searle',
+    sector: 'heat',
+    englishName: "Thermal Conductivity of Copper by Searle's Apparatus",
+    banglaName: 'সার্লের যন্ত্র দিয়ে তামার তাপ পরিবাহিতা',
+    formula: 'K = m·s·(θ₄−θ₃)·d / [A·t·(θ₁−θ₂)]',
   }),
   comingSoonEntry({
     id: 'platinum-resistance-thermometer',
@@ -265,19 +278,6 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     sector: 'heat',
     englishName: 'Calibration of Thermocouple and Neutral Temperature',
     banglaName: 'থার্মোকাপল ক্রমাঙ্কন',
-  }),
-  comingSoonEntry({
-    id: 'coefficient-of-linear-expansion',
-    sector: 'heat',
-    englishName: 'Coefficient of Linear Expansion',
-    banglaName: 'রৈখিক প্রসারণ গুণাঙ্ক',
-    formula: 'α = ΔL / (L₀ΔT)',
-  }),
-  comingSoonEntry({
-    id: 'specific-heat-calorimeter',
-    sector: 'heat',
-    englishName: 'Specific Heat by Calorimeter Method',
-    banglaName: 'ক্যালোরিমিটার দিয়ে আপেক্ষিক তাপ',
   }),
 
   // 3. Electricity Lab · তড়িৎ ল্যাব
@@ -322,17 +322,17 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     formula: 'X = (Q / P) · R',
   }),
   comingSoonEntry({
+    id: 'calibration-of-thermocouple',
+    sector: 'electricity',
+    englishName: 'Calibration of a Thermocouple',
+    banglaName: 'থার্মোকাপল ক্রমাঙ্কন',
+  }),
+  comingSoonEntry({
     id: 'millikans-oil-drop',
     sector: 'electricity',
     englishName: "Millikan's Experiment: Quantization of Charge",
     banglaName: 'মিলিকান পরীক্ষা',
     formula: 'q = ne',
-  }),
-  comingSoonEntry({
-    id: 'calibration-of-thermocouple',
-    sector: 'electricity',
-    englishName: 'Calibration of a Thermocouple',
-    banglaName: 'থার্মোকাপল ক্রমাঙ্কন',
   }),
 
   // 4. Vibration and Waves Lab · কম্পন ও তরঙ্গ ল্যাব
@@ -405,18 +405,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     formula: 'ω = (μᵥ − μᵣ) / (μᵧ − 1)',
   }),
   comingSoonEntry({
-    id: 'wavelength-biprism',
-    sector: 'optics',
-    englishName: 'Wavelength of Light by Biprism',
-    banglaName: 'বাইপ্রিজম দিয়ে তরঙ্গদৈর্ঘ্য',
-    formula: 'λ = βd / D',
-  }),
-  comingSoonEntry({
     id: 'newtons-rings',
     sector: 'optics',
     englishName: "Newton's Rings",
     banglaName: 'নিউটনের বলয়',
     formula: 'λ = (Dₙ₊ₚ² − Dₙ²) / (4pR)',
+  }),
+  comingSoonEntry({
+    id: 'wavelength-biprism',
+    sector: 'optics',
+    englishName: 'Wavelength of Light by Biprism',
+    banglaName: 'বাইপ্রিজম দিয়ে তরঙ্গদৈর্ঘ্য',
+    formula: 'λ = βd / D',
   }),
   comingSoonEntry({
     id: 'specific-rotation-polarimeter',
@@ -433,18 +433,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     formula: 'λ = βd / D',
   }),
   comingSoonEntry({
-    id: 'resolving-power-grating',
-    sector: 'optics',
-    englishName: 'Resolving Power of a Grating',
-    banglaName: 'গ্রেটিং-এর বিভেদন ক্ষমতা',
-    formula: 'R = λ / dλ = nN',
-  }),
-  comingSoonEntry({
     id: 'single-slit-diffraction',
     sector: 'optics',
     englishName: 'Single Slit Diffraction',
     banglaName: 'একক চির অপবর্তন',
     formula: 'a sinθ = mλ',
+  }),
+  comingSoonEntry({
+    id: 'resolving-power-grating',
+    sector: 'optics',
+    englishName: 'Resolving Power of a Grating',
+    banglaName: 'গ্রেটিং-এর বিভেদন ক্ষমতা',
+    formula: 'R = λ / dλ = nN',
   }),
   comingSoonEntry({
     id: 'michelson-interferometer',
@@ -525,6 +525,26 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
 
   // 7. Modern and Nuclear Lab · আধুনিক ও নিউক্লিয়ার ল্যাব
   comingSoonEntry({
+    id: 'e-by-m-electron',
+    sector: 'modern-nuclear',
+    englishName: 'e/m of Electron',
+    banglaName: 'ইলেকট্রনের e/m',
+    formula: 'e/m = 2V / (B²r²)',
+  }),
+  comingSoonEntry({
+    id: 'band-gap-semiconductor',
+    sector: 'modern-nuclear',
+    englishName: 'Band Gap of Semiconductor',
+    banglaName: 'অর্ধপরিবাহীর ব্যান্ড গ্যাপ',
+  }),
+  comingSoonEntry({
+    id: 'hall-effect',
+    sector: 'modern-nuclear',
+    englishName: 'Hall Effect',
+    banglaName: 'হল প্রভাব',
+    formula: 'Rₕ = Vₕt / (IB)',
+  }),
+  comingSoonEntry({
     id: 'gm-counter-plateau',
     sector: 'modern-nuclear',
     englishName: 'G-M Counter: Plateau and Operating Voltage',
@@ -543,26 +563,6 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'Absorption Coefficient of Gamma Rays',
     banglaName: 'গামা রশ্মির শোষণ গুণাঙ্ক',
     formula: 'I = I₀e⁻μx',
-  }),
-  comingSoonEntry({
-    id: 'e-by-m-electron',
-    sector: 'modern-nuclear',
-    englishName: 'e/m of Electron',
-    banglaName: 'ইলেকট্রনের e/m',
-    formula: 'e/m = 2V / (B²r²)',
-  }),
-  comingSoonEntry({
-    id: 'hall-effect',
-    sector: 'modern-nuclear',
-    englishName: 'Hall Effect',
-    banglaName: 'হল প্রভাব',
-    formula: 'Rₕ = Vₕt / (IB)',
-  }),
-  comingSoonEntry({
-    id: 'band-gap-semiconductor',
-    sector: 'modern-nuclear',
-    englishName: 'Band Gap of Semiconductor',
-    banglaName: 'অর্ধপরিবাহীর ব্যান্ড গ্যাপ',
   }),
 ];
 
