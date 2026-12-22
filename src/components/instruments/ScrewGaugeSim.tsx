@@ -224,7 +224,7 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
           <rect x="24" y="18" width="380" height="36" rx="8" fill="#111827" stroke="#334155" strokeWidth="1.2" />
           {hideAnswers ? (
             <text x="38" y="40" fill="#cbd5e1" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
-              Practice Mode · স্লিভ ও থিম্বল পড়ে মান বের করো · LC: 0.01 mm
+              Practice Mode · Read sleeve & thimble · LC: 0.01 mm
             </text>
           ) : (
             <text x="38" y="40" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">

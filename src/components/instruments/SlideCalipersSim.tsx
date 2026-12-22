@@ -287,7 +287,7 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
           <rect x="24" y="18" width="335" height="36" rx="8" fill="#111827" stroke="#334155" strokeWidth="1.2" />
           {hideAnswers ? (
             <text x="38" y="40" fill="#cbd5e1" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
-              Practice Mode · স্কেল দেখে পড়ো · VC: 0.01 cm
+              Practice Mode · Read MSR & VSR · VC: 0.01 cm
             </text>
           ) : (
             <text x="38" y="40" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">

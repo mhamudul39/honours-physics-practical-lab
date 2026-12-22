@@ -1,14 +1,14 @@
 import React from 'react';
 import { HardDrive } from 'lucide-react';
 
-export const LOCAL_SAVE_NOTE_TEXT = 'রিডিং এই ব্রাউজারেই সেভ থাকে';
+export const LOCAL_SAVE_NOTE_TEXT = 'Readings are saved in this browser';
 
 interface LocalSaveNoteProps {
   className?: string;
 }
 
 /**
- * Small Bangla persistence indicator shown near every experiment's data table.
+ * Small persistence indicator shown near every experiment's data table.
  */
 export const LocalSaveNote: React.FC<LocalSaveNoteProps> = ({ className = '' }) => {
   return (

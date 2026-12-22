@@ -13,7 +13,7 @@ export const NoiseNotice: React.FC<NoiseNoticeProps> = ({ toleranceText }) => (
   >
     <Info className="w-3.5 h-3.5 text-sky-400 shrink-0 mt-0.5" aria-hidden="true" />
     <span>
-      বাস্তব ল্যাবের মতো সামান্য পরিমাপ-ত্রুটি যোগ করা হয়েছে ({toleranceText})।
+      Small realistic measurement noise ({toleranceText}) is added, just like in a real physics lab.
     </span>
   </p>
 );

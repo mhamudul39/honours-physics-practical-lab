@@ -9,40 +9,30 @@ import {
 } from './learningGuides';
 import { MEASURING_TABS } from './measuringInstrumentsContent';
 
-test('GUIDE_TEXTS matches every exact Bangla string character by character', () => {
-  assert.equal(GUIDE_TEXTS.instrumentHeading, 'যন্ত্র পরিচিতি (Instrument Guide)');
-  assert.equal(GUIDE_TEXTS.whatItDoes, 'কী কাজে লাগে');
-  assert.equal(GUIDE_TEXTS.howToUse, 'কীভাবে ব্যবহার করবে');
-  assert.equal(GUIDE_TEXTS.commonMistakes, 'সাধারণ ভুল');
-  assert.equal(GUIDE_TEXTS.beforeStarting, 'শুরু করার আগে যা দেখবে');
-  assert.equal(GUIDE_TEXTS.stepGuideHeading, 'ধাপে ধাপে গাইড');
-  assert.equal(GUIDE_TEXTS.startStepGuide, 'ধাপে ধাপে গাইড শুরু করুন');
-  assert.equal(GUIDE_TEXTS.nextStep, 'পরের ধাপ');
-  assert.equal(GUIDE_TEXTS.prevStep, 'আগের ধাপ');
-  assert.equal(GUIDE_TEXTS.closeGuide, 'গাইড বন্ধ করুন');
-  assert.equal(GUIDE_TEXTS.simulationPracticeLabel, 'সিমুলেশনে অনুশীলন');
+test('GUIDE_TEXTS matches every English string cleanly with zero Bangla characters', () => {
+  assert.equal(GUIDE_TEXTS.instrumentHeading, 'Instrument Guide');
+  assert.equal(GUIDE_TEXTS.whatItDoes, 'What it does');
+  assert.equal(GUIDE_TEXTS.howToUse, 'How to use it');
+  assert.equal(GUIDE_TEXTS.commonMistakes, 'Common mistakes');
+  assert.equal(GUIDE_TEXTS.beforeStarting, 'Before starting');
+  assert.equal(GUIDE_TEXTS.stepGuideHeading, 'Step-by-Step Guide');
+  assert.equal(GUIDE_TEXTS.startStepGuide, 'Start Step-by-Step Guide');
+  assert.equal(GUIDE_TEXTS.nextStep, 'Next Step');
+  assert.equal(GUIDE_TEXTS.prevStep, 'Previous Step');
+  assert.equal(GUIDE_TEXTS.closeGuide, 'Close Guide');
+  assert.equal(GUIDE_TEXTS.simulationPracticeLabel, 'Try in simulation');
 });
 
-test('toBanglaDigits formats step counters accurately', () => {
-  assert.equal(toBanglaDigits(1), '১');
-  assert.equal(toBanglaDigits(8), '৮');
-  assert.equal(toBanglaDigits(12), '১২');
-  assert.equal(`ধাপ ${toBanglaDigits(1)}/${toBanglaDigits(8)}`, 'ধাপ ১/৮');
+test('toBanglaDigits returns plain ASCII digits in English mode', () => {
+  assert.equal(toBanglaDigits(1), '1');
+  assert.equal(toBanglaDigits(8), '8');
+  assert.equal(toBanglaDigits(12), '12');
+  assert.equal(`Step ${toBanglaDigits(1)}/${toBanglaDigits(8)}`, 'Step 1/8');
 });
 
-test('every ready experiment has a complete Instrument Guide and 8–10 real-lab steps', () => {
-  const forbiddenUiTerms = [
-    'ক্লিক',
-    'বাটন',
-    'স্লাইডার',
-    'মাউস',
-    'টাচ',
-    'সিমুলেশন',
-    'ডিজিটাল ল্যাব',
-    'ওয়েবসাইট',
-    'রিডিং যোগ করুন',
-    'শুরু করুন',
-  ];
+test('every ready experiment has a complete English Instrument Guide and 8–10 real-lab steps', () => {
+  const banglaRegex = /[\u0980-\u09FF]/;
+  const forbiddenUiTerms = ['click the button', 'slider', 'website', 'browser'];
 
   for (const exp of getReadyExperiments()) {
     if (exp.id === 'measuring-instruments') continue;
@@ -57,12 +47,16 @@ test('every ready experiment has a complete Instrument Guide and 8–10 real-lab
       assert.ok(!seenIds.has(item.id), `Duplicate instrument id: ${item.id}`);
       seenIds.add(item.id);
       assert.ok(item.partKey.trim().length > 0);
-      assert.ok(item.banglaName.trim().length > 0);
       assert.ok(item.englishName.trim().length > 0);
       assert.ok(item.whatItDoes.trim().length > 0);
       assert.ok(item.howToUse.trim().length > 0);
       assert.ok(item.commonMistakes.trim().length > 0);
       assert.ok(item.beforeStarting.trim().length > 0);
+      assert.doesNotMatch(item.englishName, banglaRegex);
+      assert.doesNotMatch(item.whatItDoes, banglaRegex);
+      assert.doesNotMatch(item.howToUse, banglaRegex);
+      assert.doesNotMatch(item.commonMistakes, banglaRegex);
+      assert.doesNotMatch(item.beforeStarting, banglaRegex);
     }
 
     assert.ok(
@@ -73,14 +67,18 @@ test('every ready experiment has a complete Instrument Guide and 8–10 real-lab
       assert.equal(step.stepNumber, idx + 1);
       assert.ok(step.title.trim().length > 0);
       assert.ok(step.instruction.trim().length > 0);
+      assert.doesNotMatch(step.title, banglaRegex);
+      assert.doesNotMatch(step.instruction, banglaRegex);
       for (const term of forbiddenUiTerms) {
         assert.ok(
-          !step.title.includes(term) && !step.instruction.includes(term),
+          !step.title.toLowerCase().includes(term) &&
+            !step.instruction.toLowerCase().includes(term),
           `Step ${step.stepNumber} in ${exp.id} contains UI term "${term}"`
         );
       }
       if (step.simulationNote !== undefined) {
         assert.ok(step.simulationNote.trim().length > 0);
+        assert.doesNotMatch(step.simulationNote, banglaRegex);
       }
       if (step.highlightPartKey) {
         assert.ok(
@@ -92,22 +90,13 @@ test('every ready experiment has a complete Instrument Guide and 8–10 real-lab
   }
 });
 
-test('all 4 Measuring Instruments tabs have complete guides and 8 real-lab steps', () => {
+test('all 4 Measuring Instruments tabs have complete English guides and 8 real-lab steps', () => {
+  const banglaRegex = /[\u0980-\u09FF]/;
   const expectedLabels = [
-    'স্লাইড ক্যালিপার্স (Slide Calipers)',
-    'স্ক্রু গেজ (Screw Gauge)',
-    'স্ফেরোমিটার (Spherometer)',
-    'AVO মিটার (AVO Meter)',
-  ];
-  const forbiddenUiTerms = [
-    'ক্লিক',
-    'বাটন',
-    'স্লাইডার',
-    'মাউস',
-    'টাচ',
-    'সিমুলেশন',
-    'ওয়েবসাইট',
-    'রিডিং যোগ করুন',
+    'Slide Calipers',
+    'Screw Gauge',
+    'Spherometer',
+    'AVO Meter',
   ];
 
   const tabs = Object.values(MEASURING_TABS);
@@ -119,12 +108,8 @@ test('all 4 Measuring Instruments tabs have complete guides and 8 real-lab steps
     assert.equal(tab.guide.steps.length, 8);
     const partKeys = new Set(tab.guide.instruments.map((i) => i.partKey));
     for (const step of tab.guide.steps) {
-      for (const term of forbiddenUiTerms) {
-        assert.ok(
-          !step.title.includes(term) && !step.instruction.includes(term),
-          `Step ${step.stepNumber} in ${tab.id} contains UI term "${term}"`
-        );
-      }
+      assert.doesNotMatch(step.title, banglaRegex);
+      assert.doesNotMatch(step.instruction, banglaRegex);
       if (step.highlightPartKey) {
         assert.ok(partKeys.has(step.highlightPartKey), `Unknown partKey ${step.highlightPartKey} in ${tab.id}`);
       }

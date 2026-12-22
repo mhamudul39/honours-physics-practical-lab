@@ -277,7 +277,7 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
             )}
 
             <text x="153" y="274" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
-              {hideReading ? 'Practice Mode — ডায়াল দেখে মান পড়ো' : reading.displayedText}
+              {hideReading ? 'Practice Mode — Read the dial' : reading.displayedText}
             </text>
           </g>
         </HighlightGroup>

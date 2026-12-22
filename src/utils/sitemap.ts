@@ -29,7 +29,8 @@ function escapeXml(value: string): string {
 }
 
 /**
- * Generates a valid XML sitemap listing the home URL and every READY experiment real path.
+ * Generates a valid XML sitemap listing the home URL, static pages (/about, /contact),
+ * and every READY experiment real path.
  */
 export function generateSitemapXml(
   baseUrl: string,
@@ -41,6 +42,8 @@ export function generateSitemapXml(
 
   const urls = [
     `  <url>\n    <loc>${escapeXml(`${cleanBase}/`)}</loc>${lastmodTag}\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>`,
+    `  <url>\n    <loc>${escapeXml(`${cleanBase}/about`)}</loc>${lastmodTag}\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>`,
+    `  <url>\n    <loc>${escapeXml(`${cleanBase}/contact`)}</loc>${lastmodTag}\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>`,
     ...readySlugs.map(
       (slug) =>
         `  <url>\n    <loc>${escapeXml(`${cleanBase}/${slug}`)}</loc>${lastmodTag}\n    <changefreq>monthly</changefreq>\n    <priority>0.9</priority>\n  </url>`

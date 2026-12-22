@@ -1,7 +1,6 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
 import { STANDING_TEXTS } from '../data/experimentsContent';
-import { toBanglaDigits } from '../data/learningGuides';
 import { MIN_READINGS_FOR_RESULT } from '../utils/readingValidation';
 
 export interface ResultMetric {
@@ -53,9 +52,8 @@ export const ResultSection: React.FC<ResultSectionProps> = ({
           >
             <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              আরও রিডিং নিন — চূড়ান্ত ফলাফলের জন্য কমপক্ষে {toBanglaDigits(minReadings)}টি
-              রিডিং প্রয়োজন (বর্তমান: {toBanglaDigits(readingsCount)}/
-              {toBanglaDigits(minReadings)})।
+              Take more readings — at least {minReadings} readings are required for a final result
+              (current: {readingsCount}/{minReadings}).
             </span>
           </div>
         )}

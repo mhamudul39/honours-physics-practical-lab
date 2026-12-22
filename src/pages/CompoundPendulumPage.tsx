@@ -302,7 +302,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
     }
     if (summary.method !== 'conjugate' || summary.calculatedG === null || summary.gPercentError === null) {
       return [
-        'অনুবন্ধী/লেখচিত্র পদ্ধতিতে g ও k নির্ণয়ের জন্য ℓ ≤ ২৬ সেমি ও ℓ ≥ ৩১ সেমি—উভয় অঞ্চল থেকে রিডিং নাও।',
+        'To find g and k by the conjugate graph method, take readings from both regions: ℓ ≤ 26 cm and ℓ ≥ 31 cm.',
       ];
     }
     const lines = [
@@ -441,7 +441,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             yLabel: 'Time Period T (s)',
             xDomain: [-50, 50],
             yDomain: [1.4, 2.05],
-            emptyNote: 'CG-এর উপরে ও নিচে রিডিং যোগ করলে T বনাম ℓ প্রতিসম লেখচিত্র এখানে প্রদর্শিত হবে।',
+            emptyNote: 'Add readings above and below CG to display the symmetric T vs ℓ graph here.',
             series: [
               {
                 name: 'Above CG (+ℓ)',
@@ -600,22 +600,13 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               <circle cx="424" cy="108" r="3" fill="#94a3b8" />
               <text
                 x="185"
-                y="68"
+                y="78"
                 textAnchor="start"
-                fill="#94a3b8"
+                fill="#cbd5e1"
                 fontSize="11"
                 fontFamily="IBM Plex Mono, monospace"
               >
                 Wall Bracket
-              </text>
-              <text
-                x="185"
-                y="84"
-                textAnchor="start"
-                fill="#cbd5e1"
-                fontSize="10.5"
-              >
-                দেয়াল ব্র্যাকেট
               </text>
             </HighlightGroup>
 
@@ -819,7 +810,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               <g transform="translate(505, 68)">
                 <rect x="0" y="0" width="224" height="176" rx="14" fill="#111827" stroke="#334155" strokeWidth="1.6" />
                 <text x="112" y="24" textAnchor="middle" fill="#94a3b8" fontSize="11" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                  STOPWATCH · স্টপওয়াচ
+                  STOPWATCH
                 </text>
                 <rect x="18" y="36" width="188" height="58" rx="8" fill="#020617" stroke="#1e293b" strokeWidth="1.2" />
                 <text
@@ -891,7 +882,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
             <div className="md:col-span-4 space-y-1.5">
               <span className="block text-xs font-medium text-slate-400">
-                Pivot Side of CG (ভরকেন্দ্রের দিক)
+                Pivot Side of CG
               </span>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -995,7 +986,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-700 bg-slate-900 text-slate-100 hover:border-slate-500 cursor-pointer"
             >
               {isSwinging ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              <span>{isSwinging ? 'দোলন থামাও' : 'দোলন চালাও'}</span>
+              <span>{isSwinging ? 'Pause Swing' : 'Start Swing'}</span>
             </button>
 
             <button
@@ -1018,7 +1009,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               }`}
             >
               <Timer className="w-4 h-4" aria-hidden="true" />
-              <span>{stopwatchRunning ? 'স্টপওয়াচ থামাও' : 'স্টপওয়াচ চালু'}</span>
+              <span>{stopwatchRunning ? 'Stop Stopwatch' : 'Start Stopwatch'}</span>
             </button>
 
             <button
@@ -1028,7 +1019,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-sky-500/50 bg-sky-500/15 text-sky-300 hover:bg-sky-500/25 cursor-pointer"
             >
               <Timer className="w-4 h-4" aria-hidden="true" />
-              <span>২০টি দোলনের সময় নাও</span>
+              <span>Time 20 Oscillations</span>
             </button>
 
             <button
@@ -1047,7 +1038,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 cursor-pointer"
             >
               <Sparkles className="w-4 h-4" aria-hidden="true" />
-              <span>Auto Readings (১২টি)</span>
+              <span>Auto Readings (12)</span>
             </button>
           </div>
 
@@ -1057,7 +1048,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               data-testid="cp-auto-confirm"
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/50 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100"
             >
-              <span>আগের {readings.length}টি রিডিং মুছে ১২টি অটো রিডিং বসাতে চাও?</span>
+              <span>Replace your {readings.length} existing reading(s) with 12 auto readings?</span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -1065,7 +1056,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                   onClick={applyAutoReadings}
                   className="px-3 py-1.5 rounded-md bg-amber-500 text-slate-950 font-semibold text-xs hover:bg-amber-400 cursor-pointer"
                 >
-                  হ্যাঁ, বদলে দাও
+                  Yes, Replace
                 </button>
                 <button
                   type="button"
@@ -1073,7 +1064,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                   onClick={() => setConfirmAutoReplace(false)}
                   className="px-3 py-1.5 rounded-md border border-slate-600 bg-slate-900 text-slate-200 text-xs hover:bg-slate-800 cursor-pointer"
                 >
-                  বাতিল
+                  Cancel
                 </button>
               </div>
             </div>
@@ -1099,7 +1090,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             <span>{COMPOUND_TEXTS.addReadingButton}</span>
           </button>
 
-          <NoiseNotice toleranceText="±0.10 s (২০ দোলনে)" />
+          <NoiseNotice toleranceText="±0.10 s (over 20 oscillations)" />
         </div>
       </section>
 
@@ -1131,7 +1122,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               {readings.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-6 px-4 text-center font-sans text-sm text-slate-400">
-                    এখনো কোনো রিডিং যোগ করা হয়নি। ছুরি ধারের অবস্থান ℓ বেছে নিয়ে &quot;রিডিং যোগ করুন&quot; অথবা &quot;Auto Readings (১২টি)&quot; ব্যবহার করো।
+                    No readings added yet. Choose a pivot distance ℓ and click &quot;Add Reading&quot; or use &quot;Auto Readings (12)&quot;.
                   </td>
                 </tr>
               ) : (
@@ -1176,12 +1167,12 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
       <section id="graph" className="scroll-mt-20 space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-semibold text-slate-100">
-            লেখচিত্র: দোলনকাল T বনাম দূরত্ব ℓ (T vs ℓ Graph)
+            Graph: Time Period T vs Distance ℓ (T vs ℓ Graph)
           </h2>
           <span className="text-xs font-mono text-slate-400">
             {resultUnlocked
               ? `Theory reference: T_min ≈ ${theoreticalTMinS.toFixed(2)} s at ℓ = ±${TRUE_K_DISPLAY_CM} cm`
-              : `কমপক্ষে ${MIN_READINGS_FOR_RESULT}টি রিডিং নিলে সম্পূর্ণ বিশ্লেষণ দেখাবে`}
+              : `Take at least ${MIN_READINGS_FOR_RESULT} readings to reveal full analysis`}
           </span>
         </div>
 
@@ -1361,7 +1352,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                 fill="#64748b"
                 fontSize="12"
               >
-                রিডিং যোগ করলে এখানে T বনাম ℓ লেখচিত্র আঁকা হবে
+                Add readings to plot the T vs ℓ graph here
               </text>
             )}
 
@@ -1459,7 +1450,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
         minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {
-            label: 'Calculated g (অভিকর্ষজ ত্বরণ)',
+            label: 'Calculated g',
             value:
               summary.calculatedG !== null ? `${summary.calculatedG.toFixed(3)} m/s²` : '—',
             subValue:
@@ -1470,7 +1461,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             testId: 'result-g-value',
           },
           {
-            label: 'Radius of Gyration k (চক্রগতির ব্যাসার্ধ)',
+            label: 'Radius of Gyration k',
             value:
               summary.calculatedKCm !== null ? `${summary.calculatedKCm.toFixed(2)} cm` : '—',
             subValue:
@@ -1493,11 +1484,11 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
         discussion={
           summary.calculatedG !== null ? (
             <p>
-              আলোচনা (Discussion): আদর্শ মান g₀ = {TRUE_G_MS2.toFixed(2)} m/s², সুষম ১০০ সেমি দণ্ডের তাত্ত্বিক চক্রগতির ব্যাসার্ধ k₀ = 100/√12 ≈ {TRUE_K_DISPLAY_CM} cm এবং ন্যূনতম দোলনকাল T_min ≈ {theoreticalTMinS.toFixed(2)} s। তোমার প্রাপ্ত g = {summary.calculatedG.toFixed(3)} m/s² (ত্রুটি {summary.gPercentError?.toFixed(2)}%)।
+              Discussion: Standard gravitational acceleration is g₀ = {TRUE_G_MS2.toFixed(2)} m/s², theoretical radius of gyration for a uniform 100 cm bar is k₀ = 100/√12 ≈ {TRUE_K_DISPLAY_CM} cm, and minimum period is T_min ≈ {theoreticalTMinS.toFixed(2)} s. Your measured g = {summary.calculatedG.toFixed(3)} m/s² (error {summary.gPercentError?.toFixed(2)}%).
             </p>
           ) : resultUnlocked ? (
             <p className="text-amber-300">
-              অনুবন্ধী (Conjugate) লেখচিত্র পদ্ধতিতে g ও k বের করতে ℓ ≤ ২৬ সেমি এবং ℓ ≥ ৩১ সেমি—উভয় অঞ্চল থেকেই রিডিং যোগ করো (একক রিডিং থেকে তাত্ত্বিক k বসিয়ে g হিসাব করা হয় না)।
+              To find g and k using the conjugate graph method, add readings from both regions: ℓ ≤ 26 cm and ℓ ≥ 31 cm (single-reading g using a theoretical k is not allowed).
             </p>
           ) : undefined
         }

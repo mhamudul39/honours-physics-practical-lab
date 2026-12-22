@@ -8,10 +8,14 @@ import {
   resolveRouteFromPathname,
 } from './shareLink';
 
-test('resolveRouteFromPathname maps root to home, every ready slug to itself, and unknown paths to not-found', () => {
+test('resolveRouteFromPathname maps root to home, static pages, every ready slug to itself, and unknown paths to not-found', () => {
   assert.equal(resolveRouteFromPathname('/'), 'home');
   assert.equal(resolveRouteFromPathname(''), 'home');
   assert.equal(resolveRouteFromPathname('/index.html'), 'home');
+  assert.equal(resolveRouteFromPathname('/about'), 'about');
+  assert.equal(resolveRouteFromPathname('/about/'), 'about');
+  assert.equal(resolveRouteFromPathname('/contact'), 'contact');
+  assert.equal(resolveRouteFromPathname('/CONTACT/'), 'contact');
 
   for (const id of getExperimentSlugs()) {
     assert.equal(resolveRouteFromPathname(`/${id}`), id);
@@ -30,6 +34,8 @@ test('resolveLegacyHashRedirect maps old #/slug URLs to real paths and preserves
   assert.equal(resolveLegacyHashRedirect('#'), null);
   assert.equal(resolveLegacyHashRedirect('#/'), '/');
   assert.equal(resolveLegacyHashRedirect('#/home'), '/');
+  assert.equal(resolveLegacyHashRedirect('#/about'), '/about');
+  assert.equal(resolveLegacyHashRedirect('#/contact'), '/contact');
 
   for (const id of getExperimentSlugs()) {
     assert.equal(resolveLegacyHashRedirect(`#/${id}`), `/${id}`);
@@ -42,6 +48,7 @@ test('resolveLegacyHashRedirect maps old #/slug URLs to real paths and preserves
   assert.equal(resolveLegacyHashRedirect('#data-table'), null);
   assert.equal(resolveLegacyHashRedirect('#calculation'), null);
   assert.equal(resolveLegacyHashRedirect('#viva'), null);
+  assert.equal(resolveLegacyHashRedirect('#feedback'), null);
   assert.equal(resolveLegacyHashRedirect('#course-mechanics-properties-of-matter'), null);
 });
 
@@ -57,6 +64,14 @@ test('resolveLocationRoute prioritizes legacy hash redirect cleanly, canonicaliz
   assert.deepEqual(resolveLocationRoute('/Flywheel/', ''), {
     route: 'flywheel',
     redirectTo: '/flywheel',
+  });
+  assert.deepEqual(resolveLocationRoute('/about', ''), {
+    route: 'about',
+    redirectTo: null,
+  });
+  assert.deepEqual(resolveLocationRoute('/contact', '#feedback'), {
+    route: 'contact',
+    redirectTo: null,
   });
   assert.deepEqual(resolveLocationRoute('/index.html', ''), {
     route: 'home',

@@ -1,5 +1,7 @@
 import { AppRoute, getExperimentSlugs } from '../data/experimentsRegistry';
 
+const STATIC_PAGE_ROUTES = new Set(['about', 'contact']);
+
 const IN_PAGE_SECTION_ANCHORS = new Set([
   'top',
   'instrument-guide',
@@ -12,6 +14,7 @@ const IN_PAGE_SECTION_ANCHORS = new Set([
   'result',
   'precautions',
   'viva',
+  'feedback',
 ]);
 
 function normalizeSlug(raw: string): string {
@@ -30,13 +33,17 @@ function normalizeSlug(raw: string): string {
 }
 
 /**
- * Resolves a real URL pathname (e.g. "/", "/flywheel", "/unknown") into
- * 'home', a ready experiment slug, or 'not-found'.
+ * Resolves a real URL pathname (e.g. "/", "/about", "/contact", "/flywheel", "/unknown") into
+ * 'home', 'about', 'contact', a ready experiment slug, or 'not-found'.
  */
 export function resolveRouteFromPathname(pathname: string): AppRoute {
   const cleaned = normalizeSlug(pathname);
   if (!cleaned || cleaned === 'index.html') {
     return 'home';
+  }
+
+  if (STATIC_PAGE_ROUTES.has(cleaned)) {
+    return cleaned;
   }
 
   const validSlugs = getExperimentSlugs();
@@ -50,14 +57,14 @@ export function resolveRouteFromPathname(pathname: string): AppRoute {
 /**
  * Checks if a legacy hash route (e.g. "#/flywheel", "#/", "#/home", or "#flywheel")
  * is present and returns the canonical real URL path to redirect/replace to.
- * Returns null for in-page section anchors (#apparatus, #viva, #course-...) or empty hash.
+ * Returns null for in-page section anchors (#apparatus, #viva, #feedback, #course-...) or empty hash.
  */
 export function resolveLegacyHashRedirect(hash: string): string | null {
   if (!hash || hash === '#') {
     return null;
   }
 
-  // Standard legacy hash routes: #/, #/flywheel, #/home, #/anything
+  // Standard legacy hash routes: #/, #/flywheel, #/about, #/contact, #/home, #/anything
   if (hash.startsWith('#/')) {
     const cleaned = normalizeSlug(hash.slice(2));
     if (!cleaned || cleaned === 'home') {
@@ -66,14 +73,14 @@ export function resolveLegacyHashRedirect(hash: string): string | null {
     return `/${cleaned}`;
   }
 
-  // Bare hash like #flywheel (only redirect if it matches a known ready slug,
-  // never touch in-page section anchors like #apparatus or #course-*)
+  // Bare hash like #flywheel or #about (only redirect if it matches a known route,
+  // never touch in-page section anchors like #apparatus, #feedback, or #course-*)
   const bare = normalizeSlug(hash.replace(/^#/, ''));
   if (!bare || IN_PAGE_SECTION_ANCHORS.has(bare) || bare.startsWith('course-')) {
     return null;
   }
 
-  if (getExperimentSlugs().includes(bare)) {
+  if (STATIC_PAGE_ROUTES.has(bare) || getExperimentSlugs().includes(bare)) {
     return `/${bare}`;
   }
 

@@ -238,14 +238,14 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     } else {
       const n = Number(trimmed);
       if (!Number.isFinite(n)) {
-        setCustomMassError(`সঠিক সংখ্যা লেখো (${MIN_MASS_KG}–${MAX_MASS_KG} kg)`);
+        setCustomMassError(`Enter a valid number (${MIN_MASS_KG}–${MAX_MASS_KG} kg)`);
       } else if (n > MAX_MASS_KG) {
         setCustomMassError(
-          `সতর্কতা: ৩.০ kg-এর বেশি ভর নিরাপদ নয় (সীমা ${MIN_MASS_KG}–${MAX_MASS_KG.toFixed(1)} kg)। আগের ভর অপরিবর্তিত রাখা হয়েছে।`
+          `Warning: mass above 3.0 kg is unsafe (range ${MIN_MASS_KG}–${MAX_MASS_KG.toFixed(1)} kg). Previous mass kept.`
         );
       } else if (n < MIN_MASS_KG) {
         setCustomMassError(
-          `সতর্কতা: ভর কমপক্ষে ${MIN_MASS_KG} kg হতে হবে (সীমা ${MIN_MASS_KG}–${MAX_MASS_KG.toFixed(1)} kg)।`
+          `Warning: mass must be at least ${MIN_MASS_KG} kg (range ${MIN_MASS_KG}–${MAX_MASS_KG.toFixed(1)} kg).`
         );
       }
     }
@@ -258,11 +258,11 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
       const n = Number(customMassText.trim());
       if (Number.isFinite(n) && n > MAX_MASS_KG) {
         setCustomMassError(
-          `সতর্কতা: ৩.০ kg-এর বেশি ভর নিরাপদ নয় (সীমা ${MIN_MASS_KG}–${MAX_MASS_KG.toFixed(1)} kg)। আগের ভর অপরিবর্তিত রাখা হয়েছে।`
+          `Warning: mass above 3.0 kg is unsafe (range ${MIN_MASS_KG}–${MAX_MASS_KG.toFixed(1)} kg). Previous mass kept.`
         );
       } else {
         setCustomMassError(
-          `সঠিক ভর দাও: ${MIN_MASS_KG}–${MAX_MASS_KG.toFixed(1)} kg এর মধ্যে হতে হবে।`
+          `Enter a valid mass between ${MIN_MASS_KG} and ${MAX_MASS_KG.toFixed(1)} kg.`
         );
       }
       return;
@@ -475,7 +475,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     });
     if (!check.ok || !measuredResult) {
       setReadingWarning(
-        check.error ?? 'আগে ওজন ছেড়ে ফ্লাইহুইল সম্পূর্ণ থামা পর্যন্ত অপেক্ষা করো।'
+        check.error ?? 'Release the mass and wait until the flywheel comes to a complete stop first.'
       );
       return;
     }
@@ -576,7 +576,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
             title: 'Calculated Moment of Inertia I (kg·m²) vs Hanging Mass m (kg)',
             xLabel: 'Hanging Mass m (kg)',
             yLabel: 'Moment of Inertia I (kg·m²)',
-            emptyNote: 'রিডিং যোগ করলে I বনাম m লেখচিত্র এখানে প্রদর্শিত হবে।',
+            emptyNote: 'Add readings to display the I vs m graph here.',
             series: [
               {
                 name: 'Measured I',
@@ -607,7 +607,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
               value:
                 resultUnlocked && summary.averageI !== null
                   ? `${summary.averageI.toFixed(5)} kg·m²`
-                  : 'আরও রিডিং নিন',
+                  : 'Take more readings',
             },
             {
               label: 'Error (%)',
@@ -1116,7 +1116,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           </button>
           {(phase !== 'stopped' || measuredResult === null) && (
             <p className="text-[11px] text-slate-400 text-center">
-              চাকাটি সম্পূর্ণ থামার পর রিডিং যোগ করার বাটন সক্রিয় হবে।
+              The Add Reading button unlocks after the wheel comes to a complete stop.
             </p>
           )}
 
@@ -1142,7 +1142,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
             </div>
           )}
 
-          <NoiseNotice toleranceText="±0.8% সময় ও ±1% ঘূর্ণন" />
+          <NoiseNotice toleranceText="±0.8% time and ±1% revolutions" />
         </div>
       </section>
 
@@ -1342,10 +1342,10 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         ]}
         discussion={
           <span>
-            <strong className="text-slate-100">আলোচনা (Discussion):</strong> ফ্লাইহুইলের আদর্শ জড়তার ভ্রামক{' '}
-            <span className="font-mono text-sky-300">I₀ = {TRUE_I_KGM2.toFixed(3)} kg·m²</span>। তোমার গড় নির্ণীত মান{' '}
-            <span className="font-mono text-amber-300">{summary.averageI?.toFixed(5)} kg·m²</span> এবং ত্রুটি{' '}
-            <span className="font-mono text-emerald-300">{summary.percentError?.toFixed(2)}%</span>।
+            <strong className="text-slate-100">Discussion:</strong> Standard moment of inertia of the flywheel is{' '}
+            <span className="font-mono text-sky-300">I₀ = {TRUE_I_KGM2.toFixed(3)} kg·m²</span>. Your measured average is{' '}
+            <span className="font-mono text-amber-300">{summary.averageI?.toFixed(5)} kg·m²</span> with an error of{' '}
+            <span className="font-mono text-emerald-300">{summary.percentError?.toFixed(2)}%</span>.
           </span>
         }
       />

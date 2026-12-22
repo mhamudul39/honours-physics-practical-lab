@@ -1,13 +1,16 @@
-import React, { createContext, useContext, useState } from 'react';
-import { Home, Printer } from 'lucide-react';
+import React, { createContext, useContext, useRef, useState } from 'react';
+import { Download, Home, Loader2, MessageSquare } from 'lucide-react';
 import { SHARE_TEXTS } from '../data/experimentsContent';
 import { getExperimentById } from '../data/experimentsRegistry';
 import {
   ExperimentLearningGuide,
   getLearningGuide,
 } from '../data/learningGuides';
+import { useAppNavigate } from '../utils/navigationContext';
+import { exportReportElementToPdf } from '../utils/pdfReport';
 import { CopyLinkButton } from './CopyLinkButton';
 import { InstrumentGuideSection } from './InstrumentGuideSection';
+import { SiteFooter } from './SiteFooter';
 import { StepByStepGuideSection } from './StepByStepGuideSection';
 
 const ApparatusHighlightContext = createContext<string | null>(null);
@@ -49,7 +52,7 @@ interface ExperimentShellProps {
   experimentId: string;
   title: string;
   subtitle: string;
-  printButtonLabel: string;
+  printButtonLabel?: string;
   onBackHome: () => void;
   onOpenReport?: () => void;
   footerFormula: string;
@@ -63,6 +66,9 @@ interface ExperimentShellProps {
   reportModal: React.ReactNode;
 }
 
+const PDF_DOWNLOAD_LABEL = 'Download PDF';
+const PDF_GENERATING_LABEL = 'Generating PDF...';
+
 const scrollToSection = (sectionId: string) => {
   document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
 };
@@ -71,7 +77,6 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
   experimentId,
   title,
   subtitle,
-  printButtonLabel,
   onBackHome,
   footerFormula,
   learningGuide,
@@ -81,21 +86,54 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
   reportModal,
 }) => {
   const [highlightedPart, setHighlightedPart] = useState<string | null>(null);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+  const shellRootRef = useRef<HTMLDivElement>(null);
+  const navigate = useAppNavigate();
   const resolvedGuide = learningGuide ?? getLearningGuide(experimentId);
   const registryEntry = getExperimentById(experimentId);
   const displayTitle = registryEntry ? registryEntry.englishName : title;
   const displaySubtitle = registryEntry ? registryEntry.banglaName : subtitle;
 
-  const handlePrintReport = () => {
-    if (typeof window !== 'undefined' && typeof window.print === 'function') {
-      window.print();
+  const handleDownloadPdf = async () => {
+    if (isExportingPdf) return;
+    setPdfError(null);
+    const reportEl =
+      shellRootRef.current?.querySelector<HTMLElement>(
+        '[data-testid="lab-report-article"]'
+      ) ?? document.querySelector<HTMLElement>('[data-testid="lab-report-article"]');
+
+    if (!reportEl) {
+      setPdfError('Could not prepare the lab report. Please try again.');
+      return;
     }
+
+    setIsExportingPdf(true);
+    try {
+      await exportReportElementToPdf(reportEl, experimentId);
+    } catch (err) {
+      console.error('PDF export failed:', err);
+      setPdfError('Failed to download PDF. Please try again.');
+    } finally {
+      setIsExportingPdf(false);
+    }
+  };
+
+  const handleContactFeedback = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    navigate('contact', '#feedback');
   };
 
   return (
     <ExperimentIdContext.Provider value={experimentId}>
       <ApparatusHighlightContext.Provider value={highlightedPart}>
-        <div className="experiment-shell-root min-h-screen bg-[#0b1120] text-slate-100 overflow-x-clip">
+        <div
+          ref={shellRootRef}
+          className="experiment-shell-root min-h-screen bg-[#0b1120] text-slate-100 overflow-x-clip"
+        >
           <div
             className={`no-print flex flex-col min-h-screen ${
               mobileStickyBar ? 'pb-32 md:pb-0' : ''
@@ -129,7 +167,7 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
                 </div>
 
                 <nav
-                  aria-label="এক্সপেরিমেন্ট সেকশন নেভিগেশন"
+                  aria-label="Experiment section navigation"
                   className="hidden lg:flex items-center gap-5 text-sm text-slate-400"
                 >
                   {resolvedGuide && (
@@ -182,16 +220,34 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
                   <CopyLinkButton experimentId={experimentId} variant="header" />
                   <button
                     type="button"
-                    onClick={handlePrintReport}
-                    data-testid="header-print-btn"
-                    className="inline-flex items-center gap-1.5 sm:gap-2 min-h-[40px] md:min-h-0 px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    onClick={handleDownloadPdf}
+                    disabled={isExportingPdf}
+                    data-testid="header-pdf-download-btn"
+                    className="inline-flex items-center gap-1.5 sm:gap-2 min-h-[40px] md:min-h-0 px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-70 disabled:cursor-wait transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span className="hidden md:inline">{printButtonLabel}</span>
-                    <span className="md:hidden">Print</span>
+                    {isExportingPdf ? (
+                      <Loader2 className="w-4 h-4 shrink-0 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    )}
+                    <span className="hidden sm:inline">
+                      {isExportingPdf ? PDF_GENERATING_LABEL : PDF_DOWNLOAD_LABEL}
+                    </span>
+                    <span className="sm:hidden">
+                      {isExportingPdf ? 'Generating...' : 'PDF'}
+                    </span>
                   </button>
                 </div>
               </div>
+
+              {pdfError && (
+                <div
+                  role="alert"
+                  className="max-w-6xl mx-auto px-3 sm:px-6 pb-2 text-xs text-rose-300"
+                >
+                  {pdfError}
+                </div>
+              )}
             </header>
 
             <main id="top" className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-3 md:py-9 space-y-3 md:space-y-8">
@@ -199,9 +255,11 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
                 <h1 className="text-lg sm:text-2xl md:text-3xl font-semibold text-slate-50 tracking-tight leading-snug">
                   {displayTitle}
                 </h1>
-                <p className="text-[15px] md:text-base text-slate-300 leading-snug md:leading-relaxed max-w-2xl">
-                  {displaySubtitle}
-                </p>
+                {displaySubtitle && (
+                  <p className="text-[15px] md:text-base text-slate-300 leading-snug md:leading-relaxed max-w-2xl">
+                    {displaySubtitle}
+                  </p>
+                )}
               </section>
 
               {topSlot}
@@ -222,25 +280,50 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
               )}
 
               {children}
+
+              {/* Report a mistake — Feedback CTA at end of every experiment page */}
+              <section className="pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-xs sm:text-sm text-slate-400">
+                  Spotted a mistake in a formula, graph, or guide on this page?
+                </p>
+                <a
+                  href="/contact#feedback"
+                  onClick={handleContactFeedback}
+                  data-testid="experiment-feedback-btn"
+                  className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg border border-slate-700 bg-slate-900/90 text-xs sm:text-sm font-medium text-amber-300 hover:border-amber-500/50 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
+                >
+                  <MessageSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Report a mistake</span>
+                </a>
+              </section>
             </main>
 
-            <footer className="border-t border-slate-800/80 py-6 mt-6 md:mt-8">
-              <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-400">
-                <div className="text-center sm:text-left break-words max-w-full">{footerFormula}</div>
-                <div className="flex items-center gap-4">
-                  <CopyLinkButton experimentId={experimentId} variant="card" />
-                  <button
-                    type="button"
-                    onClick={handlePrintReport}
-                    data-testid="footer-print-btn"
-                    className="inline-flex items-center gap-1.5 min-h-[44px] md:min-h-0 text-amber-400 hover:text-amber-300 transition-colors cursor-pointer font-sans font-medium whitespace-nowrap"
-                  >
-                    <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-                    {printButtonLabel}
-                  </button>
+            <SiteFooter
+              extraTopSlot={
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-400">
+                  <div className="text-center sm:text-left break-words max-w-full">
+                    {footerFormula}
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <CopyLinkButton experimentId={experimentId} variant="card" />
+                    <button
+                      type="button"
+                      onClick={handleDownloadPdf}
+                      disabled={isExportingPdf}
+                      data-testid="footer-pdf-download-btn"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] md:min-h-0 text-amber-400 hover:text-amber-300 disabled:opacity-70 transition-colors cursor-pointer font-sans font-medium whitespace-nowrap"
+                    >
+                      {isExportingPdf ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                      {isExportingPdf ? PDF_GENERATING_LABEL : PDF_DOWNLOAD_LABEL}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </footer>
+              }
+            />
           </div>
 
           {mobileStickyBar}

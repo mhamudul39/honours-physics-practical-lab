@@ -86,7 +86,7 @@ export const StepByStepGuideSection: React.FC<StepByStepGuideSectionProps> = ({
             className="inline-flex items-center justify-center gap-1.5 md:gap-2 min-h-[44px] md:min-h-0 px-3.5 md:px-4 py-2 md:py-2.5 text-xs md:text-sm font-semibold rounded-lg bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Play className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" aria-hidden="true" />
-            <span className="sm:hidden">শুরু করুন</span>
+            <span className="sm:hidden">Start</span>
             <span className="hidden sm:inline">{GUIDE_TEXTS.startStepGuide}</span>
           </button>
         </div>
@@ -110,7 +110,7 @@ export const StepByStepGuideSection: React.FC<StepByStepGuideSectionProps> = ({
                   data-testid="step-guide-counter"
                   className="text-xs font-mono font-semibold text-emerald-300 tabular-nums shrink-0"
                 >
-                  ধাপ {toBanglaDigits(safeIndex + 1)}/{toBanglaDigits(steps.length)}
+                  Step {toBanglaDigits(safeIndex + 1)}/{toBanglaDigits(steps.length)}
                 </span>
                 <span className="text-slate-700" aria-hidden="true">
                   |
@@ -184,7 +184,7 @@ export const StepByStepGuideSection: React.FC<StepByStepGuideSectionProps> = ({
                     }
                     className="min-h-[44px] md:min-h-0 text-amber-400 hover:text-amber-300 underline underline-offset-4 cursor-pointer"
                   >
-                    ডেটা টেবিল
+                    Data Table
                   </button>
                   <button
                     type="button"
@@ -193,7 +193,7 @@ export const StepByStepGuideSection: React.FC<StepByStepGuideSectionProps> = ({
                     }
                     className="min-h-[44px] md:min-h-0 text-emerald-400 hover:text-emerald-300 underline underline-offset-4 cursor-pointer"
                   >
-                    হিসাব (Calculation)
+                    Calculation
                   </button>
                 </div>
               )}

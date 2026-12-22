@@ -1,21 +1,20 @@
 export const GUIDE_TEXTS = {
-  instrumentHeading: 'যন্ত্র পরিচিতি (Instrument Guide)',
-  whatItDoes: 'কী কাজে লাগে',
-  howToUse: 'কীভাবে ব্যবহার করবে',
-  commonMistakes: 'সাধারণ ভুল',
-  beforeStarting: 'শুরু করার আগে যা দেখবে',
-  stepGuideHeading: 'ধাপে ধাপে গাইড',
-  startStepGuide: 'ধাপে ধাপে গাইড শুরু করুন',
-  nextStep: 'পরের ধাপ',
-  prevStep: 'আগের ধাপ',
-  closeGuide: 'গাইড বন্ধ করুন',
-  simulationPracticeLabel: 'সিমুলেশনে অনুশীলন',
+  instrumentHeading: 'Instrument Guide',
+  whatItDoes: 'What it does',
+  howToUse: 'How to use it',
+  commonMistakes: 'Common mistakes',
+  beforeStarting: 'Before starting',
+  stepGuideHeading: 'Step-by-Step Guide',
+  startStepGuide: 'Start Step-by-Step Guide',
+  nextStep: 'Next Step',
+  prevStep: 'Previous Step',
+  closeGuide: 'Close Guide',
+  simulationPracticeLabel: 'Try in simulation',
 } as const;
 
-const BANGLA_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'] as const;
-
+/** Kept for compatibility with callers; returns plain ASCII digits. */
 export function toBanglaDigits(value: number | string): string {
-  return String(value).replace(/\d/g, (d) => BANGLA_DIGITS[Number(d)] ?? d);
+  return String(value);
 }
 
 export interface InstrumentGuideItem {
@@ -52,143 +51,143 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
       {
         id: 'kp-rod',
         partKey: 'rod',
-        banglaName: 'দণ্ড',
+        banglaName: 'Metal Rod',
         englishName: 'Metal Rod',
         whatItDoes:
-          'এটি কেটার দোলকের মূল ভারী ধাতব বার। এর ওপরই দুইটি ছুরি ধার এবং ভরগুলো বসানো থাকে।',
+          'Main heavy metal bar of Kater’s pendulum that carries both knife-edges and the fixed and movable masses.',
         howToUse:
-          'দোলকটি উল্টে পাল্টে ঝোলানোর সময় দুই হাত দিয়ে শক্ত করে ধরবে, যেন দণ্ডটি কোথাও ধাক্কা খেয়ে বেঁকে না যায়।',
+          'Hold the rod firmly with both hands when inverting it so it does not strike the wall or bend.',
         commonMistakes:
-          'দণ্ডটিকে খুব বড় কোণে টেনে ছেড়ে দেওয়া বা হাত দিয়ে ধাক্কা দিয়ে দোলানো।',
+          'Pulling the rod to a large angle or pushing it sideways instead of releasing gently.',
         beforeStarting:
-          'দণ্ডটি সোজা আছে কি না এবং কোনো অংশ ঢিলা হয়ে নড়ছে কি না দেখে নাও।',
+          'Check that the rod is straight and no screw or collar is loose.',
       },
       {
         id: 'kp-knife',
         partKey: 'knifeEdge',
-        banglaName: 'ছুরি ধার',
+        banglaName: 'Knife Edge',
         englishName: 'Knife Edge',
         whatItDoes:
-          'এই ধারালো ত্রিভুজাকৃতি অংশের ওপর ভর করে দোলকটি দেয়ালের সাপোর্টে ঝুলে দোলে। দুইটি ছুরি ধারের মধ্যবর্তী দূরত্বই L (১০০ সেমি)।',
+          'Sharp triangular edge on which the pendulum swings on the wall bracket. The distance between the two knife-edges is L (100 cm).',
         howToUse:
-          'ছুরি ধারটিকে সাপোর্টের সমতল খাঁজে সাবধানে বসাও এবং হালকা করে ছেড়ে দেখো এটি ঠিকমতো দুলছে কি না।',
+          'Rest the knife-edge carefully on the flat support plane and release gently to verify smooth swinging.',
         commonMistakes:
-          'ছুরি ধারটিকে বাঁকা করে বসানো বা ঘষে ভোঁতা করে ফেলা। এতে ঘর্ষণ বেড়ে যায়।',
+          'Placing the knife-edge tilted or scraping it dull, which increases pivot friction.',
         beforeStarting:
-          'ছুরি ধার দুটি ধারালো, পরিষ্কার ও মরিচামুক্ত কি না এবং সাপোর্টটি একদম সোজা (আনুভূমিক) আছে কি না পরীক্ষা করো।',
+          'Inspect both knife-edges to ensure they are sharp, clean, rust-free, and resting on a level bracket.',
       },
       {
         id: 'kp-mass',
         partKey: 'movableMass',
-        banglaName: 'সরানো যায় এমন ভর',
+        banglaName: 'Movable Mass',
         englishName: 'Movable Mass',
         whatItDoes:
-          'দণ্ডের ওপর এই ভরটি সামনে-পিছনে সরিয়ে দুই ছুরি ধারের দোলনকাল T₁ এবং T₂ সমান করা হয়।',
+          'Sliding weight adjusted along the rod to bring the two periods T₁ and T₂ equal.',
         howToUse:
-          'ভরের পাশের স্ক্রু ঢিলা করে নির্দিষ্ট দাগে সরাও, তারপর স্ক্রু আবার ভালো করে টাইট দিয়ে আটকে দাও।',
+          'Loosen its side clamping screw, slide it to the desired mark x, and tighten the screw firmly.',
         commonMistakes:
-          'স্ক্রু ঢিলা রেখেই দোলক দুলিয়ে দেওয়া, ফলে দোলার সময় ভরটি সরে যায়।',
+          'Swinging the pendulum with a loose screw so the mass slips during oscillation.',
         beforeStarting:
-          'স্লাইডারটি সহজে নড়ে কি না এবং স্ক্রু ঠিকমতো টাইট হয় কি না যাচাই করো।',
+          'Verify that the mass slides smoothly and its clamping screw tightens securely.',
       },
       {
         id: 'kp-fixed-mass',
         partKey: 'fixedMass',
-        banglaName: 'স্থির ভারী ভর',
+        banglaName: 'Fixed Heavy Mass',
         englishName: 'Fixed Heavy Mass',
         whatItDoes:
-          'দণ্ডের এক প্রান্তে থাকা এই ভারী চাকতি দোলকের ভরকেন্দ্রকে এক দিকে সরিয়ে রাখে, ফলে উল্টে দিলে আলাদা দোলনকাল পাওয়া যায়।',
+          'Heavy disc fixed near one end so the centre of gravity is offset, giving distinct periods when inverted.',
         howToUse:
-          'এই ভরটি কখনোই খোলার বা সরানোর দরকার নেই। শুধু দোলকটি ঝোলানোর সময় এর ওজন খেয়াল রেখে সাবধানে ধরবে।',
+          'Do not loosen or move this mass. Keep its weight in mind and support it safely while flipping the rod.',
         commonMistakes:
-          'অজান্তে স্থির ভরের স্ক্রু ঢিলা করে এর অবস্থান বদলে ফেলা।',
+          'Accidentally loosening the fixed mass and shifting its position.',
         beforeStarting:
-          'স্থির ভরটি দণ্ডের সঙ্গে শক্তভাবে আটকানো আছে কি না নিশ্চিত করো।',
+          'Check that the fixed heavy mass is tightly locked on the rod.',
       },
       {
         id: 'kp-stopwatch',
         partKey: 'stopwatch',
-        banglaName: 'স্টপওয়াচ',
+        banglaName: 'Stopwatch',
         englishName: 'Stopwatch',
         whatItDoes:
-          'দোলকের নির্দিষ্ট সংখ্যক পূর্ণ দোলনের (যেমন ২০টি বা ৫০টি) মোট সময় নিখুঁতভাবে মাপতে কাজে লাগে।',
+          'Measures the total time for a fixed number of oscillations (such as 20 or 50) accurately.',
         howToUse:
-          'দোলকটি মাঝের অবস্থান (সাম্যাবস্থা) পার করার মুহূর্তে স্টপওয়াচ চালু করো এবং পূর্ণ দোলন শেষ হলেই থামাও।',
+          'Start the stopwatch as the pendulum passes the centre equilibrium mark and stop after completing the full count.',
         commonMistakes:
-          'মাত্র ১টি দোলনের সময় মাপা বা দোলক ছেড়ে দেওয়ার আগেই স্টপওয়াচ চালু করে দেওয়া।',
+          'Timing only a single oscillation or starting before the pendulum settles.',
         beforeStarting:
-          'স্টপওয়াচ রিসেট করে ০.০০ সেকেন্ডে আছে কি না এবং বাটন ঠিকমতো কাজ করছে কি না দেখো।',
+          'Reset the stopwatch to 0.00 s and confirm the start/stop button responds cleanly.',
       },
     ],
     steps: [
       {
         stepNumber: 1,
-        title: 'দেয়ালের সাপোর্ট ও ছুরি ধার প্রস্তুত করা',
+        title: 'Level the wall bracket and inspect knife-edges',
         instruction:
-          'দৃঢ় দেয়ালের ব্র্যাকেটে লাগানো সমতল সাপোর্টটি স্পিরিট লেভেল দিয়ে একদম আনুভূমিক করো। দণ্ডটি পরিষ্কার করে দুটি ছুরি ধারই ধারালো, মরিচামুক্ত ও সমান্তরাল আছে কি না দেখো।',
+          'Use a spirit level to make the wall support plane strictly horizontal. Clean the rod and verify both knife-edges are sharp, rust-free, and parallel.',
         highlightPartKey: 'rod',
       },
       {
         stepNumber: 2,
-        title: 'দূরত্ব (L) ও স্থির ভর যাচাই',
+        title: 'Verify distance L and fixed mass',
         instruction:
-          'মিটার স্কেল দিয়ে দুটি ছুরি ধারের তীক্ষ্ণ প্রান্তের মধ্যবর্তী দূরত্ব L (যেমন ১০০ সেমি) মেপে খাতায় লিখে রাখো। দণ্ডের প্রান্তে থাকা স্থির ভারী ভরটির স্ক্রু শক্ত আছে কি না নিশ্চিত করো।',
+          'Measure the distance L (100 cm) between the two sharp knife-edges with a metre scale and note it down. Confirm the fixed heavy mass is firmly tightened.',
         highlightPartKey: 'fixedMass',
       },
       {
         stepNumber: 3,
-        title: 'সরানো যায় এমন ভর বসানো',
+        title: 'Position the movable mass',
         instruction:
-          'সরানো যায় এমন ভরটির পাশের স্ক্রু ঢিলা করে দণ্ডের এক প্রান্তের কাছাকাছি একটি নির্দিষ্ট দাগে (যেমন ১০–১৫ সেমি) নিয়ে শক্ত করে আটকে দাও এবং দণ্ডে তার অবস্থান x খাতায় নোট করো।',
-        simulationNote: 'ভরের অবস্থান বদলাতে নিচের x স্লাইডারটি ব্যবহার করো।',
+          'Loosen the clamping screw on the movable mass, place it at a known mark near one end (e.g., 10–15 cm), tighten firmly, and record x.',
+        simulationNote: 'Use the x slider below to change the movable mass position.',
         highlightPartKey: 'movableMass',
       },
       {
         stepNumber: 4,
-        title: 'ছুরি ধার ১-এ ঝুলিয়ে T₁ মাপা',
+        title: 'Measure T₁ on Knife-Edge 1',
         instruction:
-          'ছুরি ধার ১-কে সাপোর্টের সমতল খাঁজে সাবধানে বসাও। দণ্ডটিকে খুব ছোট কোণে (৫°-এর কম) আলতো করে ছেড়ে দাও এবং দোলন স্থির হলে সাম্যাবস্থা পার হওয়ার মুহূর্তে স্টপওয়াচ চালু করে ২০ বা ৫০টি পূর্ণ দোলনের সময় t₁ মাপো। t₁-কে দোলন সংখ্যা দিয়ে ভাগ করে T₁ বের করো।',
-        simulationNote: 'সিমুলেশনে ছুরি ধার ১ নির্বাচন করে দোলন ও T₁ পর্যবেক্ষণ করো।',
+          'Hang the pendulum on Knife-Edge 1. Release it gently at a small angle (< 5°). Once steady, time 20 or 50 complete oscillations (t₁) as it crosses the centre mark and compute T₁ = t₁ / N.',
+        simulationNote: 'Select Knife-Edge 1 in the simulation and time the oscillations for T₁.',
         highlightPartKey: 'knifeEdge',
       },
       {
         stepNumber: 5,
-        title: 'উল্টে ছুরি ধার ২-এ T₂ মাপা',
+        title: 'Invert and measure T₂ on Knife-Edge 2',
         instruction:
-          'দুই হাত দিয়ে সাবধানে দোলকটি উল্টে ছুরি ধার ২-এর ওপর ঝোলাও। একইভাবে ছোট কোণে দুলিয়ে ২০ বা ৫০টি পূর্ণ দোলনের সময় t₂ মেপে T₂ নির্ণয় করো। লম্বন ত্রুটি এড়াতে ঠিক সাম্যাবস্থার সামনে থেকে চোখ রেখে দোলন গোনো।',
-        simulationNote: 'সিমুলেশনে ছুরি ধার ২-এ উল্টে T₂ দেখে নাও।',
+          'Carefully invert the pendulum with both hands and hang it on Knife-Edge 2. Swing at a small angle, time the same number of oscillations (t₂) without parallax, and compute T₂.',
+        simulationNote: 'Flip to Knife-Edge 2 in the simulation to measure T₂.',
         highlightPartKey: 'knifeEdge',
       },
       {
         stepNumber: 6,
-        title: 'একাধিক অবস্থানে রিডিং নেওয়া',
+        title: 'Take readings at multiple positions',
         instruction:
-          'সরানো যায় এমন ভরটিকে প্রতিবার ৫–১০ সেমি করে সরিয়ে প্রতিটি অবস্থানের জন্য অন্তত ৬–৮ সেট (x, T₁, T₂) রিডিং নাও। প্রতিটি অবস্থানে দুইবার সময় মেপে গড় মান খাতার টেবিলে লিখে রাখো।',
-        simulationNote: 'ভিন্ন x-এ প্রতিটি রিডিং নিচের টেবিলে যোগ করো।',
+          'Shift the movable mass in steps of 5–10 cm and record at least 6–8 sets of (x, T₁, T₂). Repeat each timing twice and take the mean.',
+        simulationNote: 'Add a reading to the table below at each different value of x.',
         highlightPartKey: 'movableMass',
       },
       {
         stepNumber: 7,
-        title: 'T₁ ও T₂ বনাম x গ্রাফ আঁকা',
+        title: 'Plot T₁ and T₂ versus x',
         instruction:
-          'গ্রাফ কাগজে x-অক্ষে ভরের অবস্থান (x) এবং y-অক্ষে দোলনকাল (T₁ ও T₂) বসিয়ে দুটি মসৃণ বক্ররেখা আঁকো। যে বিন্দুতে রেখা দুটি পরস্পরকে ছেদ করে, সেখান থেকে সমান দোলনকাল T = T₁ = T₂ পড়ে নাও।',
-        simulationNote: 'নিচের গ্রাফে রেখা দুটির ছেদবিন্দু দেখো।',
+          'Plot movable mass position x on the x-axis and periods T₁ and T₂ on the y-axis. Draw two smooth curves and read the common period T = T₁ = T₂ at their intersection.',
+        simulationNote: 'Inspect the intersection point of the two curves on the graph below.',
         highlightPartKey: 'rod',
       },
       {
         stepNumber: 8,
-        title: 'সূত্র দিয়ে g-এর হিসাব',
+        title: 'Calculate g from the formula',
         instruction:
-          'গ্রাফ থেকে পাওয়া T এবং পরিমাপকৃত L (মিটারে) বসিয়ে সূত্র g = 4π²L / T² ব্যবহার করে অভিকর্ষজ ত্বরণ g নির্ণয় করো। সব একক SI পদ্ধতিতে (মিটার ও সেকেন্ড) রাখা হয়েছে কি না মিলিয়ে দেখো।',
-        simulationNote: 'নিচের হিসাব (Calculation) অংশে নিজের রিডিংয়ের ধাপে ধাপে সমাধান দেখো।',
+          'Substitute the intersection period T and distance L (in metres) into g = 4π²L / T². Check that all quantities are in SI units.',
+        simulationNote: 'Review the step-by-step calculation below using your recorded readings.',
         highlightPartKey: 'stopwatch',
       },
       {
         stepNumber: 9,
-        title: 'ফলাফল, ত্রুটি ও সতর্কতা',
+        title: 'Evaluate error and follow precautions',
         instruction:
-          'প্রাপ্ত g-এর মানকে আদর্শ মান ৯.৮১ m/s²-এর সাথে তুলনা করে শতকরা ত্রুটি বের করো: % ত্রুটি = (|প্রাপ্ত মান − আদর্শ মান| / আদর্শ মান) × ১০০%। কাজের সময় ঘরের পাখা বন্ধ রাখো, কখনো বড় কোণে দোলিও না এবং ছুরি ধারে আঘাত বা ঘর্ষণ লাগা থেকে সাবধান থাকো।',
-        simulationNote: 'নিচের ফলাফল ও পূর্ব সতর্কতা অংশ দেখে তোমার হিসাব মিলিয়ে নাও।',
+          'Compare your g with the standard value 9.81 m/s² to find percentage error. Keep fans off, avoid large swing angles, and protect the knife-edges from shock.',
+        simulationNote: 'Check the Result and Precautions sections below.',
         highlightPartKey: 'rod',
       },
     ],
@@ -199,141 +198,141 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
       {
         id: 'sl-ref-wire',
         partKey: 'referenceWire',
-        banglaName: 'নির্দেশক তার',
+        banglaName: 'Reference Wire',
         englishName: 'Reference Wire',
         whatItDoes:
-          'এই তারটিতে সব সময় স্থির ওজন (Dead Load) ঝোলানো থাকে। ঘরের তাপমাত্রা বদলালে বা ছাদ সামান্য নামলে যে পরিবর্তন হয় তা এটি বাতিল করে দেয়।',
+          'Carries a constant dead load to cancel out thermal expansion and any slight yielding of the ceiling support.',
         howToUse:
-          'এতে বাড়তি কোনো ওজন দেবে না। এটিকে সোজা ও টানটান রেখে শুধু পরীক্ষার তারের সঙ্গে তুলনা করো।',
+          'Do not add extra slotted weights to this wire; keep it taut and undisturbed as a reference.',
         commonMistakes:
-          'ভুল করে নির্দেশক তারের হ্যাঙ্গারে বাড়তি ওজন চাপিয়ে দেওয়া।',
+          'Accidentally placing experimental weights on the reference wire hanger.',
         beforeStarting:
-          'তারটি ছাদের একই সাপোর্ট থেকে ঝুলছে কি না এবং কোনো ভাঁজ নেই কি না দেখো।',
+          'Check that both wires hang from the same rigid support and have no kinks.',
       },
       {
         id: 'sl-test-wire',
         partKey: 'testWire',
-        banglaName: 'পরীক্ষার তার',
+        banglaName: 'Test Wire',
         englishName: 'Test Wire',
         whatItDoes:
-          'যে ধাতব তারের ইয়ং গুণাঙ্ক (Y) নির্ণয় করবে, সেটিই পরীক্ষার তার। ওজন বাড়ালে এই তারটি সামান্য লম্বা হয়।',
+          'The wire whose Young’s modulus (Y) is determined. It stretches slightly as load M is added.',
         howToUse:
-          'ওজন যোগ করার পর তারটি স্থির হতে দাও, তারপর স্ক্রু গেজ দিয়ে এর দৈর্ঘ্য বৃদ্ধি (e) মাপো।',
+          'Wait for the wire to stop oscillating after adding a weight, then measure its extension e with the micrometer screw.',
         commonMistakes:
-          'অতিরিক্ত ওজন চাপিয়ে তারটিকে স্থিতিস্থাপক সীমার বাইরে নিয়ে যাওয়া।',
+          'Loading beyond the elastic limit and causing permanent stretching.',
         beforeStarting:
-          'তারের আসল দৈর্ঘ্য (L) ও ব্যাসার্ধ (r) জানা বা সঠিকভাবে মাপা আছে কি না দেখো।',
+          'Record the wire length (L) and mean radius (r) accurately before loading.',
       },
       {
         id: 'sl-frame',
         partKey: 'frame',
-        banglaName: 'ফ্রেম ও স্পিরিট লেভেল',
+        banglaName: 'Frames & Spirit Level',
         englishName: 'Frames & Spirit Level',
         whatItDoes:
-          'দুটি তারের নিচে লাগানো ফ্রেমকে একটি স্পিরিট লেভেল দিয়ে যুক্ত করা হয়, যাতে তার কতটুকু লম্বা হয়েছে তা বোঝা যায়।',
+          'Connects the two hanging frames via a sensitive spirit level so even tiny extensions tilt the bubble.',
         howToUse:
-          'ওজন দেওয়ার পর লেভেলের বুদবুদ সরে গেলে স্ক্রু গেজ ঘুরিয়ে বুদবুদটিকে আবার মাঝখানে আনো।',
+          'After adding a load, turn the micrometer screw until the spirit level bubble returns exactly to centre.',
         commonMistakes:
-          'বুদবুদ ঠিক মাঝখানে না এনেই স্ক্রু গেজের পাঠ লিখে ফেলা।',
+          'Recording the screw reading before the bubble is truly centred.',
         beforeStarting:
-          'ফ্রেম দুটি একে অপরের সঙ্গে ঘষা খাচ্ছে না তো এবং লেভেলের বুদবুদ স্পষ্ট দেখা যাচ্ছে কি না পরীক্ষা করো।',
+          'Ensure the two frames do not touch or rub each other and the bubble is clearly visible.',
       },
       {
         id: 'sl-weight',
         partKey: 'weight',
-        banglaName: 'ওজন',
+        banglaName: 'Slotted Weights',
         englishName: 'Slotted Weights',
         whatItDoes:
-          'পরীক্ষার তারে ধাপে ধাপে বল (M·g) প্রয়োগ করতে ০.৫ কেজি করে ওজন যোগ করা হয়।',
+          'Applies known stretching force (M·g) to the test wire in 0.5 kg steps.',
         howToUse:
-          'ওজনগুলো ঝাঁকুনি না দিয়ে খুব ধীরে ধীরে হ্যাঙ্গারে বসাও এবং প্রতিটি ধাপে পাঠ নাও।',
+          'Place each weight gently on the hanger without jerking and wait for steady equilibrium.',
         commonMistakes:
-          'হঠাৎ করে ওজন ছেড়ে দেওয়া বা হ্যাঙ্গারে ঝোলানো অবস্থায় ধাক্কা লাগানো।',
+          'Dropping weights abruptly or bumping the hanger during readings.',
         beforeStarting:
-          'প্রতিটি ওজনের মান (০.৫ কেজি) সঠিক কি না এবং হ্যাঙ্গারটি সোজা ঝুলছে কি না দেখে নাও।',
+          'Verify each slotted weight mass (0.5 kg) and ensure the hanger hangs freely.',
       },
       {
         id: 'sl-screw',
         partKey: 'screwGauge',
-        banglaName: 'স্ক্রু গেজ',
+        banglaName: 'Micrometer Screw Gauge',
         englishName: 'Micrometer Screw Gauge',
         whatItDoes:
-          'তারের অতি ক্ষুদ্র দৈর্ঘ্য বৃদ্ধি (মিলিমিটারের ভগ্নাংশে, e) অত্যন্ত নিখুঁতভাবে মাপতে ব্যবহৃত হয়।',
+          'Measures the tiny wire extension (e) down to fractions of a millimetre.',
         howToUse:
-          'পিচ ত্রুটি (Backlash Error) এড়াতে স্ক্রুটি সব সময় একই দিকে আস্তে আস্তে ঘোরাবে এবং প্রধান ও বৃত্তাকার স্কেলের পাঠ নেবে।',
+          'Always turn the screw in the same direction to avoid backlash error and read both pitch and circular scales.',
         commonMistakes:
-          'স্ক্রুটি সামনে-পিছনে বারবার ঘোরানো বা খুব জোরে চেপে ধরা।',
+          'Reversing the screw back and forth or forcing it tightly.',
         beforeStarting:
-          'প্রাথমিক অবস্থায় স্ক্রু গেজের শূন্য ত্রুটি (Zero Reading) কত তা দেখে লিখে রাখো।',
+          'Note the initial zero reading of the micrometer with only the dead load attached.',
       },
     ],
     steps: [
       {
         stepNumber: 1,
-        title: 'তার দুটি ঝোলানো ও প্রাথমিক পরীক্ষা',
+        title: 'Suspend both wires and inspect',
         instruction:
-          'নির্দেশক তার ও পরীক্ষার তার দুটি ছাদের একই দৃঢ় বিম থেকে পাশাপাশি ঝোলাও। তার দুটি সমান উপাদানের, ভাঁজমুক্ত ও পরস্পরের সঙ্গে না লেগে আছে কি না ভালোভাবে দেখে নাও।',
+          'Hang the reference wire and test wire side by side from the same rigid ceiling beam. Confirm both are of the same material, kink-free, and clear of each other.',
         highlightPartKey: 'referenceWire',
       },
       {
         stepNumber: 2,
-        title: 'তারের দৈর্ঘ্য L ও ব্যাসার্ধ r মাপা',
+        title: 'Measure wire length L and radius r',
         instruction:
-          'মিটার স্কেল দিয়ে পরীক্ষার তারের কার্যকর দৈর্ঘ্য L মাপো। এরপর স্ক্রু গেজ দিয়ে তারের তিনটি ভিন্ন জায়গায় পরস্পর লম্ব দুটি দিকে ব্যাস d মেপে গড় ব্যাসার্ধ r = d/2 বের করো এবং খাতায় লিখে রাখো।',
+          'Measure the effective length L of the test wire with a metre scale. Use a screw gauge at three spots in two perpendicular directions to find mean diameter d and radius r = d/2.',
         highlightPartKey: 'testWire',
       },
       {
         stepNumber: 3,
-        title: 'ডেড লোড (১.০ কেজি) ঝোলানো ও শূন্য ত্রুটি দেখা',
+        title: 'Hang the 1.0 kg dead load',
         instruction:
-          'তার দুটিকে টানটান ও সোজা রাখতে উভয় হ্যাঙ্গারেই স্থির ১.০ কেজি প্রাথমিক ওজন (Dead Load) ঝুলিয়ে দাও। মনে রাখো—এই ১.০ কেজি ডেড লোড শুধু তার সোজা রাখার জন্য; সূত্রে ব্যবহৃত ভার M হলো এর পর যোগ করা অতিরিক্ত ভার। স্ক্রু গেজের শূন্য ত্রুটি নোট করো।',
+          'Attach a 1.0 kg dead load to both hangers to keep the wires straight and taut. Remember that M in the formula is the additional load added above this dead load.',
         highlightPartKey: 'frame',
       },
       {
         stepNumber: 4,
-        title: 'স্পিরিট লেভেল ঠিক করে প্রাথমিক পাঠ নেওয়া',
+        title: 'Centre the spirit level for initial reading',
         instruction:
-          '১.০ কেজি ডেড লোড ঝোলানো অবস্থায় ফ্রেম দুটি স্থির হলে স্পিরিট লেভেলটি আনুভূমিক করো। লেভেলের বুদবুদ ঠিক মাঝখানে থাকা অবস্থায় স্ক্রু গেজের প্রাথমিক পাঠ (l₀) খাতায় লিখে রাখো।',
+          'With only the dead load hanging, adjust the micrometer screw until the spirit level bubble is centred. Record this initial reading (l₀).',
         highlightPartKey: 'screwGauge',
       },
       {
         stepNumber: 5,
-        title: 'ধাপে ধাপে অতিরিক্ত ভার M বাড়ানো (Loading)',
+        title: 'Add load M in steps (Loading)',
         instruction:
-          'ডেড লোডের ওপর পরীক্ষার তারের হ্যাঙ্গারে ঝাঁকুনি না দিয়ে ধীরে ধীরে ০.৫ কেজি করে অতিরিক্ত ভার (M) যোগ করো। বুদবুদ সরে গেলে স্ক্রু গেজ একই দিকে ঘুরিয়ে বুদবুদ মাঝখানে আনো এবং ওজন চড়ানোর (Loading) দৈর্ঘ্য বৃদ্ধি e লেখো।',
-        simulationNote: 'নিচে Loading মোডে অতিরিক্ত ভার M বাড়িয়ে রিডিং যোগ করো।',
+          'Gently add 0.5 kg steps to the test wire hanger. Wait briefly for creep to settle, re-centre the bubble by turning the screw in one direction, and record extension e.',
+        simulationNote: 'In Loading mode below, increase load M and record each reading.',
         highlightPartKey: 'weight',
       },
       {
         stepNumber: 6,
-        title: 'ওজন কমানো (Unloading) ও গড় দৈর্ঘ্য বৃদ্ধি নির্ণয়',
+        title: 'Remove load (Unloading) and find mean e',
         instruction:
-          'একইভাবে ৪.০–৪.৫ কেজি পর্যন্ত (স্থিতিস্থাপক সীমা ≈ ৫.০ কেজির মধ্যে থেকে) পাঠ নাও। এরপর ওজনগুলো ধাপে ধাপে নামিয়ে প্রতিটি একই ভারে Unloading পাঠ নাও। প্রতিটি ভারে Loading ও Unloading-এর গড় দৈর্ঘ্য বৃদ্ধি e বের করো।',
-        simulationNote: 'Unloading মোডে গিয়ে একই ভারগুলোতে রিডিং যোগ করো এবং শেষে η ও σ নির্ণয় করো।',
+          'Load up to 4.0–4.5 kg (staying below the elastic limit ≈ 5.0 kg). Then remove weights step by step, taking Unloading readings at the same loads, and compute the mean extension e.',
+        simulationNote: 'Switch to Unloading mode and take matching readings, then check η and σ.',
         highlightPartKey: 'weight',
       },
       {
         stepNumber: 7,
-        title: 'M বনাম e গ্রাফ আঁকা',
+        title: 'Plot the M versus e graph',
         instruction:
-          'গ্রাফ কাগজে x-অক্ষে ভর M (কেজি) এবং y-অক্ষে দৈর্ঘ্য বৃদ্ধি e (মিমি বা মিটার) বসিয়ে একটি সরলরেখা আঁকো। রেখাটি মূলবিন্দুগামী কি না দেখো এবং রেখার দূরবর্তী দুটি বিন্দু নিয়ে ঢাল (e/M) বের করো।',
-        simulationNote: 'নিচের গ্রাফে সরলরেখাটি যাচাই করো।',
+          'Plot load M (kg) on the x-axis and extension e (mm or m) on the y-axis. Draw the best-fit straight line through the origin and find its slope (e/M).',
+        simulationNote: 'Inspect the straight-line fit on the graph below.',
         highlightPartKey: 'screwGauge',
       },
       {
         stepNumber: 8,
-        title: 'ইয়ং গুণাঙ্ক Y হিসাব',
+        title: 'Calculate Young’s Modulus Y',
         instruction:
-          'সূত্র Y = (M·g·L) / (π·r²·e) ব্যবহার করে প্রতিটি রিডিং থেকে অথবা গ্রাফের ঢাল থেকে ইয়ং গুণাঙ্ক Y (N/m² বা Pa এককে) হিসাব করো। সব মান SI এককে (L, r, e মিটারে ও M কেজিতে) রূপান্তর করে নেবে।',
-        simulationNote: 'নিচের হিসাব অংশে স্বয়ংক্রিয় সমাধান মিলিয়ে দেখো।',
+          'Use Y = (M·g·L) / (π·r²·e) with all values converted to SI units (M in kg; L, r, e in metres) to obtain Y in N/m² (Pa).',
+        simulationNote: 'Check the automatic step-by-step calculation below.',
         highlightPartKey: 'testWire',
       },
       {
         stepNumber: 9,
-        title: 'ফলাফল, ত্রুটি ও সতর্কতা',
+        title: 'Check error and precautions',
         instruction:
-          'গড় Y-কে আদর্শ মানের (স্টিলের জন্য ২.০×১০¹¹ Pa) সাথে তুলনা করে শতকরা ত্রুটি বের করো। পরীক্ষার সময় স্থিতিস্থাপক সীমার বাইরে ওজন চাপাবে না, স্ক্রু সবসময় একই দিকে ঘোরাবে এবং হ্যাঙ্গার দুলতে থাকা অবস্থায় পাঠ নেবে না।',
-        simulationNote: 'নিচের ফলাফল ও পূর্ব সতর্কতা অংশ দেখে নাও।',
+          'Compare mean Y with the standard value (2.0 × 10¹¹ Pa for steel) to find percentage error. Stay within the elastic limit, turn the screw one way only, and avoid swinging hangers.',
+        simulationNote: 'Review the Result and Precautions sections below.',
         highlightPartKey: 'frame',
       },
     ],
@@ -344,162 +343,162 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
       {
         id: 'fw-wheel',
         partKey: 'wheel',
-        banglaName: 'চাকা',
+        banglaName: 'Flywheel Disc',
         englishName: 'Flywheel Disc',
         whatItDoes:
-          'এই ভারী ধাতব চাকার জড়তার ভ্রামক (I) নির্ণয় করতে হবে। এর বেশি ভর প্রান্তে থাকায় এটি সহজে থামতে চায় না।',
+          'Heavy metal wheel whose moment of inertia (I) is measured. Its mass is concentrated near the rim to store rotational energy.',
         howToUse:
-          'চাকা ঘোরানোর আগে হাত দিয়ে একবার আলতো করে ঘুরিয়ে দেখো এটি মসৃণভাবে ঘুরছে কি না। ঘোরার সময় চাকাকে হাত দিয়ে থামানোর চেষ্টা করবে না।',
+          'Give it a gentle test spin before starting to ensure smooth bearings. Never stop the spinning wheel with your hand.',
         commonMistakes:
-          'চাকাটিকে ধাক্কা দিয়ে চালু করা বা ঘোরার সময় গায়ে হাত দেওয়া।',
+          'Pushing the wheel at release or touching the rim while it is rotating.',
         beforeStarting:
-          'চাকাটি দেয়ালের ব্র্যাকেটে শক্তভাবে আটকানো এবং সোজাভাবে ঘুরছে কি না দেখে নাও।',
+          'Ensure the wall bracket is firm and the wheel rotates cleanly without wobbling.',
       },
       {
         id: 'fw-axle',
         partKey: 'axle',
-        banglaName: 'অক্ষ (Axle)',
+        banglaName: 'Horizontal Axle & Peg',
         englishName: 'Horizontal Axle & Peg',
         whatItDoes:
-          'চাকাটি এই আনুভূমিক দণ্ডের ওপর ঘোরে। এর ব্যাসার্ধ r = ১.৫ সেমি। এর ওপর থাকা ছোট পিনে (পেগে) সুতার ফাঁস আটকে রাখা হয়।',
+          'Horizontal shaft (radius r = 1.5 cm) carrying the wheel, with a small peg to hold the string loop.',
         howToUse:
-          'সুতা পেঁচানোর সময় ফাঁসটি পিনে আলগাভাবে আটকে দাও, যেন ওজন নিচে এলেই সুতা সহজে খুলে যায়।',
+          'Slip the string loop loosely onto the peg so it detaches cleanly the moment the weight reaches the floor.',
         commonMistakes:
-          'পিনে সুতা শক্ত করে বেঁধে ফেলা, ফলে ওজন নিচে নেমেও সুতা খোলে না।',
+          'Tying the string tightly to the peg so it does not release at the bottom.',
         beforeStarting:
-          'অক্ষের ব্যাসার্ধ (r) জানা আছে কি না এবং বেয়ারিং-এ অতিরিক্ত ঘর্ষণ হচ্ছে না কি না পরীক্ষা করো।',
+          'Confirm axle radius r and check that the bearings have low, steady friction.',
       },
       {
         id: 'fw-thread',
         partKey: 'thread',
-        banglaName: 'সুতা',
+        banglaName: 'Thread',
         englishName: 'Thread',
         whatItDoes:
-          'অক্ষের ওপর পেঁচানো এই সুতাটি ঝোলানো ওজনকে ধরে রাখে এবং ওজন নামার সময় চাকাকে ঘোরার টর্ক দেয়।',
+          'Wound around the axle to suspend the falling weight and apply torque to the flywheel.',
         howToUse:
-          'সুতাটি অক্ষের ওপর এক স্তরে সমানভাবে পেঁচাও, যেন একটি প্যাঁচের ওপর আরেকটি প্যাঁচ না উঠে যায়।',
+          'Wind the string evenly in a single layer side by side without overlapping coils.',
         commonMistakes:
-          'সুতা এলোমেলোভাবে স্তূপ করে পেঁচানো—এতে কার্যকর ব্যাসার্ধ r বদলে যায়।',
+          'Piling turns on top of one another, which alters the effective axle radius r.',
         beforeStarting:
-          'সুতাটি যথেষ্ট শক্ত এবং ছেঁড়া বা গিঁটমুক্ত কি না দেখে নাও।',
+          'Check that the string is strong, unfrayed, and free of knots.',
       },
       {
         id: 'fw-weight',
         partKey: 'weight',
-        banglaName: 'ওজন',
+        banglaName: 'Hanging Weight',
         englishName: 'Hanging Weight',
         whatItDoes:
-          'সুতার মাথায় ঝোলানো এই ওজন (m) নিচে পড়ার সময় মহাকর্ষীয় বিভব শক্তি চাকার ঘূর্ণন শক্তিতে রূপান্তরিত হয়।',
+          'Falling mass (m) whose gravitational potential energy converts into kinetic energy of the flywheel and axle friction.',
         howToUse:
-          'নির্দিষ্ট ভর (প্রিসেট বা কাস্টম m) বেছে নিয়ে ওজনটিকে উচ্চতা h = ১০০ সেমি থেকে বিনা ধাক্কায় ছেড়ে দাও।',
+          'Choose a known mass m and release it from rest at height h = 100 cm without pushing.',
         commonMistakes:
-          'ওজনটি ছাড়ার সময় নিচের দিকে ধাক্কা দেওয়া বা খুব হালকা/ভুল ভর লিখে রাখা।',
+          'Giving the weight an initial downward push or recording the wrong mass.',
         beforeStarting:
-          'ওজনটির নিচের মেঝে ফাঁকা আছে কি না এবং পতনের উচ্চতা h = ১০০ সেমি ঠিক আছে কি না নিশ্চিত করো।',
+          'Clear the floor beneath the weight and confirm the fall height h = 100 cm.',
       },
       {
         id: 'fw-chalk',
         partKey: 'chalkMark',
-        banglaName: 'চিহ্ন',
+        banglaName: 'Chalk Mark on Rim',
         englishName: 'Chalk Mark on Rim',
         whatItDoes:
-          'চাকার প্রান্তে দেওয়া এই সাদা চিহ্ন দেখে পূর্ণ ঘূর্ণন সংখ্যা (n₁ এবং n₂) নিখুঁতভাবে গোনা হয়।',
+          'Visible white mark on the wheel rim used to count complete revolutions (n₁ and n₂) accurately.',
         howToUse:
-          'প্রতিবার এই সাদা চিহ্নটি ওপরের একই বিন্দু পার করলেই ১টি পূর্ণ ঘূর্ণন হিসাবে গুনবে।',
+          'Count one complete revolution each time the chalk mark passes a fixed reference point.',
         commonMistakes:
-          'চিহ্নটি খেয়াল না করে আন্দাজে ঘূর্ণন সংখ্যা গোনা বা শুরুতে চিহ্নের অবস্থান না দেখা।',
+          'Guessing revolution counts without watching the reference line.',
         beforeStarting:
-          'চাকার প্রান্তের চিহ্নটি স্পষ্ট দেখা যাচ্ছে কি না নিশ্চিত করো।',
+          'Make sure the chalk mark is clearly visible from your standing position.',
       },
       {
         id: 'fw-stopwatch',
         partKey: 'stopwatch',
-        banglaName: 'স্টপওয়াচ',
+        banglaName: 'Stopwatch',
         englishName: 'Stopwatch',
         whatItDoes:
-          'ওজন ছাড়া থেকে মেঝেতে পৌঁছানো পর্যন্ত পতনের সময় (t) মাপার জন্য ব্যবহৃত হয়।',
+          'Measures the fall time (t) from release until the hanging weight hits the floor.',
         howToUse:
-          'এই ডিজিটাল ল্যাবে "শুরু করুন" চাপলে স্টপওয়াচ চালু হবে এবং ওজন মেঝেতে পৌঁছালেই সাথে সাথে স্বয়ংক্রিয়ভাবে থেমে সময় লক হয়ে যাবে।',
+          'In this lab, clicking Start begins the timer and automatically locks the fall time t the instant the weight hits the floor.',
         commonMistakes:
-          'ওজন মেঝেতে পড়ার পরও চাকা থামা পর্যন্ত সময় মাপতে থাকা (সময় শুধু পতনের জন্য)।',
+          'Keeping the stopwatch running until the flywheel stops (t is only the fall time).',
         beforeStarting:
-          'শুরু করার আগে স্টপওয়াচ ০.০০ সেকেন্ডে এবং READY অবস্থায় আছে কি না দেখো।',
+          'Check that the stopwatch is reset to 0.00 s and READY before releasing.',
       },
     ],
     steps: [
       {
         stepNumber: 1,
-        title: 'ফ্লাইহুইল ও দেয়াল ব্র্যাকেট পরীক্ষা',
+        title: 'Inspect the flywheel and wall bracket',
         instruction:
-          'ফ্লাইহুইলটি দেয়ালের ব্র্যাকেটে দৃঢ়ভাবে আটকানো আছে কি না দেখো। হাত দিয়ে চাকাটিকে আলতো করে ঘুরিয়ে পরীক্ষা করো এটি কোনো অস্বাভাবিক ঘর্ষণ বা আটকে যাওয়া ছাড়াই মসৃণভাবে ঘুরছে কি না।',
+          'Check that the flywheel is mounted rigidly on the wall bracket. Spin it gently by hand to verify smooth motion without unusual bearing friction.',
         highlightPartKey: 'wheel',
       },
       {
         stepNumber: 2,
-        title: 'অক্ষের ব্যাসার্ধ r ও পতনের উচ্চতা h মাপা',
+        title: 'Measure axle radius r and fall height h',
         instruction:
-          'ভার্নিয়ার ক্যালিপার্স দিয়ে আনুভূমিক অক্ষের (Axle) তিনটি ভিন্ন স্থানে ব্যাস মেপে গড় ব্যাসার্ধ r (মিটারে) বের করো। মেঝে থেকে ওজনের নিচ পর্যন্ত পতনের উচ্চতা h (যেমন ১.০০ মিটার) মিটার স্কেলে মেপে খাতায় লিখে রাখো।',
+          'Use Vernier calipers at three points along the horizontal axle to find mean radius r (in metres). Measure the fall height h (e.g., 1.00 m) from the bottom of the weight to the floor.',
         highlightPartKey: 'axle',
       },
       {
         stepNumber: 3,
-        title: 'চাকার প্রান্তে চিহ্ন দেওয়া',
+        title: 'Mark the flywheel rim',
         instruction:
-          'চাকার বাইরের কিনারায় একটি স্পষ্ট সাদা চকের দাগ দাও এবং দেয়াল বা স্ট্যান্ডের ওপর তার ঠিক বিপরীতে একটি স্থির রেফারেন্স দাগ ঠিক করো, যাতে প্রতিবার পূর্ণ ঘূর্ণন নির্ভুলভাবে গোনা যায়।',
+          'Put a clear white chalk mark on the outer rim and note a fixed reference mark opposite it so you can count full turns accurately.',
         highlightPartKey: 'chalkMark',
       },
       {
         stepNumber: 4,
-        title: 'সুতার দৈর্ঘ্য ঠিক করা ও পিনে আটকানো',
+        title: 'Set string length and attach loop to peg',
         instruction:
-          'এমন একটি শক্ত পাতলা সুতা নাও যার দৈর্ঘ্য পতনের উচ্চতা h-এর চেয়ে সামান্য বেশি। সুতার এক প্রান্তে ছোট ফাঁস তৈরি করে অক্ষের পিনে আলগাভাবে আটকে দাও, যেন ওজন মেঝেতে পৌঁছালেই সুতাটি সহজে খুলে যায়।',
+          'Use a strong thin string slightly longer than h. Make a small loose loop at one end and slip it onto the axle peg so it slips off freely at the bottom.',
         highlightPartKey: 'thread',
       },
       {
         stepNumber: 5,
-        title: 'এক স্তরে সুতা পেঁচানো ও ওজন ঝোলানো',
+        title: 'Wind string in a single layer and hang mass',
         instruction:
-          'সুতাটিকে অক্ষের ওপর এক স্তরে সমানভাবে পেঁচাও, যেন একটি প্যাঁচের ওপর আরেকটি প্যাঁচ না উঠে যায়। এরপর সুতার নিচের মাথায় পরিচিত একটি ওজন m (যেমন ০.৫ কেজি বা ১.০ কেজি) বেঁধে উচ্চতা h-এ স্থির রাখো এবং ঠিক কত পাক (n₁) পেঁচিয়েছ তা খাতায় লিখে রাখো।',
-        simulationNote: 'নিচে প্রিসেট বা কাস্টম ভর m নির্ধারণ করো।',
+          'Wind the string evenly in one layer on the axle without overlapping. Hang a known mass m (e.g., 0.5 kg or 1.0 kg) at height h and note the exact number of wound turns n₁.',
+        simulationNote: 'Choose a preset or custom mass m below.',
         highlightPartKey: 'weight',
       },
       {
         stepNumber: 6,
-        title: 'ওজন ছেড়ে দেওয়া ও পতনের সময় t মাপা',
+        title: 'Release weight and measure fall time t',
         instruction:
-          'চাকাটি স্থির রেখে ওজনটিকে কোনো ধাক্কা না দিয়ে ছেড়ে দাও এবং একই মুহূর্তে স্টপওয়াচ চালু করো। ওজনটি মেঝে স্পর্শ করার সাথে সাথেই স্টপওয়াচ থামিয়ে পতনের সময় t খাতায় লিখে রাখো এবং সুতা খুলে যাওয়ার মুহূর্তে সাদা দাগ দেখে n₁ যাচাই করো।',
-        simulationNote: 'সিমুলেশন চালিয়ে পতনের সময় t ও n₁ পর্যবেক্ষণ করো।',
+          'Hold the wheel still, release the mass smoothly without pushing, and start the stopwatch at the exact instant. Stop the timer as soon as the weight hits the floor and record t and n₁.',
+        simulationNote: 'Run the simulation and observe fall time t and n₁.',
         highlightPartKey: 'stopwatch',
       },
       {
         stepNumber: 7,
-        title: 'মুক্ত ঘূর্ণন সংখ্যা n₂ গোনা',
+        title: 'Count free revolutions n₂',
         instruction:
-          'ওজন মেঝেতে পড়ে সুতা খুলে যাওয়ার পরও চাকাটি ঘুরতে থাকবে। ঠিক সুতা খোলার মুহূর্ত থেকে চাকাটি সম্পূর্ণ থেমে যাওয়া পর্যন্ত সাদা চিহ্নটি রেফারেন্স দাগ কতবার পার করে তা মন দিয়ে গোনো; এটিই n₂ (ভগ্নাংশসহ লিখো)।',
+          'After the string detaches, the wheel coasts freely. Count the exact number of revolutions n₂ (including fractions) from detachment until the flywheel comes to a full stop.',
         highlightPartKey: 'chalkMark',
       },
       {
         stepNumber: 8,
-        title: 'একাধিক ভরের জন্য রিডিং নেওয়া',
+        title: 'Repeat for multiple masses',
         instruction:
-          'একই ভরের জন্য অন্তত ২ বার এবং এরপর ভিন্ন ভিন্ন ভরের (যেমন ০.৫, ১.০, ১.৫, ২.০, ২.৫ কেজি) জন্য মোট ৫–৬ সেট (m, t, n₁, n₂) রিডিং নিয়ে খাতার টেবিলে সাজিয়ে লেখো।',
-        simulationNote: 'ভিন্ন ভরের প্রতিটি রিডিং নিচের টেবিলে যোগ করো।',
+          'Repeat at least twice per mass and take 5–6 sets of (m, t, n₁, n₂) across different masses (such as 0.5, 1.0, 1.5, 2.0, 2.5 kg).',
+        simulationNote: 'Add each completed run to the data table below.',
         highlightPartKey: 'weight',
       },
       {
         stepNumber: 9,
-        title: 'জড়তার ভ্রামক I হিসাব',
+        title: 'Calculate Moment of Inertia I',
         instruction:
-          'প্রতিটি রিডিংয়ের জন্য সূত্র I = m·r² · [g·t²/(2h) − 1] · [n₂/(n₁ + n₂)] ব্যবহার করে জড়তার ভ্রামক I (kg·m² এককে) হিসাব করো। সবশেষে প্রাপ্ত মানগুলোর গড় বের করো।',
-        simulationNote: 'নিচের হিসাব অংশে তোমার রিডিংয়ের ধাপে ধাপে হিসাব দেখো।',
+          'For each run, compute I = m·r² · [g·t²/(2h) − 1] · [n₂/(n₁ + n₂)] in kg·m², then take the mean of all trials.',
+        simulationNote: 'Inspect the step-by-step calculation below.',
         highlightPartKey: 'axle',
       },
       {
         stepNumber: 10,
-        title: 'ফলাফল, ত্রুটি ও সতর্কতা',
+        title: 'Check error and safety precautions',
         instruction:
-          'গড় I-কে আদর্শ মানের (০.০৪৫ kg·m²) সাথে তুলনা করে শতকরা ত্রুটি বের করো। ঘোরার সময় চাকা হাত দিয়ে থামানোর চেষ্টা করবে না, ওজনের নিচে পা রাখবে না এবং সুতা কখনো পিনে শক্ত করে বাঁধবে না।',
-        simulationNote: 'নিচের গ্রাফ, ফলাফল ও পূর্ব সতর্কতা অংশ দেখে নাও।',
+          'Compare your mean I with the standard value (0.045 kg·m²) to find percentage error. Never touch the spinning wheel, keep feet clear of the weight, and never tie the string tightly to the peg.',
+        simulationNote: 'Review the Graph, Result, and Precautions below.',
         highlightPartKey: 'wheel',
       },
     ],
@@ -510,170 +509,170 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
       {
         id: 'mb-wire',
         partKey: 'wire',
-        banglaName: '১০০ সেমি তার',
+        banglaName: '100 cm Resistance Wire & Scale',
         englishName: '100 cm Resistance Wire & Scale',
         whatItDoes:
-          'কাঠের বোর্ডের ওপর টানটান করে রাখা এই ১০০ সেমি তারের (ম্যাঙ্গানিন বা কনস্ট্যান্টান) ওপর দিয়েই নিষ্পন্দ বিন্দু (ℓ) মাপা হয়। নিচে ০–১০০ সেমি স্কেল লাগানো থাকে।',
+          'Taut 100 cm uniform resistance wire (manganin or constantan) mounted above a 0–100 cm scale to locate the null point (ℓ).',
         howToUse:
-          'তারের ওপর জকি আলতো করে ছুঁইয়ে ডানে-বামে নিয়ে নিষ্পন্দ বিন্দু খুঁজে বের করো এবং সরাসরি স্কেল থেকে দৈর্ঘ্য ℓ পড়ো।',
+          'Tap the jockey lightly along the wire to locate zero deflection and read ℓ directly on the scale.',
         commonMistakes:
-          'তারের ওপর জকি জোরে ঘষা—এতে তারের পুরুত্ব সমান থাকে না এবং হিসাব ভুল হয়।',
+          'Dragging the jockey firmly across the wire, which scratches it and destroys uniform cross-section.',
         beforeStarting:
-          'তারটি সোজা ও টানটান আছে কি না এবং স্কেলের ০ ও ১০০ দাগ দুই প্রান্তের সঙ্গে ঠিক মিলেছে কি না দেখো।',
+          'Check that the wire is taut and aligned with the 0 cm and 100 cm scale ends.',
       },
       {
         id: 'mb-unknown',
         partKey: 'unknownX',
-        banglaName: 'অজানা রোধ (X)',
+        banglaName: 'Unknown Resistance Coil',
         englishName: 'Unknown Resistance Coil',
         whatItDoes:
-          'বাম ফাঁকে লাগানো এই কুণ্ডলীর অজানা রোধ X-এর মানই এই পরীক্ষায় নির্ণয় করা হবে।',
+          'Connected in the left gap; its unknown resistance X is what this experiment determines.',
         howToUse:
-          'বাম ফাঁকের পিতলের দুটি স্ক্রুর সঙ্গে অজানা রোধের দুটি তার শক্ত করে বেঁধে দাও।',
+          'Tighten both leads of the coil firmly under the brass binding screws in the left gap.',
         commonMistakes:
-          'সংযোগ স্ক্রু ঢিলা রাখা—এতে অতিরিক্ত যোগাযোগ রোধ (Contact Resistance) তৈরি হয়।',
+          'Leaving loose terminal screws, which adds extra contact resistance.',
         beforeStarting:
-          'অজানা রোধটি বাম ফাঁকেই লাগানো আছে কি না নিশ্চিত করো (ডান ফাঁকে থাকলে সূত্র উল্টে যাবে)।',
+          'Confirm the unknown coil is in the left gap (putting it in the right gap inverts the ratio).',
       },
       {
         id: 'mb-resbox',
         partKey: 'resistanceBox',
-        banglaName: 'রোধ বাক্স',
+        banglaName: 'Resistance Box (S)',
         englishName: 'Resistance Box (S)',
         whatItDoes:
-          'ডান ফাঁকে যুক্ত এই বাক্স থেকে আমরা আমাদের জানা মানের রোধ S (১–৫০ Ω) প্রয়োগ করি।',
+          'Connected in the right gap to apply a known resistance S (1–50 Ω).',
         howToUse:
-          'যে মানের রোধ দরকার সেই প্লাগটি তুলে নাও এবং বাকি সব প্লাগ শক্ত করে আটকে রাখো। এই ডিজিটাল ল্যাবে স্লাইডার বা ইনপুট দিয়ে S বদলাও।',
+          'Pull out the required resistance plug and press all other plugs firmly into place. In the simulation, use the S slider or input.',
         commonMistakes:
-          'অন্যান্য অব্যবহৃত প্লাগগুলো ঢিলা রেখে দেওয়া, ফলে প্রকৃত রোধ S বেড়ে যায়।',
+          'Leaving unused plugs loose, which silently increases the actual resistance S.',
         beforeStarting:
-          'প্রথমে মাঝারি মানের রোধ (যেমন S = ১০ Ω) দিয়ে শুরু করো যাতে নিষ্পন্দ বিন্দু মাঝামাঝি আসে।',
+          'Start with a moderate value (such as S = 10 Ω) so the null point falls near the middle.',
       },
       {
         id: 'mb-galvo',
         partKey: 'galvanometer',
-        banglaName: 'গ্যালভানোমিটার',
+        banglaName: 'Center-Zero Galvanometer',
         englishName: 'Center-Zero Galvanometer',
         whatItDoes:
-          'ব্রিজটি সমতাবস্থায় (Balanced) আছে কি না তা এর কাঁটা দেখে বোঝা যায়। কাঁটা ঠিক ০ দাগে থাকলে কোনো কারেন্ট প্রবাহিত হচ্ছে না।',
+          'Indicates when the bridge is balanced. When the needle rests at 0, no current flows through the bridge branch.',
         howToUse:
-          'জকি তারের দুই প্রান্তে ছুঁইয়ে দেখো কাঁটা দুই বিপরীত দিকে (বামে ও ডানে) ঘুরছে কি না। তারপর মাঝে এনে ঠিক ০ দাগে স্থির করো।',
+          'Tap the jockey near both ends first to verify opposite deflections, then narrow in to find exact 0.',
         commonMistakes:
-          'সমান্তরালভাবে দেখার বদলে কোণাকুণি দেখে পাঠ নেওয়া (লম্বন ত্রুটি) বা কাঁটা ০-তে না এনেই রিডিং নেওয়া।',
+          'Reading the needle from an angle (parallax) or recording ℓ before the needle reaches 0.',
         beforeStarting:
-          'চাবি খোলা অবস্থায় কাঁটা ঠিক ০ দাগে আছে কি না পরীক্ষা করো।',
+          'Verify that the needle rests at 0 when the plug key is open.',
       },
       {
         id: 'mb-battery',
         partKey: 'battery',
-        banglaName: 'ব্যাটারি',
+        banglaName: 'DC Battery Source',
         englishName: 'DC Battery Source',
         whatItDoes:
-          'সম্পূর্ণ মিটার ব্রিজ বর্তনীতে বিদ্যুৎ প্রবাহ সরবরাহ করে।',
+          'Supplies steady DC current to the Meter Bridge circuit.',
         howToUse:
-          'লাল (+) তারটি বাম প্রান্তের পিতলের স্ক্রুতে এবং কালো (−) তারটি চাবির মাধ্যমে ডান প্রান্তে যুক্ত করো।',
+          'Connect the positive (+) red lead to left terminal A and the negative (−) black lead through the key to right terminal B.',
         commonMistakes:
-          'পাঠ না নেওয়ার সময়ও দীর্ঘক্ষণ ব্যাটারি চালু রাখা—এতে তার গরম হয়ে রোধ বদলে যায়।',
+          'Leaving the battery connected continuously, which heats the wire and changes its resistance.',
         beforeStarting:
-          'তারের ধনাত্মক (+) ও ঋণাত্মক (−) সংযোগ ঠিক ও শক্ত আছে কি না যাচাই করো।',
+          'Check that battery terminals and leads are clean and tightened.',
       },
       {
         id: 'mb-key',
         partKey: 'plugKey',
-        banglaName: 'চাবি',
+        banglaName: 'One-Way Plug Key',
         englishName: 'One-Way Plug Key',
         whatItDoes:
-          'বর্তনীতে বিদ্যুৎ প্রবাহ চালু (ON) বা বন্ধ (OFF) করার সুইচ হিসাবে কাজ করে।',
+          'Switches circuit current ON or OFF safely.',
         howToUse:
-          'শুধু নিষ্পন্দ বিন্দু খোঁজার সময় চাবিতে ক্লিক করে বন্ধ (ON) করো। কাজ শেষ হলেই খুলে (OFF) রাখো।',
+          'Close (ON) the key only while locating the null point; open (OFF) it immediately afterwards.',
         commonMistakes:
-          'চাবি খোলা রেখেই (OFF) জকি সরিয়ে ০ খোঁজা—তখন কাঁটা এমনিতেই ০ দেখাবে!',
+          'Searching for zero while the key is OFF — the galvanometer will read zero everywhere!',
         beforeStarting:
-          'চাবিটি চালু করলে গ্যালভানোমিটারে বিক্ষেপ দেখা যায় কি না পরীক্ষা করো।',
+          'Turn the key ON briefly and confirm the galvanometer deflects.',
       },
       {
         id: 'mb-jockey',
         partKey: 'jockey',
-        banglaName: 'জকি',
+        banglaName: 'Sliding Jockey',
         englishName: 'Sliding Jockey',
         whatItDoes:
-          'গ্যালভানোমিটারের সঙ্গে যুক্ত এই সূচালো হ্যান্ডেলটি ১০০ সেমি তারের ওপর স্পর্শ করিয়ে নিষ্পন্দ বিন্দু ℓ খুঁজে বের করে।',
+          'Pointed contact probe connected to the galvanometer to tap along the 100 cm wire and locate ℓ.',
         howToUse:
-          'ইনসুলেটেড হ্যান্ডেলটি ধরে (মাউস বা টাচে টেনে) তারের ওপর সরাও এবং গ্যালভানোমিটারের কাঁটা ০-তে আনো।',
+          'Hold the insulated handle (drag in the simulation) and tap lightly until the galvanometer reads 0.',
         commonMistakes:
-          'জকির ধাতব অংশ খালি হাতে ধরা বা তারের ওপর টেনে ঘষে চালানো।',
+          'Touching the bare metal tip with fingers or scraping the jockey along the wire.',
         beforeStarting:
-          'জকির তারটি গ্যালভানোমিটারের (−) টার্মিনালে শক্ত করে লাগানো আছে কি না দেখো।',
+          'Check that the jockey lead is tightly connected to the galvanometer terminal.',
       },
     ],
     steps: [
       {
         stepNumber: 1,
-        title: 'যন্ত্রপাতি ও তারের সংযোগ তৈরি',
+        title: 'Wire up the Meter Bridge circuit',
         instruction:
-          'কাঠের বোর্ডের ওপর থাকা মিটার ব্রিজের বাম প্রান্ত (A) থেকে ব্যাটারির ধনাত্মক (+) ও ডান প্রান্ত (B) থেকে চাবির মাধ্যমে ব্যাটারির ঋণাত্মক (−) টার্মিনাল যুক্ত করো। মাঝখানের পিতলের পাত থেকে গ্যালভানোমিটারের (+) ও গ্যালভানোমিটারের (−) টার্মিনালের সঙ্গে জকি যুক্ত করো।',
+          'Connect battery (+) to left end A and battery (−) through the plug key to right end B. Connect the middle brass strip to galvanometer (+), and the jockey to galvanometer (−).',
         highlightPartKey: 'battery',
       },
       {
         stepNumber: 2,
-        title: 'অজানা রোধ X ও রোধ বাক্স S বসানো',
+        title: 'Mount unknown X and resistance box S',
         instruction:
-          'বাম ফাঁকে অজানা রোধের কুণ্ডলী (X) এবং ডান ফাঁকে জানা রোধ বাক্স (S) শক্ত স্ক্রু দিয়ে যুক্ত করো। সব সংযোগ তার যেন পরিষ্কার ও টানটান থাকে তা নিশ্চিত করো।',
+          'Connect the unknown coil X firmly in the left gap and the known resistance box S in the right gap using thick, clean connecting leads.',
         highlightPartKey: 'unknownX',
       },
       {
         stepNumber: 3,
-        title: 'সংযোগ ও বিপরীত বিক্ষেপ পরীক্ষা',
+        title: 'Test for opposite deflections',
         instruction:
-          'চাবি বন্ধ (ON) করে জকিটিকে প্রথমে ০ সেমি প্রান্তের কাছে এবং পরে ১০০ সেমি প্রান্তের কাছে আলতো করে ছুঁয়ে দেখো। গ্যালভানোমিটারের কাঁটা যদি দুই বিপরীত দিকে ঘোরে, তবেই বর্তনী সংযোগ সঠিক হয়েছে।',
-        simulationNote: 'চাবি চালু করে জকি দুই প্রান্তে নিয়ে কাঁটার দিক পরীক্ষা করো।',
+          'Close the plug key (ON) and tap the jockey near 0 cm and near 100 cm. The galvanometer needle must deflect in opposite directions to confirm proper connections.',
+        simulationNote: 'Turn the key ON and move the jockey near both ends to verify opposite deflections.',
         highlightPartKey: 'galvanometer',
       },
       {
         stepNumber: 4,
-        title: 'জানা রোধ S নির্বাচন করা',
+        title: 'Select known resistance S',
         instruction:
-          'রোধ বাক্স থেকে এমন একটি মাঝারি পূর্ণসংখ্যার রোধের প্লাগ (যেমন S = ১০ বা ১২ Ω) তুলে নাও যেন নিষ্পন্দ বিন্দু তারের মাঝামাঝি (৪০–৬০ সেমি) অংশে আসে। বাকি সব প্লাগ শক্ত করে চেপে আটকানো রাখো।',
-        simulationNote: 'নিচে জানা রোধ S-এর মান নির্ধারণ করো।',
+          'Choose a moderate value of S (such as 10 or 12 Ω) so the null point falls near the middle (40–60 cm) where end error is minimized. Keep all other box plugs pressed tight.',
+        simulationNote: 'Set known resistance S using the control below.',
         highlightPartKey: 'resistanceBox',
       },
       {
         stepNumber: 5,
-        title: 'জকি দিয়ে নিষ্পন্দ বিন্দু (ℓ) খোঁজা',
+        title: 'Locate the null point (ℓ)',
         instruction:
-          'জকির ইনসুলেটেড হ্যান্ডেল ধরে ১০০ সেমি তারের ওপর কখনো ঘষে না নিয়ে এক জায়গায় তুলে আরেক জায়গায় আলতো করে স্পর্শ করাও। যে দাগে গ্যালভানোমিটারের কাঁটা ঠিক ০-তে স্থির থাকে, সেটিই নিষ্পন্দ বিন্দু।',
-        simulationNote: 'জকি ডানে-বামে সরিয়ে গ্যালভানোমিটার ০-তে আনো।',
+          'Hold the insulated jockey handle and lift-and-tap lightly along the wire without sliding. The position where the galvanometer shows exact zero is the null point ℓ.',
+        simulationNote: 'Slide the jockey left and right until the galvanometer reads 0.',
         highlightPartKey: 'jockey',
       },
       {
         stepNumber: 6,
-        title: 'লম্বন ত্রুটি এড়িয়ে পাঠ নেওয়া',
+        title: 'Read ℓ without parallax and switch OFF',
         instruction:
-          'কাঁটা ০-তে থাকা অবস্থায় চোখের ঠিক নিচে লম্বভাবে স্কেলের ওপর তাকিয়ে নিষ্পন্দ দৈর্ঘ্য ℓ (A প্রান্ত থেকে) এবং (১০০ − ℓ) (B প্রান্ত থেকে) খাতায় লিখে রাখো। পাঠ নেওয়ার পরই চাবি খুলে (OFF) দাও যেন তার গরম না হয়।',
+          'Look straight down at the metre scale and record ℓ (from end A) and (100 − ℓ) (from end B). Open the plug key (OFF) right away so the wire does not heat up.',
         highlightPartKey: 'wire',
       },
       {
         stepNumber: 7,
-        title: 'ভিন্ন রোধ S-এ একাধিক রিডিং নেওয়া',
+        title: 'Take multiple readings with different S',
         instruction:
-          'রোধ বাক্সে ভিন্ন ভিন্ন মান (যেমন S = ৯, ১০, ১২, ১৫, ১৮ Ω — যাতে প্রতিবারই ℓ মান ৪০–৬০ সেমি-এর মধ্যে থাকে) বসিয়ে অন্তত ৫–৬ সেট (S, ℓ, ১০০ − ℓ) রিডিং নিয়ে খাতার টেবিলে সাজিয়ে লেখো। চাইলে X ও S-এর অবস্থান বদলে প্রান্তীয় ত্রুটি কমাতে পারো।',
-        simulationNote: 'প্রতিটি আলাদা S-এর রিডিং নিচের টেবিলে যোগ করো।',
+          'Repeat for at least 5–6 values of S (such as 9, 10, 12, 15, 18 Ω so ℓ stays within 40–60 cm) and record each (S, ℓ, 100 − ℓ) row. Interchanging X and S further cancels end error.',
+        simulationNote: 'Add a reading to the table below for each distinct S.',
         highlightPartKey: 'resistanceBox',
       },
       {
         stepNumber: 8,
-        title: 'অজানা রোধ X হিসাব করা',
+        title: 'Calculate unknown resistance X',
         instruction:
-          'প্রতিটি রিডিংয়ের জন্য হুইটস্টোন ব্রিজের সূত্র X = S · [ℓ / (100 − ℓ)] ব্যবহার করে অজানা রোধ X (ওহম Ω এককে) বের করো। সব মানের গড় নির্ণয় করো এবং S বনাম ℓ গ্রাফের সঙ্গে মিলিয়ে দেখো।',
-        simulationNote: 'নিচের গ্রাফ ও হিসাব অংশ দেখে নিজের হিসাব মিলিয়ে নাও।',
+          'For each reading, apply the Wheatstone bridge formula X = S · [ℓ / (100 − ℓ)] in ohms (Ω). Average all values and verify against the S vs ℓ graph.',
+        simulationNote: 'Check the Graph and Calculation sections below.',
         highlightPartKey: 'unknownX',
       },
       {
         stepNumber: 9,
-        title: 'ফলাফল, ত্রুটি ও সতর্কতা',
+        title: 'Review result, error, and precautions',
         instruction:
-          'গড় X-এর মান ও আদর্শ মানের পার্থক্য থেকে শতকরা ত্রুটি হিসাব করো। জকি তারের ওপর কখনো জোরে ঘষবে না, সংযোগ স্ক্রু ঢিলা রাখবে না এবং অপ্রয়োজনে ব্যাটারি চালু রাখবে না।',
-        simulationNote: 'নিচের ফলাফল ও পূর্ব সতর্কতা অংশ দেখে নাও।',
+          'Compare mean X with the standard value to compute percentage error. Never scrape the jockey on the wire, tighten all terminals, and keep the key OFF between readings.',
+        simulationNote: 'Check the Result and Precautions sections below.',
         highlightPartKey: 'plugKey',
       },
     ],
@@ -684,170 +683,170 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
       {
         id: 'sn-box',
         partKey: 'soundBox',
-        banglaName: 'শব্দ বাক্স',
+        banglaName: 'Hollow Wooden Sound Box',
         englishName: 'Hollow Wooden Sound Box',
         whatItDoes:
-          'ফাঁপা কাঠের এই বাক্সটি তারের ক্ষুদ্র কম্পনকে ভেতরের বাতাসে অনুনাদিত করে শব্দটিকে বড় ও স্পষ্ট করে তোলে।',
+          'Hollow wooden resonator that amplifies the tiny transverse vibrations of the wire into a clear audible sound.',
         howToUse:
-          'বাক্সটি সমতল টেবিলের ওপর স্থিরভাবে রাখো। সুরশলাকা বাজিয়ে এর কাণ্ডটি বাক্সের ওপর আলতো করে ধরো।',
+          'Set the box firmly on a flat table and press the stem of the vibrating tuning fork gently on its top.',
         commonMistakes:
-          'শব্দ বাক্সের ছিদ্রগুলো খাতা বা হাত দিয়ে ঢেকে রাখা—এতে শব্দ স্পষ্ট শোনা যায় না।',
+          'Blocking the sound holes with a notebook or hand, which muffles resonance.',
         beforeStarting:
-          'বাক্সটি সমতল আছে কি না এবং ওপরের মিটার স্কেল স্পষ্ট পড়া যাচ্ছে কি না দেখো।',
+          'Check that the box sits level and the mounted metre scale is clearly readable.',
       },
       {
         id: 'sn-wire',
         partKey: 'wire',
-        banglaName: 'তার',
+        banglaName: 'Sonometer Wire',
         englishName: 'Sonometer Wire',
         whatItDoes:
-          'দুটি সেতুর মাঝে টানটান করে রাখা এই ধাতব তারে আড় কম্পন (Transverse Standing Wave) সৃষ্টি হয়।',
+          'Stretched metal wire between two bridges that forms a transverse standing wave at resonance.',
         howToUse:
-          'ওজন দিয়ে তারটি টানটান রাখো। তারে কখনো হাত দিয়ে অতিরিক্ত মোচড় দেবে না।',
+          'Keep the wire taut with hanging weights and avoid kinking or twisting it by hand.',
         commonMistakes:
-          'বাঁকা বা জং-ধরা তার ব্যবহার করা—এতে প্রতি একক দৈর্ঘ্যের ভর (μ) সমান থাকে না।',
+          'Using a kinked or rusted wire whose linear mass density (μ) is uneven.',
         beforeStarting:
-          'তারটি মসৃণ, সমান ব্যাসের এবং সোজা আছে কি না নিশ্চিত করো।',
+          'Check that the wire is smooth, straight, and uniform in diameter.',
       },
       {
         id: 'sn-bridge',
         partKey: 'bridge',
-        banglaName: 'সেতু',
+        banglaName: 'Movable Bridges',
         englishName: 'Movable Bridges',
         whatItDoes:
-          'এই দুটি ত্রিভুজাকৃতি সেতু সরিয়ে তারের কম্পমান অংশের দৈর্ঘ্য (ℓ) কমানো বা বাড়ানো হয়।',
+          'Two sharp triangular wooden wedges that define the vibrating length (ℓ) of the wire.',
         howToUse:
-          'দুটি সেতুকে ধীরে ধীরে ডানে-বামে টেনে অনুনাদ দৈর্ঘ্য (ℓ) খুঁজে বের করো।',
+          'Slide the movable bridge slowly left or right to tune the wire until resonance occurs.',
         commonMistakes:
-          'সেতু দুটি বাঁকা করে রাখা বা একটির অবস্থান ঠিকমতো না দেখে দৈর্ঘ্য ℓ লিখে ফেলা।',
+          'Tilting a bridge sideways or misreading the distance between the two knife edges.',
         beforeStarting:
-          'সেতু দুটি তারের নিচে সহজে সরে কি না এবং তারের সঙ্গে ভালোভাবে ছুঁয়ে আছে কি না দেখো।',
+          'Verify both bridges slide smoothly and make crisp contact underneath the wire.',
       },
       {
         id: 'sn-pulley',
         partKey: 'pulley',
-        banglaName: 'কপিকল',
+        banglaName: 'Pulley',
         englishName: 'Pulley',
         whatItDoes:
-          'ঝোলানো ওজনের বলকে মসৃণভাবে তারের আনুভূমিক টানে (T = M·g) রূপান্তরিত করে।',
+          'Converts the vertical weight (M·g) smoothly into horizontal tension (T) along the wire.',
         howToUse:
-          'খেয়াল রাখো তারটি যেন কপিকলের খাঁজের ঠিক মাঝখান দিয়ে চলে যায়।',
+          'Make sure the wire sits cleanly inside the central groove of the pulley.',
         commonMistakes:
-          'ঘর্ষণযুক্ত বা জাম-হয়ে-থাকা কপিকল ব্যবহার করা—তাহলে তারের আসল টান T ওজনের চেয়ে কম হয়।',
+          'Using a stiff or jammed pulley, which makes actual wire tension lower than M·g.',
         beforeStarting:
-          'কপিকলটি সহজে ঘুরছে কি না নিশ্চিত করো।',
+          'Spin the pulley lightly to verify it turns freely.',
       },
       {
         id: 'sn-weight',
         partKey: 'weight',
-        banglaName: 'ওজন',
+        banglaName: 'Hanging Weights (M)',
         englishName: 'Hanging Weights (M)',
         whatItDoes:
-          'তারে প্রয়োজনীয় টান T = M·g সৃষ্টি করতে নির্দিষ্ট ভরের (১–৫ কেজি) ওজন ঝোলানো হয়।',
+          'Applies known tension T = M·g (with 1–5 kg masses) to the sonometer wire.',
         howToUse:
-          'ওজনগুলো সাবধানে বসাও এবং বদলানোর পর তার স্থির হলে তারপর অনুনাদ দৈর্ঘ্য খোঁজো।',
+          'Add or remove slotted masses carefully and wait for the wire to steady before tuning.',
         commonMistakes:
-          'হ্যাঙ্গারে ওজন ঝোলানো অবস্থায় টেবিল বা তারের সঙ্গে লাগিয়ে রাখা।',
+          'Letting the hanger rub against the table edge.',
         beforeStarting:
-          'মোট ওজনের মান তারের স্থিতিস্থাপক সীমার মধ্যে আছে কি না দেখো।',
+          'Ensure the total hanging load stays safely within the wire’s elastic limit.',
       },
       {
         id: 'sn-fork',
         partKey: 'tuningFork',
-        banglaName: 'সুরশলাকা',
+        banglaName: 'Tuning Fork (n)',
         englishName: 'Tuning Fork (n)',
         whatItDoes:
-          'নির্দিষ্ট কম্পাঙ্কের (যেমন ২৫৬, ৩২০, ৩৮৪, ৫১২ Hz) শব্দতরঙ্গ তৈরি করে, যা তারের সঙ্গে অনুনাদ ঘটায়।',
+          'Produces a pure reference frequency (such as 256, 320, 384, or 512 Hz) to excite resonance in the wire.',
         howToUse:
-          'সুরশলাকার বাহু দুটি রাবারের প্যাডে আলতো করে আঘাত করে এর গোড়াটি (কাণ্ড) শব্দ বাক্সের ওপর রাখো।',
+          'Strike one prong gently on a rubber pad and press the fork stem against the wooden sound box.',
         commonMistakes:
-          'সুরশলাকাকে শক্ত লোহা বা টেবিলে জোরে আঘাত করা—এতে এর কম্পাঙ্ক বদলে যেতে পারে।',
+          'Hitting the fork against a hard table or metal edge, which can alter its frequency.',
         beforeStarting:
-          'সুরশলাকার গায়ে লেখা কম্পাঙ্ক (Hz) ভালোভাবে দেখে নাও।',
+          'Read the stamped frequency (Hz) on the tuning fork carefully.',
       },
       {
         id: 'sn-rider',
         partKey: 'paperRider',
-        banglaName: 'কাগজের রাইডার',
+        banglaName: 'Paper Rider',
         englishName: 'Paper Rider',
         whatItDoes:
-          'দুই সেতুর ঠিক মাঝখানে রাখা ছোট্ট কাগজের টুকরো। ঠিক অনুনাদের (Resonance) মুহূর্তে এটি ছিটকে পড়ে যায়।',
+          'Tiny folded V-shaped paper rider placed midway between the bridges. It gets thrown off cleanly at exact resonance.',
         howToUse:
-          'ছোট করে ভাঁজ করা হালকা কাগজের টুকরোটি দুই সেতুর ঠিক মধ্যবিন্দুতে (ℓ/2) বসাও।',
+          'Fold a lightweight slip of paper and rest it gently at the exact midpoint (ℓ/2) of the vibrating segment.',
         commonMistakes:
-          'রাইডারটি খুব ভারী নেওয়া বা মাঝখানে না বসিয়ে এক পাশে বসানো।',
+          'Making the rider too heavy or placing it off-centre away from the antinode.',
         beforeStarting:
-          'ঘরের পাখা বন্ধ রাখো যেন বাতাসে রাইডারটি এমনিতেই পড়ে না যায়।',
+          'Switch off room fans so air drafts do not blow the rider off early.',
       },
     ],
     steps: [
       {
         stepNumber: 1,
-        title: 'সোনোমিটার ও তার স্থাপন',
+        title: 'Set up the sonometer and wire',
         instruction:
-          'সোনোমিটারের ফাঁপা কাঠের শব্দ বাক্সটি সমতল টেবিলের ওপর রাখো। ধাতব তারটি দুটি সেতুর ওপর দিয়ে কপিকলের খাঁজের ঠিক মাঝখান দিয়ে আনুভূমিকভাবে চালিয়ে দাও এবং কপিকলটি মসৃণভাবে ঘুরছে কি না দেখো।',
+          'Place the hollow wooden sound box on a flat table. Pass the wire over both bridges and cleanly through the pulley groove, verifying the pulley spins smoothly.',
         highlightPartKey: 'soundBox',
       },
       {
         stepNumber: 2,
-        title: 'তারে টান (T) প্রয়োগ করা',
+        title: 'Apply tension (T) to the wire',
         instruction:
-          'কপিকল পেরিয়ে ঝোলা হ্যাঙ্গারে নির্দিষ্ট ওজন M (যেমন ২.০ কেজি) ধীরে ধীরে বসাও। হ্যাঙ্গার ও ওজনের মোট ভর থেকে তারের টান T = M·g (নিউটন এককে) খাতায় লিখে রাখো।',
-        simulationNote: 'নিচে ওজন M নির্ধারণ করে টান T দেখে নাও।',
+          'Place a known mass M (e.g., 2.0 kg) gently on the hanging pan. Calculate and note the tension T = M·g in newtons.',
+        simulationNote: 'Set hanging mass M below and note tension T.',
         highlightPartKey: 'weight',
       },
       {
         stepNumber: 3,
-        title: 'কাগজের রাইডার বসানো',
+        title: 'Place the paper rider at the midpoint',
         instruction:
-          'ঘরের পাখা বন্ধ করে দাও যাতে বাতাসে রাইডার পড়ে না যায়। V-আকৃতির ছোট্ট হালকা কাগজের রাইডারটি দুই সেতুর ঠিক মধ্যবিন্দুতে (ℓ/2) তারের ওপর হালকা করে বসিয়ে দাও।',
+          'Turn off ceiling fans so drafts do not disturb the wire. Rest a tiny V-shaped paper rider gently at the exact midpoint (ℓ/2) between the two bridges.',
         highlightPartKey: 'paperRider',
       },
       {
         stepNumber: 4,
-        title: 'সুরশলাকা বাজানো',
+        title: 'Strike the tuning fork',
         instruction:
-          'নির্দিষ্ট কম্পাঙ্কের (যেমন ২৫৬ Hz) সুরশলাকা নিয়ে তার বাহু দুটি রাবারের প্যাডে আলতো করে আঘাত করো (শক্ত টেবিলে কখনো আঘাত করবে না)। এরপর এর কাণ্ডটি শব্দ বাক্সের ওপর চেপে ধরো।',
-        simulationNote: 'নিচে সুরশলাকার কম্পাঙ্ক নির্বাচন করো।',
+          'Select a tuning fork (e.g., 256 Hz), strike it gently on a rubber pad (never on a hard bench), and press its stem onto the sound box.',
+        simulationNote: 'Choose the tuning fork frequency below.',
         highlightPartKey: 'tuningFork',
       },
       {
         stepNumber: 5,
-        title: 'দ্বিতীয় সেতু সরিয়ে অনুনাদ দৈর্ঘ্য (ℓ) খোঁজা',
+        title: 'Slide the second bridge to locate resonance (ℓ)',
         instruction:
-          'বাম দিকের প্রথম সেতুটি একটি নির্দিষ্ট দাগে (যেমন ১০ সেমি) স্থির রেখে ডান দিকের দ্বিতীয় সেতুটি ধীরে ধীরে সরাতে থাকো এবং বারবার সুরশলাকা বাজিয়ে শব্দ বাক্সে ধরো। ঠিক যে দৈর্ঘ্যে তারের কম্পন সর্বাধিক হয়ে কাগজের রাইডারটি ছিটকে পড়ে যায়, সেটাই অনুনাদ অবস্থা।',
-        simulationNote: 'দৈর্ঘ্য স্লাইডার বা দ্বিতীয় সেতু সরিয়ে রাইডার পড়ে যাওয়ার মুহূর্তটি পর্যবেক্ষণ করো।',
+          'Keep the left bridge fixed (e.g., at 10 cm) and slowly move the right bridge while repeatedly sounding the fork. At exact resonance, wire amplitude peaks and the paper rider flips off.',
+        simulationNote: 'Adjust the length slider or drag the bridge until the paper rider jumps off.',
         highlightPartKey: 'bridge',
       },
       {
         stepNumber: 6,
-        title: 'মিটার স্কেলে দৈর্ঘ্য মাপা',
+        title: 'Read resonating length ℓ on the scale',
         instruction:
-          'রাইডার পড়ে যাওয়ার সাথে সাথে দুটি সেতুর তীক্ষ্ণ প্রান্তের অবস্থান স্কেলে লম্বভাবে দেখে লিখে রাখো। দুই প্রান্তের বিয়োগফলই অনুনাদ দৈর্ঘ্য ℓ (সেমি)। একই সুরশলাকার জন্য সেতু বাড়িয়ে ও কমিয়ে ২ বার পাঠ নিয়ে গড় ℓ খাতায় লেখো।',
+          'Look perpendicularly at the metre scale and subtract the two bridge positions to get ℓ (cm). Take two trials (increasing and decreasing length) and record the mean ℓ.',
         highlightPartKey: 'wire',
       },
       {
         stepNumber: 7,
-        title: 'ভিন্ন সুরশলাকায় একাধিক রিডিং নেওয়া',
+        title: 'Repeat for multiple tuning forks',
         instruction:
-          'তারের টান T স্থির রেখে একে একে আরও ৩–৪টি ভিন্ন কম্পাঙ্কের সুরশলাকা (যেমন ৩২০, ৩৮৪, ৫১২ Hz) দিয়ে একইভাবে অনুনাদ দৈর্ঘ্য ℓ মাপো এবং (n, ℓ, 1/ℓ, n×ℓ) টেবিলে লিখে রাখো।',
-        simulationNote: 'প্রতিটি সুরশলাকার রিডিং নিচের টেবিলে যোগ করো।',
+          'Keeping tension T constant, repeat with 3–4 other forks (e.g., 320, 384, 512 Hz) and tabulate (n, ℓ, 1/ℓ, n×ℓ).',
+        simulationNote: 'Add a reading to the table for each tuning fork frequency.',
         highlightPartKey: 'tuningFork',
       },
       {
         stepNumber: 8,
-        title: 'গ্রাফ ও সূত্র যাচাই (n·ℓ = ধ্রুবক)',
+        title: 'Verify n·ℓ = constant and plot n vs 1/ℓ',
         instruction:
-          'প্রতিটি রিডিংয়ের জন্য n × ℓ গুণফল এবং 1/ℓ নির্ণয় করো। গ্রাফ কাগজে x-অক্ষে 1/ℓ এবং y-অক্ষে কম্পাঙ্ক n বসিয়ে একটি মূলবিন্দুগামী সরলরেখা আঁকো, যা সূত্র n ∝ 1/ℓ প্রমাণ করে।',
-        simulationNote: 'নিচের গ্রাফ ও হিসাব অংশে ফলাফল মিলিয়ে দেখো।',
+          'Compute n × ℓ and 1/ℓ for every row. Plot 1/ℓ on the x-axis and frequency n on the y-axis to verify a straight line through the origin (n ∝ 1/ℓ).',
+        simulationNote: 'Inspect the Graph and Calculation sections below.',
         highlightPartKey: 'pulley',
       },
       {
         stepNumber: 9,
-        title: 'ফলাফল, ত্রুটি ও সতর্কতা',
+        title: 'Compute μ, error, and follow precautions',
         instruction:
-          'গড় n·ℓ মান বা গ্রাফের ঢাল থেকে তারের প্রতি একক দৈর্ঘ্যের ভর (μ = T / (4n²ℓ²)) বের করে শতকরা ত্রুটি হিসাব করো। সুরশলাকা শক্ত বস্তুতে আঘাত করবে না, কপিকল ঘর্ষণমুক্ত রাখো এবং রাইডার যেন সবসময় দুই সেতুর ঠিক মাঝখানে থাকে তা নিশ্চিত করো।',
-        simulationNote: 'নিচের ফলাফল ও পূর্ব সতর্কতা অংশ দেখে নাও।',
+          'Calculate linear mass density μ = T / (4n²ℓ²) from mean n·ℓ or the graph slope and find percentage error. Always use a rubber pad, keep the pulley friction-free, and centre the rider.',
+        simulationNote: 'Review the Result and Precautions sections below.',
         highlightPartKey: 'paperRider',
       },
     ],
@@ -858,149 +857,149 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
       {
         id: 'ld-chamber',
         partKey: 'steamChamber',
-        banglaName: 'বাষ্প প্রকোষ্ঠ',
+        banglaName: 'Steam Chamber',
         englishName: 'Steam Chamber',
         whatItDoes:
-          'এর ভেতর গরম বাষ্প পাঠিয়ে উপরের পৃষ্ঠে একটি স্থির উচ্চ তাপমাত্রা (T₁) তৈরি করা হয়।',
+          'Receives continuous steam to maintain a steady upper temperature (T₁) above the specimen.',
         howToUse:
-          'স্থির অবস্থা (Steady State) আসার পর T₁ মাপবে। তারপর শীতলীকরণের সময় প্রকোষ্ঠটি সরিয়ে ডিস্কটিকে ঠান্ডা হতে দেবে।',
+          'Wait for steady state to record T₁. During the cooling phase, remove the chamber and specimen so the brass disc cools freely.',
         commonMistakes:
-          'গরম বাষ্প প্রকোষ্ঠ খালি হাতে ধরার চেষ্টা করা বা নমুনা ডিস্কের সঙ্গে ফাঁক রেখে বসানো।',
+          'Touching the hot steam chamber with bare hands or leaving an air gap above the specimen.',
         beforeStarting:
-          'বাষ্প আসার ও বের হওয়ার নলগুলো পরিষ্কার আছে কি না দেখে নাও।',
+          'Check that the steam inlet and outlet tubes are unobstructed.',
       },
       {
         id: 'ld-sample',
         partKey: 'specimenDisc',
-        banglaName: 'কুপরিবাহী নমুনা ডিস্ক',
+        banglaName: 'Bad Conductor Specimen (d)',
         englishName: 'Bad Conductor Specimen (d)',
         whatItDoes:
-          'ইবোনাইট বা কার্ডবোর্ডের তৈরি এই পাতলা ডিস্কের তাপ পরিবাহিতাঙ্ক (K) নির্ণয় করতে হবে। এটি বাষ্প প্রকোষ্ঠ ও পিতলের ডিস্কের মাঝে থাকে।',
+          'Thin ebonite or cardboard disc whose thermal conductivity (K) is determined. It sits sandwiched between the steam chamber and brass disc.',
         howToUse:
-          'এর পুরুত্ব d এবং ব্যাস ভালোভাবে মেপে দুই ধাতব পৃষ্ঠের মাঝে সমানভাবে বসাও।',
+          'Measure its thickness d and diameter accurately, then seat it flat with no air pockets.',
         commonMistakes:
-          'ভিন্ন পুরুত্বের বা বাঁকা নমুনা ব্যবহার করা—ফলে বাতাস ঢুকে তাপ প্রবাহ কমে যায়।',
+          'Using a warped or uneven disc, which traps insulating air layers.',
         beforeStarting:
-          'নমুনাটি পরিষ্কার, শুকনো ও সমান পুরুত্বের (d = ৩.০ মিমি) কি না নিশ্চিত করো।',
+          'Ensure the specimen is clean, dry, and uniform in thickness (d = 3.0 mm).',
       },
       {
         id: 'ld-disc',
         partKey: 'disc',
-        banglaName: 'ডিস্ক',
+        banglaName: "Lee's Brass Disc",
         englishName: "Lee's Brass Disc",
         whatItDoes:
-          'নিচের এই ভারী পিতলের ডিস্কটি নমুনার মধ্য দিয়ে আসা তাপ গ্রহণ করে। এটি ঠান্ডা হওয়ার হার (dT/dt) থেকে তাপ ক্ষয়ের হিসাব বের করা হয়।',
+          'Heavy lower brass disc that absorbs heat conducted through the specimen. Its cooling rate (dT/dt) gives the heat loss rate at T₂.',
         howToUse:
-          'শীতলীকরণের সময় বাষ্প প্রকোষ্ঠ সরিয়ে শুধু এই ডিস্কটিকে ঠান্ডা হতে দাও এবং নিয়মিত বিরতিতে তাপমাত্রা T₂ নোট করো।',
+          'During the cooling stage, let this brass disc cool in still air and log temperature T versus time t.',
         commonMistakes:
-          'পাখা চালিয়ে ডিস্কটি দ্রুত ঠান্ডা করা—এতে শীতলীকরণের হার (dT/dt) ভুল আসে।',
+          'Running a fan during cooling, which artificially inflates dT/dt.',
         beforeStarting:
-          'ডিস্কের ভর (m) ও ক্ষেত্রফল (A) জানা আছে কি না এবং এটি সমতলভাবে ঝুলছে কি না দেখো।',
+          'Confirm the disc mass (m) and area (A) and ensure it hangs horizontally.',
       },
       {
         id: 'ld-thermometer',
         partKey: 'thermometer',
-        banglaName: 'থার্মোমিটার',
+        banglaName: 'Thermometers (T₁ & T₂)',
         englishName: 'Thermometers (T₁ & T₂)',
         whatItDoes:
-          'থার্মোমিটার ১ বাষ্প প্রকোষ্ঠের তাপমাত্রা (T₁) এবং থার্মোমিটার ২ নিচের পিতলের ডিস্কের তাপমাত্রা (T₂) মাপে।',
+          'Thermometer 1 reads the steam chamber temperature (T₁) and Thermometer 2 reads the lower brass disc temperature (T₂).',
         howToUse:
-          'থার্মোমিটারের তরল স্তম্ভ স্থির হলে চোখের সমান্তরালে রেখে পাঠ নাও।',
+          'Wait for the mercury column to steady and read at eye level.',
         commonMistakes:
-          'স্থির অবস্থা না আসতেই T₁ ও T₂ লিখে ফেলা বা থার্মোমিটারের বাল্ব ছিদ্রে ঢিলা রেখে দেওয়া।',
+          'Recording T₁ and T₂ before steady state is reached or leaving the bulb loose in its hole.',
         beforeStarting:
-          'থার্মোমিটার দুটি ভাঙা নেই এবং পাঠ স্পষ্ট দেখা যাচ্ছে কি না যাচাই করো।',
+          'Check both thermometers are intact and easy to read.',
       },
       {
         id: 'ld-stopwatch',
         partKey: 'stopwatch',
-        banglaName: 'স্টপওয়াচ',
+        banglaName: 'Stopwatch',
         englishName: 'Stopwatch',
         whatItDoes:
-          'পিতলের ডিস্ক ঠান্ডা হওয়ার সময় প্রতি নির্দিষ্ট সেকেন্ড পরপর তাপমাত্রা নোট করতে সময় মাপে।',
+          'Times the cooling phase so temperature can be logged at regular time intervals.',
         howToUse:
-          'শীতলীকরণ শুরু হলেই স্টপওয়াচ চালু করো এবং সময় অনুযায়ী তাপমাত্রা T₂ ডেটা টেবিলে যোগ করো।',
+          'Start the stopwatch as cooling begins and add (t, T) readings around T₂ to the table.',
         commonMistakes:
-          'তাপমাত্রা T₂ পার করার অনেক আগেই স্টপওয়াচ থামিয়ে দেওয়া।',
+          'Stopping the timer before the disc cools past T₂.',
         beforeStarting:
-          'স্টপওয়াচ ০ সেকেন্ডে রিসেট করা আছে কি না দেখে নাও।',
+          'Ensure the stopwatch is reset to 0 s.',
       },
     ],
     steps: [
       {
         stepNumber: 1,
-        title: 'নমুনা ও ডিস্কের পরিমাপ নেওয়া',
+        title: 'Measure specimen and brass disc dimensions',
         instruction:
-          'স্ক্রু গেজ দিয়ে কুপরিবাহী নমুনা ডিস্কের (যেমন ইবোনাইট বা কার্ডবোর্ড) অন্তত ৫টি স্থানে পুরুত্ব d মেপে গড় বের করো। ভার্নিয়ার ক্যালিপার্স দিয়ে পিতলের ডিস্কের ব্যাস D মেপে ক্ষেত্রফল A = π(D/2)² এবং নিক্তিতে ডিস্কের ভর m মেপে খাতায় লিখে রাখো।',
+          'Use a screw gauge at 5 spots to find mean specimen thickness d. Use Vernier calipers to find brass disc diameter D (area A = π(D/2)²) and weigh the brass disc mass m.',
         highlightPartKey: 'specimenDisc',
       },
       {
         stepNumber: 2,
-        title: 'যন্ত্রপাতি সাজানো ও ঝোলানো',
+        title: 'Assemble and suspend the apparatus',
         instruction:
-          'পিতলের ডিস্কটিকে অনুভূমিকভাবে স্ট্যান্ডে ঝুলিয়ে দাও। এর ওপর নমুনা ডিস্কটি এবং তার ওপর বাষ্প প্রকোষ্ঠটি ফাঁক না রেখে সমানভাবে বসাও যাতে বাতাস আটকে না থাকে।',
+          'Hang the brass disc horizontally on the stand. Place the specimen disc on top and seat the steam chamber squarely over it with no air gaps.',
         highlightPartKey: 'disc',
       },
       {
         stepNumber: 3,
-        title: 'থার্মোমিটার ও বাষ্প নল যুক্ত করা',
+        title: 'Insert thermometers and steam tubes',
         instruction:
-          'বাষ্প প্রকোষ্ঠের ছিদ্রে থার্মোমিটার ১ (T₁) এবং নিচের পিতলের ডিস্কের ছিদ্রে থার্মোমিটার ২ (T₂) ভালোভাবে প্রবেশ করাও। বাষ্প জেনারেটর থেকে রাবারের নল বাষ্প প্রকোষ্ঠের ইনলেটে ও নির্গমন নলটি নিরাপদ পাত্রে যুক্ত করো।',
+          'Insert Thermometer 1 (T₁) into the steam chamber and Thermometer 2 (T₂) into the brass disc. Connect the steam generator to the inlet and route the outlet safely.',
         highlightPartKey: 'thermometer',
       },
       {
         stepNumber: 4,
-        title: 'বাষ্প প্রবাহ চালু ও স্থির অবস্থার অপেক্ষা',
+        title: 'Pass steam and wait for steady state',
         instruction:
-          'বুনসেন বার্নারে পানি ফুটিয়ে বাষ্প প্রকোষ্ঠে নিরবচ্ছিন্ন বাষ্প পাঠাও। প্রতি ২–৩ মিনিট পরপর T₁ ও T₂ লক্ষ করো। প্রায় ২০–৩০ মিনিট পর যখন টানা ৫–১০ মিনিট দুটি থার্মোমিটারের পাঠ আর বদলাবে না, তখন সেই স্থির তাপমাত্রা T₁ ও T₂ খাতায় লিখে রাখো।',
-        simulationNote: 'নিচে তাপ দেওয়া চালু করে T₁ ও T₂ স্থির হওয়া পর্যন্ত অপেক্ষা করো।',
+          'Pass continuous steam through the chamber and check T₁ and T₂ every 2–3 minutes. When both remain constant for 5–10 minutes, record steady temperatures T₁ and T₂.',
+        simulationNote: 'Start heating below and wait until T₁ and T₂ reach steady state.',
         highlightPartKey: 'steamChamber',
       },
       {
         stepNumber: 5,
-        title: 'শীতলীকরণ পরীক্ষার প্রস্তুতি',
+        title: 'Prepare for the cooling experiment',
         instruction:
-          'স্থির তাপমাত্রা পাওয়ার পর বাষ্প প্রবাহ বন্ধ করে নমুনা ডিস্কসহ বাষ্প প্রকোষ্ঠটিকে সাবধানে সরিয়ে নাও (গরম ধাতু খালি হাতে ধরবে না)। নিচের পিতলের ডিস্কটিকে সরাসরি বাষ্প প্রকোষ্ঠ দিয়ে সামান্য (প্রায় T₂ + ১০°C পর্যন্ত) গরম করে আবার সরিয়ে নাও।',
-        simulationNote: 'শীতলীকরণ ধাপ শুরু করে ডিস্ক ঠান্ডা হওয়া দেখো।',
+          'Remove the specimen and heat the brass disc directly with the steam chamber to about T₂ + 10°C, then remove the chamber carefully using heat-safe tongs or cloth.',
+        simulationNote: 'Switch to the Cooling stage to observe the brass disc cooling down.',
         highlightPartKey: 'disc',
       },
       {
         stepNumber: 6,
-        title: 'সময় ও তাপমাত্রা রেকর্ড করা',
+        title: 'Record temperature vs time during cooling',
         instruction:
-          'ঘরের পাখা বন্ধ করে স্থির বাতাসে পিতলের ডিস্কটিকে ঠান্ডা হতে দাও। তাপমাত্রা T₂ + ৫°C-এ এলেই স্টপওয়াচ চালু করো এবং প্রতি ৩০ সেকেন্ড বা ১ মিনিট পরপর তাপমাত্রা T₂ − ৫°C নামা পর্যন্ত সময় t ও তাপমাত্রা T খাতার টেবিলে লিখে রাখো।',
-        simulationNote: 'নিয়মিত বিরতিতে রিডিং নিচের টেবিলে যোগ করো।',
+          'Keep room fans OFF so the disc cools in still air. Start the stopwatch near T₂ + 5°C and record (t, T) every 30 s or 60 s down to T₂ − 5°C.',
+        simulationNote: 'Add readings at regular intervals to the table below.',
         highlightPartKey: 'stopwatch',
       },
       {
         stepNumber: 7,
-        title: 'শীতলীকরণ বক্ররেখা আঁকা',
+        title: 'Plot the cooling curve',
         instruction:
-          'গ্রাফ কাগজে x-অক্ষে সময় t (সেকেন্ড) এবং y-অক্ষে তাপমাত্রা T (°C) বসিয়ে একটি মসৃণ শীতলীকরণ বক্ররেখা আঁকো।',
-        simulationNote: 'নিচের গ্রাফে T বনাম t বক্ররেখাটি লক্ষ্য করো।',
+          'Plot time t (s) on the x-axis and temperature T (°C) on the y-axis and draw a smooth cooling curve through your recorded points.',
+        simulationNote: 'Inspect the T vs t cooling curve built from your readings below.',
         highlightPartKey: 'disc',
       },
       {
         stepNumber: 8,
-        title: 'T₂ বিন্দুতে স্পর্শকের ঢাল (dT/dt) বের করা',
+        title: 'Find the tangent slope (dT/dt) at T₂',
         instruction:
-          'বক্ররেখার ঠিক T₂ তাপমাত্রার বিন্দুতে একটি স্পষ্ট স্পর্শক আঁকো। স্পর্শকের ওপর দূরবর্তী দুটি বিন্দু নিয়ে শীতলীকরণের হার (dT/dt = ΔT / Δt) হিসাব করে খাতায় লেখো।',
+          'Draw a clear tangent to the cooling curve at temperature T = T₂ and pick two well-separated points on the tangent to compute dT/dt = ΔT / Δt.',
         highlightPartKey: 'thermometer',
       },
       {
         stepNumber: 9,
-        title: 'তাপ পরিবাহিতাঙ্ক K হিসাব',
+        title: 'Calculate thermal conductivity K',
         instruction:
-          'সূত্র K = [m·s·(dT/dt)·d] / [A·(T₁ − T₂)]-এ সব মান SI এককে (m কেজিতে, d মিটারে, A বর্গমিটারে, s পিতলের আপেক্ষিক তাপ J/(kg·K)-এ) বসিয়ে নমুনার তাপ পরিবাহিতাঙ্ক K নির্ণয় করো।',
-        simulationNote: 'নিচের হিসাব অংশে ধাপে ধাপে সমাধান মিলিয়ে দেখো।',
+          'Substitute all values in SI units (m in kg, d in m, A in m², specific heat s in J/(kg·K)) into K = [m·s·(dT/dt)·d] / [A·(T₁ − T₂)].',
+        simulationNote: 'Check the step-by-step calculation below.',
         highlightPartKey: 'specimenDisc',
       },
       {
         stepNumber: 10,
-        title: 'ফলাফল, ত্রুটি ও সতর্কতা',
+        title: 'Verify error and safety precautions',
         instruction:
-          'প্রাপ্ত K-কে আদর্শ মানের (ইবোনাইটের জন্য প্রায় ০.১৬ W/(m·K)) সাথে তুলনা করে শতকরা ত্রুটি বের করো। গরম বাষ্প ও ডিস্ক ধরার সময় কাপড় বা চিমটা ব্যবহার করো, শীতলীকরণের সময় পাখা বন্ধ রাখো এবং লম্বন ত্রুটি এড়িয়ে চোখের সমান্তরালে থার্মোমিটার পড়ো।',
-        simulationNote: 'নিচের ফলাফল ও পূর্ব সতর্কতা অংশ দেখে নাও।',
+          'Compare K with the standard value (≈ 0.16 W/(m·K) for ebonite) to find percentage error. Handle hot metal with cloth/tongs, keep fans OFF, and read thermometers at eye level.',
+        simulationNote: 'Review the Result and Precautions sections below.',
         highlightPartKey: 'steamChamber',
       },
     ],
@@ -1010,143 +1009,143 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
       {
         id: 'cp-bar',
         partKey: 'bar',
-        banglaName: 'ছিদ্রযুক্ত ধাতব দণ্ড',
+        banglaName: 'Bar with Holes',
         englishName: 'Bar with Holes',
         whatItDoes:
-          'এটি ১০০ সেমি লম্বা একটি সুষম ধাতব দণ্ড, যার দৈর্ঘ্য বরাবর সমান দূরত্বে অনেকগুলো ছিদ্র করা থাকে। বিভিন্ন ছিদ্রে ঝুলিয়ে দোলনকাল মাপা হয়।',
+          'Uniform 100 cm metal bar drilled with evenly spaced holes along its length so period T can be measured at different distances from the CG.',
         howToUse:
-          'দণ্ডটি উল্টে বা অন্য ছিদ্রে বসানোর সময় দুই হাতে ধরে সাবধানে নামাও এবং ছিদ্রের কেন্দ্র যেন ছুরি ধারের ওপর ঠিকমতো বসে তা নিশ্চিত করো।',
+          'Support the bar with both hands when shifting holes and make sure the knife-edge seats squarely in the hole.',
         commonMistakes:
-          'ভরকেন্দ্রের (CG) শুধু এক পাশের ছিদ্র থেকে রিডিং নেওয়া বা দণ্ডটি হাত দিয়ে জোরে ধাক্কা দিয়ে দোলানো।',
+          'Taking readings on only one side of the CG or pushing the bar sideways when releasing.',
         beforeStarting:
-          'দণ্ডটি একদম সোজা আছে কি না এবং এর মাঝখানের ভরকেন্দ্র (CG) পেন্সিল বা চক দিয়ে স্পষ্টভাবে চিহ্নিত করা আছে কি না দেখো।',
+          'Check that the bar is straight and mark its centre of gravity (CG) clearly with chalk or pencil.',
       },
       {
         id: 'cp-knife-edge',
         partKey: 'knifeEdge',
-        banglaName: 'ছুরি ধার',
+        banglaName: 'Knife Edge',
         englishName: 'Knife Edge',
         whatItDoes:
-          'এই ধারালো ত্রিভুজাকৃতি পিনটি দণ্ডের ছিদ্রের ভেতর বসিয়ে দেয়ালের ব্র্যাকেটের ওপর ঝোলানো হয়, যাতে প্রায় ঘর্ষণহীনভাবে দণ্ডটি দুলতে পারে।',
+          'Sharp triangular pivot pin inserted through a hole and rested on the wall bracket for low-friction oscillation.',
         howToUse:
-          'ছুরি ধারটিকে নির্বাচিত ছিদ্রের ভেতর সোজাভাবে ঢুকিয়ে ব্র্যাকেটের সমতল কাচের বা ধাতব তলের ওপর আলতো করে বসাও।',
+          'Insert the knife-edge straight through the selected hole and seat it gently on the flat support plane.',
         commonMistakes:
-          'ছুরি ধার বাঁকা করে বসানো বা ছিদ্রের ভেতর ঢিলা রেখে দোলানো, ফলে দোলার সময় ঘর্ষণ ও পার্শ্ব-কম্পন হয়।',
+          'Inserting the knife-edge crooked or loose, causing friction and sideways wobble.',
         beforeStarting:
-          'ছুরি ধারের প্রান্তটি ধারালো, পরিষ্কার ও মরিচামুক্ত আছে কি না পরীক্ষা করে নাও।',
+          'Confirm the knife-edge is sharp, clean, and free of rust.',
       },
       {
         id: 'cp-bracket',
         partKey: 'wallBracket',
-        banglaName: 'দেয়াল ব্র্যাকেট',
+        banglaName: 'Wall Bracket',
         englishName: 'Wall Bracket',
         whatItDoes:
-          'দেয়ালের সাথে শক্তভাবে আটকানো এই সাপোর্টটির ওপর ছুরি ধারটি বসে এবং দণ্ডটি বিনা বাধায় সামনে-পিছনে দুলতে পারে।',
+          'Rigid support fixed to the wall that holds the knife-edge so the bar can swing freely.',
         howToUse:
-          'ব্র্যাকেটের সমতল খাঁজের মাঝখানে ছুরি ধারটি বসাও এবং দোলার সময় দণ্ডের কোনো অংশ দেয়ালে বা ব্র্যাকেটে ঘষা খাচ্ছে কি না খেয়াল রাখো।',
+          'Seat the knife-edge at the centre of the support groove and verify the bar clears the wall while swinging.',
         commonMistakes:
-          'ব্র্যাকেটটি আনুভূমিক (লেভেল) আছে কি না না দেখেই পরীক্ষা করা বা নড়বড়ে স্ট্যান্ড ব্যবহার করা।',
+          'Starting without checking whether the bracket is level or tightly fixed.',
         beforeStarting:
-          'স্পিরিট লেভেল দিয়ে ব্র্যাকেটের ওপরের তলটি আনুভূমিক আছে কি না এবং স্ক্রু শক্ত করে লাগানো আছে কি না দেখে নাও।',
+          'Use a spirit level to verify the top face is horizontal and all mounting screws are tight.',
       },
       {
         id: 'cp-stopwatch',
         partKey: 'stopwatch',
-        banglaName: 'স্টপওয়াচ',
+        banglaName: 'Stopwatch',
         englishName: 'Stopwatch',
         whatItDoes:
-          'নির্দিষ্ট সংখ্যক (যেমন ২০টি) পূর্ণ দোলনের মোট সময় নিখুঁতভাবে মাপতে ব্যবহৃত হয়, যেখান থেকে একটি দোলনের সময়কাল T বের করা হয়।',
+          'Accurately times a set of complete oscillations (such as 20) to determine the period T.',
         howToUse:
-          'দণ্ডটি সাম্যাবস্থান (মাঝের দাগ) এক দিকে পার করার ঠিক মুহূর্তে স্টপওয়াচ চালু করো এবং ২০তম পূর্ণ দোলন শেষ করে আবার ওই দাগে এলেই থামাও।',
+          'Start the stopwatch as the bar crosses the centre mark in one direction and stop after 20 full swings.',
         commonMistakes:
-          'দোলক ছাড়ার সাথে সাথে ১ গোনা (০ থেকে না গোনা) অথবা মাত্র ১–২টি দোলনের সময় মেপে T হিসাব করা।',
+          'Counting 1 at release instead of 0, or timing only 1–2 oscillations.',
         beforeStarting:
-          'স্টপওয়াচটি ০.০০ সেকেন্ডে রিসেট করা আছে কি না এবং এর লঘিষ্ঠ গণন (সাধারণত ০.০১ বা ০.১ সেকেন্ড) কত তা জেনে নাও।',
+          'Reset the stopwatch to 0.00 s and note its least count (0.01 s or 0.1 s).',
       },
       {
         id: 'cp-scale',
         partKey: 'meterScale',
-        banglaName: 'মিটার স্কেল',
+        banglaName: 'Metre Scale',
         englishName: 'Metre Scale',
         whatItDoes:
-          'দণ্ডের ভরকেন্দ্র (CG) থেকে প্রতিটি ঝোলানো ছিদ্রের দূরত্ব l নির্ভুলভাবে সেন্টিমিটারে মাপার কাজে লাগে।',
+          'Measures the distance l (in cm) from the centre of gravity (CG) to each suspension hole.',
         howToUse:
-          'দণ্ডটি টেবিলে শুইয়ে মিটার স্কেলের ০ দাগ ভরকেন্দ্রের চিহ্নে ধরে প্রতিটি ছিদ্রের কেন্দ্রের (যেখানে ছুরি ধার বসে) দূরত্ব লম্বভাবে তাকিয়ে পড়ো।',
+          'Lay the bar flat, align 0 cm with the CG mark, and read each hole edge directly from above.',
         commonMistakes:
-          'ভরকেন্দ্রের বদলে দণ্ডের শেষ প্রান্ত থেকে l মেপে ফেলা বা বাঁকাভাবে তাকিয়ে লম্বন ত্রুটি (Parallax Error) করা।',
+          'Measuring l from the end of the bar instead of the CG, or reading at an angle (parallax).',
         beforeStarting:
-          'মিটার স্কেলের দাগগুলো স্পষ্ট আছে কি না এবং প্রান্ত ক্ষয়ে গেছে কি না দেখে নাও (ক্ষয়ে গেলে ১ সেমি দাগ থেকে মাপা শুরু করে ১ বিয়োগ করো)।',
+          'Check that scale markings are clear (if the zero end is worn, start at 1 cm and subtract 1 cm).',
       },
     ],
     steps: [
       {
         stepNumber: 1,
-        title: 'দণ্ডের ভরকেন্দ্র (CG) নির্ণয়',
+        title: 'Locate the Centre of Gravity (CG)',
         instruction:
-          'ধাতব দণ্ডটিকে একটি ধারালো প্রান্ত বা পেন্সিলের ওপর আনুভূমিকভাবে ব্যালেন্স করো। যে বিন্দুতে দণ্ডটি দুদিকেই সমানভাবে স্থির থাকে, সেটিই ভরকেন্দ্র (CG — ১০০ সেমি সুষম দণ্ডের ঠিক ৫০ সেমি দাগে)। চক বা পেন্সিল দিয়ে সেখানে স্পষ্ট দাগ দাও।',
+          'Balance the metal bar horizontally on a sharp edge or pencil. The balance point is the CG (at 50 cm for a uniform 100 cm bar). Mark it clearly.',
         highlightPartKey: 'bar',
       },
       {
         stepNumber: 2,
-        title: 'ব্র্যাকেট লেভেল ও ছুরি ধার স্থাপন',
+        title: 'Level the bracket and mount the knife-edge',
         instruction:
-          'দেয়ালের ব্র্যাকেটটি স্পিরিট লেভেল দিয়ে আনুভূমিক আছে কি না যাচাই করো। এবার ভরকেন্দ্রের এক পাশের প্রথম একটি ছিদ্রে ছুরি ধারটি বসিয়ে দণ্ডটিকে ব্র্যাকেটের ওপর সাবধানে ঝুলিয়ে দাও।',
-        simulationNote: 'ভরকেন্দ্রের ওপর বা নিচের দিক বেছে নিয়ে ছুরি ধারের অবস্থান ঠিক করো।',
+          'Verify the wall bracket is horizontal with a spirit level. Insert the knife-edge into the first hole on one side of the CG and hang the bar carefully.',
+        simulationNote: 'Choose Above CG or Below CG and position the knife-edge.',
         highlightPartKey: 'wallBracket',
       },
       {
         stepNumber: 3,
-        title: 'ভরকেন্দ্র থেকে ছিদ্রের দূরত্ব l মাপা',
+        title: 'Measure distance l from the CG',
         instruction:
-          'মিটার স্কেল দিয়ে ভরকেন্দ্র (CG) থেকে নির্বাচিত ছিদ্রের যে প্রান্তে ছুরি ধারটি বসেছে, সেই দূরত্ব l (সেমি) লম্বন ত্রুটি এড়িয়ে নিখুঁতভাবে মেপে খাতায় লেখো।',
-        simulationNote: 'l মান ১০ থেকে ৪৫ সেমির মধ্যে পরিবর্তন করে দূরত্ব দেখো।',
+          'Measure the distance l (cm) from the CG mark to the inner edge of the selected hole where the knife-edge rests, avoiding parallax error.',
+        simulationNote: 'Adjust l between 10 cm and 45 cm to inspect different suspension holes.',
         highlightPartKey: 'meterScale',
       },
       {
         stepNumber: 4,
-        title: 'ক্ষুদ্র কোণে (<৫°) দোলন দেওয়া',
+        title: 'Release at a small angle (< 5°)',
         instruction:
-          'ঘরের পাখা বন্ধ রাখো। দণ্ডটির নিচের প্রান্ত এক পাশে খুব সামান্য (৫ ডিগ্রির কম কোণে) টেনে কোনো পার্শ্ব-ধাক্কা ছাড়াই আলতো করে ছেড়ে দাও, যেন দণ্ডটি একই উল্লম্ব সমতলে দোলে। প্রথম ২–৩টি দোলন স্থির হতে দাও।',
+          'Turn off room fans. Displace the lower end slightly (< 5°) and release gently without any sideways push so it swings in a single vertical plane. Let 2–3 swings settle.',
         highlightPartKey: 'knifeEdge',
       },
       {
         stepNumber: 5,
-        title: '২০টি পূর্ণ দোলনের সময় মাপা',
+        title: 'Time 20 complete oscillations',
         instruction:
-          'দণ্ডের নিচে পেছনের দেয়ালে বা টেবিলে একটি মাঝের রেফারেন্স দাগ লক্ষ করো। দণ্ডটি মাঝের দাগ পার করার মুহূর্তে "শূন্য" গুনে স্টপওয়াচ চালু করো। ঠিক ২০টি পূর্ণ দোলন শেষ হলে স্টপওয়াচ থামিয়ে মোট সময় t₂₀ খাতায় লেখো এবং T = t₂₀ / ২০ বের করো।',
-        simulationNote: 'স্টপওয়াচ চালিয়ে ২০টি দোলনের সময় মাপো এবং টেবিলে রিডিং যোগ করো।',
+          'Watch a fixed vertical reference line behind the bar. Count "zero" and start the stopwatch as it passes the centre; stop at 20 complete oscillations to get t₂₀ and T = t₂₀ / 20.',
+        simulationNote: 'Run the stopwatch for 20 oscillations and add the reading to the table.',
         highlightPartKey: 'stopwatch',
       },
       {
         stepNumber: 6,
-        title: 'ভরকেন্দ্রের উভয় পাশের ছিদ্রে পুনরাবৃত্তি',
+        title: 'Repeat on both sides of the CG',
         instruction:
-          'একইভাবে ভরকেন্দ্রের ওপরের দিকের (যেমন ℓ = ১৫, ২০, ২৫, ৩০, ৩৫, ৪০ সেমি) সবগুলো ছিদ্রের জন্য T নির্ণয় করো। এরপর দণ্ডটি উল্টে দিয়ে ভরকেন্দ্রের নিচের দিকের ছিদ্রগুলোর জন্যও একইভাবে সময় ও T রেকর্ড করো।',
-        simulationNote: 'উপর ও নিচ—দুই পাশ থেকেই ℓ = ১৫ থেকে ৪০ সেমি পর্যন্ত রিডিং নাও।',
+          'Measure T for holes above the CG (e.g., ℓ = 15, 20, 25, 30, 35, 40 cm). Then invert the bar and repeat for holes below the CG.',
+        simulationNote: 'Record readings from both Above CG and Below CG across ℓ = 15 to 40 cm.',
         highlightPartKey: 'bar',
       },
       {
         stepNumber: 7,
-        title: 'T বনাম ℓ লেখচিত্র অঙ্কন',
+        title: 'Plot the T versus ℓ graph',
         instruction:
-          'গ্রাফ কাগজে x-অক্ষে ভরকেন্দ্র থেকে দূরত্ব ℓ (মাঝে ০ ধরে এক দিকে +ℓ এবং অন্য দিকে −ℓ) এবং y-অক্ষে দোলনকাল T (সেকেন্ড) বসিয়ে উভয় পাশে দুটি প্রতিসম U-আকৃতির মসৃণ বক্ররেখা আঁকো। প্রতিটি বক্ররেখার সর্বনিম্ন বিন্দুটি (T_min) চিহ্নিত করো।',
-        simulationNote: 'নিচের T বনাম ℓ গ্রাফে তোমার রিডিং ও সর্বনিম্ন দোলনকালের বিন্দুটি দেখো।',
+          'Plot distance ℓ from CG on the x-axis (+ℓ on one side, −ℓ on the other) and period T (s) on the y-axis. Draw two symmetric U-shaped curves and identify the minimum T_min.',
+        simulationNote: 'Inspect your plotted points and minimum period on the T vs ℓ graph below.',
         highlightPartKey: 'meterScale',
       },
       {
         stepNumber: 8,
-        title: 'অনুবন্ধী বিন্দু (Conjugate Points) থেকে L ও k নির্ণয়',
+        title: 'Find L and k from conjugate points',
         instruction:
-          'সর্বনিম্ন দোলনকালের সামান্য ওপরে x-অক্ষের সমান্তরাল একটি সরলরেখা টানো, যা প্রতিটি U-বক্ররেখাকে দুটি বিন্দুতে (ℓ₁ ও ℓ₂) ছেদ করে। একই দোলনকাল T-এর জন্য সমতুল্য সরল দোলকের দৈর্ঘ্য L = ℓ₁ + ℓ₂ এবং চক্রগতির ব্যাসার্ধ k = √(ℓ₁ × ℓ₂) নির্ণয় করো।',
-        simulationNote: 'গ্রাফের অনুবন্ধী রেখা থেকে ℓ₁, ℓ₂, L ও k মান যাচাই করো।',
+          'Draw a horizontal line slightly above T_min cutting each U-curve at two points (ℓ₁ and ℓ₂). For that same period T, compute equivalent length L = ℓ₁ + ℓ₂ and radius of gyration k = √(ℓ₁ × ℓ₂).',
+        simulationNote: 'Use the conjugate line slider on the graph to read ℓ₁, ℓ₂, L, and k.',
         highlightPartKey: 'bar',
       },
       {
         stepNumber: 9,
-        title: 'g হিসাব, শতকরা ত্রুটি ও ফলাফল',
+        title: 'Calculate g, percentage error, and result',
         instruction:
-          'সূত্র g = 4π²L / T²-এ L-কে মিটারে (L/100) বসিয়ে অভিকর্ষজ ত্বরণ g নির্ণয় করো। প্রাপ্ত g-কে আদর্শ মান ৯.৮১ m/s² এবং প্রাপ্ত k-কে তাত্ত্বিক মান L_bar/√12 ≈ ২৮.৯ সেমি-এর সাথে তুলনা করে শতকরা ত্রুটি বের করে খাতায় ফলাফল লেখো।',
-        simulationNote: 'নিচের হিসাব ও ফলাফল অংশে তোমার রিডিং থেকে স্বয়ংক্রিয় গণনা মিলিয়ে নাও।',
+          'Convert L to metres (L/100) and compute g = 4π²L / T². Compare g with 9.81 m/s² and k with L_bar/√12 ≈ 28.9 cm to calculate percentage error.',
+        simulationNote: 'Verify your calculations in the Calculation and Result sections below.',
         highlightPartKey: 'stopwatch',
       },
     ],

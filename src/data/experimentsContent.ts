@@ -15,181 +15,189 @@ export interface LabReportContent {
 }
 
 export const STANDING_TEXTS = {
-  apparatusHeading: 'যন্ত্রপাতি সাজানো (Apparatus Setup)',
-  tableHeading: 'ডেটা টেবিল',
-  calculationHeading: 'হিসাব (Calculation)',
-  calculationEmpty: 'রিডিং যোগ করলে হিসাব এখানে দেখা যাবে',
-  resultHeading: 'ফলাফল (Result)',
-  precautionsHeading: 'পূর্ব সতর্কতা (Precautions)',
-  vivaHeading: 'ভাইভা প্রশ্ন',
-  printReportButton: 'ল্যাব রিপোর্ট প্রিন্ট করুন',
+  apparatusHeading: 'Apparatus Setup',
+  tableHeading: 'Data Table',
+  calculationHeading: 'Calculation',
+  calculationEmpty: 'Add readings to see step-by-step calculations here.',
+  resultHeading: 'Result',
+  precautionsHeading: 'Precautions',
+  vivaHeading: 'Viva Questions',
+  printReportButton: 'Download PDF',
   reportSections: {
-    objective: '1. উদ্দেশ্য (Objective)',
-    theory: '2. তত্ত্ব (Theory)',
-    apparatus: '3. যন্ত্রপাতি (Apparatus)',
-    procedure: '4. কার্যপদ্ধতি (Procedure)',
-    dataTable: '5. ডেটা টেবিল (Data Table)',
-    graph: '6. লেখচিত্র (Graph)',
-    calculation: '7. হিসাব (Calculation)',
-    result: '8. ফলাফল (Result)',
-    discussion: '9. আলোচনা (Discussion)',
-    precautions: '10. পূর্ব সতর্কতা (Precautions)',
+    objective: '1. Objective',
+    theory: '2. Theory',
+    apparatus: '3. Apparatus',
+    procedure: '4. Procedure',
+    dataTable: '5. Data Table',
+    graph: '6. Graph',
+    calculation: '7. Calculation',
+    result: '8. Result',
+    discussion: '9. Discussion',
+    precautions: '10. Precautions',
   },
 } as const;
 
 export const HOME_TEXTS = {
-  title: 'অনার্স ফিজিক্স প্র্যাকটিক্যাল ল্যাব',
-  startButton: 'শুরু করুন',
-  comingSoon: 'শীঘ্রই আসছে',
-  searchPlaceholder: 'এক্সপেরিমেন্ট খুঁজুন / Search experiment',
+  title: 'Honours Physics Practical Lab',
+  startButton: 'Start',
+  comingSoon: 'Coming Soon',
+  searchPlaceholder: 'Search experiments...',
 } as const;
 
 export const SHARE_TEXTS = {
-  home: 'হোম',
-  copyLink: 'লিংক কপি করুন',
-  linkCopied: 'লিংক কপি হয়েছে',
+  home: 'Home',
+  copyLink: 'Copy Link',
+  linkCopied: 'Link Copied',
 } as const;
 
 export const KATERS_TEXTS = {
-  title: "কেটার দোলক (Kater's Pendulum)",
-  subtitle: 'অভিকর্ষজ ত্বরণ g নির্ণয়',
-  apparatusHeading: 'যন্ত্রপাতি সাজানো (Apparatus Setup)',
-  addReadingButton: 'রিডিং যোগ করুন',
-  tableHeading: 'ডেটা টেবিল',
-  printReportButton: 'ল্যাব রিপোর্ট প্রিন্ট করুন',
-  vivaHeading: 'ভাইভা প্রশ্ন',
+  title: "Kater's Pendulum",
+  subtitle: 'Determine the acceleration due to gravity g using a reversible pendulum',
+  apparatusHeading: 'Apparatus Setup',
+  addReadingButton: 'Add Reading',
+  tableHeading: 'Data Table',
+  printReportButton: 'Download PDF',
+  vivaHeading: 'Viva Questions',
   labels: {
-    knifeEdge: 'ছুরি ধার (Knife Edge)',
-    movableMass: 'সরানো যায় এমন ভর',
-    rod: 'দণ্ড',
-    stopwatch: 'স্টপওয়াচ',
+    knifeEdge: 'Knife Edge',
+    movableMass: 'Adjustable Mass',
+    rod: 'Pendulum Bar',
+    stopwatch: 'Stopwatch',
   },
 } as const;
 
 export const SONOMETER_TEXTS = {
-  title: 'সোনোমিটার (Sonometer)',
-  subtitle: 'টানা তারের কম্পনের সূত্র যাচাই',
-  apparatusHeading: 'যন্ত্রপাতি সাজানো (Apparatus Setup)',
-  addReadingButton: 'রিডিং যোগ করুন',
-  tableHeading: 'ডেটা টেবিল',
-  printReportButton: 'ল্যাব রিপোর্ট প্রিন্ট করুন',
-  vivaHeading: 'ভাইভা প্রশ্ন',
+  title: 'Sonometer',
+  subtitle: 'Verify the laws of transverse vibration of a stretched wire',
+  apparatusHeading: 'Apparatus Setup',
+  addReadingButton: 'Add Reading',
+  tableHeading: 'Data Table',
+  printReportButton: 'Download PDF',
+  vivaHeading: 'Viva Questions',
   labels: {
-    soundBox: 'শব্দ বাক্স',
-    wire: 'তার',
-    bridge: 'সেতু (Bridge)',
-    pulley: 'কপিকল (Pulley)',
-    weight: 'ওজন',
-    tuningFork: 'সুরশলাকা (Tuning Fork)',
-    paperRider: 'কাগজের রাইডার',
+    soundBox: 'Sound Box',
+    wire: 'Wire',
+    bridge: 'Bridge',
+    pulley: 'Pulley',
+    weight: 'Weight',
+    tuningFork: 'Tuning Fork',
+    paperRider: 'Paper Rider',
   },
 } as const;
 
 export const SEARLES_TEXTS = {
   title: "Elastic Constants by Searle's Apparatus",
-  subtitle: 'সার্লের যন্ত্র দিয়ে ইয়ং গুণাঙ্ক (Y), দৃঢ়তার গুণাঙ্ক (η) ও পয়সন অনুপাত (σ) নির্ণয়',
-  apparatusHeading: 'যন্ত্রপাতি সাজানো (Apparatus Setup)',
-  addReadingButton: 'রিডিং যোগ করুন',
-  tableHeading: 'ডেটা টেবিল',
-  printReportButton: 'ল্যাব রিপোর্ট প্রিন্ট করুন',
-  vivaHeading: 'ভাইভা প্রশ্ন',
+  subtitle: "Determine Young's modulus (Y), rigidity modulus (η), and Poisson's ratio (σ)",
+  apparatusHeading: 'Apparatus Setup',
+  addReadingButton: 'Add Reading',
+  tableHeading: 'Data Table',
+  printReportButton: 'Download PDF',
+  vivaHeading: 'Viva Questions',
   labels: {
-    testWire: 'পরীক্ষার তার',
-    referenceWire: 'নির্দেশক তার',
-    screwGauge: 'স্ক্রু গেজ',
-    weight: 'ওজন',
-    frame: 'ফ্রেম',
+    testWire: 'Test Wire',
+    referenceWire: 'Reference Wire',
+    screwGauge: 'Screw Gauge',
+    weight: 'Weight',
+    frame: 'Frame',
   },
 } as const;
 
 export const LEES_TEXTS = {
-  title: "লি-এর ডিস্ক (Lee's Disc)",
-  subtitle: 'কুপরিবাহীর তাপ পরিবাহিতা নির্ণয়',
-  apparatusHeading: 'যন্ত্রপাতি সাজানো (Apparatus Setup)',
-  addReadingButton: 'রিডিং যোগ করুন',
-  tableHeading: 'ডেটা টেবিল',
-  printReportButton: 'ল্যাব রিপোর্ট প্রিন্ট করুন',
-  vivaHeading: 'ভাইভা প্রশ্ন',
+  title: "Thermal Conductivity of Bad Conductor by Lee's Method",
+  subtitle: "Determine the thermal conductivity K of a poor conductor using Lee's disc",
+  apparatusHeading: 'Apparatus Setup',
+  addReadingButton: 'Add Reading',
+  tableHeading: 'Data Table',
+  printReportButton: 'Download PDF',
+  vivaHeading: 'Viva Questions',
   labels: {
-    steamChamber: 'বাষ্প প্রকোষ্ঠ',
-    disc: 'ডিস্ক',
-    thermometer: 'থার্মোমিটার',
-    stopwatch: 'স্টপওয়াচ',
-    coolingCurve: 'শীতলীকরণ বক্ররেখা',
-    startButton: 'শুরু করুন',
+    steamChamber: 'Steam Chamber',
+    disc: 'Brass Disc',
+    thermometer: 'Thermometer',
+    stopwatch: 'Stopwatch',
+    coolingCurve: 'Cooling Curve',
+    startButton: 'Start',
   },
 } as const;
 
 export const FLYWHEEL_TEXTS = {
-  title: 'ফ্লাইহুইল (Flywheel)',
-  subtitle: 'ফ্লাইহুইলের জড়তার ভ্রামক নির্ণয়',
-  apparatusHeading: 'যন্ত্রপাতি সাজানো (Apparatus Setup)',
-  addReadingButton: 'রিডিং যোগ করুন',
-  tableHeading: 'ডেটা টেবিল',
-  printReportButton: 'ল্যাব রিপোর্ট প্রিন্ট করুন',
-  vivaHeading: 'ভাইভা প্রশ্ন',
+  title: 'Flywheel',
+  subtitle: 'Determine the moment of inertia I of a flywheel about its axis',
+  apparatusHeading: 'Apparatus Setup',
+  addReadingButton: 'Add Reading',
+  tableHeading: 'Data Table',
+  printReportButton: 'Download PDF',
+  vivaHeading: 'Viva Questions',
   labels: {
-    wheel: 'চাকা',
-    axle: 'অক্ষ (Axle)',
-    thread: 'সুতা',
-    weight: 'ওজন',
-    stopwatch: 'স্টপওয়াচ',
-    chalkMark: 'চিহ্ন',
-    revolutions: 'ঘূর্ণন সংখ্যা',
-    time: 'সময়',
-    startButton: 'শুরু করুন',
-    stopButton: 'থামান',
+    wheel: 'Flywheel',
+    axle: 'Axle',
+    thread: 'Thread',
+    weight: 'Weight',
+    stopwatch: 'Stopwatch',
+    chalkMark: 'Chalk Mark',
+    revolutions: 'Revolutions',
+    time: 'Time',
+    startButton: 'Start',
+    stopButton: 'Stop',
   },
 } as const;
 
-// === VIVA QUESTIONS (8 per experiment, simple textbook Bangla) ===
+// === VIVA QUESTIONS (8 per experiment, clear honours practical English) ===
 
 export const KATERS_VIVA: VivaItem[] = [
   {
     id: 1,
-    question: 'কেটার দোলক কী ধরনের দোলক?',
-    answer: 'কেটার দোলক একটি যৌগিক বা ভৌত দোলক (Compound Pendulum), যেখানে দুটি ছুরি ধার থাকে।',
+    question: "What type of pendulum is Kater's Pendulum?",
+    answer:
+      "Kater's pendulum is a reversible compound (physical) pendulum fitted with two fixed knife edges.",
   },
   {
     id: 2,
-    question: 'কেটার দোলকের সাহায্যে কী নির্ণয় করা হয়?',
-    answer: 'কোনো স্থানের অভিকর্ষজ ত্বরণ (g) খুব নির্ভুলভাবে নির্ণয় করা হয়।',
+    question: "What physical quantity is measured with Kater's Pendulum?",
+    answer:
+      'It measures the local acceleration due to gravity (g) with high precision.',
   },
   {
     id: 3,
-    question: 'সমতুল্য সরল দোলকের দৈর্ঘ্য L কাকে বলে?',
-    answer: 'যখন দুটি ছুরি ধারের সাপেক্ষে দোলনকাল সমান হয় (T1 = T2), তখন ছুরি ধার দুটির মধ্যবর্তী দূরত্বকে L বলে।',
+    question: 'What is the equivalent simple pendulum length L?',
+    answer:
+      'When the periods about both knife edges are equal (T1 = T2) with unequal distances from the center of gravity, the distance L between the two knife edges equals the equivalent simple pendulum length.',
   },
   {
     id: 4,
-    question: 'এই পরীক্ষায় T1 ও T2 সমান করা জরুরি কেন?',
-    answer: 'T1 = T2 হলে ভরকেন্দ্রের অবস্থান আলাদা করে মাপতে হয় না এবং সরাসরি g = 4π²L/T² সূত্র ব্যবহার করা যায়।',
+    question: 'Why must T1 and T2 be made equal in this experiment?',
+    answer:
+      'When T1 = T2, we do not need to locate the exact center of gravity and can directly apply g = 4π²L / T².',
   },
   {
     id: 5,
-    question: 'দোলনের কৌণিক বিস্তার (Amplitude) ছোট রাখা হয় কেন?',
-    answer: 'ক্ষুদ্র কোণের জন্য sin θ ≈ θ হয়, ফলে দোলন সরল ছন্দিত গতি (SHM) মেনে চলে।',
+    question: 'Why is the angular amplitude kept small?',
+    answer:
+      'For small angles (< 5°), sin θ ≈ θ, so the oscillation closely obeys simple harmonic motion (SHM).',
   },
   {
     id: 6,
-    question: 'একটি নয় বরং ২০টি বা ৫০টি পূর্ণ দোলনের সময় মাপা হয় কেন?',
-    answer: 'বেশি সংখ্যক দোলনের সময় নিলে স্টপওয়াচ চালু ও বন্ধ করার ত্রুটি (Reaction Time Error) কমে যায়।',
+    question: 'Why do we time 20 or 50 oscillations instead of a single oscillation?',
+    answer:
+      'Timing many oscillations reduces human stopwatch reaction-time error proportionally on the single period T.',
   },
   {
     id: 7,
-    question: 'সরানো যায় এমন ভর কোন কাজে ব্যবহৃত হয়?',
-    answer: 'ভরটির অবস্থান পরিবর্তন করে দুই ছুরি ধারের সাপেক্ষে দোলনকাল T1 ও T2 সমান করা হয়।',
+    question: 'What is the purpose of the adjustable sliding mass?',
+    answer:
+      'Moving the adjustable mass changes the center of mass and moments of inertia so we can tune T1 and T2 to be equal.',
   },
   {
     id: 8,
-    question: 'দোলকের দুটি ছুরি ধারের মধ্যবর্তী দূরত্ব স্থির L = 100 cm হলে T এর মান কত হওয়া উচিত?',
-    answer: 'সূত্র T = 2π√(L/g) অনুযায়ী L = 1 m ও g = 9.81 m/s² হলে T ≈ 2.01 সেকেন্ড হয়।',
+    question: 'If the knife edges are L = 100 cm apart, what should the matched period T be?',
+    answer:
+      'From T = 2π√(L/g) with L = 1.00 m and g = 9.81 m/s², the period is approximately T ≈ 2.01 s.',
   },
 ];
 
 export const KATERS_REPORT: LabReportContent = {
   objective:
-    "কেটারের বিপরীতমুখী দোলক (Kater's Reversible Pendulum) ব্যবহার করে কোনো স্থানের অভিকর্ষজ ত্বরণ (g) নির্ণয় করা। (To determine the acceleration due to gravity g using Kater's reversible pendulum.)",
+    "To determine the acceleration due to gravity g using Kater's reversible pendulum.",
   theory: [
     "Kater's Pendulum is a reversible compound pendulum consisting of a rigid metal bar fitted with two sharp knife edges facing each other and adjustable masses. Because it behaves as a reversible pendulum, when the time period T1 about knife edge 1 equals the time period T2 about knife edge 2 (with unequal distances from the center of mass), the separation L between the two knife edges equals the length of the equivalent simple pendulum.",
     'Using the equivalence relation T1 = T2 = T, the acceleration due to gravity g is determined without having to locate the exact center of gravity of the bar.',
@@ -217,61 +225,69 @@ export const KATERS_REPORT: LabReportContent = {
     'Both T1 and T2 curves intersect cleanly at the true equivalent period T ≈ 2.01 s for L = 100 cm.',
   ],
   precautions: [
-    'দোলকের কৌণিক বিস্তার ছোট (৫° এর কম) রাখতে হবে যেন দোলন সরল ছন্দিত থাকে।',
-    'ছুরি ধার দুটি ধারালো, পরিষ্কার ও সম্পূর্ণ আনুভূমিক অবস্থায় বসাতে হবে।',
-    'বাতাসের প্রবাহ এড়াতে দোলনের সময় ঘরের পাখা বন্ধ রাখতে হবে।',
-    'সময় মাপার ত্রুটি কমাতে কমপক্ষে ২০টি বা ৫০টি পূর্ণ দোলনের সময় নিতে হবে।',
-    'দুটি ছুরি ধারের মধ্যবর্তী দূরত্ব (L) মিটার স্কেলে সাবধানে মাপতে হবে।',
-    'সরানো যায় এমন ভরটি প্রতিবার ভালোভাবে শক্ত করে আটকে নিতে হবে।',
+    'Keep the oscillation amplitude small (below 5°) so the motion remains simple harmonic.',
+    'Ensure both knife edges are sharp, clean, and seated horizontally on the support.',
+    'Switch off ceiling fans and avoid air drafts during timing.',
+    'Time at least 20 to 50 complete oscillations to minimize stopwatch reaction error.',
+    'Measure the separation L between the two knife edges carefully with a meter scale.',
+    'Tighten the adjustable mass firmly after each move so it does not slip while swinging.',
   ],
 };
 
 export const SONOMETER_VIVA: VivaItem[] = [
   {
     id: 1,
-    question: 'সোনোমিটারের সাহায্যে কী যাচাই করা হয়?',
-    answer: 'টানা তারের আড় কম্পনের (Transverse Vibration) দৈর্ঘ্য ও টানের সূত্র যাচাই করা হয়।',
+    question: 'What laws are verified using a sonometer?',
+    answer:
+      'A sonometer verifies the laws of transverse vibration of a stretched string (length, tension, diameter, and density laws).',
   },
   {
     id: 2,
-    question: 'সোনোমিটারে ফাঁপা কাঠের শব্দ বাক্স ব্যবহার করা হয় কেন?',
-    answer: 'তারের কম্পন শব্দ বাক্সের বাতাসে অনুনাদ (Resonance) সৃষ্টি করে শব্দকে জোরে ও স্পষ্ট করে তোলে।',
+    question: 'Why does a sonometer have a hollow wooden sound box?',
+    answer:
+      'Air inside the hollow box resonates with the vibrating wire, making the sound louder and easier to detect.',
   },
   {
     id: 3,
-    question: 'টানা তারের কম্পাঙ্কের সূত্র কী?',
-    answer: 'মূল সুরের কম্পাঙ্ক n = (1 / 2ℓ)√(T / μ), যেখানে ℓ দৈর্ঘ্য, T টান ও μ প্রতি একক দৈর্ঘ্যের ভর।',
+    question: 'What is the formula for the fundamental frequency of a stretched wire?',
+    answer:
+      'n = (1 / 2ℓ)√(T / μ), where ℓ is vibrating length, T is tension, and μ is mass per unit length.',
   },
   {
     id: 4,
-    question: 'কাগজের রাইডার কখন তার থেকে ছিটকে পড়ে যায়?',
-    answer: 'যখন তারের স্বাভাবিক কম্পাঙ্ক ও সুরশলাকার কম্পাঙ্ক সমান হয়, তখন অনুনাদের কারণে রাইডার পড়ে যায়।',
+    question: 'When does the paper rider fall off the wire?',
+    answer:
+      'It jumps off at resonance, when the natural frequency of the wire equals the frequency of the tuning fork.',
   },
   {
     id: 5,
-    question: 'সেতু দুটি কী কাজে ব্যবহার করা হয়?',
-    answer: 'সেতু দুটি সরিয়ে তারের কম্পমান অংশের দৈর্ঘ্য (ℓ) কম বা বেশি করা হয়।',
+    question: 'What is the role of the two wooden bridges?',
+    answer:
+      'Sliding the bridges changes the vibrating length ℓ of the wire between them.',
   },
   {
     id: 6,
-    question: 'টান T স্থির থাকলে কম্পাঙ্ক n ও দৈর্ঘ্য ℓ এর সম্পর্ক কী?',
-    answer: 'টান স্থির থাকলে n দৈর্ঘ্যের ব্যস্তানুপাতিক, অর্থাৎ n ∝ 1/ℓ বা n × ℓ = ধ্রুবক।',
+    question: 'How are frequency n and length ℓ related when tension T is constant?',
+    answer:
+      'Frequency is inversely proportional to length: n ∝ 1/ℓ, so n × ℓ = constant.',
   },
   {
     id: 7,
-    question: 'সুরশলাকার কম্পাঙ্ক বাড়ালে অনুনাদ দৈর্ঘ্য কীভাবে পরিবর্তিত হয়?',
-    answer: 'টান স্থির থাকলে কম্পাঙ্ক n বাড়ালে অনুনাদ দৈর্ঘ্য ℓ কমে যায়।',
+    question: 'How does the resonance length change if a higher-frequency tuning fork is used?',
+    answer:
+      'At constant tension, increasing the fork frequency n decreases the resonance length ℓ.',
   },
   {
     id: 8,
-    question: 'n বনাম 1/ℓ লেখচিত্রটি কেমন হয়?',
-    answer: 'টান T স্থির রাখলে n বনাম 1/ℓ লেখচিত্রটি মূলবিন্দুগামী একটি সরলরেখা হয়।',
+    question: 'What shape is the graph of n against 1/ℓ?',
+    answer:
+      'At constant tension T and wire properties, n vs 1/ℓ is a straight line passing through the origin.',
   },
 ];
 
 export const SONOMETER_REPORT: LabReportContent = {
   objective:
-    'সোনোমিটারের সাহায্যে টানা তারের আড় কম্পনের সূত্রসমূহ যাচাই করা এবং সুরশলাকার কম্পাঙ্ক নির্ণয় করা। (To verify the laws of transverse vibration of a stretched string and determine tuning fork frequency using a sonometer.)',
+    'To verify the laws of transverse vibration of a stretched string and determine tuning fork frequency using a sonometer.',
   theory: [
     'A sonometer consists of a hollow wooden sound box over which a uniform metallic wire is stretched across two movable bridges using a pulley and hanging weights. When excited by a vibrating tuning fork, standing transverse waves form along the wire segment of length ℓ between the bridges.',
     'At resonance, the natural fundamental frequency of the wire equals the frequency of the tuning fork, producing maximum vibration amplitude and throwing off the light paper rider placed at the midpoint (antinode).',
@@ -301,61 +317,68 @@ export const SONOMETER_REPORT: LabReportContent = {
     'Placing the paper rider at the exact midpoint ensures sensitivity to the fundamental antinode.',
   ],
   precautions: [
-    'সোনোমিটারের তারটি মসৃণ, সমান ব্যাসের ও বাঁকমুক্ত হতে হবে।',
-    'কপিকলটি (Pulley) ঘর্ষণমুক্ত রাখতে নিয়মিত তেল ব্যবহার করতে হবে।',
-    'কাগজের রাইডারটি হালকা হতে হবে এবং দুই সেতুর ঠিক মাঝখানে বসাতে হবে।',
-    'সুরশলাকাটি রাবারের প্যাডে আলতো করে আঘাত করে শব্দ বাক্সের ওপর ধরতে হবে।',
-    'সেতু দুটির মধ্যবর্তী দৈর্ঘ্য (ℓ) লম্বন ত্রুটি এড়িয়ে সাবধানে মাপতে হবে।',
-    'ঝোলানো ওজনের মান তারের স্থিতিস্থাপক সীমার মধ্যে রাখতে হবে।',
+    'Use a smooth, uniform wire free from kinks or bends.',
+    'Keep the pulley oiled and frictionless so the hanging weight equals the wire tension.',
+    'Use a light paper rider and place it exactly midway between the two bridges.',
+    'Strike the tuning fork gently on a rubber pad and press its stem onto the sound box.',
+    'Read the bridge separation ℓ carefully without parallax error.',
+    'Keep the hanging load within the elastic limit of the wire.',
   ],
 };
 
 export const SEARLES_VIVA: VivaItem[] = [
   {
     id: 1,
-    question: 'ইয়ং গুণাঙ্ক (Young’s Modulus) কী?',
-    answer: 'স্থিতিস্থাপক সীমার মধ্যে অনুদৈর্ঘ্য পীড়ন ও অনুদৈর্ঘ্য বিকৃতির অনুপাতকে ইয়ং গুণাঙ্ক Y বলে।',
+    question: "What is Young's modulus (Y)?",
+    answer:
+      "Within the elastic limit, Young's modulus is the ratio of longitudinal stress to longitudinal strain.",
   },
   {
     id: 2,
-    question: 'সার্লের যন্ত্রে দুটি তার ব্যবহার করা হয় কেন?',
-    answer: 'তাপমাত্রা পরিবর্তন বা ছাদের নমনের ত্রুটি বাতিল করার জন্য পরীক্ষার তারের পাশে একটি নির্দেশক তার রাখা হয়।',
+    question: "Why are two wires used in Searle's apparatus?",
+    answer:
+      'The reference wire compensates for room temperature changes and any yielding of the ceiling support.',
   },
   {
     id: 3,
-    question: 'ইয়ং গুণাঙ্কের একক কী?',
-    answer: 'SI পদ্ধতিতে ইয়ং গুণাঙ্কের একক প্যাসকেল (Pa) বা N/m²।',
+    question: "What is the SI unit of Young's modulus?",
+    answer: 'The SI unit is Pascal (Pa) or N/m².',
   },
   {
     id: 4,
-    question: 'স্ক্রু গেজ কী কাজে ব্যবহৃত হয়?',
-    answer: 'তারের অত্যন্ত ক্ষুদ্র দৈর্ঘ্য বৃদ্ধি (e) ও তারের ব্যাস খুব সূক্ষ্মভাবে মাপার জন্য স্ক্রু গেজ ব্যবহৃত হয়।',
+    question: 'Why is a micrometer screw gauge used in this experiment?',
+    answer:
+      'It measures both the very small wire extension (e) and the wire diameter with 0.01 mm precision.',
   },
   {
     id: 5,
-    question: 'ইয়ং গুণাঙ্ক নির্ণয়ের সূত্রটি কী?',
-    answer: 'Y = (M · g · L) / (π · r² · e), যেখানে L তারের দৈর্ঘ্য, r ব্যাসার্ধ ও e দৈর্ঘ্য বৃদ্ধি।',
+    question: "What is the formula for Young's modulus Y?",
+    answer:
+      'Y = (M · g · L) / (π · r² · e), where L is wire length, r is radius, and e is extension.',
   },
   {
     id: 6,
-    question: 'ওজন (M) ও দৈর্ঘ্য বৃদ্ধি (e) এর লেখচিত্র কেমন হয়?',
-    answer: 'স্থিতিস্থাপক সীমার মধ্যে M বনাম e লেখচিত্রটি মূলবিন্দুগামী একটি সরলরেখা হয় (হুকের সূত্র)।',
+    question: 'What is the shape of the Load (M) vs Extension (e) graph?',
+    answer:
+      "Within the elastic limit, M vs e is a straight line through the origin, verifying Hooke's law.",
   },
   {
     id: 7,
-    question: 'তারের ব্যাসার্ধ (r) কয়েকবার ও ভিন্ন দিকে মাপা হয় কেন?',
-    answer: 'সূত্রে r² থাকায় ব্যাসার্ধ মাপার সামান্য ত্রুটি ফলে বড় ত্রুটি তৈরি করে; তাই গড় নেওয়া হয়।',
+    question: 'Why is the wire radius r measured at several places in perpendicular directions?',
+    answer:
+      'Because r appears as r² in Y (and r⁴ in η), any small error in r causes a much larger percentage error in the result.',
   },
   {
     id: 8,
-    question: 'পরীক্ষার শুরুতে কিছু প্রাথমিক ওজন (Dead Load) ঝুলিয়ে রাখা হয় কেন?',
-    answer: 'তারের ভেতরের বাঁক ও কুঁচকে থাকা ভাব দূর করে তারটিকে সোজা ও টানটান করার জন্য।',
+    question: 'Why is a dead load hung on both wires before taking the zero reading?',
+    answer:
+      'The dead load removes kinks and straightens both wires so extensions start from a taut baseline.',
   },
 ];
 
 export const SEARLES_REPORT: LabReportContent = {
   objective:
-    "সার্লের যন্ত্র (Searle's Apparatus) ব্যবহার করে একটি ধাতব তারের ইয়ং-এর গুণাঙ্ক (Y), দৃঢ়তার গুণাঙ্ক (η) ও পয়সন অনুপাত (σ) নির্ণয় করা। (To determine the elastic constants Y, η, and σ of a metallic wire using Searle's apparatus.)",
+    "To determine the elastic constants Y, η, and σ of a metallic wire using Searle's apparatus.",
   theory: [
     "Searle's apparatus measures the elastic constants of a metallic wire: Young's modulus Y (by tensile extension), Rigidity modulus η (by torsional oscillation), and Poisson's ratio σ = Y/(2η) − 1.",
     'Two identical wires—the experimental (test) wire and the reference wire—are suspended side by side from the same rigid support, each carrying a constant 1.0 kg dead load to remove kinks before zeroing the micrometer. When added weights M (0.5–5.0 kg above the 1.0 kg dead load) are placed on and removed from the test wire hanger, the mean extension e determines Y = (M·g·L)/(πr²e). Measuring the torsional period T of a brass inertia cylinder (I) suspended from the same wire gives η = 8πIL_t/(r⁴T²), and hence σ = Y/(2η) − 1.',
@@ -382,61 +405,68 @@ export const SEARLES_REPORT: LabReportContent = {
     'For steel, Y ≈ 2.00 × 10¹¹ Pa, η ≈ 0.78 × 10¹¹ Pa, and σ = Y/(2η) − 1 ≈ 0.28.',
   ],
   precautions: [
-    'পরীক্ষার শুরুতে তারের বাঁক দূর করতে উভয় তারে ১.০ কেজি প্রাথমিক ওজন (Dead Load) ঝুলিয়ে শূন্য পাঠ নিতে হবে এবং সূত্রে কেবল অতিরিক্ত ভার M বসাতে হবে।',
-    'ওজন যোগ (Loading) বা কমানোর (Unloading) সময় ঝাঁকুনি এড়িয়ে ধীরে ধীরে হ্যাঙ্গারে বসাতে হবে।',
-    'স্ক্রু গেজের পিচ ত্রুটি (Backlash Error) এড়াতে স্ক্রুটি একই দিকে ঘোরাতে হবে।',
-    'তারের ব্যাসার্ধ (r) বিভিন্ন স্থানে ও লম্বভাবে কয়েকবার মেপে গড় মান নিতে হবে।',
-    'অতিরিক্ত ভার কখনোই তারের স্থিতিস্থাপক সীমার (≈ ৫.০ কেজি) বাইরে নেওয়া যাবে না।',
-    'প্রতিবার ওজন বদলানোর পর পাঠ নেওয়ার আগে কিছুক্ষণ অপেক্ষা করে স্পিরিট লেভেল ঠিক করতে হবে।',
+    'Hang a 1.0 kg dead load on both wires to remove kinks before taking the zero reading, and use only added load M in the formula.',
+    'Add and remove weights gently without jerking the hanger.',
+    'Rotate the micrometer screw in one direction only to avoid backlash error.',
+    'Measure the wire radius r at several places in perpendicular directions and take the mean.',
+    'Never load the wire beyond its elastic limit (around 5.0 kg added load).',
+    'Wait briefly after each load change before centering the spirit level and reading the micrometer.',
   ],
 };
 
 export const LEES_VIVA: VivaItem[] = [
   {
     id: 1,
-    question: 'লি-এর ডিস্কের সাহায্যে কী নির্ণয় করা হয়?',
-    answer: 'কাঠ, কার্ডবোর্ড বা ইবোনাইটের মতো কুপরিবাহী (Bad Conductor) পদার্থের তাপ পরিবাহিতাঙ্ক K নির্ণয় করা হয়।',
+    question: "What is determined using Lee's Disc apparatus?",
+    answer:
+      'It determines the thermal conductivity K of a poor conductor such as ebonite, cardboard, or glass.',
   },
   {
     id: 2,
-    question: 'তাপ পরিবাহিতাঙ্কের (K) SI একক কী?',
-    answer: 'SI পদ্ধতিতে K এর একক W/(m·K) বা J/(s·m·°C)।',
+    question: 'What is the SI unit of thermal conductivity K?',
+    answer: 'The SI unit of K is W/(m·K) or J/(s·m·°C).',
   },
   {
     id: 3,
-    question: 'কুপরিবাহী পদার্থের জন্য পাতলা ও বড় ক্ষেত্রফলের ডিস্ক নেওয়া হয় কেন?',
-    answer: 'পাতলা (কম d) ও বড় ক্ষেত্রফল (বেশি A) নিলে পরিমিত সময়ে উল্লেখযোগ্য তাপ প্রবাহিত হয়।',
+    question: 'Why is the poor-conductor sample made thin with a large cross-sectional area?',
+    answer:
+      'Small thickness d and large area A allow measurable heat flow through a low-conductivity material.',
   },
   {
     id: 4,
-    question: 'স্থির অবস্থা (Steady State) বলতে কী বোঝায়?',
-    answer: 'যখন দুটি থার্মোমিটারের তাপমাত্রা T1 ও T2 আর বাড়ে না এবং একটি নির্দিষ্ট মানে স্থির থাকে।',
+    question: 'What is meant by steady state in this experiment?',
+    answer:
+      'Steady state is reached when both thermometers T1 and T2 stop rising and remain constant.',
   },
   {
     id: 5,
-    question: 'শীতলীকরণ বক্ররেখা থেকে কী বের করা হয়?',
-    answer: 'নিম্ন তাপমাত্রা T2 এর বিন্দুতে স্পর্শক এঁকে তাপমাত্রা কমার হার বা ঢাল (dT/dt) নির্ণয় করা হয়।',
+    question: 'What quantity is found from the cooling curve?',
+    answer:
+      'Drawing a tangent at temperature T2 gives the cooling rate (slope dT/dt) of the lower brass disc.',
   },
   {
     id: 6,
-    question: 'তাপ পরিবাহিতাঙ্ক K নির্ণয়ের সূত্রটি কী?',
-    answer: 'K = [m · s · (dT/dt) · d] / [A · (T1 − T2)], যেখানে m ডিস্কের ভর ও s আপেক্ষিক তাপ।',
+    question: 'What is the formula for thermal conductivity K?',
+    answer:
+      'K = [m · s · (dT/dt) · d] / [A · (T1 − T2)], where m is disc mass and s is its specific heat.',
   },
   {
     id: 7,
-    question: 'দুটি থার্মোমিটার কেন ব্যবহার করা হয়?',
-    answer: 'বাষ্প প্রকোষ্ঠের তাপমাত্রা T1 এবং নিচের ধাতব ডিস্কের তাপমাত্রা T2 আলাদাভাবে মাপার জন্য।',
+    question: 'Why are two thermometers required?',
+    answer:
+      'One measures the steam chamber temperature T1 and the other measures the lower brass disc temperature T2.',
   },
   {
     id: 8,
-    question: 'কুপরিবাহীর ক্ষেত্রে K এর মান সাধারণত কেমন হয়?',
-    answer: 'ধাতুর তুলনায় কুপরিবাহীর তাপ পরিবাহিতাঙ্ক K অনেক কম হয় (যেমন ইবোনাইটে প্রায় 0.16 W/m·K)।',
+    question: 'How does K for a bad conductor compare with metals?',
+    answer:
+      'Poor conductors have much lower K than metals—for example, ebonite has K ≈ 0.16 W/(m·K).',
   },
 ];
 
 export const LEES_REPORT: LabReportContent = {
   objective:
-    "লি-এর ডিস্ক পদ্ধতিতে (Lee's Disc Method) একটি তাপ-কুপরিবাহী পদার্থের তাপ পরিবাহিতা গুণাঙ্ক (K) নির্ণয় করা। (To determine the thermal conductivity K of a poor conductor by Lee's disc method.)",
+    "To determine the thermal conductivity K of a poor conductor by Lee's disc method.",
   theory: [
     "Lee's Disc method determines the thermal conductivity K of a poor conductor (such as ebonite or cardboard). A thin disc of the specimen (thickness d, area A) is sandwiched between a steam chamber and a heavy brass disc of mass m and specific heat s.",
     "At steady state, the rate of heat conducted through the poor conductor equals the rate of heat lost by the lower metal disc through radiation and convection, which is determined from the slope (dT/dt) of the cooling curve at temperature T2.",
@@ -464,61 +494,68 @@ export const LEES_REPORT: LabReportContent = {
     'Radiation losses are modeled accurately via Newton’s law of cooling.',
   ],
   precautions: [
-    'কুপরিবাহী নমুনা ডিস্কটি পাতলা ও সমান পুরুত্বের হতে হবে এবং দুই পৃষ্ঠ পরিষ্কার রাখতে হবে।',
-    'ডিস্ক ও বাষ্প প্রকোষ্ঠের মাঝে যেন কোনো বাতাসের ফাঁক না থাকে তা নিশ্চিত করতে হবে।',
-    'স্থির অবস্থা (Steady State) না আসা পর্যন্ত T₁ ও T₂ এর চূড়ান্ত পাঠ নেওয়া যাবে না।',
-    'থার্মোমিটারের বাল্ব ছিদ্রে এবং ডিস্ক ও নমুনার পরিষ্কার সমতল পৃষ্ঠে ভালো তাপীয় সংযোগের জন্য সামান্য গ্লিসারিন বা নিরাপদ থার্মাল পেস্ট ব্যবহার করতে হবে।',
-    'শীতলীকরণের পাঠ T₂ তাপমাত্রার কয়েক ডিগ্রি ওপর থেকে নিচ পর্যন্ত নিয়মিত বিরতিতে নিতে হবে।',
-    'তাপমাত্রা কমার হার (dT/dt) নির্ণয়ে T₂ বিন্দুতে স্পর্শকটি অত্যন্ত সতর্কভাবে আঁকতে হবে।',
+    'Use a thin, uniform sample disc with clean flat faces.',
+    'Make sure there are no air gaps between the steam chamber, specimen, and brass disc.',
+    'Wait until true steady state is reached before recording final T₁ and T₂ values.',
+    'Use a little glycerine or safe thermal paste in the thermometer wells for good thermal contact.',
+    'Record cooling readings regularly from several degrees above T₂ to several degrees below T₂.',
+    'Draw the tangent at T₂ carefully to obtain an accurate slope dT/dt.',
   ],
 };
 
 export const FLYWHEEL_VIVA: VivaItem[] = [
   {
     id: 1,
-    question: 'ফ্লাইহুইলের সাহায্যে কী নির্ণয় করা হয়?',
-    answer: 'একটি ভারী চাকার নিজস্ব অক্ষের সাপেক্ষে জড়তার ভ্রামক (Moment of Inertia, I) নির্ণয় করা হয়।',
+    question: 'What quantity is determined in the Flywheel experiment?',
+    answer:
+      'It determines the moment of inertia (I) of a heavy flywheel about its horizontal axis of rotation.',
   },
   {
     id: 2,
-    question: 'জড়তার ভ্রামকের (I) SI একক কী?',
-    answer: 'SI পদ্ধতিতে জড়তার ভ্রামকের একক kg·m²।',
+    question: 'What is the SI unit of moment of inertia I?',
+    answer: 'The SI unit of moment of inertia is kg·m².',
   },
   {
     id: 3,
-    question: 'ফ্লাইহুইলের ভর বেশিরভাগ প্রান্তে (Rim) রাখা হয় কেন?',
-    answer: 'ভর ঘূর্ণন অক্ষ থেকে বেশি দূরে প্রান্তে থাকলে চক্রগতির ব্যাসার্ধ (Radius of Gyration, k) বাড়ে এবং জড়তার ভ্রামক I = Mk² অনেক বেশি হয় (অক্ষের ব্যাসার্ধ r নয়)।',
+    question: 'Why is most of the mass of a flywheel concentrated at the rim?',
+    answer:
+      'Placing mass far from the rotation axis increases the radius of gyration k, giving a large moment of inertia I = Mk².',
   },
   {
     id: 4,
-    question: 'চাকার প্রান্তে একটি চিহ্ন দেওয়া হয় কেন?',
-    answer: 'চাকাটি ঘোরার সময় পূর্ণ ঘূর্ণন সংখ্যা (n₁ ও n₂) সঠিকভাবে গোনার জন্য প্রান্তে সাদা চিহ্ন দেওয়া হয়।',
+    question: 'Why is a chalk mark placed on the rim of the flywheel?',
+    answer:
+      'The chalk mark helps count exact full revolutions (n1 and n2) while the wheel is spinning.',
   },
   {
     id: 5,
-    question: 'অক্ষের (Axle) ওপর একটি ছোট পিন বা পেগ (Peg) থাকে কেন?',
-    answer: 'সুতার প্রান্তটি আলগাভাবে আটকে রাখার জন্য, যাতে ওজন নিচে নেমে এলে সুতা সহজেই খুলে যায়।',
+    question: 'Why is there a small peg on the axle?',
+    answer:
+      'The thread loop hooks loosely onto the peg so the weight detaches automatically as soon as the thread unwinds.',
   },
   {
     id: 6,
-    question: 'ওজন খুলে পড়ার পরও চাকাটি কিছুক্ষণ ঘোরে কেন?',
-    answer: 'ঘূর্ণন গতির জড়তার (Rotational Inertia) কারণে চাকাটি ঘর্ষণ বল দ্বারা থামার আগ পর্যন্ত ঘুরতে থাকে।',
+    question: 'Why does the flywheel keep rotating after the weight detaches?',
+    answer:
+      'Because of rotational inertia, the wheel continues to spin until bearing friction brings it to rest.',
   },
   {
     id: 7,
-    question: 'সূত্রে n₁ ও n₂ কী নির্দেশ করে?',
-    answer: 'n₁ হলো ওজন পড়ার সময় ঘূর্ণন সংখ্যা এবং n₂ হলো ওজন খুলে যাওয়ার পর চাকা থামার আগ পর্যন্ত ঘূর্ণন সংখ্যা।',
+    question: 'What do n1 and n2 represent in the flywheel formula?',
+    answer:
+      'n1 is the number of revolutions while the mass falls, and n2 is the number of revolutions after detachment until the wheel stops.',
   },
   {
     id: 8,
-    question: 'ওজন (m) বাড়ালে পতনের সময় (t) কীভাবে পরিবর্তিত হয়?',
-    answer: 'বেশি ওজন দিলে টর্ক ও কৌণিক ত্বরণ বাড়ে, তাই একই উচ্চতা h নামতে সময় t কমে যায়।',
+    question: 'How does increasing the hanging mass m affect the fall time t?',
+    answer:
+      'A larger mass produces greater torque and angular acceleration, so the fall time t for the same height h decreases.',
   },
 ];
 
 export const FLYWHEEL_REPORT: LabReportContent = {
   objective:
-    'ঝুলন্ত ভর ও ঘূর্ণন সংখ্যা পরিমাপের মাধ্যমে একটি ফ্লাইহুইলের নিজ অক্ষের সাপেক্ষে জড়তার ভ্রামক (I) নির্ণয় করা। (To determine the moment of inertia I of a flywheel about its horizontal axis of rotation.)',
+    'To determine the moment of inertia I of a flywheel about its horizontal axis of rotation.',
   theory: [
     'A flywheel is a heavy uniform metal wheel mounted on a horizontal axle supported by low-friction bearings. A thread wound around the axle carries a hanging mass m at height h above the floor.',
     'When released from rest, the falling mass loses potential energy m·g·h which converts into translational kinetic energy (½mv²), rotational kinetic energy of the flywheel (½Iω²), and work done against bearing friction during n₁ revolutions. After the thread detaches, the wheel coasts for n₂ more revolutions until friction brings it to rest.',
@@ -547,86 +584,86 @@ export const FLYWHEEL_REPORT: LabReportContent = {
     'The calculated moment of inertia stays consistent around the true value I ≈ 0.045 kg·m² across all loads.',
   ],
   precautions: [
-    'অক্ষের (Axle) ওপর সুতা এক স্তরে ও সমানভাবে পেঁচাতে হবে, যেন কার্যকর ব্যাসার্ধ r স্থির থাকে।',
-    'সুতার ফাঁসটি পেগের ওপর আলগাভাবে আটকাতে হবে যেন ওজন নিচে নামার সাথে সাথেই খুলে যায়।',
-    'ওজন ছাড়া এবং স্টপওয়াচ চালু করার কাজটি ঠিক একই মুহূর্তে করতে হবে।',
-    'ওজন মেঝেতে স্পর্শ করার সাথে সাথেই স্টপওয়াচ বন্ধ করে পতনের সময় (t) নিতে হবে।',
-    'চাকার প্রান্তের চিহ্ন দেখে পূর্ণ ঘূর্ণন সংখ্যা (n₁ ও n₂) মনোযোগ দিয়ে গুনতে হবে।',
-    'ভার্নিয়ার ক্যালিপার্স দিয়ে অক্ষের ব্যাস (2r) ও মিটার স্কেলে পতনের উচ্চতা (h) নির্ভুলভাবে মাপতে হবে।',
+    'Wind the thread in a single even layer without overlapping so the effective axle radius r remains constant.',
+    'Keep the thread loop loose on the peg so it detaches immediately when the mass reaches the bottom.',
+    'Release the weight and start the stopwatch at the exact same instant.',
+    'Stop the stopwatch as soon as the weight reaches the floor to measure fall time t accurately.',
+    'Watch the chalk mark carefully to count both n₁ and n₂ accurately.',
+    'Measure the axle diameter (2r) with slide calipers and the drop height h with a meter scale.',
   ],
 };
 
 export const COMPOUND_TEXTS = {
   title: 'Compound Pendulum: g and Radius of Gyration',
-  subtitle: 'যৌগিক দোলক দিয়ে g ও চক্রগতির ব্যাসার্ধ নির্ণয়',
-  apparatusHeading: 'যন্ত্রপাতি সাজানো (Apparatus Setup)',
-  addReadingButton: 'রিডিং যোগ করুন',
-  tableHeading: 'ডেটা টেবিল',
-  printReportButton: 'ল্যাব রিপোর্ট প্রিন্ট করুন',
-  vivaHeading: 'ভাইভা প্রশ্ন',
+  subtitle: 'Determine acceleration due to gravity g and radius of gyration k of a bar',
+  apparatusHeading: 'Apparatus Setup',
+  addReadingButton: 'Add Reading',
+  tableHeading: 'Data Table',
+  printReportButton: 'Download PDF',
+  vivaHeading: 'Viva Questions',
   labels: {
-    bar: 'ছিদ্রযুক্ত ধাতব দণ্ড (100 cm)',
-    knifeEdge: 'ছুরি ধার (Knife Edge)',
-    wallBracket: 'দেয়াল ব্র্যাকেট',
-    stopwatch: 'স্টপওয়াচ',
-    meterScale: 'মিটার স্কেল',
+    bar: 'Drilled Metal Bar (100 cm)',
+    knifeEdge: 'Knife Edge',
+    wallBracket: 'Wall Bracket',
+    stopwatch: 'Stopwatch',
+    meterScale: 'Meter Scale',
   },
 } as const;
 
 export const COMPOUND_VIVA: VivaItem[] = [
   {
     id: 1,
-    question: 'যৌগিক দোলক (Compound Pendulum) ও সরল দোলকের (Simple Pendulum) মধ্যে পার্থক্য কী?',
+    question: 'What is the difference between a compound pendulum and a simple pendulum?',
     answer:
-      'সরল দোলক একটি আদর্শ ধারণা, যেখানে ভরহীন সুতায় একটি বিন্দু-ভর ঝুলে দোলে। কিন্তু যৌগিক দোলক হলো যেকোনো বাস্তব দৃঢ় বস্তু (যেমন ধাতব দণ্ড), যার ভর সম্পূর্ণ বস্তু জুড়ে বিস্তৃত এবং এটি ভরকেন্দ্র ছাড়া অন্য কোনো অনুভূমিক অক্ষের সাপেক্ষে অভিকর্ষের টানে দোলে।',
+      'A simple pendulum is an ideal point mass on a massless string, whereas a compound pendulum is a real rigid body oscillating under gravity about a horizontal axis away from its center of gravity.',
   },
   {
     id: 2,
-    question: 'চক্রগতির ব্যাসার্ধ (Radius of Gyration, k) বলতে কী বোঝায়?',
+    question: 'What is the radius of gyration (k)?',
     answer:
-      'ভরকেন্দ্রগামী ঘূর্ণন অক্ষ থেকে সেই কাল্পনিক দূরত্ব k, যেখানে বস্তুটির সম্পূর্ণ ভর M কেন্দ্রীভূত থাকলে এর জড়তার ভ্রামক মূল বস্তুর জড়তার ভ্রামকের সমান হয় (I = M·k²)। ১০০ সেমি সুষম দণ্ডের জন্য k = L/√12 ≈ ২৮.৯ সেমি।',
+      'It is the distance k from the center-of-gravity axis where the entire mass M could be concentrated to give the same moment of inertia I = M·k². For a uniform 100 cm bar, k = L/√12 ≈ 28.9 cm.',
   },
   {
     id: 3,
-    question: 'ℓ = k অবস্থানে যৌগিক দোলকের দোলনকাল T সর্বনিম্ন হয় কেন?',
+    question: 'Why is the time period T minimum when ℓ = k?',
     answer:
-      'দোলনকাল T = 2π√[(k² + ℓ²)/(g·ℓ)] = 2π√[(k²/ℓ + ℓ)/g]। d(k²/ℓ + ℓ)/dℓ = 0 বসালে −k²/ℓ² + 1 = 0, অর্থাৎ ℓ = k পাওয়া যায়। তাই ℓ = k অবস্থানে সমতুল্য দৈর্ঘ্য L_min = 2k সর্বনিম্ন হয় এবং দোলনকালও সর্বনিম্ন (≈ ১.৫২ সেকেন্ড) হয়।',
+      'From T = 2π√[(k²/ℓ + ℓ)/g], setting d(k²/ℓ + ℓ)/dℓ = 0 gives ℓ = k. At ℓ = k, equivalent length L_min = 2k is minimum, giving minimum period T_min ≈ 1.52 s.',
   },
   {
     id: 4,
-    question: 'অনুবন্ধী বিন্দু (Conjugate Points) কাকে বলে?',
+    question: 'What are conjugate points?',
     answer:
-      'যৌগিক দোলকের ভরকেন্দ্র থেকে দুই ভিন্ন দূরত্ব ℓ₁ ও ℓ₂ (যেখানে ℓ₁ < k < ℓ₂)-এ ঝোলালে যদি দোলনকাল T ঠিক সমান হয়, তবে ওই দুটি বিন্দুকে অনুবন্ধী বিন্দু বলে। এরা ℓ₁ + ℓ₂ = L এবং ℓ₁ · ℓ₂ = k² সম্পর্ক মেনে চলে।',
+      'Two distances ℓ₁ and ℓ₂ (ℓ₁ < k < ℓ₂) on the same side of the CG that give the exact same time period T are conjugate points. They satisfy ℓ₁ + ℓ₂ = L and ℓ₁ · ℓ₂ = k².',
   },
   {
     id: 5,
-    question: 'দোলনকেন্দ্র (Centre of Oscillation) বলতে কী বোঝায়?',
+    question: 'What is the center of oscillation?',
     answer:
-      'ঝোলানোর বিন্দু (Centre of Suspension) থেকে ভরকেন্দ্র হয়ে বিপরীত পাশে মোট সমতুল্য দৈর্ঘ্য L = ℓ + k²/ℓ দূরে যে বিন্দুটি থাকে, তাকে দোলনকেন্দ্র বলে। ঝোলানোর বিন্দু ও দোলনকেন্দ্র পরস্পর বিনিময়যোগ্য (Interchangeable)—দুটিতেই দোলনকাল সমান।',
+      'It is the point on the opposite side of the CG at distance L = ℓ + k²/ℓ from the point of suspension. Suspension and oscillation centers are interchangeable with equal periods.',
   },
   {
     id: 6,
-    question: 'দোলনের বিস্তার (Amplitude) বেশি হলে দোলনকালে কী প্রভাব পড়ে?',
+    question: 'How does a large amplitude affect the time period?',
     answer:
-      'সূত্র T = 2π√[(k² + ℓ²)/(g·ℓ)] কেবল ক্ষুদ্র বিস্তারের (θ < ৫°, যখন sinθ ≈ θ) জন্য প্রযোজ্য। বিস্তার বড় হলে sinθ < θ হওয়ার কারণে প্রকৃত দোলনকাল তাত্ত্বিক মানের চেয়ে কিছুটা বেড়ে যায়।',
+      'The formula T = 2π√[(k² + ℓ²)/(g·ℓ)] assumes small angles (θ < 5°, sin θ ≈ θ). At larger angles, sin θ < θ and the actual period becomes slightly longer.',
   },
   {
     id: 7,
-    question: 'একটি দোলনের বদলে ২০টি দোলনের সময় মাপা হয় কেন?',
+    question: 'Why do we time 20 oscillations instead of just 1?',
     answer:
-      'স্টপওয়াচ চালু ও বন্ধ করতে মানুষের প্রতিক্রিয়া সময়জনিত ত্রুটি (প্রায় ±০.১ সেকেন্ড) থাকে। ২০টি দোলনের মোট সময় মেপে ২০ দিয়ে ভাগ করলে প্রতিটি দোলনকালে সেই ত্রুটি ২০ গুণ কমে যায়।',
+      'Dividing the total time of 20 oscillations by 20 reduces stopwatch reaction-time error (±0.1 s) by a factor of 20.',
   },
   {
     id: 8,
-    question: 'অভিকর্ষজ ত্বরণ g এবং চক্রগতির ব্যাসার্ধ k-এর SI একক কী?',
+    question: 'What are the SI units of g and radius of gyration k?',
     answer:
-      'SI পদ্ধতিতে অভিকর্ষজ ত্বরণ g-এর একক m/s² (মিটার/সেকেন্ড²) এবং চক্রগতির ব্যাসার্ধ k-এর একক মিটার (m), যদিও ল্যাব গ্রাফে প্রায়ই সেমি (cm)-এ প্রকাশ করা হয়।',
+      'In SI units, g is in m/s² and k is in meters (m), although k is often plotted in cm on lab graphs.',
   },
 ];
 
 export const COMPOUND_REPORT: LabReportContent = {
   objective:
-    'যৌগিক দোলক (Compound Pendulum) ব্যবহার করে অভিকর্ষজ ত্বরণ (g) এবং ভারকেন্দ্রের সাপেক্ষে দণ্ডের চক্রগতির ব্যাসার্ধ (k) নির্ণয় করা। (To determine the acceleration due to gravity g and radius of gyration k of a bar using a compound pendulum.)',
+    'To determine the acceleration due to gravity g and radius of gyration k of a bar using a compound pendulum.',
   theory: [
     'A compound (physical) pendulum is a rigid uniform metal bar of length 100 cm free to oscillate in a vertical plane about a horizontal knife-edge axis passing through any hole at distance ℓ from its centre of gravity (CG).',
     'For small angular amplitude (< 5°), its time period is T = 2π√((k² + ℓ²) / (g·ℓ)), where k = L_bar / √12 ≈ 28.9 cm is the radius of gyration about the CG. Comparing with a simple pendulum of equivalent length L = (k² + ℓ²)/ℓ, a horizontal line at period T on the T vs ℓ curve cuts the curve at conjugate distances ℓ₁ and ℓ₂ satisfying L = ℓ₁ + ℓ₂ and k = √(ℓ₁·ℓ₂). Hence g = 4π²L / T².',
@@ -654,12 +691,11 @@ export const COMPOUND_REPORT: LabReportContent = {
     'Small deviations from g = 9.81 m/s² and k = 28.9 cm arise mainly from stopwatch timing error and slight air damping.',
   ],
   precautions: [
-    'দোলনের বিস্তার ক্ষুদ্র (<৫°) রাখতে হবে যাতে সরল ছন্দিত গতির শর্ত বজায় থাকে।',
-    'ছুরি ধার ধারালো ও পরিষ্কার হতে হবে এবং দেয়ালের ব্র্যাকেটটি একদম আনুভূমিক থাকতে হবে।',
-    'দণ্ডটি যেন একটি নির্দিষ্ট উল্লম্ব সমতলেই দোলে এবং কোনো মোচড় বা পার্শ্ব-কম্পন না হয়।',
-    'দোলন গণনার সময় সাম্যাবস্থা (মাঝের দাগ) লক্ষ্য করে ০ থেকে ২০ পর্যন্ত নির্ভুলভাবে গুনতে হবে।',
-    'বাতাসের ঝাপটা এড়াতে পরীক্ষার সময় ঘরের পাখা ও জানালা বন্ধ রাখতে হবে।',
-    'প্রতিটি ছিদ্রের দূরত্ব ℓ ভরকেন্দ্র (CG) থেকে মিটার স্কেলে লম্বন ত্রুটি এড়িয়ে নিখুঁতভাবে মাপতে হবে।',
+    'Keep the oscillation amplitude small (< 5°) so the small-angle approximation remains valid.',
+    'Ensure the knife edge is sharp and clean, and the wall bracket is perfectly horizontal.',
+    'Let the bar swing strictly in one vertical plane without twisting or wobbling.',
+    'Count 20 oscillations carefully from 0 as the bar crosses the vertical mean position.',
+    'Close windows and switch off fans to prevent air currents from disturbing the swing.',
+    'Measure each hole distance ℓ from the CG carefully without parallax error.',
   ],
 };
-

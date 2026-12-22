@@ -11,7 +11,7 @@ export const KATERS_OSC_COUNT = 20;
 /** Maximum allowed |T1 - T2| (s) to consider Kater's pendulum tuned for g calculation */
 export const KATERS_MATCH_TOLERANCE_S = 0.015;
 export const KATERS_UNMATCHED_WARNING =
-  'আগে T1=T2 করুন — এই অবস্থানে |T₁ − T₂| বেশি থাকায় g হিসাব করা হয়নি; ওজন সরিয়ে T₁ ও T₂ কাছাকাছি (≤ 0.015 s) আনো।';
+  'Match T1 = T2 first — |T₁ − T₂| is too large here to calculate g. Move the adjustable weight until |T₁ − T₂| <= 0.015 s.';
 
 export const MIN_MASS_POS_CM = 10; // distance from knife edge 1
 export const MAX_MASS_POS_CM = 90;

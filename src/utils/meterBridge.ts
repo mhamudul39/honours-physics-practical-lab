@@ -15,7 +15,7 @@ export const END_ERROR_MAX_CM = 70;
 export const RESISTANCE_BOX_PLUGS = [20, 10, 10, 5, 2, 2, 1] as const;
 
 export const END_ERROR_ZONE_WARNING =
-  'সতর্কতা: নিষ্পন্দ বিন্দু ৩০–৭০ সেমি সীমার বাইরে চলে গেছে — এতে প্রান্তীয় ত্রুটি (End Error) বেড়ে যায়। রোধ S এমনভাবে বেছে নাও যেন ℓ মান ৪০–৬০ সেমি-এর মধ্যে থাকে।';
+  'Warning: The null point is outside 30–70 cm, which increases end error. Choose S so that ℓ stays near 40–60 cm.';
 
 export interface PlugBoxDecomposition {
   plugValues: readonly number[];

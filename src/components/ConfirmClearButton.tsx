@@ -49,11 +49,11 @@ export const ConfirmClearButton: React.FC<ConfirmClearButtonProps> = ({
     <div
       className="inline-flex flex-wrap items-center gap-1.5 rounded-md border border-red-500/40 bg-red-500/10 px-2.5 py-1"
       role="alertdialog"
-      aria-label="সব রিডিং মুছবেন?"
+      aria-label="Clear all readings?"
       data-testid="clear-confirm-box"
     >
       <span className="text-[11px] font-medium text-red-200 whitespace-nowrap">
-        সব মুছবেন?
+        Clear all?
       </span>
       <button
         type="button"
@@ -61,7 +61,7 @@ export const ConfirmClearButton: React.FC<ConfirmClearButtonProps> = ({
         data-testid="confirm-clear-btn"
         className="px-2.5 py-1 text-[11px] font-semibold rounded bg-red-500 text-white hover:bg-red-400 transition-colors cursor-pointer whitespace-nowrap"
       >
-        নিশ্চিত
+        Confirm
       </button>
       <button
         type="button"
@@ -69,7 +69,7 @@ export const ConfirmClearButton: React.FC<ConfirmClearButtonProps> = ({
         data-testid="cancel-clear-btn"
         className="px-2.5 py-1 text-[11px] font-medium rounded border border-slate-600 text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
       >
-        বাতিল
+        Cancel
       </button>
     </div>
   );

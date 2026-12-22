@@ -324,7 +324,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             title: 'Wire Extension e (mm) vs Added Load M (kg)',
             xLabel: 'Added Load M (kg)',
             yLabel: 'Extension e (mm)',
-            emptyNote: 'লোডিং/আনলোডিং রিডিং যোগ করলে e বনাম M লেখচিত্র এখানে প্রদর্শিত হবে।',
+            emptyNote: 'Add loading/unloading readings to display the e vs M graph here.',
             series: [
               {
                 name: 'Loading ↑',
@@ -650,7 +650,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
           {/* Loading vs Unloading Cycle Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
             <span className="text-xs font-medium text-slate-300">
-              পাঠের ধাপ (Load Cycle):
+              Load Cycle:
             </span>
             <div className="inline-flex rounded-lg border border-slate-700 bg-[#0b1120] p-0.5">
               <button
@@ -663,7 +663,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
-                ওজন চড়ানো (Loading ↑)
+                Loading ↑
               </button>
               <button
                 type="button"
@@ -675,7 +675,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
-                ওজন নামানো (Unloading ↓)
+                Unloading ↓
               </button>
             </div>
           </div>
@@ -683,13 +683,13 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
           <div className="space-y-2 md:space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[15px] md:text-sm font-medium text-slate-200">
-                অতিরিক্ত ভার / Added Load M (kg){' '}
+                Added Load M (kg){' '}
                 <span className="text-xs text-slate-400">
-                  [ডেড লোড {DEAD_LOAD_KG.toFixed(1)} kg বাদে]
+                  [excluding {DEAD_LOAD_KG.toFixed(1)} kg dead load]
                 </span>
               </span>
               <span className="text-sm font-mono font-semibold text-amber-400 tabular-nums">
-                M = {loadKg.toFixed(1)} kg (মোট {(loadKg + DEAD_LOAD_KG).toFixed(1)} kg)
+                M = {loadKg.toFixed(1)} kg (Total {(loadKg + DEAD_LOAD_KG).toFixed(1)} kg)
               </span>
             </div>
 
@@ -736,7 +736,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             >
               <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
-                স্থিতিস্থাপক সীমা সতর্কতা: অতিরিক্ত ভার M = {loadKg.toFixed(1)} kg তারটির স্থিতিস্থাপক সীমার (Elastic Limit ≈ 5.0 kg) খুব কাছাকাছি! এর বেশি ভার দিলে তারে স্থায়ী বিকৃতি (Permanent Set) হতে পারে।
+                Elastic Limit Warning: Added load M = {loadKg.toFixed(1)} kg is close to the wire&apos;s elastic limit (≈ 5.0 kg). Adding more load can cause permanent set.
               </span>
             </div>
           )}
@@ -856,7 +856,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
           {summary.hasUnloadingReadings && summary.pairedRows.length > 0 && (
             <div className="border-t border-slate-800 bg-[#0d1424]/80 px-4 py-3 space-y-2">
               <div className="text-xs font-semibold text-emerald-300">
-                ওজন চড়ানো ও নামানোর গড় দৈর্ঘ্য বৃদ্ধি (Paired Loading / Unloading Mean)
+                Paired Loading / Unloading Mean Extension
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left font-mono text-[11px] sm:text-xs tabular-nums">
@@ -896,7 +896,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             </h3>
             {!resultUnlocked && (
               <span className="text-xs font-mono text-slate-400">
-                কমপক্ষে {MIN_READINGS_FOR_RESULT}টি রিডিং নিলে তাত্ত্বিক রেখা দেখাবে
+                Take at least {MIN_READINGS_FOR_RESULT} readings to reveal the theoretical line
               </span>
             )}
           </div>
@@ -956,7 +956,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
 
               {readings.length === 0 && (
                 <text x={padL + plotW / 2} y={padT + plotH / 2} textAnchor="middle" fill="#64748b" fontSize="11.5">
-                  ভিন্ন ভিন্ন ভার M যোগ করলে এখানে M বনাম e সরলরেখা আঁকা হবে
+                  Add readings at different loads M to plot the M vs e straight line
                 </text>
               )}
 
@@ -992,10 +992,10 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-800 pb-3">
             <div>
               <h2 className="text-base md:text-lg font-semibold text-slate-100">
-                দৃঢ়তার গুণাঙ্ক (η) ও পয়সন অনুপাত (σ) — Rigidity Modulus &amp; Poisson&apos;s Ratio
+                Rigidity Modulus (η) &amp; Poisson&apos;s Ratio (σ)
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                একই ইস্পাত তারে পিতলের সিলিন্ডার (I = {TORSION_INERTIA_KGM2.toExponential(1)} kg·m², r = {SEARLES_R_CM} cm) ঝুলিয়ে মোচড় দোলনকাল T মেপে η ও σ = Y/(2η) − 1 নির্ণয় করো।
+                Suspend the brass cylinder (I = {TORSION_INERTIA_KGM2.toExponential(1)} kg·m², r = {SEARLES_R_CM} cm) from the same steel wire, measure torsional period T, and calculate η and σ = Y/(2η) − 1.
               </p>
             </div>
             <ConfirmClearButton count={torsionReadings.length} onConfirm={handleClearTorsion} />
@@ -1004,7 +1004,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
             <div className="space-y-1.5">
               <span className="text-xs font-medium text-slate-300">
-                মোচড় তারের দৈর্ঘ্য Lₜ (cm):
+                Torsion Wire Length Lₜ (cm):
               </span>
               <div className="grid grid-cols-4 gap-1.5">
                 {TORSION_LENGTH_OPTIONS_CM.map((len) => (
@@ -1057,7 +1057,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-sky-500/50 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25 cursor-pointer"
           >
             <RotateCw className="w-4 h-4" aria-hidden="true" />
-            মোচড় দোলনের রিডিং যোগ করুন (η নির্ণয়ের জন্য)
+            Add Torsion Reading (for η)
           </button>
 
           {torsionReadings.length > 0 && (
@@ -1105,7 +1105,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
               <div data-testid="sr-eta-value" className="text-sm sm:text-base font-semibold text-emerald-400 mt-1">
                 {elasticSummary.averageEtaPa !== null
                   ? formatSciPa(elasticSummary.averageEtaPa)
-                  : '— (মোচড় রিডিং নাও)'}
+                  : '— (Take torsion reading)'}
               </div>
             </div>
             <div className="rounded-lg border border-slate-800 bg-[#0b1120] p-3">
@@ -1113,7 +1113,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
               <div data-testid="sr-sigma-value" className="text-sm sm:text-base font-semibold text-amber-300 mt-1">
                 {elasticSummary.poissonSigma !== null
                   ? `${elasticSummary.poissonSigma.toFixed(3)}`
-                  : '— (Y ও η উভয় রিডিং নাও)'}
+                  : '— (Take both Y and η readings)'}
               </div>
             </div>
           </div>
@@ -1144,7 +1144,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             subValue:
               elasticSummary.etaPercentError !== null
                 ? `(${elasticSummary.etaPercentError.toFixed(2)}% err)`
-                : 'মোচড় রিডিং নাও',
+                : 'Take torsion reading',
             tone: 'emerald',
           },
           {
@@ -1153,16 +1153,16 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             subValue:
               elasticSummary.sigmaPercentError !== null
                 ? `(${elasticSummary.sigmaPercentError.toFixed(2)}% err)`
-                : 'Y ও η থেকে প্রাপ্ত',
+                : 'From Y and η',
             tone: 'sky',
           },
         ]}
         discussion={
           summary.averageYPa !== null ? (
             <p>
-              আলোচনা (Discussion): ইস্পাতের তারের আদর্শ মান Y₀ = {formatSciPa(TRUE_Y_PA)}, η₀ = {formatSciPa(TRUE_ETA_PA)} ও পয়সন অনুপাত σ₀ ≈ {TRUE_POISSON_SIGMA.toFixed(2)}। তোমার প্রাপ্ত গড় Y = {formatSciPa(summary.averageYPa)} (ত্রুটি {summary.percentError?.toFixed(2)}%)
+              Discussion: Standard values for steel wire are Y₀ = {formatSciPa(TRUE_Y_PA)}, η₀ = {formatSciPa(TRUE_ETA_PA)}, and Poisson&apos;s ratio σ₀ ≈ {TRUE_POISSON_SIGMA.toFixed(2)}. Your measured average is Y = {formatSciPa(summary.averageYPa)} (error {summary.percentError?.toFixed(2)}%)
               {elasticSummary.averageEtaPa !== null && ` · η = ${formatSciPa(elasticSummary.averageEtaPa)}`}
-              {elasticSummary.poissonSigma !== null && ` · σ = ${elasticSummary.poissonSigma.toFixed(3)}`}।
+              {elasticSummary.poissonSigma !== null && ` · σ = ${elasticSummary.poissonSigma.toFixed(3)}`}.
             </p>
           ) : undefined
         }

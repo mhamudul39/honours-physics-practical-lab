@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
-import { Printer, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Download, Loader2, X } from 'lucide-react';
 import { HOME_TEXTS, LabReportContent, STANDING_TEXTS } from '../data/experimentsContent';
 import { getExperimentById } from '../data/experimentsRegistry';
+import { exportReportElementToPdf } from '../utils/pdfReport';
 import { PrintGraphConfig } from '../utils/printGraphMath';
 import { CalculationStep } from './CalculationSection';
 import { useShellExperimentId } from './ExperimentShell';
@@ -38,11 +39,13 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
   calculationSummary = [],
   resultItems,
 }) => {
+  const [isExporting, setIsExporting] = useState(false);
+  const articleRef = useRef<HTMLElement>(null);
   const shellExperimentId = useShellExperimentId();
-  const resolvedId = experimentId ?? shellExperimentId ?? undefined;
-  const registryEntry = resolvedId ? getExperimentById(resolvedId) : undefined;
+  const resolvedId = experimentId ?? shellExperimentId ?? 'physics';
+  const registryEntry = getExperimentById(resolvedId);
 
-  // Always show authoritative English title + Bangla subtitle matching the university syllabus
+  // Use authoritative English title from the syllabus registry
   const reportTitle = registryEntry ? registryEntry.englishName : title;
   const reportSubtitle = registryEntry ? registryEntry.banglaName : subtitle;
 
@@ -55,6 +58,16 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
     return () => window.removeEventListener('keydown', handleKey);
   }, [open, onClose]);
 
+  const handleDirectPdfDownload = async () => {
+    if (isExporting || !articleRef.current) return;
+    setIsExporting(true);
+    try {
+      await exportReportElementToPdf(articleRef.current, resolvedId);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const today = new Date().toLocaleDateString('en-GB', {
     day: '2-digit',
     month: 'short',
@@ -64,98 +77,112 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
   const sec = STANDING_TEXTS.reportSections;
   const objectiveText =
     content.objective ??
-    `${reportSubtitle} — ${reportTitle} পরীক্ষণটি সম্পন্ন করে ফলাফল ও শতকরা ত্রুটি নির্ণয় করা।`;
+    `To perform the ${reportTitle} experiment, record observations, and calculate the result and percentage error.`;
 
   const reportArticle = (
     <article
+      ref={articleRef}
       data-testid="lab-report-article"
-      className="p-6 sm:p-10 space-y-5 text-black bg-white"
+      className="p-6 sm:p-8 space-y-4 text-[#000000] bg-[#ffffff]"
     >
-      {/* Clean Lab Report Header (English Title + Bangla Subtitle) */}
-      <header className="print-keep-together border-b-2 border-black pb-3.5 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+      {/* Clean Lab Report Header */}
+      <header
+        data-pdf-block="header"
+        className="border-b-2 border-[#000000] pb-3 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2"
+      >
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-wider text-slate-700">
-            Honours Physics Practical Lab Report · ল্যাব রিপোর্ট
+          <p className="text-[11px] font-mono uppercase tracking-wider text-[#334155]">
+            Honours Physics Practical Lab Report · PHYSICS LAB BD
           </p>
           <h1
             id="generic-lab-report-title"
-            className="text-xl sm:text-2xl font-bold text-black mt-0.5 leading-snug"
+            className="text-xl sm:text-2xl font-bold text-[#000000] mt-0.5 leading-snug"
           >
             {reportTitle}
           </h1>
-          <p className="text-sm sm:text-base font-medium text-slate-900 mt-0.5">
-            {reportSubtitle}
-          </p>
+          {reportSubtitle && (
+            <p className="text-sm sm:text-base font-medium text-[#0f172a] mt-0.5">
+              {reportSubtitle}
+            </p>
+          )}
         </div>
-        <div className="text-xs font-mono text-slate-800 sm:text-right shrink-0">
+        <div className="text-xs font-mono text-[#1e293b] sm:text-right shrink-0">
           <div>Date: {today}</div>
           <div>{HOME_TEXTS.title}</div>
         </div>
       </header>
 
-      {/* 1. উদ্দেশ্য (Objective) */}
-      <section className="print-keep-together space-y-1.5" data-report-section="objective">
-        <h2 className="text-base font-bold text-black border-b border-slate-400 pb-1">
+      {/* 1. Objective */}
+      <section data-pdf-block="objective" className="space-y-1.5" data-report-section="objective">
+        <h2 className="text-base font-bold text-[#000000] border-b border-[#94a3b8] pb-1">
           {sec.objective}
         </h2>
-        <p className="text-sm leading-relaxed text-black">{objectiveText}</p>
+        <p className="text-sm leading-relaxed text-[#000000]">{objectiveText}</p>
       </section>
 
-      {/* 2. তত্ত্ব (Theory) */}
-      <section className="space-y-2" data-report-section="theory">
-        <h2 className="text-base font-bold text-black border-b border-slate-400 pb-1">
+      {/* 2. Theory */}
+      <section data-pdf-block="theory" className="space-y-2" data-report-section="theory">
+        <h2 className="text-base font-bold text-[#000000] border-b border-[#94a3b8] pb-1">
           {sec.theory}
         </h2>
         {content.theory.map((para, i) => (
-          <p key={i} className="text-sm leading-relaxed text-black">
+          <p key={i} className="text-sm leading-relaxed text-[#000000]">
             {para}
           </p>
         ))}
-        <div className="print-keep-together my-2.5 py-2 px-4 bg-slate-100 border border-slate-500 rounded font-mono text-sm font-semibold text-black text-center">
+        <div className="my-2 py-2 px-4 bg-[#f1f5f9] border border-[#64748b] rounded font-mono text-sm font-semibold text-[#000000] text-center">
           {content.formula}
         </div>
       </section>
 
-      {/* 3. যন্ত্রপাতি (Apparatus) */}
-      <section className="print-keep-together space-y-1.5" data-report-section="apparatus">
-        <h2 className="text-base font-bold text-black border-b border-slate-400 pb-1">
+      {/* 3. Apparatus */}
+      <section data-pdf-block="apparatus" className="space-y-1.5" data-report-section="apparatus">
+        <h2 className="text-base font-bold text-[#000000] border-b border-[#94a3b8] pb-1">
           {sec.apparatus}
         </h2>
-        <ul className="list-disc list-inside space-y-1 text-sm text-black">
+        <ul className="list-none space-y-1 text-sm text-[#000000] pl-1">
           {content.apparatus.map((item, i) => (
-            <li key={i}>{item}</li>
+            <li key={i} className="flex items-start gap-2">
+              <span className="font-bold text-[#000000] shrink-0" aria-hidden="true">•</span>
+              <span>{item}</span>
+            </li>
           ))}
         </ul>
       </section>
 
-      {/* 4. কার্যপদ্ধতি (Procedure) */}
-      <section className="space-y-1.5" data-report-section="procedure">
-        <h2 className="text-base font-bold text-black border-b border-slate-400 pb-1">
+      {/* 4. Procedure */}
+      <section data-pdf-block="procedure" className="space-y-1.5" data-report-section="procedure">
+        <h2 className="text-base font-bold text-[#000000] border-b border-[#94a3b8] pb-1">
           {sec.procedure}
         </h2>
-        <ol className="list-decimal list-inside space-y-1.5 text-sm text-black">
+        <ol className="list-none space-y-1 text-sm text-[#000000] pl-1">
           {content.procedure.map((step, i) => (
-            <li key={i}>{step}</li>
+            <li key={i} className="flex items-start gap-2">
+              <span className="font-mono font-semibold text-[#000000] shrink-0 min-w-[20px]">
+                {i + 1}.
+              </span>
+              <span>{step}</span>
+            </li>
           ))}
         </ol>
       </section>
 
-      {/* 5. ডেটা টেবিল (Data Table) */}
-      <section className="space-y-2" data-report-section="data-table">
-        <h2 className="text-base font-bold text-black border-b border-slate-400 pb-1">
+      {/* 5. Data Table */}
+      <section data-pdf-block="data-table" className="space-y-2" data-report-section="data-table">
+        <h2 className="text-base font-bold text-[#000000] border-b border-[#94a3b8] pb-1">
           {sec.dataTable}
         </h2>
         <p className="sr-only">{tableHeading}</p>
         <table
           data-testid="print-report-table"
-          className="w-full border-collapse border border-black text-sm font-mono tabular-nums"
+          className="w-full border-collapse border border-[#000000] text-sm font-mono tabular-nums"
         >
           <thead>
-            <tr className="bg-slate-100 text-black">
+            <tr className="bg-[#f1f5f9] text-[#000000]">
               {columns.map((col) => (
                 <th
                   key={col}
-                  className="border border-black py-1.5 px-2.5 text-left font-bold text-black"
+                  className="border border-[#000000] py-1.5 px-2.5 text-left font-bold text-[#000000]"
                 >
                   {col}
                 </th>
@@ -168,16 +195,19 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
                 <td
                   colSpan={columns.length}
                   data-testid="print-report-empty-table-note"
-                  className="border border-black py-4 px-3 text-center font-sans text-sm text-slate-700"
+                  className="border border-[#000000] py-4 px-3 text-center font-sans text-sm text-[#334155]"
                 >
-                  এখনো কোনো রিডিং নেওয়া হয়নি — ল্যাবে রিডিং যোগ করলে এখানে প্রদর্শিত হবে। (No readings recorded yet.)
+                  No readings recorded yet — add readings in the lab to populate this table.
                 </td>
               </tr>
             ) : (
               rows.map((row, idx) => (
-                <tr key={idx}>
+                <tr key={idx} className="bg-[#ffffff]">
                   {row.map((cell, ci) => (
-                    <td key={ci} className="border border-black py-1.5 px-2.5 text-black">
+                    <td
+                      key={ci}
+                      className="border border-[#000000] py-1.5 px-2.5 text-[#000000]"
+                    >
                       {cell}
                     </td>
                   ))}
@@ -188,45 +218,45 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
         </table>
       </section>
 
-      {/* 6. লেখচিত্র (Graph) */}
+      {/* 6. Graph */}
       {graph && (
-        <section className="print-keep-together space-y-2" data-report-section="graph">
-          <h2 className="text-base font-bold text-black border-b border-slate-400 pb-1">
+        <section data-pdf-block="graph" className="space-y-2" data-report-section="graph">
+          <h2 className="text-base font-bold text-[#000000] border-b border-[#94a3b8] pb-1">
             {sec.graph}
           </h2>
           <PrintReportGraph graph={graph} />
         </section>
       )}
 
-      {/* 7. হিসাব (Calculation) */}
-      <section className="space-y-2" data-report-section="calculation">
-        <h2 className="text-base font-bold text-black border-b border-slate-400 pb-1">
+      {/* 7. Calculation */}
+      <section data-pdf-block="calculation" className="space-y-2" data-report-section="calculation">
+        <h2 className="text-base font-bold text-[#000000] border-b border-[#94a3b8] pb-1">
           {sec.calculation}
         </h2>
-        <div className="print-keep-together py-2 px-3 bg-slate-100 border border-slate-500 rounded font-mono text-xs text-black">
+        <div className="py-2 px-3 bg-[#f1f5f9] border border-[#64748b] rounded font-mono text-xs text-[#000000]">
           {content.formula}
         </div>
         {calculationSteps.length === 0 ? (
-          <p className="text-sm text-slate-700 py-1.5">
+          <p className="text-sm text-[#334155] py-1.5">
             {STANDING_TEXTS.calculationEmpty}
           </p>
         ) : (
-          <div className="space-y-1.5 font-mono text-xs text-black tabular-nums">
+          <div className="space-y-1.5 font-mono text-xs text-[#000000] tabular-nums">
             {calculationSteps.map((step, i) => (
               <div
                 key={i}
-                className="print-keep-together border border-slate-400 rounded px-3 py-1.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 bg-slate-50"
+                className="border border-[#94a3b8] rounded px-3 py-1.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 bg-[#f8fafc]"
               >
                 <span>
                   <strong>{step.title}:</strong> {step.expression}
                 </span>
-                <span className="font-bold text-black whitespace-nowrap">
+                <span className="font-bold text-[#000000] whitespace-nowrap">
                   {step.result}
                 </span>
               </div>
             ))}
             {calculationSummary.length > 0 && (
-              <div className="print-keep-together border border-black rounded px-3 py-2 bg-slate-100 space-y-1 font-semibold text-black">
+              <div className="border border-[#000000] rounded px-3 py-2 bg-[#f1f5f9] space-y-1 font-semibold text-[#000000]">
                 {calculationSummary.map((line, i) => (
                   <div key={i}>{line}</div>
                 ))}
@@ -236,65 +266,77 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
         )}
       </section>
 
-      {/* 8. ফলাফল (Result) */}
-      <section className="print-keep-together space-y-2" data-report-section="result">
-        <h2 className="text-base font-bold text-black border-b border-slate-400 pb-1">
+      {/* 8. Result */}
+      <section data-pdf-block="result" className="space-y-2" data-report-section="result">
+        <h2 className="text-base font-bold text-[#000000] border-b border-[#94a3b8] pb-1">
           {sec.result}
         </h2>
-        <div className="p-3.5 border border-black rounded bg-slate-50 flex flex-wrap items-center justify-between gap-4 font-mono text-sm text-black">
+        <div className="p-3.5 border border-[#000000] rounded bg-[#f8fafc] flex flex-wrap items-center justify-between gap-4 font-mono text-sm text-[#000000]">
           {resultItems.map((item) => (
             <div key={item.label}>
-              <span className="font-sans font-semibold text-black mr-2">
+              <span className="font-sans font-semibold text-[#000000] mr-2">
                 {item.label}:
               </span>
-              <span className="font-bold text-black">{item.value}</span>
+              <span className="font-bold text-[#000000]">{item.value}</span>
             </div>
           ))}
         </div>
       </section>
 
-      {/* 9. আলোচনা (Discussion) */}
-      <section className="space-y-1.5" data-report-section="discussion">
-        <h2 className="text-base font-bold text-black border-b border-slate-400 pb-1">
+      {/* 9. Discussion */}
+      <section data-pdf-block="discussion" className="space-y-1.5" data-report-section="discussion">
+        <h2 className="text-base font-bold text-[#000000] border-b border-[#94a3b8] pb-1">
           {sec.discussion}
         </h2>
-        <ul className="list-disc list-inside space-y-1 text-sm text-black">
+        <ul className="list-none space-y-1 text-sm text-[#000000] pl-1">
           {content.discussion.map((item, i) => (
-            <li key={i}>{item}</li>
+            <li key={i} className="flex items-start gap-2">
+              <span className="font-bold text-[#000000] shrink-0" aria-hidden="true">•</span>
+              <span>{item}</span>
+            </li>
           ))}
         </ul>
       </section>
 
-      {/* 10. পূর্ব সতর্কতা (Precautions) */}
-      <section className="space-y-1.5" data-report-section="precautions">
-        <h2 className="text-base font-bold text-black border-b border-slate-400 pb-1">
+      {/* 10. Precautions */}
+      <section data-pdf-block="precautions" className="space-y-1.5" data-report-section="precautions">
+        <h2 className="text-base font-bold text-[#000000] border-b border-[#94a3b8] pb-1">
           {sec.precautions}
         </h2>
-        <ol className="list-decimal list-inside space-y-1 text-sm text-black">
+        <ol className="list-none space-y-1 text-sm text-[#000000] pl-1">
           {content.precautions.map((item, i) => (
-            <li key={i}>{item}</li>
+            <li key={i} className="flex items-start gap-2">
+              <span className="font-mono font-semibold text-[#000000] shrink-0 min-w-[20px]">
+                {i + 1}.
+              </span>
+              <span>{item}</span>
+            </li>
           ))}
         </ol>
       </section>
 
-      <footer className="print-keep-together pt-10 flex items-center justify-between gap-8 text-xs font-mono text-black">
-        <div className="border-t border-black pt-1.5 w-44 text-center">
+      <footer
+        data-pdf-block="signatures"
+        className="pt-5 flex items-center justify-between gap-8 text-xs font-mono text-[#000000]"
+      >
+        <div className="border-t border-[#000000] pt-1.5 w-44 text-center">
           Student Signature
         </div>
-        <div className="border-t border-black pt-1.5 w-44 text-center">
+        <div className="border-t border-[#000000] pt-1.5 w-44 text-center">
           Instructor Signature
         </div>
       </footer>
     </article>
   );
 
-  // Always keep the printable report mounted in DOM (hidden on screen when modal is closed,
-  // shown cleanly in @media print so window.print() and Ctrl+P never print a blank page).
+  // Always keep the lab report mounted off-screen so clicking "Download PDF"
+  // directly generates and downloads the PDF with actual readings & graph immediately.
   if (!open) {
     return (
       <div
         data-testid="printable-lab-report"
         className="print-only-report print-only-report-hidden"
+        aria-hidden="true"
       >
         {reportArticle}
       </div>
@@ -315,12 +357,17 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => window.print()}
-              data-testid="report-print-btn"
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer whitespace-nowrap"
+              onClick={handleDirectPdfDownload}
+              disabled={isExporting}
+              data-testid="report-pdf-download-btn"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-70 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Printer className="w-4 h-4" aria-hidden="true" />
-              Print / PDF
+              {isExporting ? (
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="w-4 h-4" aria-hidden="true" />
+              )}
+              {isExporting ? 'Generating PDF...' : 'Download PDF'}
             </button>
             <button
               type="button"

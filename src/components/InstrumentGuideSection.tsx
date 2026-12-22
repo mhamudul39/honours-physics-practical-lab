@@ -64,9 +64,6 @@ export const InstrumentGuideSection: React.FC<InstrumentGuideSectionProps> = ({
               >
                 <div className="min-w-0">
                   <div className="text-[15px] sm:text-base font-semibold text-slate-100 leading-snug">
-                    {item.banglaName}
-                  </div>
-                  <div className="text-xs font-mono text-slate-400 truncate">
                     {item.englishName}
                   </div>
                 </div>

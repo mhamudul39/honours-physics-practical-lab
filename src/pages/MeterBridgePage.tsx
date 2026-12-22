@@ -141,7 +141,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
       deflection,
     });
     if (!check.ok) {
-      setReadingWarning(check.error ?? 'সঠিক নিষ্পন্দ বিন্দুতে এসে রিডিং নাও।');
+      setReadingWarning(check.error ?? 'Move the jockey to the null point before adding a reading.');
       return;
     }
     setReadingWarning(null);
@@ -220,7 +220,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
             yLabel: 'Known Resistance S (Ω)',
             xDomain: [0, 100],
             yDomain: [0, 55],
-            emptyNote: 'রিডিং যোগ করলে এখানে S বনাম ℓ লেখচিত্র প্রদর্শিত হবে।',
+            emptyNote: 'Add readings to display the S vs ℓ graph here.',
             series: [
               {
                 name: 'Recorded Readings',
@@ -252,7 +252,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
               value:
                 resultUnlocked && summary.averageX !== null
                   ? `${summary.averageX.toFixed(2)} Ω`
-                  : 'আরও রিডিং নিন',
+                  : 'Take more readings',
             },
             {
               label: 'Error (%)',
@@ -323,7 +323,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
           )}
           {!readingWarning && keyClosed && inEndErrorZone && (
             <p className="text-[11px] text-amber-300 leading-snug">
-              প্রান্তীয় ত্রুটি (ℓ &lt; 30 বা &gt; 70 cm) — S বদলে ৪০–৬০ সেমিতে আনো।
+              End error zone (ℓ &lt; 30 or &gt; 70 cm) — adjust S to bring ℓ between 40 and 60 cm.
             </p>
           )}
         </MobileStickyBar>
@@ -426,11 +426,11 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
               data-testid="mb-plug-summary"
               className="text-[11px] font-mono text-slate-400"
             >
-              খোলা প্লাগ (Pulled Plugs):{' '}
+              Pulled Plugs:{' '}
               <span className="text-amber-300 font-semibold">
                 {plugInfo.removedPlugs.join(' + ')} Ω = {plugInfo.sumOhm} Ω
               </span>{' '}
-              <span className="text-slate-500">(পূর্ণসংখ্যা ১–৫০ Ω প্লাগ বাক্স)</span>
+              <span className="text-slate-500">(integer 1–50 Ω resistance box)</span>
             </p>
           </div>
 
@@ -634,19 +634,19 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
         ]}
         discussion={
           <span>
-            <strong className="text-slate-100">আলোচনা (Discussion):</strong> প্রকৃত অজানা রোধের মান{' '}
+            <strong className="text-slate-100">Discussion:</strong> The true unknown resistance is{' '}
             <span className="font-mono text-sky-300">
               X₀ = {TRUE_UNKNOWN_RESISTANCE_OHM.toFixed(2)} Ω
             </span>
-            । তোমার গড় নির্ণীত মান{' '}
+            . Your measured average is{' '}
             <span className="font-mono text-amber-300">
               {summary.averageX?.toFixed(2)} Ω
             </span>{' '}
-            এবং শতকরা ত্রুটি{' '}
+            with a percentage error of{' '}
             <span className="font-mono text-emerald-300">
               {summary.percentError?.toFixed(2)}%
             </span>
-            ।
+            .
           </span>
         }
       />

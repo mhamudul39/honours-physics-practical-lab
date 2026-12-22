@@ -1,15 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
-import { HOME_TEXTS, SHARE_TEXTS } from '../data/experimentsContent';
+import { HOME_TEXTS } from '../data/experimentsContent';
 import {
   COURSES,
   EXPERIMENTS_REGISTRY,
   ExperimentRegistryEntry,
-  SITE_TITLE,
   buildCourseSections,
-  getExperimentCounts,
+  getReadyExperiments,
 } from '../data/experimentsRegistry';
-import { CopyLinkButton } from '../components/CopyLinkButton';
+import { selectDailyFeaturedExperiment } from '../utils/dailyLab';
+import { SiteFooter } from '../components/SiteFooter';
+import { SiteHeader } from '../components/SiteHeader';
 
 interface HomePageProps {
   onSelectExperiment: (id: string) => void;
@@ -135,7 +136,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
     [searchQuery]
   );
 
-  const counts = useMemo(() => getExperimentCounts(EXPERIMENTS_REGISTRY), []);
+  const readyExperiments = useMemo(() => getReadyExperiments(), []);
+  const featuredExperiment = useMemo(
+    () => selectDailyFeaturedExperiment(readyExperiments),
+    [readyExperiments]
+  );
 
   const isSearching = searchQuery.trim().length > 0;
 
@@ -155,11 +160,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
             <h3 className="text-[15px] sm:text-base font-bold text-slate-300 leading-snug">
               {entry.englishName}
             </h3>
-            <p className="text-sm text-slate-400 leading-snug">
-              {entry.banglaName}
-            </p>
             <p className="text-xs text-slate-500 leading-relaxed line-clamp-1 pt-0.5">
-              {entry.descriptionBn}
+              {entry.descriptionEn}
             </p>
           </div>
 
@@ -214,11 +216,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
                 {entry.englishName}
               </a>
             </h3>
-            <p className="text-sm text-slate-300 leading-snug">
-              {entry.banglaName}
-            </p>
             <p className="text-xs text-slate-400 leading-relaxed line-clamp-1 pt-0.5">
-              {entry.descriptionBn}
+              {entry.descriptionEn}
             </p>
           </div>
         </div>
@@ -229,10 +228,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
               {entry.formula}
             </div>
           )}
-          <div className="flex items-center justify-between gap-2">
-            <div onClick={(e) => e.stopPropagation()}>
-              <CopyLinkButton experimentId={entry.id} variant="card" />
-            </div>
+          <div className="flex items-center justify-end">
             <a
               href={experimentPath}
               onClick={handleOpenLink}
@@ -250,54 +246,90 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
 
   return (
     <div className="min-h-screen bg-[#0b1120] text-slate-100 flex flex-col overflow-x-clip">
-      <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0b1120]/95 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
-          <a
-            href="/"
-            onClick={(e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-                return;
-              }
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="text-sm sm:text-lg font-semibold tracking-tight text-slate-100 truncate min-w-0"
-          >
-            {SITE_TITLE}
-          </a>
-          <div className="flex items-center gap-3 shrink-0">
-            <span
-              data-testid="experiment-counts-badge"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-slate-700 bg-[#111827] text-[11px] sm:text-xs font-mono text-slate-200 whitespace-nowrap"
-            >
-              <span className="tabular-nums">{counts.total} Total</span>
-              <span className="text-slate-600" aria-hidden="true">·</span>
-              <span className="text-emerald-400 font-semibold tabular-nums">{counts.ready} Ready</span>
-            </span>
-            <nav aria-label="প্রধান নেভিগেশন" className="hidden sm:flex items-center gap-4 text-sm">
-              <a
-                href="/"
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-                    return;
-                  }
-                  e.preventDefault();
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="text-amber-300 hover:text-amber-200 font-medium transition-colors whitespace-nowrap shrink-0"
-              >
-                {SHARE_TEXTS.home}
-              </a>
-            </nav>
-          </div>
-        </div>
-      </header>
+      <SiteHeader activeRoute="home" />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8 sm:space-y-10">
-        <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-5 border-b border-slate-800/80 pb-5 sm:pb-6">
-          <h1 className="text-2xl sm:text-3xl font-semibold text-slate-50 tracking-tight">
-            {SITE_TITLE}
-          </h1>
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 sm:space-y-10">
+        {/* Lab of the Day — Daily Rotating Featured Ready Experiment */}
+        {featuredExperiment && (
+          <section
+            data-testid="todays-lab-card"
+            aria-label="Lab of the Day"
+            className="rounded-2xl border border-sky-500/30 bg-[#111827] p-5 sm:p-7"
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-center">
+              <div className="lg:col-span-8 space-y-3">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-sky-300">
+                  <span className="font-semibold text-amber-400">Lab of the Day</span>
+                  <span className="text-slate-600" aria-hidden="true">·</span>
+                  <span className="text-slate-300">
+                    Learn instruments, take readings, plot graphs, download PDF reports.
+                  </span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-50 tracking-tight leading-snug">
+                    <a
+                      href={`/${featuredExperiment.id}`}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                          return;
+                        }
+                        e.preventDefault();
+                        onSelectExperiment(featuredExperiment.id);
+                      }}
+                      className="hover:text-amber-300 transition-colors"
+                    >
+                      {featuredExperiment.englishName}
+                    </a>
+                  </h1>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
+                    {featuredExperiment.descriptionEn}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4 pt-1">
+                  <a
+                    href={`/${featuredExperiment.id}`}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                        return;
+                      }
+                      e.preventDefault();
+                      onSelectExperiment(featuredExperiment.id);
+                    }}
+                    data-testid="todays-lab-cta"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-amber-500 text-slate-950 font-semibold text-sm hover:bg-amber-400 transition-colors whitespace-nowrap"
+                  >
+                    <span>{HOME_TEXTS.startButton}</span>
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  </a>
+                  {featuredExperiment.formula && (
+                    <span className="text-xs font-mono text-slate-400 break-words">
+                      {featuredExperiment.formula}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="lg:col-span-4 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 flex items-center justify-center">
+                <div className="w-full max-w-[220px]">
+                  <MiniDiagram id={featuredExperiment.id} />
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Search Bar Row */}
+        <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800/80 pb-5">
+          <div className="space-y-0.5">
+            <h2 className="text-lg sm:text-xl font-semibold text-slate-50 tracking-tight">
+              All Practical Experiments
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-400">
+              Honours Physics lab catalogue organized by course
+            </p>
+          </div>
 
           <div className="relative w-full md:w-96 shrink-0">
             <Search
@@ -354,13 +386,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
               data-testid={`section-${section.sectionId}`}
               className="scroll-mt-20 space-y-4"
             >
-              <div className="border-b border-slate-800 pb-2.5 space-y-0.5">
+              <div className="border-b border-slate-800 pb-2.5">
                 <h2 className="text-lg sm:text-xl font-semibold text-slate-100 leading-snug">
                   {section.course.englishName}
                 </h2>
-                <p className="text-sm text-slate-400 leading-snug">
-                  {section.course.banglaName}
-                </p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                 {section.experiments.map(renderCard)}
@@ -370,11 +399,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
         )}
       </main>
 
-      <footer className="border-t border-slate-800/80 py-6 mt-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 text-xs font-mono text-slate-500 text-center sm:text-left">
-          {SITE_TITLE}
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 };

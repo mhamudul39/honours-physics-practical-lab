@@ -109,7 +109,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
         constantsStep,
         {
           title: `Reading #1 (t = ${r0.timeSec} s)`,
-          expression: `T_disc = ${r0.temperatureC.toFixed(1)} °C — ভিন্ন সময়ে আরও রিডিং যোগ করলে ঢাল (dT/dt) ও K হিসাব হবে`,
+          expression: `T_disc = ${r0.temperatureC.toFixed(1)} °C — add more readings at different times to calculate slope (dT/dt) and K`,
           result: 'Pending',
         },
       ];
@@ -199,7 +199,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
   const handleStartCooling = () => {
     if (!canStartCooling) {
       setReadingWarning(
-        'আগে তাপ দিয়ে স্থির অবস্থা (Steady State: T₁ ≈ 98°C, T₂ ≈ 72°C) অর্জন করো — তারপর শীতলীকরণ শুরু করো।'
+        'Reach steady state by heating first (T₁ ≈ 98°C, T₂ ≈ 72°C), then start cooling.'
       );
       return;
     }
@@ -230,7 +230,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
         : mode;
     const check = validateLeesDiscReading({ phase: validationPhase });
     if (!check.ok) {
-      setReadingWarning(check.error ?? 'আগে স্থির অবস্থা পূর্ণ করে শীতলীকরণ পর্ব শুরু করো।');
+      setReadingWarning(check.error ?? 'Reach steady state and start the cooling phase first.');
       return;
     }
     setReadingWarning(null);
@@ -350,7 +350,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
             title: 'Cooling Curve: Disc Temperature T₂ (°C) vs Time t (s)',
             xLabel: 'Time t (s)',
             yLabel: 'Disc Temperature T₂ (°C)',
-            emptyNote: 'শীতলীকরণ রিডিং যোগ করলে T₂ বনাম t শীতলীকরণ বক্ররেখা এখানে প্রদর্শিত হবে।',
+            emptyNote: 'Add cooling readings to display the T₂ vs t cooling curve here.',
             series: [
               {
                 name: 'Recorded Cooling Points',
@@ -368,7 +368,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
               value:
                 resultUnlocked && summary.calculatedK !== null
                   ? `${summary.calculatedK.toFixed(4)} W/(m·K)`
-                  : 'আরও রিডিং নিন',
+                  : 'Take more readings',
             },
             {
               label: 'Error (%)',
@@ -391,11 +391,11 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
         <MobileStickyBar>
           <div className="flex items-center justify-between gap-2 text-xs font-mono tabular-nums px-0.5">
             <span className="text-slate-300">
-              {mode === 'cooling' ? 'T1(স্থির):' : 'T1:'}
+              {mode === 'cooling' ? 'T1(steady):' : 'T1:'}
               <strong className="text-red-400">{t1.toFixed(1)}°</strong>
             </span>
             <span className="text-slate-300">
-              {mode === 'cooling' ? 'ডিস্ক T₂:' : 'T2:'}
+              {mode === 'cooling' ? 'Disc T₂:' : 'T2:'}
               <strong className="text-sky-300">{t2.toFixed(1)}°</strong>
             </span>
             <span className="text-slate-300">
@@ -459,14 +459,14 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
           </h2>
           <div className="flex items-center gap-2 md:gap-3 text-xs font-mono text-slate-400 tabular-nums">
             <span>
-              {mode === 'cooling' ? 'T1 (স্থির)' : 'T1'}:{' '}
+              {mode === 'cooling' ? 'T1 (steady)' : 'T1'}:{' '}
               <strong className={mode === 'cooling' ? 'text-slate-400' : 'text-red-400'}>
                 {t1.toFixed(1)} °C
               </strong>
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              {mode === 'cooling' ? 'ডিস্কের তাপমাত্রা T₂' : 'T2'}:{' '}
+              {mode === 'cooling' ? 'Disc Temp T₂' : 'T2'}:{' '}
               <strong className="text-sky-300">{t2.toFixed(1)} °C</strong>
             </span>
             <span aria-hidden="true">·</span>
@@ -563,7 +563,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                   <circle cx="12" cy="108" r="7" fill="#dc2626" />
                   <line x1="24" y1="74" x2="126" y2="74" stroke="#ef4444" strokeWidth="2" strokeDasharray="3 3" />
                   <text x="12" y="-12" textAnchor="middle" fill="#fca5a5" fontSize="12" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
-                    {mode === 'cooling' ? `T1(স্থির): ${t1.toFixed(1)}°` : `T1: ${t1.toFixed(1)}°`}
+                    {mode === 'cooling' ? `T1(steady): ${t1.toFixed(1)}°` : `T1: ${t1.toFixed(1)}°`}
                   </text>
                   <text x="12" y="142" textAnchor="middle" fill="#e2e8f0" fontSize="12" fontWeight="600">
                     {LEES_TEXTS.labels.thermometer} 1
@@ -579,7 +579,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                     {mode === 'cooling' ? `T_disc: ${t2.toFixed(1)}°` : `T2: ${t2.toFixed(1)}°`}
                   </text>
                   <text x="12" y="142" textAnchor="middle" fill="#e2e8f0" fontSize="12" fontWeight="600">
-                    {mode === 'cooling' ? 'ডিস্কের তাপমাত্রা (T2)' : `${LEES_TEXTS.labels.thermometer} 2`}
+                    {mode === 'cooling' ? 'Disc Temp (T2)' : `${LEES_TEXTS.labels.thermometer} 2`}
                   </text>
                 </g>
               </HighlightGroup>
@@ -655,7 +655,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
           <div className="grid grid-cols-3 gap-2 md:gap-3 py-2 md:py-3 border-b border-slate-800 text-center">
             <div>
               <div className="text-[11px] font-mono text-slate-400">
-                {mode === 'cooling' ? 'Steam T₁ (স্থির)' : 'Steam T₁ (°C)'}
+                {mode === 'cooling' ? 'Steam T₁ (steady)' : 'Steam T₁ (°C)'}
               </div>
               <div className={`text-base md:text-lg font-mono font-semibold tabular-nums mt-0.5 ${mode === 'cooling' ? 'text-slate-400' : 'text-red-400'}`}>
                 {t1.toFixed(1)}
@@ -663,7 +663,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
             </div>
             <div className="border-x border-slate-800">
               <div className="text-[11px] font-mono text-slate-400">
-                {mode === 'cooling' ? 'ডিস্কের তাপমাত্রা T₂ (°C)' : 'Disc T₂ (°C)'}
+                {mode === 'cooling' ? 'Disc Temp T₂ (°C)' : 'Disc T₂ (°C)'}
               </div>
               <div className="text-base md:text-lg font-mono font-semibold text-sky-300 tabular-nums mt-0.5">
                 {t2.toFixed(1)}
@@ -710,7 +710,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
 
           {!canStartCooling && (
             <p className="text-xs text-slate-400" data-testid="ld-steady-gate-note">
-              আগে বাষ্প দিয়ে স্থির অবস্থা (Steady State: T₁ ≈ {STEADY_T1_C.toFixed(0)}°C, T₂ ≈ {STEADY_T2_C.toFixed(0)}°C) অর্জন করো — তখন Cooling Mode ও রিডিং যোগ সক্রিয় হবে।
+              Reach steady state with steam first (T₁ ≈ {STEADY_T1_C.toFixed(0)}°C, T₂ ≈ {STEADY_T2_C.toFixed(0)}°C) to unlock Cooling Mode and Add Reading.
             </p>
           )}
 
@@ -845,7 +845,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
             {sortedReadings.length === 0 && (
               <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-4">
                 <span className="text-xs font-mono text-slate-400 bg-[#0b1120]/90 px-3 py-1.5 rounded border border-slate-800 text-center">
-                  শীতলীকরণ রিডিং নিলে লেখচিত্র ও স্পর্শক আঁকা হবে
+                  Take cooling readings to draw the cooling curve and tangent line
                 </span>
               </div>
             )}
@@ -964,10 +964,10 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
         ]}
         discussion={
           <span>
-            <strong className="text-slate-100">আলোচনা (Discussion):</strong> ইবোনাইট নমুনার আদর্শ তাপ পরিবাহিতাঙ্ক{' '}
-            <span className="font-mono text-sky-300">K₀ = {TRUE_K_WMK.toFixed(4)} W/(m·K)</span>। তোমার নির্ণীত মান{' '}
-            <span className="font-mono text-amber-300">{summary.calculatedK?.toFixed(4)} W/(m·K)</span> এবং ত্রুটি{' '}
-            <span className="font-mono text-emerald-300">{summary.percentError?.toFixed(2)}%</span>।
+            <strong className="text-slate-100">Discussion:</strong> Standard thermal conductivity of ebonite is{' '}
+            <span className="font-mono text-sky-300">K₀ = {TRUE_K_WMK.toFixed(4)} W/(m·K)</span>. Your measured value is{' '}
+            <span className="font-mono text-amber-300">{summary.calculatedK?.toFixed(4)} W/(m·K)</span> with an error of{' '}
+            <span className="font-mono text-emerald-300">{summary.percentError?.toFixed(2)}%</span>.
           </span>
         }
       />

@@ -1,26 +1,25 @@
 /**
- * Exact Bangla UI texts supplied by the user — copied character by character.
- * Do NOT modify, invent, or translate these strings.
+ * Meter Bridge UI texts, viva questions, and lab report sections (English).
  */
 export const EXACT_BANGLA_TEXTS = {
-  title: 'মিটার ব্রিজ (Meter Bridge)',
-  subtitle: 'হুইটস্টোন ব্রিজ নীতি ব্যবহার করে অজানা রোধ নির্ণয়',
-  apparatusHeading: 'যন্ত্রপাতি সাজানো (Apparatus Setup)',
-  readingHeading: 'রিডিং নিন',
-  addReadingButton: 'রিডিং যোগ করুন',
-  tableHeading: 'ডেটা টেবিল',
-  resultLabel: 'গড় অজানা রোধ X',
-  printReportButton: 'ল্যাব রিপোর্ট প্রিন্ট করুন',
-  vivaHeading: 'ভাইভা প্রশ্ন',
+  title: 'Meter Bridge',
+  subtitle: 'Determine an unknown electrical resistance using the Wheatstone Bridge principle',
+  apparatusHeading: 'Apparatus Setup',
+  readingHeading: 'Take Reading',
+  addReadingButton: 'Add Reading',
+  tableHeading: 'Data Table',
+  resultLabel: 'Mean Unknown Resistance X',
+  printReportButton: 'Download PDF',
+  vivaHeading: 'Viva Questions',
   labels: {
-    battery: 'ব্যাটারি',
-    plugKey: 'প্লাগ কি',
-    galvanometer: 'গ্যালভানোমিটার',
-    jockey: 'জকি',
-    resistanceBox: 'রোধ বাক্স',
-    wire100cm: '১০০ সেমি তার',
-    positiveRedWire: 'পজিটিভ (+) — লাল তার',
-    negativeBlackWire: 'নেগেটিভ (−) — কালো তার',
+    battery: 'Battery',
+    plugKey: 'Plug Key',
+    galvanometer: 'Galvanometer',
+    jockey: 'Jockey',
+    resistanceBox: 'Resistance Box',
+    wire100cm: '100 cm Wire',
+    positiveRedWire: 'Positive (+) — Red Wire',
+    negativeBlackWire: 'Negative (−) — Black Wire',
   },
 } as const;
 
@@ -33,56 +32,56 @@ export interface VivaQuestionItem {
 export const VIVA_QUESTIONS: VivaQuestionItem[] = [
   {
     id: 1,
-    question: 'মিটার ব্রিজ কোন নীতির উপর ভিত্তি করে কাজ করে?',
+    question: 'On which principle does a Meter Bridge work?',
     answer:
-      'মিটার ব্রিজ হুইটস্টোন ব্রিজ (Wheatstone Bridge) নীতির উপর ভিত্তি করে কাজ করে।',
+      'A Meter Bridge works on the balanced Wheatstone Bridge principle.',
   },
   {
     id: 2,
-    question: 'মিটার ব্রিজে সাধারণত কোন তার ব্যবহার করা হয় এবং কেন?',
+    question: 'Which wire is commonly used in a Meter Bridge and why?',
     answer:
-      'ম্যাঙ্গানিন (Manganin) বা কনস্ট্যান্টান (Constantan) তার ব্যবহার করা হয়। কারণ এদের আপেক্ষিক রোধ বেশি এবং তাপমাত্রা বাড়লে রোধের পরিবর্তন খুব কম হয়।',
+      'Manganin or Constantan alloy wire is used because it has high resistivity and a very low temperature coefficient of resistance.',
   },
   {
     id: 3,
-    question: 'মিটার ব্রিজের তারের দৈর্ঘ্য কত?',
-    answer: 'মিটার ব্রিজের তারের দৈর্ঘ্য ১ মিটার বা ১০০ সেমি (100 cm)।',
+    question: 'What is the length of the resistance wire in a Meter Bridge?',
+    answer: 'The resistance wire is exactly 1 metre (100 cm) long.',
   },
   {
     id: 4,
-    question: 'সন্তুলন বিন্দু (Null Point) কী?',
+    question: 'What is the null point (balance point)?',
     answer:
-      'তারের যে বিন্দুতে জকি স্পর্শ করলে গ্যালভানোমিটারে কোনো বিক্ষেপ থাকে না (রিডিং শূন্য হয়), তাকে সন্তুলন বিন্দু বলে।',
+      'The point on the wire where touching the jockey gives zero deflection in the galvanometer is called the null point.',
   },
   {
     id: 5,
-    question: 'সন্তুলন বিন্দু তারের মাঝামাঝি (৪০–৬০ সেমি) রাখা ভালো কেন?',
+    question: 'Why should the null point be kept near the middle (40–60 cm) of the wire?',
     answer:
-      'মাঝামাঝি অংশে রাখলে দৈর্ঘ্য মাপার শতকরা ত্রুটি (Percentage Error) সবচেয়ে কম হয়।',
+      'Keeping the null point near the middle minimizes the percentage error in measuring length and reduces end error.',
   },
   {
     id: 6,
-    question: 'জকি তারের উপর ঘষে ঘষে চালানো উচিত নয় কেন?',
+    question: 'Why should the jockey not be dragged or scraped along the wire?',
     answer:
-      'ঘষলে তার ক্ষয় হয়ে ব্যাস অসমান হয়ে যায়, ফলে তারের প্রতি একক দৈর্ঘ্যের রোধ আর সমান থাকে না।',
+      'Scraping wears down the wire and makes its cross-section non-uniform, so resistance per unit length is no longer constant.',
   },
   {
     id: 7,
-    question: 'রোধ বাক্সের (Resistance Box) মান পরিবর্তন করলে সন্তুলন বিন্দু কীভাবে বদলায়?',
+    question: 'How does the balance length change when the known resistance S is varied?',
     answer:
-      'সূত্র ℓ = 100·X / (X + S) অনুযায়ী, S বাড়ালে ℓ কমে এবং S কমালে ℓ বাড়ে।',
+      'From ℓ = 100·X / (X + S), increasing S decreases ℓ, and decreasing S increases ℓ.',
   },
   {
     id: 8,
-    question: 'মিটার ব্রিজে প্রান্তীয় ত্রুটি (End Error) কী?',
+    question: 'What is end error in a Meter Bridge?',
     answer:
-      'তারের দুই প্রান্তে ধাতব পাত ও সংযোগের কারণে শূন্য ও ১০০ সেমি দাগে যে সামান্য অতিরিক্ত রোধ যুক্ত হয়, তাকে প্রান্তীয় ত্রুটি বলে।',
+      'End error is the small extra resistance at the 0 cm and 100 cm ends due to the brass strips and wire connections.',
   },
 ];
 
 export const LAB_REPORT_SECTIONS = {
   objective:
-    'মিটার ব্রিজ ও হুইটস্টোন ব্রিজ নীতি ব্যবহার করে একটি অজানা বৈদ্যুতিক রোধের (X) মান নির্ণয় করা। (To determine an unknown electrical resistance X using a Meter Bridge based on the Wheatstone Bridge principle.)',
+    'To determine an unknown electrical resistance X using a Meter Bridge based on the Wheatstone Bridge principle.',
   theory: [
     'A Meter Bridge is a practical form of the Wheatstone Bridge used to measure an unknown electrical resistance by comparing it against a known resistance.',
     'A uniform 100 cm wire of high-resistivity alloy (such as Manganin or Constantan) is stretched along a wooden board with a meter scale. With the unknown resistance X in the left gap and a known resistance S in the right gap, the jockey is moved along the wire until the galvanometer shows zero deflection at length ℓ from the left end (0 cm).',
@@ -116,11 +115,11 @@ export const LAB_REPORT_SECTIONS = {
     'End corrections can be eliminated in advanced Honours measurements by interchanging X and S between the left and right gaps.',
   ],
   precautions: [
-    'সব বৈদ্যুতিক সংযোগ পরিষ্কার ও শক্তভাবে লাগাতে হবে এবং তারের ইনসুলেশন ঠিক রাখতে হবে।',
-    'জকি কখনোই তারের ওপর ঘষে ঘষে চালানো যাবে না; হালকা করে স্পর্শ করে পরীক্ষা করতে হবে।',
-    'প্রান্তীয় ত্রুটি কমাতে সন্তুলন বিন্দু (ℓ) তারের মাঝামাঝি অংশে (৪০–৬০ সেমি) রাখা ভালো।',
-    'পাঠ নেওয়া শেষ হলে বা ব্যবহারের সময় না হলে প্লাগ কি (Plug Key) খুলে রাখতে হবে।',
-    'গ্যালভানোমিটারে হঠাৎ বেশি তড়িৎ প্রবাহ এড়াতে শুরুতে উপযুক্ত রোধ (S) নির্বাচন করতে হবে।',
-    'মিটার স্কেলের পাঠ নেওয়ার সময় লম্বন ত্রুটি (Parallax Error) এড়াতে লম্বভাবে তাকাতে হবে।',
+    'Make sure all electrical connections are clean and tight, and wire insulation is intact.',
+    'Never scrape the jockey across the wire; tap it gently to test the null point.',
+    'Keep the balance length (ℓ) near the middle of the wire (40–60 cm) to minimize end error.',
+    'Remove the plug key whenever you are not taking readings to avoid heating the wire.',
+    'Choose a suitable resistance S first so excessive current does not damage the galvanometer.',
+    'Look vertically down at the meter scale to avoid parallax error when reading ℓ.',
   ],
 };

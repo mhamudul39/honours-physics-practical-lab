@@ -121,7 +121,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   const [calPracticeTarget, setCalPracticeTarget] = useState<{
     trueSizeCm: number;
     objectLabel: string;
-  }>(() => ({ trueSizeCm: 2.74, objectLabel: 'Coin (মুদ্রা)' }));
+  }>(() => ({ trueSizeCm: 2.74, objectLabel: 'Coin' }));
   const [calAnswer, setCalAnswer] = useState('');
   const [calCheck, setCalCheck] = useState<PracticeCheckResult | null>(null);
   const [calValErr, setCalValErr] = useState<string | null>(null);
@@ -134,7 +134,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   const [sgPracticeTarget, setSgPracticeTarget] = useState<{
     trueThicknessMm: number;
     objectLabel: string;
-  }>(() => ({ trueThicknessMm: 1.63, objectLabel: 'Copper Wire (তামার তার)' }));
+  }>(() => ({ trueThicknessMm: 1.63, objectLabel: 'Copper Wire' }));
   const [sgAnswer, setSgAnswer] = useState('');
   const [sgCheck, setSgCheck] = useState<PracticeCheckResult | null>(null);
   const [sgValErr, setSgValErr] = useState<string | null>(null);
@@ -248,7 +248,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   const spHidePractice = spPractice && spCheck === null;
   const avoHidePractice = avoPractice && avoCheck === null;
 
-  const EMPTY_INPUT_MSG = 'আগে একটি সংখ্যাসূচক মান লেখো, তারপর "যাচাই করো" চাপো।';
+  const EMPTY_INPUT_MSG = 'Enter a numeric value first, then click "Check".';
 
   // Handlers (all clear stale practice feedback when controls change)
   const selectCalipersObject = (objId: CalipersObjectId) => {
@@ -295,7 +295,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
       calPracticeTarget.trueSizeCm,
       0.01,
       'cm',
-      'মনে রাখো: সঠিক মান = MSR + (0.01 × VSR) − Zero Error।'
+      'Remember: Corrected reading = MSR + (0.01 × VSR) − Zero Error.'
     );
     if (!res) {
       setCalCheck(null);
@@ -350,7 +350,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
       sgPracticeTarget.trueThicknessMm,
       0.01,
       'mm',
-      'মনে রাখো: সঠিক মান = Sleeve + (0.01 × Thimble) − Zero Error।'
+      'Remember: Corrected reading = Sleeve + (0.01 × Thimble) − Zero Error.'
     );
     if (!res) {
       setSgCheck(null);
@@ -409,7 +409,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
       spPracticeTarget.trueRadiusCm,
       0.25,
       'cm',
-      'মনে রাখো: h কে cm-এ রূপান্তর করে R = d²/(6h) + h/2 বসাও।'
+      'Remember: Convert h to cm and apply R = d²/(6h) + h/2.'
     );
     if (!res) {
       setSpCheck(null);
@@ -501,7 +501,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   const handleAddCurrentReading = () => {
     if (activeTab === 'slide-calipers') {
       if (calHidePractice) {
-        setWarningMsg('অনুশীলন মোডে আগে তোমার উত্তর লিখে "যাচাই করো" চাপো, তারপর রিডিং যোগ করো।');
+        setWarningMsg('In Practice Mode, enter your answer and click "Check" before adding a reading.');
         return;
       }
       const val = calPractice && calCheck ? calCheck.enteredValue : calReading.correctedCm;
@@ -523,7 +523,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
       });
     } else if (activeTab === 'screw-gauge') {
       if (sgHidePractice) {
-        setWarningMsg('অনুশীলন মোডে আগে তোমার উত্তর লিখে "যাচাই করো" চাপো, তারপর রিডিং যোগ করো।');
+        setWarningMsg('In Practice Mode, enter your answer and click "Check" before adding a reading.');
         return;
       }
       const val = sgPractice && sgCheck ? sgCheck.enteredValue : sgReading.correctedMm;
@@ -545,7 +545,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
       });
     } else if (activeTab === 'spherometer') {
       if (spHidePractice) {
-        setWarningMsg('অনুশীলন মোডে আগে তোমার R হিসাব করে "যাচাই করো" চাপো, তারপর রিডিং যোগ করো।');
+        setWarningMsg('In Practice Mode, calculate R and click "Check" before adding a reading.');
         return;
       }
       const spec = SPHEROMETER_SURFACES.find((s) => s.id === spSurfaceId);
@@ -565,7 +565,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
           isCorrect: Math.abs(spReading.hMm) <= 0.01,
         });
         setWarningMsg(
-          'সমতল কাচ প্লেটে h = 0.00 mm (R = ∞) শূন্য-ভিত্তি (Zero Reference) হিসেবে ডেটা টেবিলে যোগ হয়েছে। বক্রতার ব্যাসার্ধ R মাপতে উত্তল লেন্স, ওয়াচ গ্লাস বা অবতল দর্পণ ব্যবহার করো।'
+          'Recorded h = 0.00 mm (R = ∞) on the flat glass plate as the zero reference. Select a convex lens, watch glass, or concave mirror to measure radius of curvature R.'
         );
         return;
       }
@@ -590,13 +590,13 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
       });
     } else {
       if (avoHidePractice) {
-        setWarningMsg('AVO অনুশীলন মোডে আগে ডায়াল দেখে মান লিখে "যাচাই করো" চাপো, তারপর রিডিং যোগ করো।');
+        setWarningMsg('In AVO Practice Mode, read the dial, enter the value, and click "Check" before adding a reading.');
         return;
       }
       if (avoReading.warning === 'wrong-mode' || avoReading.warning === 'live-ohm-danger' || avoReading.warning === 'overload') {
         setWarningMsg(
           avoReading.warningBangla ||
-            'সঠিক মোড ও রেঞ্জ নির্বাচন করো এবং নিরাপদ সংযোগ নিশ্চিত করে তারপর রিডিং যোগ করো।'
+            'Select the correct mode and range and ensure safe connection before adding a reading.'
         );
         return;
       }
@@ -637,7 +637,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
         calHidePractice
           ? {
               title: 'Total Reading (Practice Mode)',
-              expression: 'Total = MSR + (VC × VSR) − Zero Error (উত্তর যাচাই করার পর হিসাব দেখাবে)',
+              expression: 'Total = MSR + (VC × VSR) − Zero Error (shown after checking your answer)',
               result: '—',
             }
           : {
@@ -657,7 +657,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
         sgHidePractice
           ? {
               title: 'Total Reading (Practice Mode)',
-              expression: 'Total = Sleeve + (LC × Thimble) − Zero Error (উত্তর যাচাই করার পর হিসাব দেখাবে)',
+              expression: 'Total = Sleeve + (LC × Thimble) − Zero Error (shown after checking your answer)',
               result: '—',
             }
           : {
@@ -677,7 +677,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
         spHidePractice
           ? {
               title: 'Radius of Curvature (Practice Mode)',
-              expression: 'R = d² / (6h) + h / 2 (উত্তর যাচাই করার পর হিসাব দেখাবে)',
+              expression: 'R = d² / (6h) + h / 2 (shown after checking your answer)',
               result: '—',
             }
           : {
@@ -694,7 +694,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
       {
         title: `AVO Meter (${avoMode} · ${activeAvoRange.label})`,
         expression: `Circuit: ${activeAvoCircuit.englishName} | Connection: ${activeAvoCircuit.connectionType}`,
-        result: avoHidePractice ? '— (যাচাইয়ের পর দেখাবে)' : avoReading.displayedText,
+        result: avoHidePractice ? '— (shown after checking)' : avoReading.displayedText,
       },
     ];
   }, [
@@ -828,7 +828,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
         className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 active:bg-amber-400 cursor-pointer whitespace-nowrap"
       >
         <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
-        <span>রিডিং যোগ করুন</span>
+        <span>Add Reading</span>
       </button>
     </MobileStickyBar>
   );
@@ -837,7 +837,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
     <ExperimentShell
       experimentId="measuring-instruments"
       title="Measuring Instruments: Slide Calipers, Screw Gauge, Spherometer, AVO Meter"
-      subtitle="যন্ত্র পরিচিতি"
+      subtitle=""
       printButtonLabel={STANDING_TEXTS.printReportButton}
       onBackHome={onBackHome}
       onOpenReport={() => setReportOpen(true)}
@@ -850,7 +850,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
           open={reportOpen}
           onClose={() => setReportOpen(false)}
           title="Measuring Instruments: Slide Calipers, Screw Gauge, Spherometer, AVO Meter"
-          subtitle="যন্ত্র পরিচিতি"
+          subtitle=""
           tableHeading="Observation Table — Measuring Instruments"
           content={MEASURING_REPORT}
           columns={['#', 'Instrument', 'Object', 'Reading', 'True Value', 'Error (%)']}
@@ -866,7 +866,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
             title: 'Measurement Percentage Error (%) by Reading #',
             xLabel: 'Reading Number (#)',
             yLabel: 'Error (%)',
-            emptyNote: 'রিডিং যোগ করলে প্রতিটি পাঠের শতকরা ত্রুটির লেখচিত্র এখানে প্রদর্শিত হবে।',
+            emptyNote: 'Add readings to display the percentage error graph here.',
             series: [
               {
                 name: 'Error (%)',
@@ -960,7 +960,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                         : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-slate-500'
                     }`}
                   >
-                    {obj.englishName} ({obj.banglaName})
+                    {obj.englishName}
                   </button>
                 ))}
               </div>
@@ -1037,8 +1037,8 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 isPractice={calPractice}
                 promptText={
                   calPractice
-                    ? `বস্তু: ${calPracticeTarget.objectLabel} | Zero Error: ${calReading.zeroErrorCm >= 0 ? '+' : ''}${calReading.zeroErrorCm.toFixed(2)} cm — স্কেল দেখে সঠিক মান (cm) লেখো:`
-                    : 'এলোমেলো বস্তুর সঠিক মান নিজে বের করে পরীক্ষা করতে Practice Mode চালু করো।'
+                    ? `Object: ${calPracticeTarget.objectLabel} | Zero Error: ${calReading.zeroErrorCm >= 0 ? '+' : ''}${calReading.zeroErrorCm.toFixed(2)} cm — read the scale and enter the corrected value (cm):`
+                    : 'Turn on Practice Mode to measure random objects and check your own reading.'
                 }
                 answer={calAnswer}
                 unit="cm"
@@ -1070,7 +1070,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                         : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-slate-500'
                     }`}
                   >
-                    {obj.englishName} ({obj.banglaName})
+                    {obj.englishName}
                   </button>
                 ))}
               </div>
@@ -1145,8 +1145,8 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 isPractice={sgPractice}
                 promptText={
                   sgPractice
-                    ? `বস্তু: ${sgPracticeTarget.objectLabel} | Zero Error: ${sgReading.zeroErrorMm >= 0 ? '+' : ''}${sgReading.zeroErrorMm.toFixed(2)} mm — সঠিক পুরুত্ব (mm) লেখো:`
-                    : 'Practice Mode চালু করে এলোমেলো তার বা পাতের পুরুত্ব নিজে নির্ণয় করো।'
+                    ? `Object: ${sgPracticeTarget.objectLabel} | Zero Error: ${sgReading.zeroErrorMm >= 0 ? '+' : ''}${sgReading.zeroErrorMm.toFixed(2)} mm — enter the corrected thickness (mm):`
+                    : 'Turn on Practice Mode to measure the thickness of random wires or plates.'
                 }
                 answer={sgAnswer}
                 unit="mm"
@@ -1178,7 +1178,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                         : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-slate-500'
                     }`}
                   >
-                    {s.englishName} ({s.banglaName})
+                    {s.englishName}
                   </button>
                 ))}
               </div>
@@ -1244,8 +1244,8 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 isPractice={spPractice}
                 promptText={
                   spPractice
-                    ? `প্রদত্ত d = ${spPracticeTarget.legSideDCm.toFixed(1)} cm এবং h = ${spPracticeTarget.hMm.toFixed(2)} mm (${(spPracticeTarget.hMm / 10).toFixed(4)} cm) — সূত্র R = d²/(6h) + h/2 দিয়ে R (cm) বের করো:`
-                    : 'Practice Mode চালু করে প্রদত্ত d ও h থেকে নিজে R হিসাব করো।'
+                    ? `Given d = ${spPracticeTarget.legSideDCm.toFixed(1)} cm and h = ${spPracticeTarget.hMm.toFixed(2)} mm (${(spPracticeTarget.hMm / 10).toFixed(4)} cm) — calculate R (cm) using R = d²/(6h) + h/2:`
+                    : 'Turn on Practice Mode to calculate R from given d and h values.'
                 }
                 answer={spAnswer}
                 unit="cm"
@@ -1347,7 +1347,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                       : 'bg-amber-500/15 border-amber-500/40 text-amber-200'
                   }`}
                 >
-                  Zero Adjust: {avoZeroAdj ? 'ON (সঠিক শূন্য)' : 'OFF (Zero Error)'}
+                  Zero Adjust: {avoZeroAdj ? 'ON (Zeroed)' : 'OFF (Zero Error)'}
                 </button>
                 {avoMode === 'OHM' && (
                   <button
@@ -1363,7 +1363,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                         : 'bg-slate-900 border-slate-700 text-slate-300'
                     }`}
                   >
-                    Live Circuit Test: {avoLiveOhm ? 'POWER ON (বিপদ!)' : 'POWER OFF (নিরাপদ)'}
+                    Live Circuit Test: {avoLiveOhm ? 'POWER ON (Danger!)' : 'POWER OFF (Safe)'}
                   </button>
                 )}
               </div>
@@ -1397,8 +1397,8 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 isPractice={avoPractice}
                 promptText={
                   avoPractice
-                    ? `বস্তু: ${avoPracticeTarget.circuit.banglaName} — ${avoPracticeTarget.promptHintBangla}`
-                    : 'AVO Practice Mode চালু করে অজানা ভোল্টেজ, কারেন্ট বা রোধ ডায়াল দেখে নিজে পড়ার অনুশীলন করো।'
+                    ? `Target: ${avoPracticeTarget.circuit.englishName} — ${avoPracticeTarget.promptHintBangla}`
+                    : 'Turn on AVO Practice Mode to read unknown voltage, current, or resistance from the dial.'
                 }
                 answer={avoAnswer}
                 unit={activeAvoCircuit.unit}
@@ -1464,7 +1464,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 {readings.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-8 text-center text-xs sm:text-sm font-mono text-slate-500">
-                      — রিডিং যোগ করুন —
+                      — Add Reading —
                     </td>
                   </tr>
                 ) : (
@@ -1571,7 +1571,7 @@ const PracticeBar: React.FC<PracticeBarProps> = ({
         className="inline-flex items-center gap-1.5 min-h-[44px] md:min-h-0 px-3.5 py-2 text-xs font-semibold rounded-lg border border-emerald-500/45 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 cursor-pointer whitespace-nowrap"
       >
         <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>{isPractice ? 'নতুন অনুশীলন' : 'Practice Mode'}</span>
+        <span>{isPractice ? 'New Problem' : 'Practice Mode'}</span>
       </button>
     </div>
 
@@ -1582,7 +1582,7 @@ const PracticeBar: React.FC<PracticeBarProps> = ({
           step="0.01"
           value={answer}
           onChange={(e) => onAnswerChange(e.target.value)}
-          placeholder={`উত্তর লিখো (${unit})`}
+          placeholder={`Enter answer (${unit})`}
           className="flex-1 min-h-[44px] px-3 py-2 rounded-lg border border-slate-700 bg-[#0b1120] text-sm font-mono text-slate-100 focus:outline-none focus:border-amber-500"
         />
         <button
@@ -1590,7 +1590,7 @@ const PracticeBar: React.FC<PracticeBarProps> = ({
           onClick={onCheck}
           className="min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg bg-sky-500 text-slate-950 hover:bg-sky-400 cursor-pointer whitespace-nowrap"
         >
-          যাচাই করো
+          Check
         </button>
       </div>
     )}
@@ -1632,7 +1632,7 @@ const PracticeBar: React.FC<PracticeBarProps> = ({
       className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-40 cursor-pointer"
     >
       <Plus className="w-4 h-4" aria-hidden="true" />
-      <span>রিডিং যোগ করুন</span>
+      <span>Add Reading</span>
     </button>
   </div>
 );

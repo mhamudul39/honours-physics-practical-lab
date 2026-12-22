@@ -98,7 +98,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
           return {
             title: `Reading #${r.index} (x = ${r.massPosCm.toFixed(1)} cm)`,
             expression: `|T₁ − T₂| = |${r.t1.toFixed(3)} − ${r.t2.toFixed(3)}| = ${Math.abs(r.t1 - r.t2).toFixed(3)} s (> ${KATERS_MATCH_TOLERANCE_S} s)`,
-            result: 'আগে T1=T2 করুন',
+            result: 'Match T1 = T2 first',
           };
         }
         return {
@@ -118,7 +118,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
     );
     if (matched.length === 0 || summary.averageG === null || summary.percentError === null) {
       return [
-        'আগে T1=T2 করুন — অন্তত একটি অবস্থানে |T₁ − T₂| ≤ 0.015 s হলে তবেই সঠিক g নির্ণয় করা যাবে।',
+        'Match T1 = T2 first — take at least one reading where |T₁ − T₂| ≤ 0.015 s to calculate g accurately.',
       ];
     }
     const vals = matched.map((r) => r.calculatedG.toFixed(3)).join(' + ');
@@ -382,7 +382,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
             title: 'Periods T₁ and T₂ (s) vs Movable Mass Position x (cm)',
             xLabel: 'Movable Mass Position x (cm)',
             yLabel: 'Time Period T (s)',
-            emptyNote: 'রিডিং যোগ করলে T₁ ও T₂ বনাম x ছেদবিন্দুর লেখচিত্র এখানে প্রদর্শিত হবে।',
+            emptyNote: 'Add readings to display the intersecting T₁ and T₂ vs x graph here.',
             series: [
               {
                 name: 'T₁ (Knife Edge 1)',
@@ -804,7 +804,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
               className="inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 px-3 md:px-3.5 py-2 text-xs font-medium rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20 transition-colors cursor-pointer"
             >
               <Timer className="w-3.5 h-3.5" aria-hidden="true" />
-              ২০ দোলন (E{activeEdge})
+              Time 20 Osc (E{activeEdge})
             </button>
 
             <button
@@ -819,8 +819,8 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
 
           {(capturedT1 !== null || capturedT2 !== null) && (
             <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-emerald-300">
-              {capturedT1 !== null && <span>স্টপওয়াচে মাপা T₁ = {capturedT1.toFixed(3)} s</span>}
-              {capturedT2 !== null && <span>স্টপওয়াচে মাপা T₂ = {capturedT2.toFixed(3)} s</span>}
+              {capturedT1 !== null && <span>Stopwatch measured T₁ = {capturedT1.toFixed(3)} s</span>}
+              {capturedT2 !== null && <span>Stopwatch measured T₂ = {capturedT2.toFixed(3)} s</span>}
             </div>
           )}
 
@@ -844,7 +844,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
             {KATERS_TEXTS.addReadingButton}
           </button>
 
-          <NoiseNotice toleranceText="±0.004 s (প্রতি দোলনে, ২০ দোলনের গড় থেকে)" />
+          <NoiseNotice toleranceText="±0.004 s (per period, averaged over 20 oscillations)" />
         </div>
       </section>
 
@@ -921,7 +921,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
             </h3>
             {!resultUnlocked && (
               <span className="text-xs font-mono text-slate-400">
-                কমপক্ষে {MIN_READINGS_FOR_RESULT}টি রিডিং নিলে তাত্ত্বিক রেখা দেখাবে
+                Take at least {MIN_READINGS_FOR_RESULT} readings to reveal theoretical reference curves
               </span>
             )}
           </div>
@@ -997,7 +997,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
 
               {readings.length === 0 && (
                 <text x={padL + plotW / 2} y={padT + plotH / 2} textAnchor="middle" fill="#64748b" fontSize="11.5">
-                  বিভিন্ন অবস্থানে রিডিং যোগ করলে T₁ ও T₂ রেখা আঁকা হবে
+                  Add readings at different positions to plot the T₁ and T₂ curves
                 </text>
               )}
 
@@ -1048,11 +1048,11 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
         discussion={
           summary.averageG !== null ? (
             <p>
-              আলোচনা (Discussion): আদর্শ অভিকর্ষজ ত্বরণ g₀ = {TRUE_G_MS2.toFixed(2)} m/s²। তোমার T₁ ≈ T₂ ({summary.matchedCount}টি) রিডিংয়ের গড় মান g = {summary.averageG.toFixed(3)} m/s² (শতকরা ত্রুটি {summary.percentError?.toFixed(2)}%)। T₁ ও T₂ যেখানে পরস্পরকে ছেদ করে সেই অবস্থানে সবচেয়ে নির্ভুল g পাওয়া যায়।
+              Discussion: Standard gravitational acceleration is g₀ = {TRUE_G_MS2.toFixed(2)} m/s². From your {summary.matchedCount} matched reading(s) (T₁ ≈ T₂), the average is g = {summary.averageG.toFixed(3)} m/s² (error {summary.percentError?.toFixed(2)}%). The intersection point of the T₁ and T₂ curves gives the most accurate value of g.
             </p>
           ) : resultUnlocked ? (
             <p className="text-amber-300">
-              আগে T1=T2 করুন — এখনো এমন কোনো রিডিং নেওয়া হয়নি যেখানে |T₁ − T₂| ≤ {KATERS_MATCH_TOLERANCE_S} s। গ্রাফের ছেদবিন্দু দেখে ওজনটিকে T₁ ≈ T₂ অবস্থানে নিয়ে রিডিং যোগ করো।
+              Match T1 = T2 first — no recorded reading yet has |T₁ − T₂| ≤ {KATERS_MATCH_TOLERANCE_S} s. Check the graph intersection, move the mass to where T₁ ≈ T₂, and add a reading.
             </p>
           ) : undefined
         }

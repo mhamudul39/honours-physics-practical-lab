@@ -7,25 +7,33 @@ import {
 export const CANONICAL_ORIGIN =
   'https://honours-physics-practical-lab.physicslabbd.workers.dev';
 
-export const HOME_SEO_TITLE = `Honours Physics Practical Lab | ${SITE_TITLE}`;
+export const OG_IMAGE_URL = `${CANONICAL_ORIGIN}/og-image.png`;
+export const OG_IMAGE_WIDTH = '1200';
+export const OG_IMAGE_HEIGHT = '630';
+export const OG_IMAGE_ALT =
+  'Physics Lab BD — Honours Physics Practical Lab';
+
+export const HOME_SEO_TITLE = `${SITE_TITLE} | Physics Lab BD`;
 
 export const HOME_SEO_DESCRIPTION =
-  'অনার্স ফিজিক্স প্র্যাকটিক্যাল ল্যাব (Bangladesh) — interactive honours physics practical simulations with real-lab apparatus, readings table, graphs, step-by-step calculation, viva questions, and printable lab reports. যন্ত্র পরিচিতি, রিডিং, গ্রাফ, হিসাব, ভাইভা ও ল্যাব রিপোর্টসহ অনার্স পদার্থবিজ্ঞান প্র্যাকটিক্যাল অনুশীলন।';
+  'Honours Physics Practical Lab by Physics Lab BD — interactive university physics practical simulations with apparatus guides, readings tables, zoomed graphs, step-by-step calculations, viva questions, and downloadable PDF lab reports.';
 
 export const HOME_SEO_KEYWORDS =
-  'Honours Physics Practical Lab, অনার্স ফিজিক্স প্র্যাকটিক্যাল ল্যাব, Physics Practical Bangladesh, National University Physics Practical, BSc Honours Physics Lab, Measuring Instruments, Slide Calipers, Screw Gauge, Spherometer, AVO Meter, Compound Pendulum, Kater\'s Pendulum, Flywheel, Searle\'s Apparatus, Lee\'s Method, Meter Bridge, Sonometer, interactive physics simulation Bangla, lab report, viva questions';
+  'Honours Physics Practical Lab, Physics Lab BD, Physics Practical Bangladesh, National University Physics Practical, BSc Honours Physics Lab, Measuring Instruments, Slide Calipers, Screw Gauge, Spherometer, AVO Meter, Compound Pendulum, Kater\'s Pendulum, Flywheel, Searle\'s Apparatus, Lee\'s Method, Meter Bridge, Sonometer, interactive physics simulation, PDF lab report, viva questions';
 
 export interface RouteSeoMeta {
   title: string;
   description: string;
   canonicalUrl: string;
   ogType: 'website' | 'article';
+  ogImage: string;
+  ogImageAlt: string;
   robots: string;
 }
 
 /**
- * Computes deterministic SEO metadata (title, Bangla+English description,
- * canonical URL, robots directive) for any application route.
+ * Computes deterministic English SEO metadata (title, description,
+ * canonical URL, Open Graph image, robots directive) for any application route.
  */
 export function buildRouteSeo(route: AppRoute): RouteSeoMeta {
   if (route === 'home') {
@@ -34,16 +42,46 @@ export function buildRouteSeo(route: AppRoute): RouteSeoMeta {
       description: HOME_SEO_DESCRIPTION,
       canonicalUrl: `${CANONICAL_ORIGIN}/`,
       ogType: 'website',
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: OG_IMAGE_ALT,
+      robots: 'index, follow',
+    };
+  }
+
+  if (route === 'about') {
+    return {
+      title: `About | ${SITE_TITLE}`,
+      description:
+        'Learn about Honours Physics Practical Lab by Physics Lab BD — built for Bangladeshi university physics students to practice instruments, take readings, plot graphs, and download PDF lab reports.',
+      canonicalUrl: `${CANONICAL_ORIGIN}/about`,
+      ogType: 'website',
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: OG_IMAGE_ALT,
+      robots: 'index, follow',
+    };
+  }
+
+  if (route === 'contact') {
+    return {
+      title: `Contact & Feedback | ${SITE_TITLE}`,
+      description:
+        'Report a mistake or send suggestions to Physics Lab BD. Let us know if you find any error in calculations, graphs, apparatus guides, or want to request a new experiment.',
+      canonicalUrl: `${CANONICAL_ORIGIN}/contact`,
+      ogType: 'website',
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: OG_IMAGE_ALT,
       robots: 'index, follow',
     };
   }
 
   if (route === 'not-found') {
     return {
-      title: `পৃষ্ঠাটি পাওয়া যায়নি (404) | ${SITE_TITLE}`,
-      description: `এই পৃষ্ঠাটি পাওয়া যায়নি। ${SITE_TITLE}-এর হোম পেজে ফিরে গিয়ে সব অনার্স ফিজিক্স প্র্যাকটিক্যাল এক্সপেরিমেন্ট দেখুন।`,
+      title: `Page Not Found (404) | ${SITE_TITLE}`,
+      description: `The page you requested was not found. Return to ${SITE_TITLE} home to browse all honours physics practical experiments.`,
       canonicalUrl: `${CANONICAL_ORIGIN}/`,
       ogType: 'website',
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: OG_IMAGE_ALT,
       robots: 'noindex, follow',
     };
   }
@@ -51,19 +89,23 @@ export function buildRouteSeo(route: AppRoute): RouteSeoMeta {
   const entry = getExperimentById(route);
   if (!entry) {
     return {
-      title: `পৃষ্ঠাটি পাওয়া যায়নি (404) | ${SITE_TITLE}`,
-      description: `এই পৃষ্ঠাটি পাওয়া যায়নি। ${SITE_TITLE}-এর হোম পেজে ফিরে যান।`,
+      title: `Page Not Found (404) | ${SITE_TITLE}`,
+      description: `The page you requested was not found. Return to ${SITE_TITLE} home.`,
       canonicalUrl: `${CANONICAL_ORIGIN}/`,
       ogType: 'website',
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: OG_IMAGE_ALT,
       robots: 'noindex, follow',
     };
   }
 
   return {
     title: `${entry.englishName} | ${SITE_TITLE}`,
-    description: `${entry.englishName} (${entry.banglaName}) — ${entry.descriptionBn} Interactive simulation, apparatus guide, readings table, graph, step-by-step calculation, viva questions & printable lab report for Honours Physics Practical in Bangladesh.`,
+    description: `${entry.englishName} — ${entry.descriptionEn} Interactive simulation, apparatus guide, readings table, graph, step-by-step calculation, viva questions, and downloadable PDF lab report for Honours Physics Practical.`,
     canonicalUrl: `${CANONICAL_ORIGIN}/${entry.id}`,
     ogType: 'website',
+    ogImage: OG_IMAGE_URL,
+    ogImageAlt: `${entry.englishName} | Physics Lab BD`,
     robots: 'index, follow',
   };
 }
@@ -99,7 +141,7 @@ function upsertCanonicalLink(href: string): void {
 }
 
 /**
- * Applies document title, meta description, canonical URL, Open Graph,
+ * Applies document title, meta description, canonical URL, Open Graph (with 1200x630 image),
  * Twitter Card, and robots meta tags for the active route.
  */
 export function applyRouteSeo(route: AppRoute): RouteSeoMeta {
@@ -112,8 +154,14 @@ export function applyRouteSeo(route: AppRoute): RouteSeoMeta {
     upsertMetaTag('property', 'og:description', seo.description);
     upsertMetaTag('property', 'og:type', seo.ogType);
     upsertMetaTag('property', 'og:url', seo.canonicalUrl);
+    upsertMetaTag('property', 'og:image', seo.ogImage);
+    upsertMetaTag('property', 'og:image:width', OG_IMAGE_WIDTH);
+    upsertMetaTag('property', 'og:image:height', OG_IMAGE_HEIGHT);
+    upsertMetaTag('property', 'og:image:alt', seo.ogImageAlt);
+    upsertMetaTag('name', 'twitter:card', 'summary_large_image');
     upsertMetaTag('name', 'twitter:title', seo.title);
     upsertMetaTag('name', 'twitter:description', seo.description);
+    upsertMetaTag('name', 'twitter:image', seo.ogImage);
     upsertCanonicalLink(seo.canonicalUrl);
   }
   return seo;

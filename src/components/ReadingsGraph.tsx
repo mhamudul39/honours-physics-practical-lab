@@ -342,7 +342,7 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
         {readings.length === 0 && (
           <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
             <span className="text-xs font-mono text-slate-400 bg-[#0b1120]/90 px-3 py-1.5 rounded border border-slate-800">
-              রিডিং যোগ করলে লেখচিত্র আঁকা হবে
+              Add readings to plot the graph
             </span>
           </div>
         )}

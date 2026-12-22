@@ -57,10 +57,10 @@ export interface CalipersObjectSpec {
 }
 
 export const CALIPERS_OBJECTS: CalipersObjectSpec[] = [
-  { id: 'coin', englishName: 'Coin', banglaName: 'মুদ্রা', trueSizeCm: 2.46 },
-  { id: 'ball', englishName: 'Steel Ball', banglaName: 'স্টিল বল', trueSizeCm: 1.64 },
-  { id: 'cylinder', englishName: 'Cylinder', banglaName: 'সিলিন্ডার', trueSizeCm: 3.28 },
-  { id: 'block', englishName: 'Rectangular Block', banglaName: 'আয়তাকার ব্লক', trueSizeCm: 4.73 },
+  { id: 'coin', englishName: 'Coin', banglaName: 'Coin', trueSizeCm: 2.46 },
+  { id: 'ball', englishName: 'Steel Ball', banglaName: 'Steel Ball', trueSizeCm: 1.64 },
+  { id: 'cylinder', englishName: 'Cylinder', banglaName: 'Cylinder', trueSizeCm: 3.28 },
+  { id: 'block', englishName: 'Rectangular Block', banglaName: 'Rectangular Block', trueSizeCm: 4.73 },
 ];
 
 export const CALIPERS_ZERO_ERROR_CM: Record<ZeroErrorMode, number> = {
@@ -131,7 +131,7 @@ export function generateCalipersPractice(rng: () => number = Math.random): {
   const trueSizeCm = roundTo(clamp(pick.trueSizeCm + offsetHundredths / 100, 0.85, 5.45), 2);
   return {
     trueSizeCm,
-    objectLabel: `${pick.englishName} (${pick.banglaName})`,
+    objectLabel: pick.englishName,
   };
 }
 
@@ -153,10 +153,10 @@ export interface ScrewObjectSpec {
 }
 
 export const SCREW_OBJECTS: ScrewObjectSpec[] = [
-  { id: 'thin-wire', englishName: 'Thin Wire', banglaName: 'সরু তার', trueThicknessMm: 0.64 },
-  { id: 'copper-wire', englishName: 'Copper Wire', banglaName: 'তামার তার', trueThicknessMm: 1.28 },
-  { id: 'glass-slide', englishName: 'Glass Slide', banglaName: 'কাচের স্লাইড', trueThicknessMm: 1.15 },
-  { id: 'metal-sheet', englishName: 'Metal Sheet', banglaName: 'ধাতব পাত', trueThicknessMm: 2.37 },
+  { id: 'thin-wire', englishName: 'Thin Wire', banglaName: 'Thin Wire', trueThicknessMm: 0.64 },
+  { id: 'copper-wire', englishName: 'Copper Wire', banglaName: 'Copper Wire', trueThicknessMm: 1.28 },
+  { id: 'glass-slide', englishName: 'Glass Slide', banglaName: 'Glass Slide', trueThicknessMm: 1.15 },
+  { id: 'metal-sheet', englishName: 'Metal Sheet', banglaName: 'Metal Sheet', trueThicknessMm: 2.37 },
 ];
 
 export const SCREW_ZERO_ERROR_MM: Record<ZeroErrorMode, number> = {
@@ -215,7 +215,7 @@ export function generateScrewPractice(rng: () => number = Math.random): {
   const trueThicknessMm = roundTo(clamp(pick.trueThicknessMm + delta / 100, 0.32, 4.45), 2);
   return {
     trueThicknessMm,
-    objectLabel: `${pick.englishName} (${pick.banglaName})`,
+    objectLabel: pick.englishName,
   };
 }
 
@@ -239,10 +239,10 @@ export interface SpherometerSurfaceSpec {
 }
 
 export const SPHEROMETER_SURFACES: SpherometerSurfaceSpec[] = [
-  { id: 'flat', englishName: 'Flat Glass Plate', banglaName: 'সমতল কাচ প্লেট', radiusCm: null },
-  { id: 'convex-lens', englishName: 'Convex Lens', banglaName: 'উত্তল লেন্স', radiusCm: 20.0 },
-  { id: 'watch-glass', englishName: 'Watch Glass', banglaName: 'ওয়াচ গ্লাস', radiusCm: 12.5 },
-  { id: 'concave-mirror', englishName: 'Concave Mirror', banglaName: 'অবতল দর্পণ', radiusCm: 30.0 },
+  { id: 'flat', englishName: 'Flat Glass Plate', banglaName: 'Flat Glass Plate', radiusCm: null },
+  { id: 'convex-lens', englishName: 'Convex Lens', banglaName: 'Convex Lens', radiusCm: 20.0 },
+  { id: 'watch-glass', englishName: 'Watch Glass', banglaName: 'Watch Glass', radiusCm: 12.5 },
+  { id: 'concave-mirror', englishName: 'Concave Mirror', banglaName: 'Concave Mirror', radiusCm: 30.0 },
 ];
 
 /** Calculates exact sagitta height h (in cm) for a spherical surface of radius R and leg side d (cm). */
@@ -361,7 +361,7 @@ export const AVO_CIRCUITS: AvoCircuitSpec[] = [
   {
     id: 'battery-dc',
     englishName: 'DC Battery (6.0 V)',
-    banglaName: 'ডিসি ব্যাটারি (6.0 V)',
+    banglaName: 'DC Battery (6.0 V)',
     expectedMode: 'DCV',
     trueValue: 6.0,
     unit: 'V',
@@ -370,7 +370,7 @@ export const AVO_CIRCUITS: AvoCircuitSpec[] = [
   {
     id: 'transformer-ac',
     englishName: 'AC Supply (12.0 V)',
-    banglaName: 'এসি সাপ্লাই (12.0 V)',
+    banglaName: 'AC Supply (12.0 V)',
     expectedMode: 'ACV',
     trueValue: 12.0,
     unit: 'V',
@@ -379,7 +379,7 @@ export const AVO_CIRCUITS: AvoCircuitSpec[] = [
   {
     id: 'lamp-current',
     englishName: 'Lamp Circuit Current (180 mA)',
-    banglaName: 'বাতির কারেন্ট (180 mA)',
+    banglaName: 'Lamp Circuit Current (180 mA)',
     expectedMode: 'DCA',
     trueValue: 180,
     unit: 'mA',
@@ -388,7 +388,7 @@ export const AVO_CIRCUITS: AvoCircuitSpec[] = [
   {
     id: 'resistor-47',
     englishName: 'Resistor (47 Ω)',
-    banglaName: 'রোধক (47 Ω)',
+    banglaName: 'Resistor (47 Ω)',
     expectedMode: 'OHM',
     trueValue: 47,
     unit: 'Ω',
@@ -397,7 +397,7 @@ export const AVO_CIRCUITS: AvoCircuitSpec[] = [
   {
     id: 'resistor-470',
     englishName: 'Resistor (470 Ω)',
-    banglaName: 'রোধক (470 Ω)',
+    banglaName: 'Resistor (470 Ω)',
     expectedMode: 'OHM',
     trueValue: 470,
     unit: 'Ω',
@@ -444,42 +444,42 @@ export function generateAvoPractice(rng: () => number = Math.random): AvoPractic
     {
       expectedMode: 'DCV',
       englishName: 'Unknown DC Source',
-      banglaName: 'অজানা ডিসি উৎস',
+      banglaName: 'Unknown DC Source',
       unit: 'V',
       connectionType: 'parallel',
       values: [3.5, 4.8, 6.4, 7.5, 8.2],
       toleranceAbs: 0.35,
-      promptHintBangla: 'সঠিক DCV রেঞ্জ বেছে নিয়ে কাঁটার অবস্থান থেকে ভোল্টেজ (V) পড়ো।',
+      promptHintBangla: 'Select a suitable DCV range and read the voltage (V) from the pointer position.',
     },
     {
       expectedMode: 'ACV',
       englishName: 'Unknown AC Supply',
-      banglaName: 'অজানা এসি উৎস',
+      banglaName: 'Unknown AC Supply',
       unit: 'V',
       connectionType: 'parallel',
       values: [8.0, 14.0, 22.0, 32.0, 40.0],
       toleranceAbs: 1.5,
-      promptHintBangla: 'সঠিক ACV রেঞ্জ বেছে নিয়ে কাঁটার অবস্থান থেকে ভোল্টেজ (V) পড়ো।',
+      promptHintBangla: 'Select a suitable ACV range and read the voltage (V) from the pointer position.',
     },
     {
       expectedMode: 'DCA',
       englishName: 'Unknown DC Current',
-      banglaName: 'অজানা ডিসি কারেন্ট',
+      banglaName: 'Unknown DC Current',
       unit: 'mA',
       connectionType: 'series',
       values: [35, 90, 140, 175, 210],
       toleranceAbs: 10,
-      promptHintBangla: 'সঠিক DCA রেঞ্জ বেছে নিয়ে কাঁটার অবস্থান থেকে কারেন্ট (mA) পড়ো।',
+      promptHintBangla: 'Select a suitable DCA range and read the current (mA) from the pointer position.',
     },
     {
       expectedMode: 'OHM',
       englishName: 'Unknown Resistor',
-      banglaName: 'অজানা রোধক',
+      banglaName: 'Unknown Resistor',
       unit: 'Ω',
       connectionType: 'isolated',
       values: [15, 25, 47, 120, 220, 330, 470, 680],
       toleranceAbs: 15,
-      promptHintBangla: 'সঠিক Ω গুণক (×1, ×10, ×100) বেছে নিয়ে উপরের Ω স্কেল × গুণক হিসাব করে রোধ (Ω) লেখো।',
+      promptHintBangla: 'Select a suitable Ω multiplier (x1, x10, x100), read the top Ω scale, and multiply.',
     },
   ];
   const pick = pool[Math.floor(rng() * pool.length)];
@@ -491,7 +491,7 @@ export function generateAvoPractice(rng: () => number = Math.random): AvoPractic
     circuit: {
       id: 'battery-dc',
       englishName: `${pick.englishName} (?)`,
-      banglaName: `${pick.banglaName} (?)`,
+      banglaName: `${pick.englishName} (?)`,
       expectedMode: pick.expectedMode,
       trueValue: val,
       unit: pick.unit,
@@ -536,14 +536,14 @@ export function computeAvoReading(
   const hasZeroError = !zeroAdjusted;
   const zeroDrift = zeroAdjusted ? 0 : 0.02; // Small realistic 2% full-scale zero offset
   const zeroErrorNoticeBangla = hasZeroError
-    ? 'শূন্য ত্রুটি (Zero Error) চালু আছে (প্রায় ২% স্কেল বিচ্যুতি) — নির্ভুল পাঠের জন্য আগে Zero Adjust ON করো।'
+    ? 'Zero Error is active (~2% scale offset). Turn Zero Adjust ON for an accurate reading.'
     : null;
 
   if (mode === 'OHM' && circuitLiveForOhm) {
     return {
       needleFraction: 1,
       warning: 'live-ohm-danger',
-      warningBangla: 'সতর্কতা! লাইভ (চালু) সার্কিটে কখনো Resistance (Ω) মাপবে না — AVO মিটার স্থায়ীভাবে নষ্ট হতে পারে।',
+      warningBangla: 'Danger! Never measure Resistance (Ω) on a live powered circuit. This can permanently damage the AVO meter.',
       hasZeroError,
       zeroErrorNoticeBangla,
       displayedText: 'DANGER',
@@ -556,7 +556,7 @@ export function computeAvoReading(
     return {
       needleFraction: mode === 'OHM' ? 0.01 : 0.02,
       warning: 'wrong-mode',
-      warningBangla: `ভুল মোড নির্বাচিত! এই সার্কিটের জন্য ${circuit.expectedMode} মোড নির্বাচন করো।`,
+      warningBangla: `Wrong mode selected. Switch the meter to ${circuit.expectedMode} mode for this circuit.`,
       hasZeroError,
       zeroErrorNoticeBangla,
       displayedText: '—',
@@ -579,7 +579,7 @@ export function computeAvoReading(
       return {
         needleFraction: frac,
         warning: 'too-small',
-        warningBangla: 'রেঞ্জ খুব ছোট (কাঁটা ∞-এর কাছে চেপে আছে) — বড় গুণক (যেমন ×10 বা ×100) নাও।',
+        warningBangla: 'Multiplier is too small (pointer crowded near infinity). Select a higher multiplier such as x10 or x100.',
         hasZeroError,
         zeroErrorNoticeBangla,
         displayedText: `${apparentOhm} Ω`,
@@ -591,7 +591,7 @@ export function computeAvoReading(
       return {
         needleFraction: frac,
         warning: 'too-small',
-        warningBangla: 'রেঞ্জ খুব বড় (কাঁটা ০-এর কাছে চেপে আছে) — ছোট গুণক নাও যাতে কাঁটা মাঝামাঝি থাকে।',
+        warningBangla: 'Multiplier is too high (pointer crowded near 0). Choose a lower multiplier so the pointer stays near the middle.',
         hasZeroError,
         zeroErrorNoticeBangla,
         displayedText: `${apparentOhm} Ω`,
@@ -618,7 +618,7 @@ export function computeAvoReading(
     return {
       needleFraction: 1,
       warning: 'overload',
-      warningBangla: `ওভারলোড! মান (${overrideCircuit ? 'উৎসের মান' : `${circuit.trueValue} ${circuit.unit}`}) এই রেঞ্জের (${range.label}) চেয়ে বড় — বড় রেঞ্জ নির্বাচন করো।`,
+      warningBangla: `Overload! The value (${overrideCircuit ? 'source value' : `${circuit.trueValue} ${circuit.unit}`}) exceeds the ${range.label} range. Choose a higher range.`,
       hasZeroError,
       zeroErrorNoticeBangla,
       displayedText: 'OVERLOAD',
@@ -630,7 +630,7 @@ export function computeAvoReading(
     return {
       needleFraction: clamp(ratio + zeroDrift, 0.01, 1),
       warning: 'too-small',
-      warningBangla: `রেঞ্জ খুব বড়! কাঁটা খুব কম নড়ছে — আরও সঠিক পাঠ পেতে ছোট রেঞ্জ নির্বাচন করো।`,
+      warningBangla: 'Range is too large and deflection is very small. Choose a lower range for a more accurate reading.',
       hasZeroError,
       zeroErrorNoticeBangla,
       displayedText: `${displayedVal} ${circuit.unit}`,
@@ -680,8 +680,8 @@ export function checkPracticeAnswer(
   const isCorrect = absError <= toleranceAbs + 1e-9;
 
   const explanationBangla = isCorrect
-    ? `সঠিক উত্তর! তোমার মান ${entered} ${unit} (সঠিক মান ${trueValue.toFixed(2)} ${unit}, ত্রুটি ${absError.toFixed(2)} ${unit})।`
-    : `ভুল হয়েছে — তোমার মান ${entered} ${unit}, কিন্তু সঠিক মান ${trueValue.toFixed(2)} ${unit} (পার্থক্য ${absError.toFixed(2)} ${unit})। ${formulaHintBangla}`;
+    ? `Correct! Your value is ${entered} ${unit} (true value ${trueValue.toFixed(2)} ${unit}, error ${absError.toFixed(2)} ${unit}).`
+    : `Not quite right — your value is ${entered} ${unit}, while the true value is ${trueValue.toFixed(2)} ${unit} (difference ${absError.toFixed(2)} ${unit}). ${formulaHintBangla}`;
 
   return {
     isCorrect,

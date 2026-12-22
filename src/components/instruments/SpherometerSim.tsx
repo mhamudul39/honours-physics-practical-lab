@@ -92,7 +92,7 @@ export const SpherometerSim: React.FC<SpherometerSimProps> = ({
             {practiceMode
               ? 'Curved Surface (Find R)'
               : isConcave
-              ? `${activeSurface.englishName} (Concave · অবতল)`
+              ? `${activeSurface.englishName} (Concave)`
               : activeSurface.englishName}
           </text>
         </HighlightGroup>

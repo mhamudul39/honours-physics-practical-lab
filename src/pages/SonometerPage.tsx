@@ -357,7 +357,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
   const handleAddReading = () => {
     const check = validateSonometerReading({ resonanceAmplitude });
     if (!check.ok) {
-      setReadingWarning(check.error ?? 'অনুনাদ বিন্দু খুঁজে তারপর রিডিং নাও।');
+      setReadingWarning(check.error ?? 'Find the resonance point before adding a reading.');
       return;
     }
     setReadingWarning(null);
@@ -486,7 +486,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
             title: 'Frequency n (Hz) vs Inverse Resonant Length 1/ℓ (m⁻¹)',
             xLabel: 'Inverse Length 1/ℓ (m⁻¹)',
             yLabel: 'Frequency n (Hz)',
-            emptyNote: 'অনুনাদ রিডিং যোগ করলে n বনাম 1/ℓ লেখচিত্র এখানে প্রদর্শিত হবে।',
+            emptyNote: 'Add resonance readings to display the n vs 1/ℓ graph here.',
             series: [
               {
                 name: 'Recorded Resonance Points',
@@ -504,9 +504,9 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
             {
               label: summary.hasMixedConditions ? 'Condition Groups' : 'Average n',
               value: !resultUnlocked
-                ? 'আরও রিডিং নিন'
+                ? 'Take more readings'
                 : summary.hasMixedConditions
-                ? `${summary.groups.length} আলাদা শর্ত`
+                ? `${summary.groups.length} conditions`
                 : summary.averageN !== null
                 ? `${summary.averageN.toFixed(1)} Hz`
                 : '—',
@@ -808,10 +808,10 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
                 {SONOMETER_TEXTS.labels.wire}
               </text>
               <text x={leftX} y="331" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="600">
-                {SONOMETER_TEXTS.labels.bridge} ১
+                {SONOMETER_TEXTS.labels.bridge} 1
               </text>
               <text x={rightX} y="331" textAnchor="middle" fill="#fef3c7" fontSize="11.5" fontWeight="600">
-                {SONOMETER_TEXTS.labels.bridge} ২
+                {SONOMETER_TEXTS.labels.bridge} 2
               </text>
               <text x="792" y="216" textAnchor="middle" fill="#f1f5f9" fontSize="13" fontWeight="600">
                 {SONOMETER_TEXTS.labels.pulley}
@@ -860,7 +860,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
             <div className="space-y-1.5">
               <div className="text-xs sm:text-sm font-medium text-slate-200">
-                তারের ব্যাস (Wire Diameter d) — 1/d সূত্র
+                Wire Diameter (d) — 1/d Law
               </div>
               <div className="grid grid-cols-4 gap-1.5">
                 {WIRE_DIAMETER_OPTIONS_MM.map((dVal) => (
@@ -889,7 +889,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
 
             <div className="space-y-1.5">
               <div className="text-xs sm:text-sm font-medium text-slate-200">
-                তারের উপাদান ও ঘনত্ব (Material ρ) — 1/√ρ সূত্র
+                Wire Material &amp; Density (ρ) — 1/√ρ Law
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {SONOMETER_MATERIALS.map((mat) => (
@@ -963,7 +963,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
           <div className="space-y-1 md:space-y-2">
             <div className="flex items-center justify-between text-[15px] md:text-sm gap-2">
               <label htmlFor="sono-len-slider" className="font-medium text-slate-200">
-                দ্বিতীয় সেতু (Right Bridge) — ℓ (cm)
+                Right Bridge — ℓ (cm)
               </label>
               <span className="font-mono text-sky-300 font-semibold tabular-nums">
                 ℓ = {lengthCm.toFixed(1)} cm <span className="text-[11px] text-slate-400">({leftBridgeCm.toFixed(1)}→{rightBridgeCm.toFixed(1)})</span>
@@ -980,7 +980,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
               className="lab-slider w-full cursor-pointer"
             />
             <p className="text-[11px] text-slate-400">
-              স্লাইডার কেবল দ্বিতীয় (ডান) সেতু সরায় (প্রথম সেতু {leftBridgeCm.toFixed(1)} cm-এ স্থির)। চিত্রে দুই সেতুতেই Tab ও Arrow কী দিয়ে সূক্ষ্মভাবে সরানো যায়।
+              The slider moves only the right bridge (left bridge stays fixed at {leftBridgeCm.toFixed(1)} cm). You can also drag or use Tab and Arrow keys on either bridge in the diagram.
             </p>
           </div>
 
@@ -1013,7 +1013,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
           </div>
 
           <p className="text-[11px] font-mono text-slate-400" data-testid="sono-threshold-note">
-            অনুনাদ সীমা (Resonance Threshold): |n − n_fork| ≤ {RESONANCE_TOLERANCE_PCT}% (কম্পন মাত্রা ≥ {(RESONANCE_MIN_AMPLITUDE * 100).toFixed(0)}%)
+            Resonance Threshold: |n − n_fork| ≤ {RESONANCE_TOLERANCE_PCT}% (Amplitude ≥ {(RESONANCE_MIN_AMPLITUDE * 100).toFixed(0)}%)
           </p>
 
           <div className="flex flex-wrap gap-2 md:gap-2.5">
@@ -1075,14 +1075,14 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
               ) : (
                 <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               )}
-              <span>{showHint ? 'Hint লুকান' : 'Hint দেখুন'}</span>
+              <span>{showHint ? 'Hide Hint' : 'Show Hint'}</span>
             </button>
             {showHint && (
               <p
                 data-testid="sono-hint-text"
                 className="text-xs font-mono text-amber-300/90 tabular-nums"
               >
-                অনুনাদ দৈর্ঘ্য (Resonance ℓ) ≈ {targetResonanceCm.toFixed(1)} cm
+                Resonance Length (ℓ) ≈ {targetResonanceCm.toFixed(1)} cm
               </p>
             )}
           </div>
@@ -1251,7 +1251,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
           {
             label: summary.hasMixedConditions ? 'Condition Groups' : 'Average n (Same Condition)',
             value: summary.hasMixedConditions
-              ? `${summary.groups.length} আলাদা শর্ত`
+              ? `${summary.groups.length} conditions`
               : summary.averageN !== null
               ? `${summary.averageN.toFixed(1)} Hz`
               : '—',
@@ -1267,16 +1267,16 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
         discussion={
           <div className="space-y-2">
             <p>
-              <strong className="text-slate-100">ত্রুটির সংজ্ঞা (Error Definition):</strong>{' '}
+              <strong className="text-slate-100">Error Definition:</strong>{' '}
               <span className="font-mono text-sky-300">
                 % Error = |n_calc − n_fork| / n_fork × 100%
               </span>
-              , যেখানে <span className="font-mono text-amber-300">n_calc = (1 / 2ℓ)√(T / μ)</span> এবং{' '}
-              <span className="font-mono text-amber-300">μ = (π d² / 4)·ρ</span>।
+              , where <span className="font-mono text-amber-300">n_calc = (1 / 2ℓ)√(T / μ)</span> and{' '}
+              <span className="font-mono text-amber-300">μ = (π d² / 4)·ρ</span>.
             </p>
             {summary.hasMixedConditions && (
               <p className="text-amber-300" data-testid="sono-mixed-warning">
-                ভিন্ন শর্তের (ভিন্ন সুরশলাকা / ভর / তারের ব্যাস বা উপাদান) রিডিং একসাথে গড় করা হয়নি — নিচে প্রতিটি শর্তের আলাদা গড় দেখানো হলো:
+                Readings from different conditions (different tuning fork, load, wire diameter, or material) are not averaged together. Each condition group is shown separately below:
               </p>
             )}
             <div className="space-y-1 font-mono text-xs text-slate-300">

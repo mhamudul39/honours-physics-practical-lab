@@ -1,10 +1,10 @@
 export const MIN_READINGS_FOR_RESULT = 3;
 
 export const MORE_READINGS_MESSAGE =
-  'আরও রিডিং নিন — চূড়ান্ত ফলাফলের জন্য কমপক্ষে ৩টি রিডিং প্রয়োজন।';
+  'Take more readings — at least 3 readings are needed for the final result.';
 
 export const DUPLICATE_SETTING_WARNING =
-  'একই সেটিংসে আগেই রিডিং নেওয়া হয়েছে — ভিন্ন মান নির্বাচন করে নতুন রিডিং নাও।';
+  'A reading was already taken at this setting. Change the setting before adding another reading.';
 
 export interface ValidationResult {
   ok: boolean;
@@ -29,14 +29,14 @@ export function validateMeterBridgeReading(params: {
   if (!params.plugKeyClosed) {
     return {
       ok: false,
-      error: 'প্লাগ চাবি বন্ধ (ON) করো — খোলা অবস্থায় রিডিং নেওয়া যাবে না।',
+      error: 'Close the Plug Key (ON) first. You cannot take a reading with an open circuit.',
     };
   }
   if (Math.abs(params.deflection) > 0.8) {
     return {
       ok: false,
       error:
-        'গ্যালভানোমিটারের কাঁটা এখনো শূন্যের (নিষ্পন্দ বিন্দু) কাছে নয় — জকি সরিয়ে |G| ≤ 0.8 করো।',
+        'The galvanometer is not near zero yet. Slide the jockey until |G| <= 0.8.',
     };
   }
   return { ok: true };
@@ -52,7 +52,7 @@ export function validateSonometerReading(params: {
     return {
       ok: false,
       error:
-        'অনুনাদ (Resonance) এখনো হয়নি — সেতু সরিয়ে |n − n_fork| ≤ 1.5% (কম্পন মাত্রা ≥ 90%) এনে কাগজের রাইডার পড়ে যাওয়ার বিন্দুতে রিডিং নাও।',
+        'Resonance is not reached yet. Move the bridge until |n - n_fork| <= 1.5% (amplitude >= 90%) and the paper rider falls.',
     };
   }
   return { ok: true };
@@ -68,7 +68,7 @@ export function validateLeesDiscReading(params: {
     return {
       ok: false,
       error:
-        'আগে স্থির অবস্থা (Steady State) পূর্ণ করে শীতলীকরণ (Cooling) পর্ব শুরু করো — তারপর রিডিং নাও।',
+        'Reach steady state first and start the cooling phase before recording cooling readings.',
     };
   }
   return { ok: true };
@@ -84,7 +84,7 @@ export function validateFlywheelReading(params: {
     return {
       ok: false,
       error:
-        'আগে ওজন ছেড়ে ফ্লাইহুইল সম্পূর্ণ থামা (n₁ ও n₂ গণনা শেষ হওয়া) পর্যন্ত অপেক্ষা করো।',
+        'Release the mass and wait for the flywheel to stop completely (n1 and n2 counted) before recording.',
     };
   }
   return { ok: true };

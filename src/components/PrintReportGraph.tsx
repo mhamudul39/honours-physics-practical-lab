@@ -19,7 +19,7 @@ const DEFAULT_COLORS = ['#0f172a', '#0369a1', '#b45309', '#15803d'];
  */
 export const PrintReportGraph: React.FC<PrintReportGraphProps> = ({ graph }) => {
   const width = 680;
-  const height = 270;
+  const height = 245;
   const padLeft = 68;
   const padRight = 24;
   const padTop = 26;
@@ -275,7 +275,7 @@ export const PrintReportGraph: React.FC<PrintReportGraphProps> = ({ graph }) => 
             fontSize="12"
             fill="#475569"
           >
-            {graph.emptyNote ?? 'এখনো কোনো রিডিং নেওয়া হয়নি — রিডিং যোগ করলে লেখচিত্র এখানে প্রদর্শিত হবে।'}
+            {graph.emptyNote ?? 'No readings recorded yet — add readings to plot the graph here.'}
           </text>
         )}
       </svg>

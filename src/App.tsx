@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import {
   AppRoute,
   getExperimentById,
@@ -8,8 +8,12 @@ import {
   resolveLocationRoute,
 } from './utils/shareLink';
 import { applyRouteSeo } from './utils/seo';
+import { NavigationProvider } from './utils/navigationContext';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
+
+const AboutPage = React.lazy(() => import('./pages/AboutPage'));
+const ContactPage = React.lazy(() => import('./pages/ContactPage'));
 
 interface RouteState {
   route: AppRoute;
@@ -35,6 +39,23 @@ function getInitialRouteState(): RouteState {
   };
 }
 
+function RouteLoadingFallback({ label }: { label?: string }) {
+  return (
+    <div
+      data-testid="route-loading-indicator"
+      className="min-h-screen bg-[#0b1120] text-slate-200 flex flex-col items-center justify-center gap-3 px-4"
+    >
+      <div
+        className="w-8 h-8 rounded-full border-2 border-slate-700 border-t-amber-400 animate-spin"
+        aria-hidden="true"
+      />
+      <p className="text-sm font-medium text-slate-300">
+        {label ?? 'Loading...'}
+      </p>
+    </div>
+  );
+}
+
 export default function App() {
   const [routeState, setRouteState] = useState<RouteState>(getInitialRouteState);
   const { route, pathname, pendingRedirect } = routeState;
@@ -55,17 +76,31 @@ export default function App() {
     );
   }, [pendingRedirect, route]);
 
-  const navigate = useCallback((next: AppRoute) => {
+  const navigate = useCallback((next: AppRoute, hash?: string) => {
     const nextPath = next === 'home' ? '/' : `/${next}`;
+    const normalizedHash = hash ? (hash.startsWith('#') ? hash : `#${hash}`) : '';
+    const fullTarget = `${nextPath}${normalizedHash}`;
     if (
       typeof window !== 'undefined' &&
-      (window.location.pathname !== nextPath || window.location.hash !== '')
+      (window.location.pathname !== nextPath || window.location.hash !== normalizedHash)
     ) {
-      window.history.pushState({ route: next }, '', nextPath);
+      window.history.pushState({ route: next }, '', fullTarget);
     }
     setRouteState({ route: next, pathname: nextPath, pendingRedirect: null });
     if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (normalizedHash) {
+        const targetId = normalizedHash.slice(1);
+        window.setTimeout(() => {
+          const el = document.getElementById(targetId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }
+        }, 60);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
     }
   }, []);
 
@@ -120,49 +155,58 @@ export default function App() {
     applyRouteSeo(route);
   }, [route]);
 
-  if (route === 'not-found') {
-    return (
-      <NotFoundPage
-        requestedPath={pathname}
-        onGoHome={() => navigate('home')}
-        onSelectExperiment={(id) => navigate(id)}
-      />
-    );
-  }
-
-  if (route !== 'home') {
-    const entry = getExperimentById(route);
-    if (entry?.component) {
-      const ExperimentComponent = entry.component;
+  const renderContent = () => {
+    if (route === 'not-found') {
       return (
-        <Suspense
-          fallback={
-            <div
-              data-testid="route-loading-indicator"
-              className="min-h-screen bg-[#0b1120] text-slate-200 flex flex-col items-center justify-center gap-3 px-4"
-            >
-              <div
-                className="w-8 h-8 rounded-full border-2 border-slate-700 border-t-amber-400 animate-spin"
-                aria-hidden="true"
-              />
-              <p className="text-sm font-medium text-slate-300">
-                লোড হচ্ছে... (Loading experiment)
-              </p>
-            </div>
-          }
-        >
-          <ExperimentComponent onBackHome={() => navigate('home')} />
+        <NotFoundPage
+          requestedPath={pathname}
+          onGoHome={() => navigate('home')}
+          onSelectExperiment={(id) => navigate(id)}
+        />
+      );
+    }
+
+    if (route === 'about') {
+      return (
+        <Suspense fallback={<RouteLoadingFallback label="Loading About page..." />}>
+          <AboutPage />
         </Suspense>
       );
     }
-    return (
-      <NotFoundPage
-        requestedPath={pathname}
-        onGoHome={() => navigate('home')}
-        onSelectExperiment={(id) => navigate(id)}
-      />
-    );
-  }
 
-  return <HomePage onSelectExperiment={(id) => navigate(id)} />;
+    if (route === 'contact') {
+      return (
+        <Suspense fallback={<RouteLoadingFallback label="Loading Contact page..." />}>
+          <ContactPage />
+        </Suspense>
+      );
+    }
+
+    if (route !== 'home') {
+      const entry = getExperimentById(route);
+      if (entry?.component) {
+        const ExperimentComponent = entry.component;
+        return (
+          <Suspense fallback={<RouteLoadingFallback label="Loading experiment..." />}>
+            <ExperimentComponent onBackHome={() => navigate('home')} />
+          </Suspense>
+        );
+      }
+      return (
+        <NotFoundPage
+          requestedPath={pathname}
+          onGoHome={() => navigate('home')}
+          onSelectExperiment={(id) => navigate(id)}
+        />
+      );
+    }
+
+    return <HomePage onSelectExperiment={(id) => navigate(id)} />;
+  };
+
+  return (
+    <NavigationProvider navigate={navigate}>
+      {renderContent()}
+    </NavigationProvider>
+  );
 }
