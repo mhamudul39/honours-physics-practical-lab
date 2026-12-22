@@ -250,12 +250,17 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'youngs-modulus-bending',
     course: 'mechanics-properties-of-matter',
-    englishName: "Young's Modulus by Bending",
-    descriptionEn: "Determine Young's modulus of a beam by measuring its depression under load.",
-    formula: 'Y = MgL³ / (4bd³δ)',
+    englishName: "Young's Modulus by Bending of a Beam",
+    descriptionEn: "Measure central depression of a loaded rectangular beam on knife edges to find Young's modulus Y.",
+    formula: 'δ = WL³ / (48YI) | I = bd³ / 12',
+    component: React.lazy(() =>
+      import('../pages/YoungsModulusBendingPage').then((m) => ({
+        default: m.YoungsModulusBendingPage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'searles-apparatus',

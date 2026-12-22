@@ -123,6 +123,28 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <rect x="104" y="54" width="16" height="12" rx="2" fill="#d97706" />
         </svg>
       );
+    case 'youngs-modulus-bending':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Two triangular knife-edge supports */}
+          <polygon points="28,44 36,30 44,44" fill="#94a3b8" stroke="#cbd5e1" strokeWidth="1" />
+          <polygon points="136,44 144,30 152,44" fill="#94a3b8" stroke="#cbd5e1" strokeWidth="1" />
+          <rect x="20" y="44" width="32" height="5" rx="1.5" fill="#334155" />
+          <rect x="128" y="44" width="32" height="5" rx="1.5" fill="#334155" />
+          {/* Dashed unbent reference line */}
+          <line x1="26" y1="27" x2="154" y2="27" stroke="#475569" strokeWidth="1" strokeDasharray="3 3" />
+          {/* Bent rectangular beam */}
+          <path d="M 24 27 Q 90 42 156 27" fill="none" stroke="#cbd5e1" strokeWidth="5.5" strokeLinecap="round" />
+          <path d="M 24 27 Q 90 42 156 27" fill="none" stroke="#38bdf8" strokeWidth="1.4" strokeLinecap="round" />
+          {/* Central hanger + slotted weights */}
+          <line x1="90" y1="36" x2="90" y2="52" stroke="#e2e8f0" strokeWidth="1.6" />
+          <rect x="80" y="52" width="20" height="6" rx="1.5" fill="#d97706" stroke="#fde68a" strokeWidth="0.7" />
+          <rect x="80" y="59" width="20" height="6" rx="1.5" fill="#b45309" stroke="#fde68a" strokeWidth="0.7" />
+          {/* Depression indicator arrow */}
+          <line x1="90" y1="12" x2="90" y2="29" stroke="#fbbf24" strokeWidth="1.5" strokeDasharray="2 2" />
+          <circle cx="90" cy="14" r="3.5" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.4" />
+        </svg>
+      );
     default:
       return null;
   }

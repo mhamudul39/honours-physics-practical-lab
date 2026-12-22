@@ -19,7 +19,7 @@ export const HOME_SEO_DESCRIPTION =
   'Honours Physics Practical Lab by Physics Lab BD — interactive university physics practical simulations with apparatus guides, readings tables, zoomed graphs, step-by-step calculations, viva questions, and downloadable PDF lab reports.';
 
 export const HOME_SEO_KEYWORDS =
-  'Honours Physics Practical Lab, Physics Lab BD, Physics Practical Bangladesh, National University Physics Practical, BSc Honours Physics Lab, Measuring Instruments, Slide Calipers, Screw Gauge, Spherometer, AVO Meter, Compound Pendulum, Kater\'s Pendulum, Flywheel, Searle\'s Apparatus, Lee\'s Method, Meter Bridge, Sonometer, interactive physics simulation, PDF lab report, viva questions';
+  "Honours Physics Practical Lab, Physics Lab BD, Physics Practical Bangladesh, National University Physics Practical, BSc Honours Physics Lab, Measuring Instruments, Slide Calipers, Screw Gauge, Spherometer, AVO Meter, Compound Pendulum, Kater's Pendulum, Flywheel, Young's Modulus by Bending of a Beam, Searle's Apparatus, Lee's Method, Meter Bridge, Sonometer, interactive physics simulation, PDF lab report, viva questions";
 
 export interface RouteSeoMeta {
   title: string;
