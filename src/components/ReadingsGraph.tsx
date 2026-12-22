@@ -31,6 +31,8 @@ interface ReadingsGraphProps {
   averageX: number | null;
   knownS?: number;
   jockeyL?: number;
+  /** True resistance X₀ is hidden until student records enough readings (>= 3). */
+  revealTrueX?: boolean;
 }
 
 type GraphMode = 'SL' | 'XL' | 'X';
@@ -44,6 +46,7 @@ interface CustomTooltipProps {
   payload?: CustomTooltipPayloadItem[];
   mode: GraphMode;
   averageX: number | null;
+  revealTrueX: boolean;
 }
 
 const ChartTooltip: React.FC<CustomTooltipProps> = ({
@@ -51,6 +54,7 @@ const ChartTooltip: React.FC<CustomTooltipProps> = ({
   payload,
   mode,
   averageX,
+  revealTrueX,
 }) => {
   if (!active || !payload || payload.length === 0) return null;
   const raw = payload[0]?.payload;
@@ -64,13 +68,13 @@ const ChartTooltip: React.FC<CustomTooltipProps> = ({
         <div className="rounded-lg border border-amber-500/40 bg-[#0b1120]/95 px-3 py-2.5 shadow-xl text-xs font-mono space-y-1">
           <div className="flex items-center justify-between gap-4 border-b border-slate-800 pb-1">
             <span className="font-semibold text-amber-400">Reading {r.label}</span>
-            <span className="text-slate-400">l = {r.l.toFixed(1)} cm</span>
+            <span className="text-slate-400">ℓ = {r.l.toFixed(1)} cm</span>
           </div>
           <div className="flex justify-between gap-4 text-slate-200">
             <span className="text-slate-400">S (Recorded):</span>
             <span className="font-semibold text-amber-300 tabular-nums">{r.s.toFixed(1)} Ω</span>
           </div>
-          {pt.sTheory !== undefined && (
+          {revealTrueX && pt.sTheory !== undefined && (
             <div className="flex justify-between gap-4 text-slate-200">
               <span className="text-slate-400">S (Theory):</span>
               <span className="text-sky-300 tabular-nums">{pt.sTheory.toFixed(2)} Ω</span>
@@ -83,19 +87,21 @@ const ChartTooltip: React.FC<CustomTooltipProps> = ({
             </div>
           )}
           <div className="flex justify-between gap-4 text-slate-200 border-t border-slate-800 pt-1">
-            <span className="text-slate-400">100 − l:</span>
+            <span className="text-slate-400">100 − ℓ:</span>
             <span className="tabular-nums">{r.complementL.toFixed(1)} cm</span>
           </div>
           <div className="flex justify-between gap-4 text-slate-200">
-            <span className="text-slate-400">X = S·l/(100−l):</span>
+            <span className="text-slate-400">X = S·ℓ/(100−ℓ):</span>
             <span className="font-semibold text-emerald-400 tabular-nums">{r.x.toFixed(2)} Ω</span>
           </div>
-          <div className="flex justify-between gap-4 text-slate-400">
-            <span>ΔS (Exp − Th):</span>
-            <span className={Math.abs(r.deltaS) <= 0.3 ? 'text-emerald-300 tabular-nums' : 'text-amber-300 tabular-nums'}>
-              {r.deltaS >= 0 ? '+' : ''}{r.deltaS.toFixed(2)} Ω
-            </span>
-          </div>
+          {revealTrueX && (
+            <div className="flex justify-between gap-4 text-slate-400">
+              <span>ΔS (Exp − Th):</span>
+              <span className={Math.abs(r.deltaS) <= 0.3 ? 'text-emerald-300 tabular-nums' : 'text-amber-300 tabular-nums'}>
+                {r.deltaS >= 0 ? '+' : ''}{r.deltaS.toFixed(2)} Ω
+              </span>
+            </div>
+          )}
         </div>
       );
     }
@@ -103,9 +109,9 @@ const ChartTooltip: React.FC<CustomTooltipProps> = ({
     return (
       <div className="rounded-lg border border-slate-700 bg-[#0b1120]/95 px-3 py-2 shadow-xl text-xs font-mono space-y-1">
         <div className="text-slate-300 border-b border-slate-800 pb-1">
-          l = <strong className="text-slate-100">{pt.l.toFixed(1)} cm</strong>
+          ℓ = <strong className="text-slate-100">{pt.l.toFixed(1)} cm</strong>
         </div>
-        {pt.sTheory !== undefined && (
+        {revealTrueX && pt.sTheory !== undefined && (
           <div className="flex justify-between gap-4">
             <span className="text-sky-300">S (Theory):</span>
             <span className="text-slate-100 tabular-nums">{pt.sTheory.toFixed(2)} Ω</span>
@@ -126,7 +132,7 @@ const ChartTooltip: React.FC<CustomTooltipProps> = ({
     <div className="rounded-lg border border-amber-500/40 bg-[#0b1120]/95 px-3 py-2.5 shadow-xl text-xs font-mono space-y-1">
       <div className="flex items-center justify-between gap-4 border-b border-slate-800 pb-1">
         <span className="font-semibold text-amber-400">Reading {r.label}</span>
-        <span className="text-sky-300 tabular-nums">l = {r.l.toFixed(1)} cm</span>
+        <span className="text-sky-300 tabular-nums">ℓ = {r.l.toFixed(1)} cm</span>
       </div>
       <div className="flex justify-between gap-4">
         <span className="text-slate-400">X:</span>
@@ -137,7 +143,7 @@ const ChartTooltip: React.FC<CustomTooltipProps> = ({
         <span className="text-slate-200 tabular-nums">{r.s.toFixed(1)} Ω</span>
       </div>
       <div className="flex justify-between gap-4">
-        <span className="text-slate-400">100 − l:</span>
+        <span className="text-slate-400">100 − ℓ:</span>
         <span className="text-slate-200 tabular-nums">{r.complementL.toFixed(1)} cm</span>
       </div>
       {r.deltaFromMeanX !== null && (
@@ -157,24 +163,53 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
   averageX,
   knownS,
   jockeyL,
+  revealTrueX = false,
 }) => {
   const [mode, setMode] = useState<GraphMode>('SL');
   const [zoomed, setZoomed] = useState<boolean>(true);
   const [showFitCurve, setShowFitCurve] = useState<boolean>(true);
 
+  const refXForScale = revealTrueX
+    ? TRUE_UNKNOWN_RESISTANCE_OHM
+    : (averageX ?? 10);
+
   const { byIndex, byLength } = useMemo(
-    () => buildReadingPoints(readings, TRUE_UNKNOWN_RESISTANCE_OHM, averageX),
-    [readings, averageX]
+    () => buildReadingPoints(readings, refXForScale, averageX),
+    [readings, refXForScale, averageX]
   );
 
-  const slDomains = useMemo(
-    () => computeResistanceLengthDomains(readings, zoomed, TRUE_UNKNOWN_RESISTANCE_OHM),
-    [readings, zoomed]
-  );
+  const slDomains = useMemo(() => {
+    if (!revealTrueX && readings.length === 0) {
+      return {
+        xDomain: { min: 0, max: 100 },
+        yDomain: { min: 0, max: 55 },
+      };
+    }
+    const base = computeResistanceLengthDomains(readings, zoomed, refXForScale);
+    if (readings.length === 0) return base;
+    // Guarantee no recorded point is ever clipped
+    const minL = Math.min(...readings.map((r) => r.balanceL));
+    const maxL = Math.max(...readings.map((r) => r.balanceL));
+    const minS = Math.min(...readings.map((r) => r.knownS));
+    const maxS = Math.max(...readings.map((r) => r.knownS));
+    return {
+      xDomain: {
+        min: Math.min(base.xDomain.min, Math.max(0, Math.floor(minL - 5))),
+        max: Math.max(base.xDomain.max, Math.min(100, Math.ceil(maxL + 5))),
+      },
+      yDomain: {
+        min: Math.min(base.yDomain.min, Math.max(0, Math.floor(minS - 2))),
+        max: Math.max(base.yDomain.max, Math.ceil(maxS + 4)),
+      },
+    };
+  }, [readings, zoomed, refXForScale, revealTrueX]);
 
   const slMergedData = useMemo(() => {
+    if (!revealTrueX && readings.length === 0) {
+      return [];
+    }
     const curve = buildResistanceLengthCurve(
-      TRUE_UNKNOWN_RESISTANCE_OHM,
+      refXForScale,
       showFitCurve ? averageX : null,
       slDomains.xDomain.min,
       slDomains.xDomain.max,
@@ -184,21 +219,36 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
     return buildMergedSLData(
       curve,
       byLength,
-      TRUE_UNKNOWN_RESISTANCE_OHM,
+      refXForScale,
       showFitCurve ? averageX : null,
       slDomains.yDomain.max
     );
-  }, [slDomains, byLength, averageX, showFitCurve]);
+  }, [slDomains, byLength, averageX, showFitCurve, refXForScale, revealTrueX, readings.length]);
 
-  const xYDomain = useMemo(
-    () => computeXAxisDomain(readings, TRUE_UNKNOWN_RESISTANCE_OHM, averageX, zoomed),
-    [readings, averageX, zoomed]
-  );
+  const xYDomain = useMemo(() => {
+    if (!revealTrueX && readings.length === 0) {
+      return { min: 0, max: 25 };
+    }
+    const base = computeXAxisDomain(readings, refXForScale, averageX, zoomed);
+    if (readings.length === 0) return base;
+    const minX = Math.min(...readings.map((r) => r.calculatedX));
+    const maxX = Math.max(...readings.map((r) => r.calculatedX));
+    return {
+      min: Math.min(base.min, Math.max(0, Math.floor(minX - 1))),
+      max: Math.max(base.max, Math.ceil(maxX + 1)),
+    };
+  }, [readings, refXForScale, averageX, zoomed, revealTrueX]);
 
-  const xLengthDomain = useMemo(
-    () => computeLengthDomainForX(readings, zoomed),
-    [readings, zoomed]
-  );
+  const xLengthDomain = useMemo(() => {
+    const base = computeLengthDomainForX(readings, zoomed);
+    if (readings.length === 0) return base;
+    const minL = Math.min(...readings.map((r) => r.balanceL));
+    const maxL = Math.max(...readings.map((r) => r.balanceL));
+    return {
+      min: Math.min(base.min, Math.max(0, Math.floor(minL - 5))),
+      max: Math.max(base.max, Math.min(100, Math.ceil(maxL + 5))),
+    };
+  }, [readings, zoomed]);
 
   const liveMarkerInSLBounds =
     mode === 'SL' &&
@@ -211,9 +261,9 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
 
   const chartTitle =
     mode === 'SL'
-      ? 'Graph: S (Ω) vs l (cm)'
+      ? 'Graph: S (Ω) vs ℓ (cm)'
       : mode === 'XL'
-      ? 'Graph: X (Ω) vs l (cm)'
+      ? 'Graph: X (Ω) vs ℓ (cm)'
       : 'Graph: X (Ω) / Reading';
 
   return (
@@ -241,8 +291,8 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
             aria-label="Graph view"
           >
             {([
-              ['SL', 'S vs l'],
-              ['XL', 'X vs l'],
+              ['SL', 'S vs ℓ'],
+              ['XL', 'X vs ℓ'],
               ['X', 'X / #'],
             ] as const).map(([key, label]) => (
               <button
@@ -289,10 +339,10 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
         className="w-full h-[300px] sm:h-[320px] rounded-lg bg-[#0b1120] border border-slate-800/80 p-2 sm:p-3 relative"
         data-testid="readings-graph-svg"
       >
-        {mode !== 'SL' && readings.length === 0 && (
+        {readings.length === 0 && (
           <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-            <span className="text-xs font-mono text-slate-500 bg-[#0b1120]/85 px-3 py-1.5 rounded border border-slate-800">
-              No readings yet
+            <span className="text-xs font-mono text-slate-400 bg-[#0b1120]/90 px-3 py-1.5 rounded border border-slate-800">
+              রিডিং যোগ করলে লেখচিত্র আঁকা হবে
             </span>
           </div>
         )}
@@ -312,7 +362,7 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
                 stroke="#475569"
                 tickFormatter={(v: number) => `${Number(v).toFixed(0)}`}
                 label={{
-                  value: 'l (cm)',
+                  value: 'ℓ (cm)',
                   position: 'insideBottom',
                   offset: -12,
                   fill: '#94a3b8',
@@ -340,15 +390,15 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
               />
               <Tooltip
                 cursor={{ stroke: '#475569', strokeDasharray: '4 4' }}
-                content={<ChartTooltip mode="SL" averageX={averageX} />}
+                content={<ChartTooltip mode="SL" averageX={averageX} revealTrueX={revealTrueX} />}
               />
 
-              {/* Fitted Curve from Student's Mean X (drawn underneath dashed theory curve so both stay visible) */}
+              {/* Fitted Curve from Student's Mean X */}
               {showFitCurve && averageX !== null && (
                 <Line
                   type="monotone"
                   dataKey="sFit"
-                  name="S = X̄(100−l)/l"
+                  name="S = X̄(100−ℓ)/ℓ"
                   stroke="#10b981"
                   strokeWidth={2.5}
                   strokeOpacity={0.85}
@@ -359,19 +409,21 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
                 />
               )}
 
-              {/* Theoretical Resistance vs Length Curve */}
-              <Line
-                type="monotone"
-                dataKey="sTheory"
-                name="S = X₀(100−l)/l"
-                stroke="#38bdf8"
-                strokeWidth={2}
-                strokeDasharray="6 5"
-                dot={false}
-                activeDot={{ r: 4, fill: '#38bdf8', stroke: '#0b1120', strokeWidth: 1.5 }}
-                connectNulls
-                isAnimationActive={false}
-              />
+              {/* Theoretical Curve — revealed ONLY after >= 3 readings */}
+              {revealTrueX && (
+                <Line
+                  type="monotone"
+                  dataKey="sTheory"
+                  name="S = X₀(100−ℓ)/ℓ"
+                  stroke="#38bdf8"
+                  strokeWidth={2}
+                  strokeDasharray="6 5"
+                  dot={false}
+                  activeDot={{ r: 4, fill: '#38bdf8', stroke: '#0b1120', strokeWidth: 1.5 }}
+                  connectNulls
+                  isAnimationActive={false}
+                />
+              )}
 
               {/* Recorded Table Points */}
               <Line
@@ -412,7 +464,7 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
                 tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
                 stroke="#475569"
                 label={{
-                  value: 'l (cm)',
+                  value: 'ℓ (cm)',
                   position: 'insideBottom',
                   offset: -12,
                   fill: '#94a3b8',
@@ -439,14 +491,16 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
               />
               <Tooltip
                 cursor={{ stroke: '#475569', strokeDasharray: '4 4' }}
-                content={<ChartTooltip mode="XL" averageX={averageX} />}
+                content={<ChartTooltip mode="XL" averageX={averageX} revealTrueX={revealTrueX} />}
               />
-              <ReferenceLine
-                y={TRUE_UNKNOWN_RESISTANCE_OHM}
-                stroke="#38bdf8"
-                strokeDasharray="5 4"
-                strokeWidth={1.6}
-              />
+              {revealTrueX && (
+                <ReferenceLine
+                  y={TRUE_UNKNOWN_RESISTANCE_OHM}
+                  stroke="#38bdf8"
+                  strokeDasharray="5 4"
+                  strokeWidth={1.6}
+                />
+              )}
               {averageX !== null && (
                 <ReferenceLine
                   y={averageX}
@@ -505,14 +559,16 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
               />
               <Tooltip
                 cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }}
-                content={<ChartTooltip mode="X" averageX={averageX} />}
+                content={<ChartTooltip mode="X" averageX={averageX} revealTrueX={revealTrueX} />}
               />
-              <ReferenceLine
-                y={TRUE_UNKNOWN_RESISTANCE_OHM}
-                stroke="#38bdf8"
-                strokeDasharray="5 4"
-                strokeWidth={1.6}
-              />
+              {revealTrueX && (
+                <ReferenceLine
+                  y={TRUE_UNKNOWN_RESISTANCE_OHM}
+                  stroke="#38bdf8"
+                  strokeDasharray="5 4"
+                  strokeWidth={1.6}
+                />
+              )}
               {averageX !== null && (
                 <ReferenceLine
                   y={averageX}
@@ -545,14 +601,16 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
           </span>
           {mode === 'SL' ? (
             <>
-              <span className="inline-flex items-center gap-1.5 text-sky-300">
-                <span className="inline-block w-4 h-0 border-t-2 border-dashed border-sky-400" />
-                S = X₀(100−l)/l
-              </span>
+              {revealTrueX && (
+                <span className="inline-flex items-center gap-1.5 text-sky-300">
+                  <span className="inline-block w-4 h-0 border-t-2 border-dashed border-sky-400" />
+                  S = X₀(100−ℓ)/ℓ
+                </span>
+              )}
               {averageX !== null && (
                 <span className="inline-flex items-center gap-1.5 text-emerald-300">
                   <span className="inline-block w-4 h-0.5 bg-emerald-400" />
-                  S = X̄(100−l)/l ({averageX.toFixed(2)} Ω)
+                  S = X̄(100−ℓ)/ℓ ({averageX.toFixed(2)} Ω)
                 </span>
               )}
               {knownS !== undefined && jockeyL !== undefined && (
@@ -564,10 +622,12 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
             </>
           ) : (
             <>
-              <span className="inline-flex items-center gap-1.5 text-sky-300">
-                <span className="inline-block w-4 h-0 border-t-2 border-dashed border-sky-400" />
-                True X: {TRUE_UNKNOWN_RESISTANCE_OHM.toFixed(2)} Ω
-              </span>
+              {revealTrueX && (
+                <span className="inline-flex items-center gap-1.5 text-sky-300">
+                  <span className="inline-block w-4 h-0 border-t-2 border-dashed border-sky-400" />
+                  Reference X₀: {TRUE_UNKNOWN_RESISTANCE_OHM.toFixed(2)} Ω
+                </span>
+              )}
               <span className="inline-flex items-center gap-1.5 text-emerald-300">
                 <span className="inline-block w-4 h-0 border-t-2 border-dashed border-emerald-400" />
                 {averageX !== null ? `Mean X: ${averageX.toFixed(2)} Ω` : 'Mean X'}

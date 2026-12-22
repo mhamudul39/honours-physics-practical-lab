@@ -3,6 +3,7 @@ import { EXACT_BANGLA_TEXTS } from '../data/labContent';
 import {
   WIRE_LENGTH_CM,
   clamp,
+  decomposeResistanceBoxPlugs,
   roundTo,
   MAX_GALVO_DEFLECTION,
 } from '../utils/meterBridge';
@@ -24,8 +25,6 @@ const WIRE_X_START = 130;
 const WIRE_X_END = 870;
 const WIRE_SPAN = WIRE_X_END - WIRE_X_START; // 740px => 7.4px per cm
 const WIRE_Y = 362;
-
-const PLUG_VALUES = [20, 10, 10, 5, 2, 2, 1];
 
 export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
   knownS,
@@ -55,17 +54,9 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
   const jockeyLabelX = jockeyLabelOnLeft ? jockeyX - 24 : jockeyX + 24;
   const jockeyLabelAnchor = jockeyLabelOnLeft ? 'end' : 'start';
 
-  // Determine which resistance box plugs appear "removed" to represent knownS visually
-  const removedPlugs = (() => {
-    let remaining = Math.round(knownS);
-    return PLUG_VALUES.map((val) => {
-      if (remaining >= val) {
-        remaining -= val;
-        return true; // plug pulled out (adds resistance)
-      }
-      return false; // plug inserted
-    });
-  })();
+  // Determine which resistance box plugs are pulled out to represent integer knownS visually
+  const plugDecomposition = decomposeResistanceBoxPlugs(knownS);
+  const removedPlugs = plugDecomposition.removedMask;
 
   const clientXToLength = (clientX: number): number => {
     const svg = svgRef.current;
@@ -101,7 +92,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
   };
 
   const handleJockeyKeyDown = (e: React.KeyboardEvent<SVGGElement>) => {
-    const step = e.shiftKey ? 1 : 0.2;
+    const step = e.shiftKey ? 1 : 0.1;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
       e.preventDefault();
       onJockeyChange(roundTo(clamp(jockeyL - step, 0.5, 99.5), 1));
@@ -488,28 +479,68 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               stroke="#6e4b10"
               strokeWidth="1"
             />
-            {/* Plug slots showing active resistance selection */}
-            {PLUG_VALUES.map((val, idx) => {
+            {/* Plug slots showing active resistance selection (pulled-out plugs lift up visibly) */}
+            {plugDecomposition.plugValues.map((val, idx) => {
               const px = 602 + idx * 22;
               const isOut = removedPlugs[idx];
               return (
-                <g key={`${val}-${idx}`}>
-                  {/* Dark hole */}
-                  <circle cx={px} cy={203} r="5.5" fill="#1e1b18" stroke="#573d14" strokeWidth="0.8" />
-                  {/* Brass/ebonite knob inserted when not removed */}
-                  {!isOut && (
+                <g key={`${val}-${idx}`} data-testid={`resbox-plug-${idx}`} data-plug-out={isOut ? 'true' : 'false'}>
+                  {/* Socket hole in brass plate */}
+                  <circle
+                    cx={px}
+                    cy={203}
+                    r="5.5"
+                    fill={isOut ? '#020617' : '#1e1b18'}
+                    stroke={isOut ? '#f59e0b' : '#573d14'}
+                    strokeWidth={isOut ? '1.8' : '0.9'}
+                  />
+                  {isOut ? (
+                    /* Pulled-out plug lifted above the box with subtle vertical stem cue */
                     <g>
-                      <circle cx={px} cy={203} r="4.5" fill="#0f172a" stroke="#475569" strokeWidth="1" />
-                      <circle cx={px - 1} cy={201.5} r="1.4" fill="#94a3b8" />
+                      <line
+                        x1={px}
+                        y1={197}
+                        x2={px}
+                        y2={185}
+                        stroke="#fbbf24"
+                        strokeWidth="1.2"
+                        strokeDasharray="2 2"
+                      />
+                      <rect
+                        x={px - 2.6}
+                        y={179}
+                        width="5.2"
+                        height="7"
+                        rx="1"
+                        fill="#eab308"
+                        stroke="#78350f"
+                        strokeWidth="0.7"
+                      />
+                      <ellipse
+                        cx={px}
+                        cy={178}
+                        rx="6"
+                        ry="3.2"
+                        fill="#0f172a"
+                        stroke="#fbbf24"
+                        strokeWidth="1.2"
+                      />
+                    </g>
+                  ) : (
+                    /* Inserted plug seated tightly in brass socket */
+                    <g>
+                      <circle cx={px} cy={203} r="4.8" fill="#0f172a" stroke="#94a3b8" strokeWidth="1" />
+                      <circle cx={px - 1.2} cy={201.5} r="1.5" fill="#cbd5e1" />
                     </g>
                   )}
                   <text
                     x={px}
                     y={228}
                     textAnchor="middle"
-                    fill="#cbd5e1"
+                    fill={isOut ? '#fbbf24' : '#94a3b8'}
                     fontSize="8.5"
                     fontFamily="IBM Plex Mono, monospace"
+                    fontWeight={isOut ? '700' : '500'}
                   >
                     {val}
                   </text>
@@ -527,12 +558,12 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
-              S = {knownS.toFixed(1)} Ω
+              S = {Math.round(knownS)} Ω
             </text>
-            {/* Exact Bangla label */}
+            {/* Exact Bangla label (positioned above lifted plugs) */}
             <text
               x="669"
-              y="172"
+              y="165"
               textAnchor="middle"
               fill="#f1f5f9"
               fontSize="14"

@@ -1,12 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FlipVertical2, Pause, Play, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { FlipVertical2, Pause, Play, Plus, RotateCcw, Timer, Trash2 } from 'lucide-react';
 import {
   KATERS_REPORT,
   KATERS_TEXTS,
   KATERS_VIVA,
 } from '../data/experimentsContent';
 import {
+  FIXED_HEAVY_Y_CM,
+  FIXED_TOP_Y_CM,
   KATERS_LENGTH_CM,
+  KATERS_MATCH_TOLERANCE_S,
+  KATERS_OSC_COUNT,
+  KATERS_UNMATCHED_WARNING,
   KatersReading,
   MAX_MASS_POS_CM,
   MIN_MASS_POS_CM,
@@ -15,6 +20,7 @@ import {
   computeKatersSummary,
   createKatersReading,
   roundTo,
+  samplePeriodErrorS,
 } from '../utils/katersPendulum';
 import { ExperimentShell, HighlightGroup } from '../components/ExperimentShell';
 import { MobileStickyBar } from '../components/MobileStickyBar';
@@ -23,6 +29,15 @@ import { ResultSection } from '../components/ResultSection';
 import { PrecautionsSection } from '../components/PrecautionsSection';
 import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
+import { ConfirmClearButton } from '../components/ConfirmClearButton';
+import { NoiseNotice } from '../components/NoiseNotice';
+import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  DUPLICATE_SETTING_WARNING,
+  MIN_READINGS_FOR_RESULT,
+  hasDuplicateSetting,
+  hasEnoughReadings,
+} from '../utils/readingValidation';
 
 interface KatersPendulumPageProps {
   onBackHome: () => void;
@@ -36,7 +51,12 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
   const [isSwinging, setIsSwinging] = useState<boolean>(true);
   const [stopwatchRunning, setStopwatchRunning] = useState<boolean>(false);
   const [stopwatchSec, setStopwatchSec] = useState<number>(0);
-  const [readings, setReadings] = useState<KatersReading[]>([]);
+  const [oscillationCount, setOscillationCount] = useState<number>(0);
+  const [capturedT1, setCapturedT1] = useState<number | null>(null);
+  const [capturedT2, setCapturedT2] = useState<number | null>(null);
+  const [readings, setReadings, clearReadings] =
+    useExperimentReadings<KatersReading>('katers-pendulum');
+  const [warningMsg, setWarningMsg] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
   const nextSeqRef = useRef<number>(1);
   const pendulumGroupRef = useRef<SVGGElement | null>(null);
@@ -47,17 +67,25 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
   );
   const activePeriod = activeEdge === 1 ? periodData.t1 : periodData.t2;
   const periodDiff = Math.abs(periodData.t1 - periodData.t2);
-  const isMatched = periodDiff < 0.006;
+  const isMatched = periodDiff <= KATERS_MATCH_TOLERANCE_S;
 
   const summary = useMemo(
     () => computeKatersSummary(readings, TRUE_G_MS2),
     [readings]
   );
+  const resultUnlocked = hasEnoughReadings(readings.length);
 
   const calculationSteps = useMemo<CalculationStep[]>(
     () =>
       readings.map((r) => {
         const avgT = (r.t1 + r.t2) / 2;
+        if (!r.isMatched || r.calculatedG === null) {
+          return {
+            title: `Reading #${r.index} (x = ${r.massPosCm.toFixed(1)} cm)`,
+            expression: `|T₁ − T₂| = |${r.t1.toFixed(3)} − ${r.t2.toFixed(3)}| = ${Math.abs(r.t1 - r.t2).toFixed(3)} s (> ${KATERS_MATCH_TOLERANCE_S} s)`,
+            result: 'আগে T1=T2 করুন',
+          };
+        }
         return {
           title: `Reading #${r.index} (x = ${r.massPosCm.toFixed(1)} cm)`,
           expression: `T = (${r.t1.toFixed(3)} + ${r.t2.toFixed(3)}) / 2 = ${avgT.toFixed(3)} s → g = 4π² × 1.00 / (${avgT.toFixed(3)})²`,
@@ -68,59 +96,157 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
   );
 
   const calculationSummary = useMemo<string[]>(() => {
-    if (readings.length === 0 || summary.averageG === null || summary.percentError === null) {
-      return [];
+    if (!resultUnlocked) return [];
+    const matched = readings.filter(
+      (r): r is KatersReading & { calculatedG: number } =>
+        r.isMatched && r.calculatedG !== null
+    );
+    if (matched.length === 0 || summary.averageG === null || summary.percentError === null) {
+      return [
+        'আগে T1=T2 করুন — অন্তত একটি অবস্থানে |T₁ − T₂| ≤ 0.015 s হলে তবেই সঠিক g নির্ণয় করা যাবে।',
+      ];
     }
-    const vals = readings.map((r) => r.calculatedG.toFixed(3)).join(' + ');
+    const vals = matched.map((r) => r.calculatedG.toFixed(3)).join(' + ');
     return [
-      `Average g = (${vals}) / ${readings.length} = ${summary.averageG.toFixed(3)} m/s²`,
+      `Average g (matched ${matched.length}/${readings.length}) = (${vals}) / ${matched.length} = ${summary.averageG.toFixed(3)} m/s²`,
       `Error (%) = |${summary.averageG.toFixed(3)} − ${TRUE_G_MS2.toFixed(2)}| / ${TRUE_G_MS2.toFixed(2)} × 100 = ${summary.percentError.toFixed(2)}%`,
     ];
-  }, [readings, summary]);
+  }, [resultUnlocked, readings, summary]);
 
-  // Smooth pendulum swing animation driven by activePeriod
+  // Unified simulation clock keeping swing, stopwatch, and oscillation count strictly in sync
   const periodRef = useRef<number>(activePeriod);
   periodRef.current = activePeriod;
+  const activeEdgeRef = useRef<1 | 2>(activeEdge);
+  activeEdgeRef.current = activeEdge;
+  const isSwingingRef = useRef<boolean>(isSwinging);
+  isSwingingRef.current = isSwinging;
+  const stopwatchRunningRef = useRef<boolean>(stopwatchRunning);
+  stopwatchRunningRef.current = stopwatchRunning;
+  const phaseRadRef = useRef<number>(0);
+  const swElapsedRef = useRef<number>(0);
+
+  // Reset captured edge periods when mass position changes
+  useEffect(() => {
+    setCapturedT1(null);
+    setCapturedT2(null);
+    setStopwatchRunning(false);
+    stopwatchRunningRef.current = false;
+    swElapsedRef.current = 0;
+    setStopwatchSec(0);
+    setOscillationCount(0);
+  }, [massPosCm]);
+
+  // Reset stopwatch when switching knife edge (keep other edge's captured reading)
+  useEffect(() => {
+    setStopwatchRunning(false);
+    stopwatchRunningRef.current = false;
+    swElapsedRef.current = 0;
+    setStopwatchSec(0);
+    setOscillationCount(0);
+  }, [activeEdge]);
 
   useEffect(() => {
-    if (!isSwinging) return;
     let rafId = 0;
-    const start = performance.now();
+    let lastNow = performance.now();
+
     const tick = (now: number) => {
-      const elapsed = (now - start) / 1000;
-      const omega = (2 * Math.PI) / periodRef.current;
-      const deg = 12 * Math.sin(omega * elapsed);
-      if (pendulumGroupRef.current) {
-        pendulumGroupRef.current.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+      const dt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+
+      if (isSwingingRef.current) {
+        const T = periodRef.current;
+        phaseRadRef.current += ((2 * Math.PI) / T) * dt;
+        const deg = 10 * Math.sin(phaseRadRef.current);
+        if (pendulumGroupRef.current) {
+          pendulumGroupRef.current.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+        }
+
+        if (stopwatchRunningRef.current) {
+          swElapsedRef.current += dt;
+          const completed = Math.floor(swElapsedRef.current / T);
+          if (completed >= KATERS_OSC_COUNT) {
+            const measuredT = roundTo(T + samplePeriodErrorS(), 3);
+            const totalS = roundTo(measuredT * KATERS_OSC_COUNT, 2);
+            swElapsedRef.current = totalS;
+            stopwatchRunningRef.current = false;
+            setStopwatchSec(totalS);
+            setOscillationCount(KATERS_OSC_COUNT);
+            setStopwatchRunning(false);
+            if (activeEdgeRef.current === 1) {
+              setCapturedT1(measuredT);
+            } else {
+              setCapturedT2(measuredT);
+            }
+          } else {
+            setStopwatchSec(swElapsedRef.current);
+            setOscillationCount(completed);
+          }
+        }
       }
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [isSwinging]);
 
-  // Stopwatch timer
-  useEffect(() => {
-    if (!stopwatchRunning) return;
-    let rafId = 0;
-    const startedAt = performance.now() - stopwatchSec * 1000;
-    const tick = (now: number) => {
-      setStopwatchSec((now - startedAt) / 1000);
       rafId = requestAnimationFrame(tick);
     };
+
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stopwatchRunning]);
+  }, []);
+
+  const handleTime20Edge = () => {
+    setIsSwinging(true);
+    setStopwatchRunning(false);
+    stopwatchRunningRef.current = false;
+    const measuredT = roundTo(activePeriod + samplePeriodErrorS(), 3);
+    const totalS = roundTo(measuredT * KATERS_OSC_COUNT, 2);
+    swElapsedRef.current = totalS;
+    setStopwatchSec(totalS);
+    setOscillationCount(KATERS_OSC_COUNT);
+    if (activeEdge === 1) {
+      setCapturedT1(measuredT);
+    } else {
+      setCapturedT2(measuredT);
+    }
+  };
+
+  const handleResetStopwatch = () => {
+    setStopwatchRunning(false);
+    stopwatchRunningRef.current = false;
+    swElapsedRef.current = 0;
+    setStopwatchSec(0);
+    setOscillationCount(0);
+  };
 
   const handleAddReading = () => {
+    const isDup = hasDuplicateSetting(
+      readings,
+      (r) => Math.abs(r.massPosCm - massPosCm) < 0.05
+    );
+
     const seq = nextSeqRef.current++;
     const id = `kp-${Date.now()}-${seq}`;
     const posNow = massPosCm;
+    const newReading = createKatersReading(id, readings.length + 1, posNow, Math.random, {
+      t1: capturedT1,
+      t2: capturedT2,
+    });
+
+    if (!newReading.isMatched) {
+      setWarningMsg(
+        isDup
+          ? `${KATERS_UNMATCHED_WARNING} (${DUPLICATE_SETTING_WARNING})`
+          : KATERS_UNMATCHED_WARNING
+      );
+    } else if (isDup) {
+      setWarningMsg(DUPLICATE_SETTING_WARNING);
+    } else {
+      setWarningMsg(null);
+    }
+
     setReadings((prev) => [
       ...prev,
-      createKatersReading(id, prev.length + 1, posNow),
+      { ...newReading, index: prev.length + 1 },
     ]);
+    setCapturedT1(null);
+    setCapturedT2(null);
   };
 
   const handleDeleteReading = (id: string) => {
@@ -129,7 +255,16 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
     );
   };
 
-  // Precompute theoretical T1 & T2 curves for live crossing graph
+  const handleClearReadings = () => {
+    clearReadings();
+    nextSeqRef.current = 1;
+    setWarningMsg(null);
+    setCapturedT1(null);
+    setCapturedT2(null);
+    handleResetStopwatch();
+  };
+
+  // Theoretical T1 & T2 reference curves (drawn ONLY once >= 3 readings unlock result)
   const graphCurves = useMemo(() => {
     const pts: Array<{ x: number; t1: number; t2: number }> = [];
     for (let x = MIN_MASS_POS_CM; x <= MAX_MASS_POS_CM; x += 2) {
@@ -139,20 +274,22 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
     return pts;
   }, []);
 
-  // SVG Apparatus geometry
-  // When activeEdge === 1, pivot is Knife Edge 1 at (360, 74), rod hangs downward
-  // When activeEdge === 2, rod flips upside down so Knife Edge 2 sits at (360, 74)
+  const sortedReadings = useMemo(
+    () => [...readings].sort((a, b) => a.massPosCm - b.massPosCm),
+    [readings]
+  );
+
+  // SVG Apparatus geometry (aligned with exact rigid-body mass positions)
   const pivotX = 360;
   const pivotY = 96;
   const pxPerCm = 2.5;
-  const rodLenPx = 138 * pxPerCm; // ~366px
-  const k1FromTopPx = 19 * pxPerCm; // 50.35px
-  const k2FromTopPx = 119 * pxPerCm; // 315.35px
+  const rodLenPx = 138 * pxPerCm;
+  const k1FromTopPx = 19 * pxPerCm;
+  const k2FromTopPx = 119 * pxPerCm;
   const adjFromTopPx = (19 + massPosCm) * pxPerCm;
-  const heavyFromTopPx = 124 * pxPerCm;
-  const smallTopFromTopPx = 9 * pxPerCm;
+  const heavyFromTopPx = FIXED_HEAVY_Y_CM * pxPerCm;
+  const smallTopFromTopPx = FIXED_TOP_Y_CM * pxPerCm;
 
-  // Map rod-frame y relative to active pivot
   const mapY = (yFromTop: number) =>
     activeEdge === 1 ? yFromTop - k1FromTopPx : k2FromTopPx - yFromTop;
 
@@ -162,7 +299,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
   const heavyMassY = mapY(heavyFromTopPx);
   const smallTopY = mapY(smallTopFromTopPx);
 
-  // Graph SVG dimensions
+  // Graph SVG dimensions — auto-scaled so no student point is ever clipped
   const GW = 540;
   const GH = 250;
   const padL = 52;
@@ -171,8 +308,33 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
   const padB = 42;
   const plotW = GW - padL - padR;
   const plotH = GH - padT - padB;
-  const yMin = 1.85;
-  const yMax = 2.04;
+
+  const { yMin, yMax, yTicks } = useMemo(() => {
+    const vals: number[] = [];
+    for (const r of readings) {
+      vals.push(r.t1, r.t2);
+    }
+    if (resultUnlocked) {
+      for (const p of graphCurves) {
+        vals.push(p.t1, p.t2);
+      }
+    }
+    if (vals.length === 0) {
+      return { yMin: 1.85, yMax: 2.05, yTicks: [1.85, 1.9, 1.95, 2.0, 2.05] };
+    }
+    const lo = Math.min(...vals);
+    const hi = Math.max(...vals);
+    const niceMin = roundTo(Math.floor((lo - 0.02) * 20) / 20, 2);
+    const niceMax = roundTo(Math.max(niceMin + 0.15, Math.ceil((hi + 0.02) * 20) / 20), 2);
+    const span = niceMax - niceMin;
+    const step = span > 0.3 ? 0.1 : 0.05;
+    const ticks: number[] = [];
+    for (let t = niceMin; t <= niceMax + 0.0001; t += step) {
+      ticks.push(roundTo(t, 2));
+    }
+    return { yMin: niceMin, yMax: niceMax, yTicks: ticks };
+  }, [readings, resultUnlocked, graphCurves]);
+
   const xToPx = (x: number) => padL + ((x - MIN_MASS_POS_CM) / (MAX_MASS_POS_CM - MIN_MASS_POS_CM)) * plotW;
   const yToPx = (t: number) => padT + plotH - ((t - yMin) / (yMax - yMin)) * plotH;
 
@@ -199,18 +361,18 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
             r.massPosCm.toFixed(1),
             r.t1.toFixed(3),
             r.t2.toFixed(3),
-            r.calculatedG.toFixed(3),
+            r.calculatedG !== null ? r.calculatedG.toFixed(3) : '— (T1≠T2)',
           ])}
           calculationSteps={calculationSteps}
           calculationSummary={calculationSummary}
           resultItems={[
             {
               label: 'Average g',
-              value: summary.averageG !== null ? `${summary.averageG.toFixed(3)} m/s²` : '—',
+              value: resultUnlocked && summary.averageG !== null ? `${summary.averageG.toFixed(3)} m/s²` : '—',
             },
             {
               label: 'Error (%)',
-              value: summary.percentError !== null ? `${summary.percentError.toFixed(2)}%` : '—',
+              value: resultUnlocked && summary.percentError !== null ? `${summary.percentError.toFixed(2)}%` : '—',
             },
             { label: 'L', value: `${KATERS_LENGTH_CM} cm` },
           ]}
@@ -457,24 +619,35 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
 
               {/* Digital Stopwatch Card inside Apparatus */}
               <HighlightGroup partKey="stopwatch">
-              <g transform="translate(650, 128)">
-                <rect x="0" y="0" width="198" height="148" rx="14" fill="#1e293b" stroke="#475569" strokeWidth="1.8" />
-                <rect x="74" y="-12" width="50" height="12" rx="3" fill="#eab308" />
-                <rect x="20" y="24" width="158" height="58" rx="6" fill="#0b1120" stroke="#334155" strokeWidth="1.2" />
+              <g transform="translate(650, 118)">
+                <rect x="0" y="0" width="212" height="176" rx="14" fill="#1e293b" stroke="#475569" strokeWidth="1.8" />
+                <rect x="81" y="-12" width="50" height="12" rx="3" fill="#eab308" />
+                <rect x="18" y="20" width="176" height="54" rx="6" fill="#0b1120" stroke="#334155" strokeWidth="1.2" />
                 <text
-                  x="99"
-                  y="62"
+                  x="106"
+                  y="55"
                   textAnchor="middle"
                   fill={stopwatchRunning ? '#34d399' : '#fbbf24'}
-                  fontSize="26"
+                  fontSize="25"
                   fontFamily="IBM Plex Mono, monospace"
                   fontWeight="700"
                 >
                   {stopwatchSec.toFixed(2)} s
                 </text>
+                <rect x="18" y="84" width="176" height="24" rx="5" fill="#0f172a" stroke="#334155" strokeWidth="1" />
                 <text
-                  x="99"
-                  y="108"
+                  x="106"
+                  y="100"
+                  textAnchor="middle"
+                  fill="#cbd5e1"
+                  fontSize="11"
+                  fontFamily="IBM Plex Mono, monospace"
+                >
+                  Oscillations: <tspan fill="#38bdf8" fontWeight="700">{oscillationCount}</tspan> / {KATERS_OSC_COUNT}
+                </text>
+                <text
+                  x="106"
+                  y="128"
                   textAnchor="middle"
                   fill="#cbd5e1"
                   fontSize="12"
@@ -483,11 +656,11 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
                   T{activeEdge} = {activePeriod.toFixed(3)} s
                 </text>
                 <text
-                  x="99"
-                  y="132"
+                  x="106"
+                  y="154"
                   textAnchor="middle"
                   fill="#f8fafc"
-                  fontSize="13.5"
+                  fontSize="13"
                   fontWeight="600"
                 >
                   {KATERS_TEXTS.labels.stopwatch}
@@ -573,25 +746,58 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
 
             <button
               type="button"
-              onClick={() => setStopwatchRunning((r) => !r)}
+              data-testid="kp-stopwatch-toggle"
+              onClick={() => {
+                if (!stopwatchRunning && oscillationCount >= KATERS_OSC_COUNT) {
+                  swElapsedRef.current = 0;
+                  setStopwatchSec(0);
+                  setOscillationCount(0);
+                }
+                setIsSwinging(true);
+                setStopwatchRunning((r) => !r);
+              }}
               className="inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 px-3 md:px-3.5 py-2 text-xs font-medium rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-200 hover:bg-sky-500/20 transition-colors cursor-pointer"
             >
               {stopwatchRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              {KATERS_TEXTS.labels.stopwatch}
+              {KATERS_TEXTS.labels.stopwatch} ({oscillationCount}/{KATERS_OSC_COUNT})
             </button>
 
             <button
               type="button"
-              onClick={() => {
-                setStopwatchRunning(false);
-                setStopwatchSec(0);
-              }}
+              data-testid="kp-time-20-btn"
+              onClick={handleTime20Edge}
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 px-3 md:px-3.5 py-2 text-xs font-medium rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+            >
+              <Timer className="w-3.5 h-3.5" aria-hidden="true" />
+              ২০ দোলন (E{activeEdge})
+            </button>
+
+            <button
+              type="button"
+              onClick={handleResetStopwatch}
               aria-label="Reset stopwatch"
               className="inline-flex items-center justify-center w-11 h-11 md:w-9 md:h-9 rounded-lg border border-slate-700 text-slate-300 hover:text-white cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
           </div>
+
+          {(capturedT1 !== null || capturedT2 !== null) && (
+            <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-emerald-300">
+              {capturedT1 !== null && <span>স্টপওয়াচে মাপা T₁ = {capturedT1.toFixed(3)} s</span>}
+              {capturedT2 !== null && <span>স্টপওয়াচে মাপা T₂ = {capturedT2.toFixed(3)} s</span>}
+            </div>
+          )}
+
+          {warningMsg && (
+            <div
+              role="alert"
+              data-testid="kp-warning"
+              className="rounded-lg border border-amber-500/45 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-amber-200 leading-relaxed"
+            >
+              {warningMsg}
+            </div>
+          )}
 
           <button
             type="button"
@@ -602,23 +808,17 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
             <Plus className="w-4 h-4" aria-hidden="true" />
             {KATERS_TEXTS.addReadingButton}
           </button>
+
+          <NoiseNotice toleranceText="±0.004 s (প্রতি দোলনে, ২০ দোলনের গড় থেকে)" />
         </div>
       </section>
 
       {/* Section 3: Data Table */}
       <section id="data-table" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-          <div className="flex items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
             <h2 className="text-base md:text-lg font-semibold text-slate-100">{KATERS_TEXTS.tableHeading}</h2>
-            {readings.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setReadings([])}
-                className="min-h-[36px] md:min-h-0 px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-red-300 rounded-md border border-slate-700 cursor-pointer"
-              >
-                Clear
-              </button>
-            )}
+            <ConfirmClearButton count={readings.length} onConfirm={handleClearReadings} />
           </div>
           <div className="overflow-x-auto md:overflow-visible">
             <table className="w-full text-left border-collapse">
@@ -648,7 +848,13 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
                       <td className="py-2.5 px-1.5 sm:py-3 sm:px-4 text-slate-100">{r.massPosCm.toFixed(1)}</td>
                       <td className="py-2.5 px-1.5 sm:py-3 sm:px-4 text-amber-300">{r.t1.toFixed(3)}</td>
                       <td className="py-2.5 px-1.5 sm:py-3 sm:px-4 text-sky-300">{r.t2.toFixed(3)}</td>
-                      <td className="py-2.5 px-1.5 sm:py-3 sm:px-4 font-semibold text-emerald-400">{r.calculatedG.toFixed(3)}</td>
+                      <td className="py-2.5 px-1.5 sm:py-3 sm:px-4 font-semibold">
+                        {r.calculatedG !== null ? (
+                          <span className="text-emerald-400">{r.calculatedG.toFixed(3)}</span>
+                        ) : (
+                          <span className="text-amber-300/80 text-[11px]">— (T₁≠T₂)</span>
+                        )}
+                      </td>
                       <td className="py-2 px-1 sm:py-3 sm:px-4 text-right">
                         <button
                           type="button"
@@ -671,12 +877,19 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
       {/* Section 4: Crossing T1 & T2 Graph */}
       <section id="graph" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] p-5 flex flex-col justify-between gap-3">
-          <h3 className="text-sm font-semibold text-slate-200">
-            Graph: T1 &amp; T2 vs Position (cm)
-          </h3>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-200">
+              Graph: T₁ &amp; T₂ vs Position x (cm)
+            </h3>
+            {!resultUnlocked && (
+              <span className="text-xs font-mono text-slate-400">
+                কমপক্ষে {MIN_READINGS_FOR_RESULT}টি রিডিং নিলে তাত্ত্বিক রেখা দেখাবে
+              </span>
+            )}
+          </div>
           <div className="rounded-lg bg-[#0b1120] border border-slate-800/80 p-2">
             <svg viewBox={`0 0 ${GW} ${GH}`} className="w-full h-auto block" role="img" aria-label="T1 and T2 vs mass position graph">
-              {[1.85, 1.9, 1.95, 2.0, 2.04].map((t) => (
+              {yTicks.map((t) => (
                 <g key={t}>
                   <line x1={padL} y1={yToPx(t)} x2={GW - padR} y2={yToPx(t)} stroke="#1e293b" strokeWidth="1" />
                   <text x={padL - 8} y={yToPx(t) + 4} textAnchor="end" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
@@ -695,40 +908,77 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
               <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#475569" strokeWidth="1.2" />
               <line x1={padL} y1={padT + plotH} x2={GW - padR} y2={padT + plotH} stroke="#475569" strokeWidth="1.2" />
               <text x={padL + plotW / 2} y={GH - 8} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
-                Position (cm)
+                Position x (cm)
               </text>
               <text x={14} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 14 ${padT + plotH / 2})`}>
                 T (s)
               </text>
-              {/* T1 Curve */}
-              <polyline
-                fill="none"
-                stroke="#f59e0b"
-                strokeWidth="2"
-                points={graphCurves.map((p) => `${xToPx(p.x).toFixed(1)},${yToPx(p.t1).toFixed(1)}`).join(' ')}
-              />
-              {/* T2 Curve */}
-              <polyline
-                fill="none"
-                stroke="#38bdf8"
-                strokeWidth="2"
-                points={graphCurves.map((p) => `${xToPx(p.x).toFixed(1)},${yToPx(p.t2).toFixed(1)}`).join(' ')}
-              />
+
+              {/* Theoretical reference curves — drawn ONLY after >= 3 readings */}
+              {resultUnlocked && (
+                <g data-testid="katers-theory-curves">
+                  <polyline
+                    fill="none"
+                    stroke="#f59e0b"
+                    strokeWidth="1.5"
+                    strokeDasharray="5 4"
+                    opacity="0.55"
+                    points={graphCurves.map((p) => `${xToPx(p.x).toFixed(1)},${yToPx(p.t1).toFixed(1)}`).join(' ')}
+                  />
+                  <polyline
+                    fill="none"
+                    stroke="#38bdf8"
+                    strokeWidth="1.5"
+                    strokeDasharray="5 4"
+                    opacity="0.55"
+                    points={graphCurves.map((p) => `${xToPx(p.x).toFixed(1)},${yToPx(p.t2).toFixed(1)}`).join(' ')}
+                  />
+                </g>
+              )}
+
+              {/* Student recorded polylines */}
+              {sortedReadings.length >= 2 && (
+                <>
+                  <polyline
+                    fill="none"
+                    stroke="#f59e0b"
+                    strokeWidth="2.2"
+                    points={sortedReadings.map((r) => `${xToPx(r.massPosCm).toFixed(1)},${yToPx(r.t1).toFixed(1)}`).join(' ')}
+                  />
+                  <polyline
+                    fill="none"
+                    stroke="#38bdf8"
+                    strokeWidth="2.2"
+                    points={sortedReadings.map((r) => `${xToPx(r.massPosCm).toFixed(1)},${yToPx(r.t2).toFixed(1)}`).join(' ')}
+                  />
+                </>
+              )}
+
               {/* Current mass position marker line */}
               <line x1={xToPx(massPosCm)} y1={padT} x2={xToPx(massPosCm)} y2={padT + plotH} stroke="#10b981" strokeWidth="1.2" strokeDasharray="4 3" />
-              {/* Recorded points */}
+
+              {readings.length === 0 && (
+                <text x={padL + plotW / 2} y={padT + plotH / 2} textAnchor="middle" fill="#64748b" fontSize="11.5">
+                  বিভিন্ন অবস্থানে রিডিং যোগ করলে T₁ ও T₂ রেখা আঁকা হবে
+                </text>
+              )}
+
+              {/* Recorded points (never clipped) */}
               {readings.map((r) => (
                 <g key={r.id}>
-                  <circle cx={xToPx(r.massPosCm)} cy={yToPx(Math.min(yMax, Math.max(yMin, r.t1)))} r="4" fill="#f59e0b" stroke="#0b1120" strokeWidth="1.2" />
-                  <circle cx={xToPx(r.massPosCm)} cy={yToPx(Math.min(yMax, Math.max(yMin, r.t2)))} r="4" fill="#38bdf8" stroke="#0b1120" strokeWidth="1.2" />
+                  <circle cx={xToPx(r.massPosCm)} cy={yToPx(r.t1)} r="4.5" fill="#f59e0b" stroke="#0b1120" strokeWidth="1.4" />
+                  <circle cx={xToPx(r.massPosCm)} cy={yToPx(r.t2)} r="4.5" fill="#38bdf8" stroke="#0b1120" strokeWidth="1.4" />
                 </g>
               ))}
             </svg>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-400">
-            <span className="inline-flex items-center gap-1.5 text-amber-300"><span className="w-4 h-0.5 bg-amber-400" />T1</span>
-            <span className="inline-flex items-center gap-1.5 text-sky-300"><span className="w-4 h-0.5 bg-sky-400" />T2</span>
+            <span className="inline-flex items-center gap-1.5 text-amber-300"><span className="w-2.5 h-2.5 rounded-full bg-amber-400" />T₁ (Recorded)</span>
+            <span className="inline-flex items-center gap-1.5 text-sky-300"><span className="w-2.5 h-2.5 rounded-full bg-sky-400" />T₂ (Recorded)</span>
             <span className="inline-flex items-center gap-1.5 text-emerald-300"><span className="w-3 h-0.5 bg-emerald-400" />Current x</span>
+            {resultUnlocked && (
+              <span className="inline-flex items-center gap-1.5 text-slate-300"><span className="w-4 h-0 border-t border-dashed border-slate-400" />Theory Ref</span>
+            )}
           </div>
         </div>
       </section>
@@ -742,6 +992,8 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
 
       {/* Section 6: Result */}
       <ResultSection
+        readingsCount={readings.length}
+        minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {
             label: 'Average g',
@@ -755,6 +1007,17 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
           },
           { label: 'Count', value: `${summary.count}`, tone: 'slate' },
         ]}
+        discussion={
+          summary.averageG !== null ? (
+            <p>
+              আলোচনা (Discussion): আদর্শ অভিকর্ষজ ত্বরণ g₀ = {TRUE_G_MS2.toFixed(2)} m/s²। তোমার T₁ ≈ T₂ ({summary.matchedCount}টি) রিডিংয়ের গড় মান g = {summary.averageG.toFixed(3)} m/s² (শতকরা ত্রুটি {summary.percentError?.toFixed(2)}%)। T₁ ও T₂ যেখানে পরস্পরকে ছেদ করে সেই অবস্থানে সবচেয়ে নির্ভুল g পাওয়া যায়।
+            </p>
+          ) : resultUnlocked ? (
+            <p className="text-amber-300">
+              আগে T1=T2 করুন — এখনো এমন কোনো রিডিং নেওয়া হয়নি যেখানে |T₁ − T₂| ≤ {KATERS_MATCH_TOLERANCE_S} s। গ্রাফের ছেদবিন্দু দেখে ওজনটিকে T₁ ≈ T₂ অবস্থানে নিয়ে রিডিং যোগ করো।
+            </p>
+          ) : undefined
+        }
       />
 
       {/* Section 7: Precautions */}

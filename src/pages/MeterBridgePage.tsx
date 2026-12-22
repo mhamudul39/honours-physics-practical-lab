@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Plus, Power } from 'lucide-react';
+import { AlertTriangle, Plus, Power } from 'lucide-react';
 import {
   EXACT_BANGLA_TEXTS,
   LAB_REPORT_SECTIONS,
@@ -8,6 +8,7 @@ import {
 import { STANDING_TEXTS } from '../data/experimentsContent';
 import {
   BridgeReading,
+  END_ERROR_ZONE_WARNING,
   MAX_RESISTANCE_OHM,
   MIN_RESISTANCE_OHM,
   TRUE_UNKNOWN_RESISTANCE_OHM,
@@ -16,9 +17,18 @@ import {
   clamp,
   computeExperimentSummary,
   createReading,
+  decomposeResistanceBoxPlugs,
+  isBalanceInEndErrorZone,
   isNearBalance,
   roundTo,
 } from '../utils/meterBridge';
+import {
+  DUPLICATE_SETTING_WARNING,
+  hasDuplicateSetting,
+  hasEnoughReadings,
+  validateMeterBridgeReading,
+} from '../utils/readingValidation';
+import { useExperimentReadings } from '../utils/useExperimentReadings';
 import { ExperimentShell } from '../components/ExperimentShell';
 import { MobileStickyBar } from '../components/MobileStickyBar';
 import { MeterBridgeApparatus } from '../components/MeterBridgeApparatus';
@@ -29,6 +39,7 @@ import { ResultSection } from '../components/ResultSection';
 import { PrecautionsSection } from '../components/PrecautionsSection';
 import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
+import { NoiseNotice } from '../components/NoiseNotice';
 
 interface MeterBridgePageProps {
   onBackHome: () => void;
@@ -40,10 +51,13 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
   const [knownS, setKnownS] = useState<number>(10);
   const [jockeyL, setJockeyL] = useState<number>(35.0);
   const [keyClosed, setKeyClosed] = useState<boolean>(true);
-  const [readings, setReadings] = useState<BridgeReading[]>([]);
+  const [readings, setReadings, clearStoredReadings] =
+    useExperimentReadings<BridgeReading>('meter-bridge');
   const [reportOpen, setReportOpen] = useState<boolean>(false);
   const nextSeqRef = useRef<number>(1);
   const [lastAddedHint, setLastAddedHint] = useState<string | null>(null);
+  const [readingWarning, setReadingWarning] = useState<string | null>(null);
+  const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
 
   const balanceL = useMemo(
     () => calculateBalancePoint(TRUE_UNKNOWN_RESISTANCE_OHM, knownS),
@@ -60,10 +74,19 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
     [jockeyL, balanceL, keyClosed]
   );
 
+  const plugInfo = useMemo(() => decomposeResistanceBoxPlugs(knownS), [knownS]);
+
+  const inEndErrorZone = useMemo(
+    () => isBalanceInEndErrorZone(jockeyL),
+    [jockeyL]
+  );
+
   const summary = useMemo(
     () => computeExperimentSummary(readings, TRUE_UNKNOWN_RESISTANCE_OHM),
     [readings]
   );
+
+  const resultUnlocked = hasEnoughReadings(readings.length);
 
   const calculationSteps = useMemo<CalculationStep[]>(
     () =>
@@ -77,7 +100,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
 
   const calculationSummary = useMemo<string[]>(() => {
     if (
-      readings.length === 0 ||
+      !resultUnlocked ||
       summary.averageX === null ||
       summary.percentError === null
     ) {
@@ -88,14 +111,32 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
       `Average X = (${vals}) / ${readings.length} = ${summary.averageX.toFixed(2)} Ω`,
       `Error (%) = |${summary.averageX.toFixed(2)} − ${TRUE_UNKNOWN_RESISTANCE_OHM.toFixed(2)}| / ${TRUE_UNKNOWN_RESISTANCE_OHM.toFixed(2)} × 100 = ${summary.percentError.toFixed(2)}%`,
     ];
-  }, [readings, summary]);
+  }, [readings, summary, resultUnlocked]);
 
   const handleResistanceChange = (rawValue: number) => {
     if (Number.isNaN(rawValue)) return;
-    setKnownS(clamp(roundTo(rawValue, 1), MIN_RESISTANCE_OHM, MAX_RESISTANCE_OHM));
+    setKnownS(clamp(Math.round(rawValue), MIN_RESISTANCE_OHM, MAX_RESISTANCE_OHM));
+    setReadingWarning(null);
+    setDuplicateWarning(null);
   };
 
   const handleAddReading = () => {
+    const check = validateMeterBridgeReading({
+      plugKeyClosed: keyClosed,
+      deflection,
+    });
+    if (!check.ok) {
+      setReadingWarning(check.error ?? 'সঠিক নিষ্পন্দ বিন্দুতে এসে রিডিং নাও।');
+      return;
+    }
+    setReadingWarning(null);
+
+    const isDup = hasDuplicateSetting(
+      readings,
+      (r) => Math.abs(r.knownS - knownS) < 0.05
+    );
+    setDuplicateWarning(isDup ? DUPLICATE_SETTING_WARNING : null);
+
     const seq = nextSeqRef.current++;
     const id = `r-${Date.now()}-${seq}`;
     const sNow = knownS;
@@ -103,7 +144,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
     setReadings((prev) => {
       const row = createReading(id, prev.length + 1, sNow, lNow);
       setLastAddedHint(
-        `#${row.index} · S=${row.knownS.toFixed(1)} Ω · l=${row.balanceL.toFixed(1)} cm · X=${row.calculatedX.toFixed(2)} Ω`
+        `#${row.index} · S=${row.knownS.toFixed(1)} Ω · ℓ=${row.balanceL.toFixed(1)} cm · X=${row.calculatedX.toFixed(2)} Ω`
       );
       return [...prev, row];
     });
@@ -118,8 +159,11 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
   };
 
   const handleClearAll = () => {
-    setReadings([]);
+    clearStoredReadings();
+    nextSeqRef.current = 1;
     setLastAddedHint(null);
+    setReadingWarning(null);
+    setDuplicateWarning(null);
   };
 
   const galvoStatusText = !keyClosed
@@ -138,7 +182,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
       printButtonLabel={EXACT_BANGLA_TEXTS.printReportButton}
       onBackHome={onBackHome}
       onOpenReport={() => setReportOpen(true)}
-      footerFormula="X = S · l / (100 − l) · l = 100 · X / (X + S)"
+      footerFormula="X = S · ℓ / (100 − ℓ) · ℓ = 100 · X / (X + S)"
       reportModal={
         <GenericLabReportModal
           open={reportOpen}
@@ -147,7 +191,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
           subtitle={EXACT_BANGLA_TEXTS.subtitle}
           tableHeading={EXACT_BANGLA_TEXTS.tableHeading}
           content={LAB_REPORT_SECTIONS}
-          columns={['#', 'S (Ω)', 'l (cm)', '100 − l (cm)', 'X (Ω)']}
+          columns={['#', 'S (Ω)', 'ℓ (cm)', '100 − ℓ (cm)', 'X (Ω)']}
           rows={readings.map((r) => [
             r.index,
             r.knownS.toFixed(1),
@@ -160,11 +204,17 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
           resultItems={[
             {
               label: EXACT_BANGLA_TEXTS.resultLabel,
-              value: summary.averageX !== null ? `${summary.averageX.toFixed(2)} Ω` : '—',
+              value:
+                resultUnlocked && summary.averageX !== null
+                  ? `${summary.averageX.toFixed(2)} Ω`
+                  : 'আরও রিডিং নিন',
             },
             {
               label: 'Error (%)',
-              value: summary.percentError !== null ? `${summary.percentError.toFixed(2)}%` : '—',
+              value:
+                resultUnlocked && summary.percentError !== null
+                  ? `${summary.percentError.toFixed(2)}%`
+                  : '—',
             },
             {
               label: 'Total Readings',
@@ -177,19 +227,22 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
         <MobileStickyBar>
           <div className="flex items-center gap-2.5">
             <div className="flex items-center gap-2 text-xs font-mono tabular-nums shrink-0">
-              <span className="text-sky-300 font-semibold">l:{jockeyL.toFixed(1)}</span>
+              <span className="text-sky-300 font-semibold">ℓ:{jockeyL.toFixed(1)}</span>
               <span className={!keyClosed ? 'text-slate-400' : balanced ? 'text-emerald-400 font-semibold' : 'text-amber-300'}>
                 G:{galvoStatusText}
               </span>
             </div>
             <input
               type="range"
-              aria-label={`${EXACT_BANGLA_TEXTS.labels.jockey} l (cm)`}
+              aria-label={`${EXACT_BANGLA_TEXTS.labels.jockey} ℓ (cm)`}
               min={0.5}
               max={99.5}
               step={0.1}
               value={jockeyL}
-              onChange={(e) => setJockeyL(roundTo(parseFloat(e.target.value), 1))}
+              onChange={(e) => {
+                setJockeyL(roundTo(parseFloat(e.target.value), 1));
+                setReadingWarning(null);
+              }}
               className="lab-slider flex-1 min-w-0 cursor-pointer"
             />
           </div>
@@ -197,7 +250,10 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
             <button
               type="button"
               aria-pressed={keyClosed}
-              onClick={() => setKeyClosed((prev) => !prev)}
+              onClick={() => {
+                setKeyClosed((prev) => !prev);
+                setReadingWarning(null);
+              }}
               className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-xs font-semibold rounded-lg border shrink-0 whitespace-nowrap cursor-pointer ${
                 keyClosed
                   ? 'bg-emerald-500/15 border-emerald-500/45 text-emerald-300'
@@ -217,6 +273,14 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
               <span>{EXACT_BANGLA_TEXTS.addReadingButton}</span>
             </button>
           </div>
+          {readingWarning && (
+            <p className="text-[11px] text-red-300 leading-snug">{readingWarning}</p>
+          )}
+          {!readingWarning && keyClosed && inEndErrorZone && (
+            <p className="text-[11px] text-amber-300 leading-snug">
+              প্রান্তীয় ত্রুটি (ℓ &lt; 30 বা &gt; 70 cm) — S বদলে ৪০–৬০ সেমিতে আনো।
+            </p>
+          )}
         </MobileStickyBar>
       }
     >
@@ -252,10 +316,16 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
         <MeterBridgeApparatus
           knownS={knownS}
           jockeyL={jockeyL}
-          onJockeyChange={setJockeyL}
+          onJockeyChange={(val) => {
+            setJockeyL(val);
+            setReadingWarning(null);
+          }}
           deflection={deflection}
           keyClosed={keyClosed}
-          onToggleKey={() => setKeyClosed((prev) => !prev)}
+          onToggleKey={() => {
+            setKeyClosed((prev) => !prev);
+            setReadingWarning(null);
+          }}
           isBalanced={balanced}
         />
       </section>
@@ -282,7 +352,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
                   type="number"
                   min={MIN_RESISTANCE_OHM}
                   max={MAX_RESISTANCE_OHM}
-                  step={0.5}
+                  step={1}
                   value={knownS}
                   onChange={(e) => handleResistanceChange(parseFloat(e.target.value))}
                   className="w-20 min-h-[44px] md:min-h-0 px-2.5 py-1.5 text-right text-sm font-mono tabular-nums rounded-md bg-[#0b1120] border border-slate-700 text-amber-400 focus:outline-none focus:border-amber-500"
@@ -295,18 +365,28 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
               aria-label={`${EXACT_BANGLA_TEXTS.labels.resistanceBox} S (Ω)`}
               min={MIN_RESISTANCE_OHM}
               max={MAX_RESISTANCE_OHM}
-              step={0.5}
+              step={1}
               value={knownS}
               onChange={(e) => handleResistanceChange(parseFloat(e.target.value))}
               className="lab-slider w-full cursor-pointer"
             />
             <div className="hidden sm:flex justify-between text-[11px] font-mono text-slate-500 tabular-nums">
               <span>1 Ω</span>
-              <span>12.5 Ω</span>
+              <span>10 Ω</span>
               <span>25 Ω</span>
-              <span>37.5 Ω</span>
+              <span>40 Ω</span>
               <span>50 Ω</span>
             </div>
+            <p
+              data-testid="mb-plug-summary"
+              className="text-[11px] font-mono text-slate-400"
+            >
+              খোলা প্লাগ (Pulled Plugs):{' '}
+              <span className="text-amber-300 font-semibold">
+                {plugInfo.removedPlugs.join(' + ')} Ω = {plugInfo.sumOhm} Ω
+              </span>{' '}
+              <span className="text-slate-500">(পূর্ণসংখ্যা ১–৫০ Ω প্লাগ বাক্স)</span>
+            </p>
           </div>
 
           {/* Fine Jockey Position Slider */}
@@ -316,7 +396,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
                 htmlFor="jockey-l-slider"
                 className="text-[15px] md:text-sm font-medium text-slate-200"
               >
-                {EXACT_BANGLA_TEXTS.labels.jockey} — l (cm)
+                {EXACT_BANGLA_TEXTS.labels.jockey} — ℓ (cm)
               </label>
               <span
                 className="text-sm font-mono font-semibold text-sky-300 tabular-nums"
@@ -332,7 +412,10 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
               max={99.5}
               step={0.1}
               value={jockeyL}
-              onChange={(e) => setJockeyL(roundTo(parseFloat(e.target.value), 1))}
+              onChange={(e) => {
+                setJockeyL(roundTo(parseFloat(e.target.value), 1));
+                setReadingWarning(null);
+              }}
               className="lab-slider w-full cursor-pointer"
             />
             <div className="hidden sm:flex justify-between text-[11px] font-mono text-slate-500 tabular-nums">
@@ -347,13 +430,13 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
           {/* Live Numeric Readout Strip */}
           <div className="grid grid-cols-3 gap-2 md:gap-3 py-2 md:py-3 border-y border-slate-800/90 text-center">
             <div>
-              <div className="text-[11px] font-mono text-slate-400">l (cm)</div>
+              <div className="text-[11px] font-mono text-slate-400">ℓ (cm)</div>
               <div className="text-base font-mono font-semibold text-sky-300 tabular-nums mt-0.5">
                 {jockeyL.toFixed(1)}
               </div>
             </div>
             <div className="border-x border-slate-800/90">
-              <div className="text-[11px] font-mono text-slate-400">100 − l (cm)</div>
+              <div className="text-[11px] font-mono text-slate-400">100 − ℓ (cm)</div>
               <div className="text-base font-mono font-semibold text-slate-200 tabular-nums mt-0.5">
                 {(100 - jockeyL).toFixed(1)}
               </div>
@@ -380,7 +463,10 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
             <button
               type="button"
               aria-pressed={keyClosed}
-              onClick={() => setKeyClosed((prev) => !prev)}
+              onClick={() => {
+                setKeyClosed((prev) => !prev);
+                setReadingWarning(null);
+              }}
               className={`inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-4 py-2.5 text-sm font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 keyClosed
                   ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/20'
@@ -402,11 +488,46 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
             </button>
           </div>
 
+          {readingWarning && (
+            <div
+              role="alert"
+              data-testid="reading-warning"
+              className="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs sm:text-sm text-red-200"
+            >
+              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{readingWarning}</span>
+            </div>
+          )}
+
+          {duplicateWarning && (
+            <div
+              role="status"
+              data-testid="duplicate-warning"
+              className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs sm:text-sm text-amber-200"
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{duplicateWarning}</span>
+            </div>
+          )}
+
+          {keyClosed && inEndErrorZone && (
+            <div
+              role="status"
+              data-testid="end-error-warning"
+              className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs sm:text-sm text-amber-200"
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{END_ERROR_ZONE_WARNING}</span>
+            </div>
+          )}
+
           {lastAddedHint && (
             <p className="text-xs font-mono text-emerald-300/90 tabular-nums">
               + {lastAddedHint}
             </p>
           )}
+
+          <NoiseNotice toleranceText="±0.2 cm" />
         </div>
       </section>
 
@@ -428,6 +549,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
           averageX={summary.averageX}
           knownS={knownS}
           jockeyL={jockeyL}
+          revealTrueX={resultUnlocked}
         />
       </section>
 
@@ -441,6 +563,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
       {/* Section 6: Result */}
       <ResultSection
         heading={STANDING_TEXTS.resultHeading}
+        readingsCount={readings.length}
         items={[
           {
             label: EXACT_BANGLA_TEXTS.resultLabel,
@@ -464,6 +587,23 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
                 : undefined,
           },
         ]}
+        discussion={
+          <span>
+            <strong className="text-slate-100">আলোচনা (Discussion):</strong> প্রকৃত অজানা রোধের মান{' '}
+            <span className="font-mono text-sky-300">
+              X₀ = {TRUE_UNKNOWN_RESISTANCE_OHM.toFixed(2)} Ω
+            </span>
+            । তোমার গড় নির্ণীত মান{' '}
+            <span className="font-mono text-amber-300">
+              {summary.averageX?.toFixed(2)} Ω
+            </span>{' '}
+            এবং শতকরা ত্রুটি{' '}
+            <span className="font-mono text-emerald-300">
+              {summary.percentError?.toFixed(2)}%
+            </span>
+            ।
+          </span>
+        }
       />
 
       {/* Section 7: Precautions */}

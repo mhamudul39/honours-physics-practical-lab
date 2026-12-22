@@ -81,14 +81,13 @@ test('stopwatch timing noise stays within ±0.10 s and creates non-identical rea
   assert.ok(Math.abs(r1.time20s - calculateCompoundPeriodS(25) * 20) <= 0.11);
 });
 
-test('computeCompoundSummary uses direct fallback for 1 reading and conjugate graph method for spanning readings', () => {
+test('computeCompoundSummary refuses single-reading theoretical-k fallback and requires conjugate/graph method', () => {
   const rng = seededRng(7);
   const single = [createCompoundReading('s1', 1, 20, 'above', { rng })];
   const singleSummary = computeCompoundSummary(single);
-  assert.equal(singleSummary.method, 'direct');
+  assert.equal(singleSummary.method, 'insufficient');
   assert.equal(singleSummary.conjugate, null);
-  assert.ok(singleSummary.calculatedG !== null);
-  assert.ok(Math.abs(singleSummary.calculatedG! - TRUE_G_MS2) < 0.15);
+  assert.equal(singleSummary.calculatedG, null);
   assert.equal(singleSummary.calculatedKCm, null);
 
   // Auto demo readings (12 readings: 15,20,25,30,35,40 both sides)
@@ -104,6 +103,7 @@ test('computeCompoundSummary uses direct fallback for 1 reading and conjugate gr
   assert.ok(summary.calculatedKCm !== null);
   assert.ok(summary.gPercentError !== null && summary.gPercentError < 2.0, `g error ${summary.gPercentError}%`);
   assert.ok(summary.kPercentError !== null && summary.kPercentError < 2.5, `k error ${summary.kPercentError}%`);
+  assert.ok(summary.conjugate.l1Cm >= MIN_PIVOT_L_CM && summary.conjugate.l2Cm <= MAX_PIVOT_L_CM);
   assert.ok(summary.conjugate.l1Cm < summary.calculatedKCm && summary.conjugate.l2Cm > summary.calculatedKCm);
 });
 

@@ -105,3 +105,16 @@ test('computeExperimentSummary handles empty and populated readings', () => {
   assert.equal(summary.minX, 12.47);
   assert.equal(summary.maxX, 12.57);
 });
+
+test('decomposeResistanceBoxPlugs decomposes every integer 1–50 Ω exactly and flags end-error zone outside 30–70 cm', async () => {
+  const { decomposeResistanceBoxPlugs, isBalanceInEndErrorZone } = await import('./meterBridge');
+  for (let s = 1; s <= 50; s++) {
+    const res = decomposeResistanceBoxPlugs(s);
+    assert.equal(res.sumOhm, s, `Plug sum mismatch for S=${s}`);
+    assert.ok(res.removedPlugs.length >= 1);
+  }
+  assert.equal(isBalanceInEndErrorZone(25), true);
+  assert.equal(isBalanceInEndErrorZone(75), true);
+  assert.equal(isBalanceInEndErrorZone(45), false);
+  assert.equal(isBalanceInEndErrorZone(55), false);
+});

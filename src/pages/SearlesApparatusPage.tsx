@@ -1,22 +1,34 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Minus, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Minus, Plus, RotateCw, Trash2 } from 'lucide-react';
 import {
   SEARLES_REPORT,
   SEARLES_TEXTS,
   SEARLES_VIVA,
 } from '../data/experimentsContent';
 import {
+  DEAD_LOAD_KG,
+  ELASTIC_LIMIT_WARN_KG,
   LOAD_STEP_KG,
+  LoadCycle,
   MAX_LOAD_KG,
   MIN_LOAD_KG,
   SEARLES_L_CM,
   SEARLES_R_CM,
   SearlesReading,
+  TORSION_INERTIA_KGM2,
+  TORSION_LENGTH_OPTIONS_CM,
+  TORSION_OSC_COUNT,
+  TRUE_ETA_PA,
+  TRUE_POISSON_SIGMA,
   TRUE_Y_PA,
+  TorsionReading,
   calculateExtensionMm,
+  calculateTorsionPeriodS,
   clamp,
+  computeElasticConstantsSummary,
   computeSearlesSummary,
   createSearlesReading,
+  createTorsionReading,
   formatSciPa,
   roundTo,
 } from '../utils/searlesApparatus';
@@ -27,6 +39,15 @@ import { ResultSection } from '../components/ResultSection';
 import { PrecautionsSection } from '../components/PrecautionsSection';
 import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
+import { ConfirmClearButton } from '../components/ConfirmClearButton';
+import { NoiseNotice } from '../components/NoiseNotice';
+import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  DUPLICATE_SETTING_WARNING,
+  MIN_READINGS_FOR_RESULT,
+  hasDuplicateSetting,
+  hasEnoughReadings,
+} from '../utils/readingValidation';
 
 interface SearlesApparatusPageProps {
   onBackHome: () => void;
@@ -36,59 +57,151 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
   onBackHome,
 }) => {
   const [loadKg, setLoadKg] = useState<number>(1.5);
-  const [readings, setReadings] = useState<SearlesReading[]>([]);
+  const [loadCycle, setLoadCycle] = useState<LoadCycle>('loading');
+  const [readings, setReadings, clearReadings] =
+    useExperimentReadings<SearlesReading>('searles-apparatus');
+  const [torsionLengthCm, setTorsionLengthCm] = useState<number>(50);
+  const [torsionReadings, setTorsionReadings, clearTorsionReadings] =
+    useExperimentReadings<TorsionReading>('searles-torsion');
+  const [warningMsg, setWarningMsg] = useState<string | null>(null);
+  const [torsionWarning, setTorsionWarning] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
   const nextSeqRef = useRef<number>(1);
+  const nextTorsionSeqRef = useRef<number>(1);
 
   const extensionMm = useMemo(
     () => calculateExtensionMm(loadKg, TRUE_Y_PA),
     [loadKg]
+  );
+  const nearElasticLimit = loadKg >= ELASTIC_LIMIT_WARN_KG;
+
+  const torsionPeriodExactS = useMemo(
+    () => calculateTorsionPeriodS(torsionLengthCm, TRUE_ETA_PA),
+    [torsionLengthCm]
   );
 
   const summary = useMemo(
     () => computeSearlesSummary(readings, TRUE_Y_PA),
     [readings]
   );
+  const resultUnlocked = hasEnoughReadings(readings.length);
 
-  const calculationSteps = useMemo<CalculationStep[]>(
+  const elasticSummary = useMemo(
     () =>
-      readings.map((r) => {
-        const eM = r.extensionMm / 1000;
-        return {
-          title: `Reading #${r.index} (M = ${r.loadKg.toFixed(1)} kg)`,
-          expression: `Y = (${r.loadKg.toFixed(1)} × 9.81 × 2.00) / (π × (2.5×10⁻⁴)² × ${eM.toExponential(3)})`,
-          result: `Y = ${formatSciPa(r.calculatedYPa)}`,
-        };
-      }),
-    [readings]
+      computeElasticConstantsSummary(
+        resultUnlocked ? summary.averageYPa : null,
+        torsionReadings
+      ),
+    [resultUnlocked, summary.averageYPa, torsionReadings]
   );
+
+  const calculationSteps = useMemo<CalculationStep[]>(() => {
+    const steps: CalculationStep[] = summary.hasUnloadingReadings
+      ? summary.pairedRows.map((row, idx) => {
+          const eM = row.meanExtensionMm / 1000;
+          const pairText =
+            row.loadingMm !== null && row.unloadingMm !== null
+              ? `e_mean = (${row.loadingMm.toFixed(3)} + ${row.unloadingMm.toFixed(3)}) / 2 = ${row.meanExtensionMm.toFixed(3)} mm`
+              : `e = ${row.meanExtensionMm.toFixed(3)} mm`;
+          return {
+            title: `Load M = ${row.loadKg.toFixed(1)} kg (#${idx + 1}, Added Load above ${DEAD_LOAD_KG.toFixed(1)} kg Dead Load)`,
+            expression: `${pairText} → Y = (${row.loadKg.toFixed(1)} × 9.81 × 2.00) / (π × (2.5×10⁻⁴)² × ${eM.toExponential(3)})`,
+            result: `Y = ${formatSciPa(row.calculatedYPa)}`,
+          };
+        })
+      : readings.map((r) => {
+          const eM = r.extensionMm / 1000;
+          return {
+            title: `Reading #${r.index} (Added M = ${r.loadKg.toFixed(1)} kg, ${r.cycle === 'unloading' ? 'Unloading' : 'Loading'})`,
+            expression: `Y = (${r.loadKg.toFixed(1)} × 9.81 × 2.00) / (π × (2.5×10⁻⁴)² × ${eM.toExponential(3)})`,
+            result: `Y = ${formatSciPa(r.calculatedYPa)}`,
+          };
+        });
+
+    if (torsionReadings.length > 0 && elasticSummary.averageEtaPa !== null) {
+      const sample = torsionReadings[torsionReadings.length - 1];
+      steps.push({
+        title: `Rigidity Modulus η (Torsion, ${torsionReadings.length} trials)`,
+        expression: `η = 8π·I·Lₜ / (r⁴·T²) [e.g. Lₜ = ${(sample.lengthCm / 100).toFixed(2)} m, T = ${sample.periodS.toFixed(3)} s]`,
+        result: `Mean η = ${formatSciPa(elasticSummary.averageEtaPa)}`,
+      });
+    }
+
+    if (
+      resultUnlocked &&
+      summary.averageYPa !== null &&
+      elasticSummary.averageEtaPa !== null &&
+      elasticSummary.poissonSigma !== null
+    ) {
+      steps.push({
+        title: "Poisson's Ratio (σ)",
+        expression: `σ = Y / (2η) − 1 = (${(summary.averageYPa / 1e11).toFixed(2)}×10¹¹) / (2 × ${(elasticSummary.averageEtaPa / 1e11).toFixed(2)}×10¹¹) − 1`,
+        result: `σ = ${elasticSummary.poissonSigma.toFixed(3)}`,
+      });
+    }
+
+    return steps;
+  }, [readings, summary, torsionReadings, elasticSummary, resultUnlocked]);
 
   const calculationSummary = useMemo<string[]>(() => {
     if (
-      readings.length === 0 ||
+      !resultUnlocked ||
       summary.averageYPa === null ||
       summary.percentError === null
     ) {
       return [];
     }
-    const vals = readings.map((r) => formatSciPa(r.calculatedYPa)).join(' + ');
-    return [
-      `Average Y = (${vals}) / ${readings.length} = ${formatSciPa(summary.averageYPa)}`,
-      `Error (%) = ${summary.percentError.toFixed(2)}%`,
+    const lines = [
+      `Average Y = ${formatSciPa(summary.averageYPa)}  |  Error vs ${formatSciPa(TRUE_Y_PA)} = ${summary.percentError.toFixed(2)}%`,
     ];
-  }, [readings, summary]);
+    if (elasticSummary.averageEtaPa !== null && elasticSummary.etaPercentError !== null) {
+      lines.push(
+        `Average η = ${formatSciPa(elasticSummary.averageEtaPa)}  |  Error vs ${formatSciPa(TRUE_ETA_PA)} = ${elasticSummary.etaPercentError.toFixed(2)}%`
+      );
+    }
+    if (elasticSummary.poissonSigma !== null && elasticSummary.sigmaPercentError !== null) {
+      lines.push(
+        `Poisson's Ratio σ = ${elasticSummary.poissonSigma.toFixed(3)}  |  Error vs ${TRUE_POISSON_SIGMA.toFixed(3)} = ${elasticSummary.sigmaPercentError.toFixed(2)}%`
+      );
+    }
+    return lines;
+  }, [resultUnlocked, summary, elasticSummary]);
 
   const handleLoadStep = (delta: number) => {
+    setWarningMsg(null);
     setLoadKg((prev) => clamp(roundTo(prev + delta, 1), MIN_LOAD_KG, MAX_LOAD_KG));
   };
 
   const handleAddReading = () => {
+    const isDup = hasDuplicateSetting(
+      readings,
+      (r) =>
+        Math.abs(r.loadKg - loadKg) < 0.05 &&
+        (r.cycle ?? 'loading') === loadCycle
+    );
+    setWarningMsg(isDup ? DUPLICATE_SETTING_WARNING : null);
+
     const seq = nextSeqRef.current++;
     const id = `sr-${Date.now()}-${seq}`;
     const loadNow = loadKg;
+    const cycleNow = loadCycle;
     setReadings((prev) => [
       ...prev,
-      createSearlesReading(id, prev.length + 1, loadNow),
+      createSearlesReading(id, prev.length + 1, loadNow, Math.random, cycleNow),
+    ]);
+  };
+
+  const handleAddTorsionReading = () => {
+    const isDup = hasDuplicateSetting(
+      torsionReadings,
+      (r) => Math.abs(r.lengthCm - torsionLengthCm) < 0.5
+    );
+    setTorsionWarning(isDup ? DUPLICATE_SETTING_WARNING : null);
+    const seq = nextTorsionSeqRef.current++;
+    const id = `sr-tor-${Date.now()}-${seq}`;
+    setTorsionReadings((prev) => [
+      ...prev,
+      createTorsionReading(id, prev.length + 1, torsionLengthCm),
     ]);
   };
 
@@ -98,11 +211,37 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
     );
   };
 
-  // Visual wire drop (exaggerated smoothly so every 0.5 kg step is clearly visible)
-  const dropPx = extensionMm * 14;
+  const handleDeleteTorsion = (id: string) => {
+    setTorsionReadings((prev) =>
+      prev.filter((r) => r.id !== id).map((r, i) => ({ ...r, index: i + 1 }))
+    );
+  };
+
+  const handleClearReadings = () => {
+    clearReadings();
+    nextSeqRef.current = 1;
+    setWarningMsg(null);
+  };
+
+  const handleClearTorsion = () => {
+    clearTorsionReadings();
+    nextTorsionSeqRef.current = 1;
+    setTorsionWarning(null);
+  };
+
+  // Visual wire drop kept cleanly clear of bottom labels even at M = 5.0 kg (10 slotted weights)
+  const dropPx = extensionMm * 9.5;
   const numWeights = Math.round(loadKg / 0.5);
 
-  // Graph: Load M (kg) vs Extension e (mm) straight line (zoomed to data/curve range)
+  // Student-fitted straight line through origin (e = slope * M)
+  const studentSlopeMmPerKg = useMemo(() => {
+    if (readings.length < 2) return null;
+    const sumM2 = readings.reduce((acc, r) => acc + r.loadKg * r.loadKg, 0);
+    const sumMe = readings.reduce((acc, r) => acc + r.loadKg * r.extensionMm, 0);
+    return sumM2 > 0 ? sumMe / sumM2 : null;
+  }, [readings]);
+
+  // Graph: Added Load M (kg) vs Extension e (mm) — auto-scaled with generous 5 kg headroom
   const GW = 540;
   const GH = 250;
   const padL = 54;
@@ -112,9 +251,25 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
   const plotW = GW - padL - padR;
   const plotH = GH - padT - padB;
   const mMin = 0;
-  const mMax = 5.5;
+  const mMax = useMemo(() => {
+    const maxM = readings.reduce((acc, r) => Math.max(acc, r.loadKg), MAX_LOAD_KG);
+    return Math.max(5.5, Math.ceil(maxM + 0.5));
+  }, [readings]);
   const eMin = 0;
-  const eMax = 2.7;
+  const { eMax, eTicks } = useMemo(() => {
+    const maxDataE = readings.reduce((acc, r) => Math.max(acc, r.extensionMm), 0);
+    const fitAt5 = studentSlopeMmPerKg !== null ? studentSlopeMmPerKg * MAX_LOAD_KG : 0;
+    const theoryAt5 = calculateExtensionMm(MAX_LOAD_KG, TRUE_Y_PA);
+    const targetMax = Math.max(3.0, maxDataE + 0.3, fitAt5 + 0.25, theoryAt5 + 0.35);
+    const niceMax = roundTo(Math.ceil(targetMax * 2) / 2, 1);
+    const step = niceMax > 4 ? 1.0 : 0.5;
+    const ticks: number[] = [];
+    for (let e = 0; e <= niceMax + 0.001; e += step) {
+      ticks.push(roundTo(e, 1));
+    }
+    return { eMax: niceMax, eTicks: ticks };
+  }, [readings, studentSlopeMmPerKg]);
+
   const xToPx = (m: number) => padL + ((m - mMin) / (mMax - mMin)) * plotW;
   const yToPx = (e: number) => padT + plotH - ((e - eMin) / (eMax - eMin)) * plotH;
 
@@ -126,7 +281,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
       printButtonLabel={SEARLES_TEXTS.printReportButton}
       onBackHome={onBackHome}
       onOpenReport={() => setReportOpen(true)}
-      footerFormula="Y = (M · g · L) / (π · r² · e)  ·  L = 200 cm  ·  r = 0.025 cm"
+      footerFormula="Y = (M·g·L)/(πr²e)  ·  η = 8πILₜ/(r⁴T²)  ·  σ = Y/(2η) − 1  ·  M = Added Load above 1.0 kg Dead Load"
       reportModal={
         <GenericLabReportModal
           open={reportOpen}
@@ -135,9 +290,10 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
           subtitle={SEARLES_TEXTS.subtitle}
           tableHeading={SEARLES_TEXTS.tableHeading}
           content={SEARLES_REPORT}
-          columns={['#', 'M (kg)', 'e (mm)', 'Y (Pa)']}
+          columns={['#', 'Cycle', 'Added M (kg)', 'e (mm)', 'Y (Pa)']}
           rows={readings.map((r) => [
             r.index,
+            (r.cycle ?? 'loading') === 'unloading' ? 'Unloading ↓' : 'Loading ↑',
             r.loadKg.toFixed(1),
             r.extensionMm.toFixed(3),
             formatSciPa(r.calculatedYPa),
@@ -147,13 +303,16 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
           resultItems={[
             {
               label: 'Average Y',
-              value: summary.averageYPa !== null ? formatSciPa(summary.averageYPa) : '—',
+              value: resultUnlocked && summary.averageYPa !== null ? formatSciPa(summary.averageYPa) : '—',
             },
             {
-              label: 'Error (%)',
-              value: summary.percentError !== null ? `${summary.percentError.toFixed(2)}%` : '—',
+              label: 'Rigidity η',
+              value: elasticSummary.averageEtaPa !== null ? formatSciPa(elasticSummary.averageEtaPa) : '—',
             },
-            { label: 'L / r', value: `${SEARLES_L_CM} cm / ${SEARLES_R_CM} cm` },
+            {
+              label: "Poisson's σ",
+              value: elasticSummary.poissonSigma !== null ? elasticSummary.poissonSigma.toFixed(3) : '—',
+            },
           ]}
         />
       }
@@ -271,11 +430,11 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
               <HighlightGroup partKey="frame">
                 <g>
                   <rect x="260" y="220" width="60" height="72" rx="5" fill="none" stroke="#94a3b8" strokeWidth="4" />
-                  {/* Constant dead load */}
-                  <line x1="290" y1="292" x2="290" y2="334" stroke="#94a3b8" strokeWidth="2" />
-                  <rect x="268" y="334" width="44" height="20" rx="3" fill="#475569" stroke="#cbd5e1" strokeWidth="1.2" />
-                  <text x="290" y="348" textAnchor="middle" fill="#f8fafc" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-                    Dead
+                  {/* Constant 1.0 kg dead load on reference wire */}
+                  <line x1="290" y1="292" x2="290" y2="320" stroke="#94a3b8" strokeWidth="2" />
+                  <rect x="260" y="320" width="60" height="22" rx="3" fill="#475569" stroke="#cbd5e1" strokeWidth="1.2" />
+                  <text x="290" y="334" textAnchor="middle" fill="#f8fafc" fontSize="9" fontFamily="IBM Plex Mono, monospace">
+                    Dead 1kg
                   </text>
                 </g>
               </HighlightGroup>
@@ -290,17 +449,21 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                 <HighlightGroup partKey="frame">
                   <rect x="400" y="220" width="60" height="72" rx="5" fill="none" stroke="#f59e0b" strokeWidth="4" />
                 </HighlightGroup>
-                {/* Hanger rod */}
-                <line x1="430" y1="292" x2="430" y2="322" stroke="#e2e8f0" strokeWidth="2.2" />
-                {/* Slotted weights in 0.5 kg steps */}
+                {/* Hanger rod + permanent 1.0 kg Dead Load base */}
+                <line x1="430" y1="292" x2="430" y2="312" stroke="#e2e8f0" strokeWidth="2.2" />
+                <rect x="402" y="312" width="56" height="16" rx="2.5" fill="#475569" stroke="#cbd5e1" strokeWidth="1" />
+                <text x="430" y="323" textAnchor="middle" fill="#f8fafc" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
+                  Dead 1kg
+                </text>
+                {/* Added slotted weights M in 0.5 kg steps */}
                 <HighlightGroup partKey="weight">
                   {Array.from({ length: Math.min(10, numWeights) }).map((_, i) => (
                     <rect
                       key={i}
                       x="402"
-                      y={322 + i * 7.5}
+                      y={330 + i * 7}
                       width="56"
-                      height="6"
+                      height="5.6"
                       rx="1.5"
                       fill="url(#slBrass)"
                       stroke="#451a03"
@@ -416,11 +579,11 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                 <text x="242" y="260" textAnchor="end" fill="#e2e8f0">
                   {SEARLES_TEXTS.labels.frame}
                 </text>
-                <text x="488" y="346" textAnchor="start" fill="#fde68a">
-                  {SEARLES_TEXTS.labels.weight} ({loadKg.toFixed(1)} kg)
+                <text x="478" y="346" textAnchor="start" fill="#fde68a" fontSize="12.5">
+                  Added M = {loadKg.toFixed(1)} kg (+{DEAD_LOAD_KG.toFixed(1)} kg Dead)
                 </text>
-                <text x="360" y="428" textAnchor="middle" fill="#94a3b8" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
-                  L = {SEARLES_L_CM} cm · r = {SEARLES_R_CM} cm
+                <text x="360" y="446" textAnchor="middle" fill="#94a3b8" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
+                  L = {SEARLES_L_CM} cm · r = {SEARLES_R_CM} cm · Dead Load = {DEAD_LOAD_KG.toFixed(1)} kg
                 </text>
               </g>
             </svg>
@@ -431,13 +594,49 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
       {/* Section 2: Interactive Controls */}
       <section id="readings" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] p-3.5 md:p-5 flex flex-col justify-between space-y-3 md:space-y-5">
+          {/* Loading vs Unloading Cycle Toggle */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+            <span className="text-xs font-medium text-slate-300">
+              পাঠের ধাপ (Load Cycle):
+            </span>
+            <div className="inline-flex rounded-lg border border-slate-700 bg-[#0b1120] p-0.5">
+              <button
+                type="button"
+                data-testid="sr-cycle-loading"
+                onClick={() => setLoadCycle('loading')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                  loadCycle === 'loading'
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                ওজন চড়ানো (Loading ↑)
+              </button>
+              <button
+                type="button"
+                data-testid="sr-cycle-unloading"
+                onClick={() => setLoadCycle('unloading')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                  loadCycle === 'unloading'
+                    ? 'bg-sky-500 text-slate-950'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                ওজন নামানো (Unloading ↓)
+              </button>
+            </div>
+          </div>
+
           <div className="space-y-2 md:space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[15px] md:text-sm font-medium text-slate-200">
-                {SEARLES_TEXTS.labels.weight} — M (kg)
+                অতিরিক্ত ভার / Added Load M (kg){' '}
+                <span className="text-xs text-slate-400">
+                  [ডেড লোড {DEAD_LOAD_KG.toFixed(1)} kg বাদে]
+                </span>
               </span>
               <span className="text-sm font-mono font-semibold text-amber-400 tabular-nums">
-                {loadKg.toFixed(1)} kg
+                M = {loadKg.toFixed(1)} kg (মোট {(loadKg + DEAD_LOAD_KG).toFixed(1)} kg)
               </span>
             </div>
 
@@ -465,7 +664,8 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
 
             <input
               type="range"
-              aria-label="Load M (kg)"
+              aria-label="Added Load M (kg) above 1.0 kg dead load"
+              data-testid="sr-load-slider"
               min={MIN_LOAD_KG}
               max={MAX_LOAD_KG}
               step={LOAD_STEP_KG}
@@ -475,9 +675,22 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             />
           </div>
 
+          {nearElasticLimit && (
+            <div
+              role="alert"
+              data-testid="sr-elastic-limit-warning"
+              className="flex items-start gap-2 rounded-lg border border-red-500/50 bg-red-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-red-200 leading-relaxed"
+            >
+              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                স্থিতিস্থাপক সীমা সতর্কতা: অতিরিক্ত ভার M = {loadKg.toFixed(1)} kg তারটির স্থিতিস্থাপক সীমার (Elastic Limit ≈ 5.0 kg) খুব কাছাকাছি! এর বেশি ভার দিলে তারে স্থায়ী বিকৃতি (Permanent Set) হতে পারে।
+              </span>
+            </div>
+          )}
+
           <div className="grid grid-cols-3 gap-2 md:gap-3 py-2 md:py-3 border-y border-slate-800 text-center">
             <div>
-              <div className="text-[11px] font-mono text-slate-400">M (kg)</div>
+              <div className="text-[11px] font-mono text-slate-400">Added M (kg)</div>
               <div className="text-base font-mono font-semibold text-amber-400 tabular-nums mt-0.5">
                 {loadKg.toFixed(1)}
               </div>
@@ -489,12 +702,22 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-mono text-slate-400">L / r (cm)</div>
+              <div className="text-[11px] font-mono text-slate-400">Dead / L / r</div>
               <div className="text-xs sm:text-sm font-mono font-semibold text-slate-200 tabular-nums mt-1">
-                200 / 0.025
+                1kg · 200cm · 0.025cm
               </div>
             </div>
           </div>
+
+          {warningMsg && (
+            <div
+              role="alert"
+              data-testid="sr-warning"
+              className="rounded-lg border border-amber-500/45 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-amber-200 leading-relaxed"
+            >
+              {warningMsg}
+            </div>
+          )}
 
           <button
             type="button"
@@ -503,31 +726,26 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            {SEARLES_TEXTS.addReadingButton}
+            {SEARLES_TEXTS.addReadingButton} ({loadCycle === 'loading' ? 'Loading ↑' : 'Unloading ↓'})
           </button>
+
+          <NoiseNotice toleranceText="±0.015 mm" />
         </div>
       </section>
 
       {/* Section 3: Data Table */}
       <section id="data-table" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-          <div className="flex items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
             <h2 className="text-base md:text-lg font-semibold text-slate-100">{SEARLES_TEXTS.tableHeading}</h2>
-            {readings.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setReadings([])}
-                className="min-h-[36px] md:min-h-0 px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-red-300 rounded-md border border-slate-700 cursor-pointer"
-              >
-                Clear
-              </button>
-            )}
+            <ConfirmClearButton count={readings.length} onConfirm={handleClearReadings} />
           </div>
           <div className="overflow-x-auto md:overflow-visible">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-800 bg-[#0d1424] text-[11px] sm:text-xs font-mono text-slate-400">
                   <th className="py-2.5 px-2 sm:py-3 sm:px-4">#</th>
+                  <th className="py-2.5 px-2 sm:py-3 sm:px-4">Cycle</th>
                   <th className="py-2.5 px-2 sm:py-3 sm:px-4">M<span className="hidden sm:inline"> (kg)</span></th>
                   <th className="py-2.5 px-2 sm:py-3 sm:px-4">e<span className="hidden sm:inline"> (mm)</span></th>
                   <th className="py-2.5 px-2 sm:py-3 sm:px-4">Y<span className="hidden sm:inline"> (Pa)</span></th>
@@ -539,7 +757,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
               <tbody>
                 {readings.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-xs sm:text-sm font-mono text-slate-500">
+                    <td colSpan={6} className="py-8 text-center text-xs sm:text-sm font-mono text-slate-500">
                       — {SEARLES_TEXTS.addReadingButton} —
                     </td>
                   </tr>
@@ -547,6 +765,17 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                   readings.map((r) => (
                     <tr key={r.id} className="border-b border-slate-800/70 last:border-b-0 text-xs sm:text-sm font-mono tabular-nums">
                       <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-slate-400">{r.index}</td>
+                      <td className="py-2.5 px-2 sm:py-3 sm:px-4">
+                        <span
+                          className={
+                            (r.cycle ?? 'loading') === 'unloading'
+                              ? 'text-sky-300 font-semibold'
+                              : 'text-amber-300 font-semibold'
+                          }
+                        >
+                          {(r.cycle ?? 'loading') === 'unloading' ? '↓ Unload' : '↑ Load'}
+                        </span>
+                      </td>
                       <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-slate-100">{r.loadKg.toFixed(1)}</td>
                       <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-sky-300">{r.extensionMm.toFixed(3)}</td>
                       <td className="py-2.5 px-2 sm:py-3 sm:px-4 font-semibold text-amber-400">{formatSciPa(r.calculatedYPa)}</td>
@@ -566,18 +795,58 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
               </tbody>
             </table>
           </div>
+
+          {/* Paired Loading & Unloading Mean Extension Summary */}
+          {summary.hasUnloadingReadings && summary.pairedRows.length > 0 && (
+            <div className="border-t border-slate-800 bg-[#0d1424]/80 px-4 py-3 space-y-2">
+              <div className="text-xs font-semibold text-emerald-300">
+                ওজন চড়ানো ও নামানোর গড় দৈর্ঘ্য বৃদ্ধি (Paired Loading / Unloading Mean)
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left font-mono text-[11px] sm:text-xs tabular-nums">
+                  <thead>
+                    <tr className="text-slate-400 border-b border-slate-800">
+                      <th className="py-1.5 pr-3">M (kg)</th>
+                      <th className="py-1.5 pr-3">e_load (mm)</th>
+                      <th className="py-1.5 pr-3">e_unload (mm)</th>
+                      <th className="py-1.5 pr-3">e_mean (mm)</th>
+                      <th className="py-1.5">Y (Pa)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {summary.pairedRows.map((row) => (
+                      <tr key={row.loadKg} className="border-b border-slate-800/50 last:border-b-0 text-slate-200">
+                        <td className="py-1.5 pr-3">{row.loadKg.toFixed(1)}</td>
+                        <td className="py-1.5 pr-3 text-amber-300">{row.loadingMm !== null ? row.loadingMm.toFixed(3) : '—'}</td>
+                        <td className="py-1.5 pr-3 text-sky-300">{row.unloadingMm !== null ? row.unloadingMm.toFixed(3) : '—'}</td>
+                        <td className="py-1.5 pr-3 text-emerald-300 font-semibold">{row.meanExtensionMm.toFixed(3)}</td>
+                        <td className="py-1.5 text-amber-400">{formatSciPa(row.calculatedYPa)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
       {/* Section 4: Live Zoomed Load vs Extension Graph */}
       <section id="graph" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] p-5 flex flex-col justify-between gap-3">
-          <h3 className="text-sm font-semibold text-slate-200">
-            Graph: Load (M) vs Extension (e)
-          </h3>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-200">
+              Graph: Load (M) vs Extension (e)
+            </h3>
+            {!resultUnlocked && (
+              <span className="text-xs font-mono text-slate-400">
+                কমপক্ষে {MIN_READINGS_FOR_RESULT}টি রিডিং নিলে তাত্ত্বিক রেখা দেখাবে
+              </span>
+            )}
+          </div>
           <div className="rounded-lg bg-[#0b1120] border border-slate-800/80 p-2">
             <svg viewBox={`0 0 ${GW} ${GH}`} className="w-full h-auto block" role="img" aria-label="Load vs Extension straight line graph">
-              {[0, 0.5, 1.0, 1.5, 2.0, 2.5].map((e) => (
+              {eTicks.map((e) => (
                 <g key={e}>
                   <line x1={padL} y1={yToPx(e)} x2={GW - padR} y2={yToPx(e)} stroke="#1e293b" strokeWidth="1" />
                   <text x={padL - 8} y={yToPx(e) + 4} textAnchor="end" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
@@ -601,22 +870,46 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
               <text x={15} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 15 ${padT + plotH / 2})`}>
                 e (mm)
               </text>
-              {/* Theoretical Hooke's law straight line */}
-              <line
-                x1={xToPx(0)}
-                y1={yToPx(0)}
-                x2={xToPx(5)}
-                y2={yToPx(calculateExtensionMm(5, TRUE_Y_PA))}
-                stroke="#38bdf8"
-                strokeWidth="1.8"
-                strokeDasharray="6 4"
-              />
-              {/* Recorded points */}
+
+              {/* Student best-fit line through origin (drawn strictly from student readings) */}
+              {studentSlopeMmPerKg !== null && (
+                <line
+                  x1={xToPx(0)}
+                  y1={yToPx(0)}
+                  x2={xToPx(5)}
+                  y2={yToPx(Math.min(eMax, studentSlopeMmPerKg * 5))}
+                  stroke="#f59e0b"
+                  strokeWidth="2"
+                  opacity="0.85"
+                />
+              )}
+
+              {/* Theoretical Hooke's law line — revealed ONLY after >= 3 readings */}
+              {resultUnlocked && (
+                <line
+                  data-testid="searles-theory-line"
+                  x1={xToPx(0)}
+                  y1={yToPx(0)}
+                  x2={xToPx(5)}
+                  y2={yToPx(calculateExtensionMm(5, TRUE_Y_PA))}
+                  stroke="#38bdf8"
+                  strokeWidth="1.8"
+                  strokeDasharray="6 4"
+                />
+              )}
+
+              {readings.length === 0 && (
+                <text x={padL + plotW / 2} y={padT + plotH / 2} textAnchor="middle" fill="#64748b" fontSize="11.5">
+                  ভিন্ন ভিন্ন ভার M যোগ করলে এখানে M বনাম e সরলরেখা আঁকা হবে
+                </text>
+              )}
+
+              {/* Recorded points (never clipped) */}
               {readings.map((r) => (
                 <circle
                   key={r.id}
                   cx={xToPx(r.loadKg)}
-                  cy={yToPx(clamp(r.extensionMm, eMin, eMax))}
+                  cy={yToPx(r.extensionMm)}
                   r="5"
                   fill="#f59e0b"
                   stroke="#0b1120"
@@ -625,9 +918,148 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
               ))}
             </svg>
           </div>
-          <div className="flex items-center gap-4 text-xs font-mono text-slate-400">
-            <span className="inline-flex items-center gap-1.5 text-amber-300"><span className="w-2.5 h-2.5 rounded-full bg-amber-400" />Recorded</span>
-            <span className="inline-flex items-center gap-1.5 text-sky-300"><span className="w-4 h-0.5 bg-sky-400" />Hooke&apos;s Law Fit</span>
+          <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-400">
+            <span className="inline-flex items-center gap-1.5 text-amber-300"><span className="w-2.5 h-2.5 rounded-full bg-amber-400" />Recorded Points</span>
+            {studentSlopeMmPerKg !== null && (
+              <span className="inline-flex items-center gap-1.5 text-amber-300"><span className="w-4 h-0.5 bg-amber-400" />Student Fit</span>
+            )}
+            {resultUnlocked && (
+              <span className="inline-flex items-center gap-1.5 text-sky-300"><span className="w-4 h-0 border-t border-dashed border-sky-400" />Theory (Steel)</span>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Section 4B: Rigidity Modulus (η) & Poisson's Ratio (σ) via Torsional Oscillation */}
+      <section id="rigidity-poisson" className="scroll-mt-20 space-y-3" data-testid="searles-rigidity-section">
+        <div className="rounded-xl border border-slate-800 bg-[#111827] p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h2 className="text-base md:text-lg font-semibold text-slate-100">
+                দৃঢ়তার গুণাঙ্ক (η) ও পয়সন অনুপাত (σ) — Rigidity Modulus &amp; Poisson&apos;s Ratio
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                একই ইস্পাত তারে পিতলের সিলিন্ডার (I = {TORSION_INERTIA_KGM2.toExponential(1)} kg·m², r = {SEARLES_R_CM} cm) ঝুলিয়ে মোচড় দোলনকাল T মেপে η ও σ = Y/(2η) − 1 নির্ণয় করো।
+              </p>
+            </div>
+            <ConfirmClearButton count={torsionReadings.length} onConfirm={handleClearTorsion} />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div className="space-y-1.5">
+              <span className="text-xs font-medium text-slate-300">
+                মোচড় তারের দৈর্ঘ্য Lₜ (cm):
+              </span>
+              <div className="grid grid-cols-4 gap-1.5">
+                {TORSION_LENGTH_OPTIONS_CM.map((len) => (
+                  <button
+                    key={len}
+                    type="button"
+                    data-testid={`sr-torsion-len-${len}`}
+                    onClick={() => {
+                      setTorsionLengthCm(len);
+                      setTorsionWarning(null);
+                    }}
+                    className={`min-h-[40px] rounded-lg border font-mono text-xs font-semibold cursor-pointer ${
+                      torsionLengthCm === len
+                        ? 'bg-sky-500 text-slate-950 border-sky-400'
+                        : 'bg-[#0b1120] text-slate-300 border-slate-700 hover:border-slate-500'
+                    }`}
+                  >
+                    {len} cm
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-center">
+              <div className="rounded-lg border border-slate-800 bg-[#0b1120] p-2.5">
+                <div className="text-[11px] font-mono text-slate-400">Period T (s)</div>
+                <div className="text-sm font-mono font-semibold text-sky-300 tabular-nums mt-0.5">
+                  {torsionPeriodExactS.toFixed(3)} s
+                </div>
+              </div>
+              <div className="rounded-lg border border-slate-800 bg-[#0b1120] p-2.5">
+                <div className="text-[11px] font-mono text-slate-400">{TORSION_OSC_COUNT} Osc (t₁₀)</div>
+                <div className="text-sm font-mono font-semibold text-amber-300 tabular-nums mt-0.5">
+                  {(torsionPeriodExactS * TORSION_OSC_COUNT).toFixed(2)} s
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {torsionWarning && (
+            <div role="alert" className="rounded-lg border border-amber-500/45 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+              {torsionWarning}
+            </div>
+          )}
+
+          <button
+            type="button"
+            data-testid="sr-add-torsion-reading"
+            onClick={handleAddTorsionReading}
+            className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-sky-500/50 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25 cursor-pointer"
+          >
+            <RotateCw className="w-4 h-4" aria-hidden="true" />
+            মোচড় দোলনের রিডিং যোগ করুন (η নির্ণয়ের জন্য)
+          </button>
+
+          {torsionReadings.length > 0 && (
+            <div className="overflow-x-auto rounded-lg border border-slate-800 bg-[#0b1120]">
+              <table className="w-full text-left font-mono text-xs tabular-nums">
+                <thead>
+                  <tr className="border-b border-slate-800 text-slate-400">
+                    <th className="py-2 px-3">#</th>
+                    <th className="py-2 px-3">Lₜ (cm)</th>
+                    <th className="py-2 px-3">t₁₀ (s)</th>
+                    <th className="py-2 px-3">T (s)</th>
+                    <th className="py-2 px-3">η (Pa)</th>
+                    <th className="py-2 px-3 text-right">Del</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {torsionReadings.map((tr) => (
+                    <tr key={tr.id} className="border-b border-slate-800/60 last:border-b-0">
+                      <td className="py-2 px-3 text-slate-400">{tr.index}</td>
+                      <td className="py-2 px-3 text-slate-100">{tr.lengthCm}</td>
+                      <td className="py-2 px-3 text-slate-300">{tr.time10s.toFixed(2)}</td>
+                      <td className="py-2 px-3 text-sky-300">{tr.periodS.toFixed(3)}</td>
+                      <td className="py-2 px-3 text-emerald-400 font-semibold">{formatSciPa(tr.calculatedEtaPa)}</td>
+                      <td className="py-2 px-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteTorsion(tr.id)}
+                          aria-label={`Delete torsion reading #${tr.index}`}
+                          className="inline-flex items-center justify-center w-7 h-7 rounded text-slate-400 hover:text-red-400 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Live Rigidity & Poisson Ratio readout cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-center font-mono">
+            <div className="rounded-lg border border-slate-800 bg-[#0b1120] p-3">
+              <div className="text-[11px] text-slate-400">Rigidity Modulus η = 8πILₜ / (r⁴T²)</div>
+              <div data-testid="sr-eta-value" className="text-sm sm:text-base font-semibold text-emerald-400 mt-1">
+                {elasticSummary.averageEtaPa !== null
+                  ? formatSciPa(elasticSummary.averageEtaPa)
+                  : '— (মোচড় রিডিং নাও)'}
+              </div>
+            </div>
+            <div className="rounded-lg border border-slate-800 bg-[#0b1120] p-3">
+              <div className="text-[11px] text-slate-400">Poisson&apos;s Ratio σ = Y / (2η) − 1</div>
+              <div data-testid="sr-sigma-value" className="text-sm sm:text-base font-semibold text-amber-300 mt-1">
+                {elasticSummary.poissonSigma !== null
+                  ? `${elasticSummary.poissonSigma.toFixed(3)}`
+                  : '— (Y ও η উভয় রিডিং নাও)'}
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -641,19 +1073,43 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
 
       {/* Section 6: Result */}
       <ResultSection
+        readingsCount={readings.length}
+        minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {
-            label: 'Average Y',
+            label: 'Young’s Modulus Y',
             value: summary.averageYPa !== null ? formatSciPa(summary.averageYPa) : '—',
+            subValue: summary.percentError !== null ? `(${summary.percentError.toFixed(2)}% err)` : undefined,
             tone: 'amber',
           },
           {
-            label: 'Error (%)',
-            value: summary.percentError !== null ? `${summary.percentError.toFixed(2)}%` : '—',
+            label: 'Rigidity Modulus η',
+            value: elasticSummary.averageEtaPa !== null ? formatSciPa(elasticSummary.averageEtaPa) : '—',
+            subValue:
+              elasticSummary.etaPercentError !== null
+                ? `(${elasticSummary.etaPercentError.toFixed(2)}% err)`
+                : 'মোচড় রিডিং নাও',
             tone: 'emerald',
           },
-          { label: 'Count', value: `${summary.count}`, tone: 'slate' },
+          {
+            label: "Poisson's Ratio σ",
+            value: elasticSummary.poissonSigma !== null ? elasticSummary.poissonSigma.toFixed(3) : '—',
+            subValue:
+              elasticSummary.sigmaPercentError !== null
+                ? `(${elasticSummary.sigmaPercentError.toFixed(2)}% err)`
+                : 'Y ও η থেকে প্রাপ্ত',
+            tone: 'sky',
+          },
         ]}
+        discussion={
+          summary.averageYPa !== null ? (
+            <p>
+              আলোচনা (Discussion): ইস্পাতের তারের আদর্শ মান Y₀ = {formatSciPa(TRUE_Y_PA)}, η₀ = {formatSciPa(TRUE_ETA_PA)} ও পয়সন অনুপাত σ₀ ≈ {TRUE_POISSON_SIGMA.toFixed(2)}। তোমার প্রাপ্ত গড় Y = {formatSciPa(summary.averageYPa)} (ত্রুটি {summary.percentError?.toFixed(2)}%)
+              {elasticSummary.averageEtaPa !== null && ` · η = ${formatSciPa(elasticSummary.averageEtaPa)}`}
+              {elasticSummary.poissonSigma !== null && ` · σ = ${elasticSummary.poissonSigma.toFixed(3)}`}।
+            </p>
+          ) : undefined
+        }
       />
 
       {/* Section 7: Precautions */}

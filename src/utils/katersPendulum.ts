@@ -7,22 +7,32 @@
 export const KATERS_LENGTH_CM = 100;
 export const KATERS_LENGTH_M = 1.0;
 export const TRUE_G_MS2 = 9.81;
+export const KATERS_OSC_COUNT = 20;
+/** Maximum allowed |T1 - T2| (s) to consider Kater's pendulum tuned for g calculation */
+export const KATERS_MATCH_TOLERANCE_S = 0.015;
+export const KATERS_UNMATCHED_WARNING =
+  'আগে T1=T2 করুন — এই অবস্থানে |T₁ − T₂| বেশি থাকায় g হিসাব করা হয়নি; ওজন সরিয়ে T₁ ও T₂ কাছাকাছি (≤ 0.015 s) আনো।';
 
 export const MIN_MASS_POS_CM = 10; // distance from knife edge 1
 export const MAX_MASS_POS_CM = 90;
 
 // Bar and mass geometry (measured from top end of the 138 cm rod)
+// Tuned so T1(x) and T2(x) intersect cleanly at interior points (x ≈ 35.3 cm and x ≈ 64.7 cm)
+// with unequal h1 ≠ h2 across the entire adjustable range [10, 90] cm.
 const BAR_MASS = 0.8; // kg
 const BAR_LEN = 1.38; // m
 const BAR_CENTER = 0.69; // m
 const KNIFE_1_Y = 0.19; // m
 const KNIFE_2_Y = 1.19; // m (L = 1.00 m exact)
 
-const FIXED_HEAVY_MASS = 2.4; // kg near knife edge 2
-const FIXED_HEAVY_Y = 1.24; // m
+export const FIXED_HEAVY_Y_CM = 131;
+export const FIXED_TOP_Y_CM = 11;
 
-const FIXED_TOP_MASS = 0.9; // kg near knife edge 1
-const FIXED_TOP_Y = 0.09; // m
+const FIXED_HEAVY_MASS = 2.8; // kg near knife edge 2
+const FIXED_HEAVY_Y = FIXED_HEAVY_Y_CM / 100; // m
+
+const FIXED_TOP_MASS = 0.72; // kg near knife edge 1
+const FIXED_TOP_Y = FIXED_TOP_Y_CM / 100; // m
 
 const ADJ_MASS = 1.6; // kg movable mass
 
@@ -33,13 +43,16 @@ export interface KatersReading {
   t1: number;
   t2: number;
   avgT: number;
-  calculatedG: number;
+  /** Calculated g ONLY when |t1 - t2| <= KATERS_MATCH_TOLERANCE_S; otherwise null */
+  calculatedG: number | null;
+  isMatched: boolean;
   errorT1: number;
   errorT2: number;
 }
 
 export interface KatersSummary {
   count: number;
+  matchedCount: number;
   averageG: number | null;
   percentError: number | null;
 }
@@ -105,11 +118,11 @@ export function calculateGFromPeriod(
 }
 
 /**
- * Samples realistic timing error between ±0.01 s and ±0.02 s.
+ * Samples realistic per-period timing jitter from 20 oscillations (±0.001 to ±0.004 s).
  */
 export function samplePeriodErrorS(rng: () => number = Math.random): number {
   const sign = rng() < 0.5 ? -1 : 1;
-  const mag = 0.01 + rng() * 0.01;
+  const mag = 0.001 + rng() * 0.003;
   return sign * roundTo(mag, 3);
 }
 
@@ -117,15 +130,25 @@ export function createKatersReading(
   id: string,
   index: number,
   massPosCm: number,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  captured?: { t1?: number | null; t2?: number | null }
 ): KatersReading {
   const { t1, t2 } = calculateKatersPeriods(massPosCm, TRUE_G_MS2);
-  const errorT1 = samplePeriodErrorS(rng);
-  const errorT2 = samplePeriodErrorS(rng);
-  const recT1 = roundTo(t1 + errorT1, 3);
-  const recT2 = roundTo(t2 + errorT2, 3);
+  const recT1 =
+    captured?.t1 && captured.t1 > 0
+      ? roundTo(captured.t1, 3)
+      : roundTo(t1 + samplePeriodErrorS(rng), 3);
+  const recT2 =
+    captured?.t2 && captured.t2 > 0
+      ? roundTo(captured.t2, 3)
+      : roundTo(t2 + samplePeriodErrorS(rng), 3);
+  const errorT1 = roundTo(recT1 - t1, 3);
+  const errorT2 = roundTo(recT2 - t2, 3);
   const avgT = roundTo((recT1 + recT2) / 2, 3);
-  const calculatedG = roundTo(calculateGFromPeriod(avgT, KATERS_LENGTH_M), 3);
+  const isMatched = Math.abs(recT1 - recT2) <= KATERS_MATCH_TOLERANCE_S;
+  const calculatedG = isMatched
+    ? roundTo(calculateGFromPeriod(avgT, KATERS_LENGTH_M), 3)
+    : null;
 
   return {
     id,
@@ -135,6 +158,7 @@ export function createKatersReading(
     t2: recT2,
     avgT,
     calculatedG,
+    isMatched,
     errorT1,
     errorT2,
   };
@@ -145,13 +169,21 @@ export function computeKatersSummary(
   trueG: number = TRUE_G_MS2
 ): KatersSummary {
   if (readings.length === 0) {
-    return { count: 0, averageG: null, percentError: null };
+    return { count: 0, matchedCount: 0, averageG: null, percentError: null };
   }
-  const sum = readings.reduce((acc, r) => acc + r.calculatedG, 0);
-  const averageG = sum / readings.length;
+  const matched = readings.filter(
+    (r): r is KatersReading & { calculatedG: number } =>
+      r.isMatched && r.calculatedG !== null
+  );
+  if (matched.length === 0) {
+    return { count: readings.length, matchedCount: 0, averageG: null, percentError: null };
+  }
+  const sum = matched.reduce((acc, r) => acc + r.calculatedG, 0);
+  const averageG = sum / matched.length;
   const percentError = (Math.abs(averageG - trueG) / trueG) * 100;
   return {
     count: readings.length,
+    matchedCount: matched.length,
     averageG: roundTo(averageG, 3),
     percentError: roundTo(percentError, 2),
   };

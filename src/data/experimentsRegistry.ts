@@ -221,7 +221,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'Compound Pendulum: g and Radius of Gyration',
     banglaName: 'যৌগিক দোলক দিয়ে g ও চক্রগতির ব্যাসার্ধ নির্ণয়',
     descriptionBn: 'যৌগিক দোলকের দোলনকাল মেপে অভিকর্ষজ ত্বরণ g ও চক্রগতির ব্যাসার্ধ নির্ণয়।',
-    formula: 'T = 2π√((k²+l²)/(g·l)) | k = √(l₁·l₂)',
+    formula: 'T = 2π√((k²+ℓ²)/(g·ℓ)) | k = √(ℓ₁·ℓ₂)',
     component: React.lazy(() =>
       import('../pages/CompoundPendulumPage').then((m) => ({
         default: m.CompoundPendulumPage,
@@ -296,7 +296,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'Viscosity by Capillary Tube',
     banglaName: 'কৈশিক নল দিয়ে তরলের সান্দ্রতা',
     descriptionBn: 'পয়জুইলের সূত্র ব্যবহার করে কৈশিক নলে তরলের সান্দ্রতা গুণাঙ্ক নির্ণয়।',
-    formula: 'η = πPr⁴ / (8Ql)',
+    formula: 'η = πPr⁴ / (8Qℓ)',
   }),
 
   // 2. Thermal Physics Lab · তাপ পদার্থবিজ্ঞান ল্যাব (7)
@@ -383,7 +383,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'Meter Bridge',
     banglaName: 'মিটার ব্রিজ দিয়ে অজানা রোধ',
     descriptionBn: 'হুইটস্টোন ব্রিজ নীতিতে ভারসাম্য বিন্দু থেকে অজানা রোধ নির্ণয়।',
-    formula: 'X = S · l / (100 − l)',
+    formula: 'X = S · ℓ / (100 − ℓ)',
     component: React.lazy(() =>
       import('../pages/MeterBridgePage').then((m) => ({
         default: m.MeterBridgePage,
@@ -536,9 +536,9 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     id: 'sonometer',
     course: 'vibration-waves',
     englishName: 'Sonometer',
-    banglaName: 'সনোমিটার: আড় কম্পনের সূত্র',
+    banglaName: 'সোনোমিটার: আড় কম্পনের সূত্র',
     descriptionBn: 'টানটান তারে অনুনাদ দৈর্ঘ্য মেপে সুরশলাকার কম্পাঙ্ক ও সূত্র যাচাই।',
-    formula: 'n = (1 / 2l)√(T / μ)',
+    formula: 'n = (1 / 2ℓ)√(T / μ)',
     component: React.lazy(() =>
       import('../pages/SonometerPage').then((m) => ({
         default: m.SonometerPage,
@@ -551,7 +551,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: "Melde's Experiment",
     banglaName: 'মেল্ডের পরীক্ষা',
     descriptionBn: 'আড় ও অনুদৈর্ঘ্য স্থির তরঙ্গের লুপ সংখ্যা থেকে কম্পাঙ্ক নির্ণয়।',
-    formula: 'n = (p / 2l)√(T / μ)',
+    formula: 'n = (p / 2ℓ)√(T / μ)',
   }),
   comingSoonEntry({
     id: 'standing-waves-harmonics',

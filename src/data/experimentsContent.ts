@@ -83,8 +83,8 @@ export const SONOMETER_TEXTS = {
 } as const;
 
 export const SEARLES_TEXTS = {
-  title: "সিয়ারলের যন্ত্র (Searle's Apparatus)",
-  subtitle: 'তার-এর ইয়ং গুণাঙ্ক Y নির্ণয়',
+  title: "Elastic Constants by Searle's Apparatus",
+  subtitle: 'সার্লের যন্ত্র দিয়ে ইয়ং গুণাঙ্ক (Y), দৃঢ়তার গুণাঙ্ক (η) ও পয়সন অনুপাত (σ) নির্ণয়',
   apparatusHeading: 'যন্ত্রপাতি সাজানো (Apparatus Setup)',
   addReadingButton: 'রিডিং যোগ করুন',
   tableHeading: 'ডেটা টেবিল',
@@ -100,7 +100,7 @@ export const SEARLES_TEXTS = {
 } as const;
 
 export const LEES_TEXTS = {
-  title: "লীর ডিস্ক (Lee's Disc)",
+  title: "লি-এর ডিস্ক (Lee's Disc)",
   subtitle: 'কুপরিবাহীর তাপ পরিবাহিতা নির্ণয়',
   apparatusHeading: 'যন্ত্রপাতি সাজানো (Apparatus Setup)',
   addReadingButton: 'রিডিং যোগ করুন',
@@ -235,7 +235,7 @@ export const SONOMETER_VIVA: VivaItem[] = [
   {
     id: 3,
     question: 'টানা তারের কম্পাঙ্কের সূত্র কী?',
-    answer: 'মূল সুরের কম্পাঙ্ক n = (1 / 2l)√(T / μ), যেখানে l দৈর্ঘ্য, T টান ও μ প্রতি একক দৈর্ঘ্যের ভর।',
+    answer: 'মূল সুরের কম্পাঙ্ক n = (1 / 2ℓ)√(T / μ), যেখানে ℓ দৈর্ঘ্য, T টান ও μ প্রতি একক দৈর্ঘ্যের ভর।',
   },
   {
     id: 4,
@@ -245,49 +245,51 @@ export const SONOMETER_VIVA: VivaItem[] = [
   {
     id: 5,
     question: 'সেতু দুটি কী কাজে ব্যবহার করা হয়?',
-    answer: 'সেতু দুটি সরিয়ে তারের কম্পমান অংশের দৈর্ঘ্য (l) কম বা বেশি করা হয়।',
+    answer: 'সেতু দুটি সরিয়ে তারের কম্পমান অংশের দৈর্ঘ্য (ℓ) কম বা বেশি করা হয়।',
   },
   {
     id: 6,
-    question: 'টান T স্থির থাকলে কম্পাঙ্ক n ও দৈর্ঘ্য l এর সম্পর্ক কী?',
-    answer: 'টান স্থির থাকলে n দৈর্ঘ্যের ব্যস্তানুপাতিক, অর্থাৎ n ∝ 1/l বা n × l = ধ্রুবক।',
+    question: 'টান T স্থির থাকলে কম্পাঙ্ক n ও দৈর্ঘ্য ℓ এর সম্পর্ক কী?',
+    answer: 'টান স্থির থাকলে n দৈর্ঘ্যের ব্যস্তানুপাতিক, অর্থাৎ n ∝ 1/ℓ বা n × ℓ = ধ্রুবক।',
   },
   {
     id: 7,
     question: 'সুরশলাকার কম্পাঙ্ক বাড়ালে অনুনাদ দৈর্ঘ্য কীভাবে পরিবর্তিত হয়?',
-    answer: 'টান স্থির থাকলে কম্পাঙ্ক n বাড়ালে অনুনাদ দৈর্ঘ্য l কমে যায়।',
+    answer: 'টান স্থির থাকলে কম্পাঙ্ক n বাড়ালে অনুনাদ দৈর্ঘ্য ℓ কমে যায়।',
   },
   {
     id: 8,
-    question: 'n বনাম 1/l লেখচিত্রটি কেমন হয়?',
-    answer: 'টান T স্থির রাখলে n বনাম 1/l লেখচিত্রটি মূলবিন্দুগামী একটি সরলরেখা হয়।',
+    question: 'n বনাম 1/ℓ লেখচিত্রটি কেমন হয়?',
+    answer: 'টান T স্থির রাখলে n বনাম 1/ℓ লেখচিত্রটি মূলবিন্দুগামী একটি সরলরেখা হয়।',
   },
 ];
 
 export const SONOMETER_REPORT: LabReportContent = {
   theory: [
-    'A sonometer consists of a hollow wooden sound box over which a uniform metallic wire is stretched across two movable bridges using a pulley and hanging weights. When excited by a vibrating tuning fork, standing transverse waves form along the wire segment of length l between the bridges.',
+    'A sonometer consists of a hollow wooden sound box over which a uniform metallic wire is stretched across two movable bridges using a pulley and hanging weights. When excited by a vibrating tuning fork, standing transverse waves form along the wire segment of length ℓ between the bridges.',
     'At resonance, the natural fundamental frequency of the wire equals the frequency of the tuning fork, producing maximum vibration amplitude and throwing off the light paper rider placed at the midpoint (antinode).',
   ],
-  formula: 'n = (1 / 2l) √(T / μ),   where T = M · g',
+  formula: 'n = (1 / 2ℓ) √(T / μ),   T = M·g,   μ = (π d² / 4)·ρ,   % Error = |n_calc − n_fork| / n_fork × 100%',
   apparatus: [
-    'Sonometer wooden sound box with stretched wire',
-    'Two movable wooden bridges',
+    'Sonometer wooden sound box with stretched metallic wire (selectable diameter d and material ρ)',
+    'Two movable wooden bridges (keep left bridge fixed, slide right bridge to adjust ℓ)',
     'Frictionless pulley with hanger and slotted weights (1–5 kg)',
     'Set of tuning forks (256, 320, 384, 512 Hz)',
     'Small folded paper rider',
   ],
   procedure: [
+    'Select wire diameter d and material (density ρ), and compute linear mass density μ = (πd²/4)·ρ.',
     'Place a known mass M on the hanger so that tension T = M·g keeps the wire taut.',
     'Select a tuning fork of frequency f (256, 320, 384, or 512 Hz).',
-    'Place a tiny folded paper rider at the center of the wire between the two movable bridges.',
-    'Drag the bridges to adjust the vibrating length l until maximum standing-wave amplitude occurs and the paper rider falls off.',
-    'Record M, T, l, and calculated frequency n = (1/2l)√(T/μ) in the data table.',
-    'Repeat for different frequencies and loads, and plot n versus 1/l to verify linearity.',
+    'Place a tiny folded paper rider at the center of the wire between the two bridges.',
+    'Keep the first (left) bridge fixed and slide the second (right) bridge until tight resonance (|n − n_fork| ≤ 1.5%, amplitude ≥ 90%) throws off the paper rider.',
+    'Record M, T, d, ρ, μ, ℓ, and calculated frequency n = (1/2ℓ)√(T/μ) in the data table, grouping averages strictly by identical condition.',
+    'Repeat across different forks, tensions, diameters, or materials to verify n ∝ 1/ℓ, √T, 1/d, and 1/√ρ.',
   ],
   discussion: [
-    'The graph of frequency n against 1/l is a straight line passing through the origin for constant tension T.',
-    'Small ±0.1–0.2 cm errors in reading bridge separation l account for slight percentage deviation in n.',
+    'The graph of frequency n against 1/ℓ is a straight line passing through the origin for constant T, d, and ρ.',
+    'Percentage error for each reading is defined explicitly as |n_calc − n_fork| / n_fork × 100%, and frequencies are never averaged across different fork, load, or wire conditions.',
+    'Small ±0.1–0.2 cm errors in reading bridge separation ℓ account for slight percentage deviation in n.',
     'The pulley must be well oiled and frictionless so the hanging weight equals the actual tension in the wire.',
     'Placing the paper rider at the exact midpoint ensures sensitivity to the fundamental antinode.',
   ],
@@ -296,7 +298,7 @@ export const SONOMETER_REPORT: LabReportContent = {
     'কপিকলটি (Pulley) ঘর্ষণমুক্ত রাখতে নিয়মিত তেল ব্যবহার করতে হবে।',
     'কাগজের রাইডারটি হালকা হতে হবে এবং দুই সেতুর ঠিক মাঝখানে বসাতে হবে।',
     'সুরশলাকাটি রাবারের প্যাডে আলতো করে আঘাত করে শব্দ বাক্সের ওপর ধরতে হবে।',
-    'সেতু দুটির মধ্যবর্তী দৈর্ঘ্য (l) লম্বন ত্রুটি এড়িয়ে সাবধানে মাপতে হবে।',
+    'সেতু দুটির মধ্যবর্তী দৈর্ঘ্য (ℓ) লম্বন ত্রুটি এড়িয়ে সাবধানে মাপতে হবে।',
     'ঝোলানো ওজনের মান তারের স্থিতিস্থাপক সীমার মধ্যে রাখতে হবে।',
   ],
 };
@@ -309,7 +311,7 @@ export const SEARLES_VIVA: VivaItem[] = [
   },
   {
     id: 2,
-    question: 'সিয়ারলের যন্ত্রে দুটি তার ব্যবহার করা হয় কেন?',
+    question: 'সার্লের যন্ত্রে দুটি তার ব্যবহার করা হয় কেন?',
     answer: 'তাপমাত্রা পরিবর্তন বা ছাদের নমনের ত্রুটি বাতিল করার জন্য পরীক্ষার তারের পাশে একটি নির্দেশক তার রাখা হয়।',
   },
   {
@@ -346,36 +348,36 @@ export const SEARLES_VIVA: VivaItem[] = [
 
 export const SEARLES_REPORT: LabReportContent = {
   theory: [
-    "Searle's apparatus measures the Young's modulus Y of a thin metallic wire with high precision. Two identical wires—the experimental (test) wire and the reference wire—are suspended side by side from the same rigid ceiling support to compensate automatically for temperature expansion and support yielding.",
-    "When weights M are added to the hanger on the test wire, it extends by an amount e, which is measured using the micrometer screw gauge attached between the two frames.",
+    "Searle's apparatus measures the elastic constants of a metallic wire: Young's modulus Y (by tensile extension), Rigidity modulus η (by torsional oscillation), and Poisson's ratio σ = Y/(2η) − 1.",
+    'Two identical wires—the experimental (test) wire and the reference wire—are suspended side by side from the same rigid support, each carrying a constant 1.0 kg dead load to remove kinks before zeroing the micrometer. When added weights M (0.5–5.0 kg above the 1.0 kg dead load) are placed on and removed from the test wire hanger, the mean extension e determines Y = (M·g·L)/(πr²e). Measuring the torsional period T of a brass inertia cylinder (I) suspended from the same wire gives η = 8πIL_t/(r⁴T²), and hence σ = Y/(2η) − 1.',
   ],
-  formula: 'Y = (M · g · L) / (π · r² · e)',
+  formula: 'Y = (M · g · L) / (π · r² · e)  |  η = (8π · I · Lₜ) / (r⁴ · T²)  |  σ = Y / (2η) − 1',
   apparatus: [
-    "Searle's twin-frame hanging setup with spirit level",
+    "Searle's twin-frame hanging setup with spirit level and micrometer screw gauge",
     'Experimental (test) wire and reference wire (L = 200 cm, r = 0.025 cm)',
-    'Micrometer screw gauge',
-    'Slotted weights in 0.5 kg increments (0–5.0 kg)',
+    'Constant 1.0 kg dead load on each wire + slotted added weights M (0.5–5.0 kg in 0.5 kg steps)',
+    'Torsion inertia cylinder (I = 5.0 × 10⁻⁵ kg·m²) and stopwatch for η',
   ],
   procedure: [
-    'Keep a small initial dead load on both wires so they hang straight and free of kinks.',
-    'Note the zero reading of the micrometer screw gauge when the bubble level is centered.',
-    'Add weights M in 0.5 kg steps to the hanger of the experimental wire.',
-    'Read the corresponding wire extension e (in mm) directly from the screw gauge.',
-    'Record M, e, and calculated Y = (M·g·L)/(πr²e) in the data table.',
-    'Plot Load (M) against Extension (e) to verify Hooke’s law and compute average Y and percentage error.',
+    'Hang a constant 1.0 kg dead load on both the reference wire and the test wire so both stay straight and kink-free.',
+    'Center the spirit level bubble and note the initial zero reading (l₀) of the micrometer screw gauge.',
+    'Add slotted weights M (above the 1.0 kg dead load) in 0.5 kg steps up to 4.5–5.0 kg (staying within the elastic limit) and record loading extensions.',
+    'Unload the weights step by step in reverse order and record unloading extensions to compute mean extension e at each added load M.',
+    'Plot Added Load M against Extension e to verify Hooke’s law and compute average Young’s modulus Y.',
+    'Perform torsional oscillation trials on the same wire to determine rigidity modulus η = 8πIL_t/(r⁴T²), then compute Poisson’s ratio σ = Y/(2η) − 1.',
   ],
   discussion: [
-    'Because r appears squared in the denominator, radius measurements strongly affect the accuracy of Y.',
-    'The load-versus-extension curve stays linear within the elastic limit, confirming Hooke’s law.',
-    'The reference wire compensates for thermal drift and rigid-support bending during the experiment.',
-    'Remove weights gently in reverse order in a real lab to confirm there is no permanent set.',
+    'Because r appears as r² in Y and r⁴ in η, wire radius must be measured accurately at multiple positions.',
+    'Averaging loading and unloading readings eliminates backlash and confirms elastic recovery with no permanent set.',
+    'Added load M excludes the constant 1.0 kg straightening dead load; exceeding ~5.0 kg approaches the elastic limit.',
+    'For steel, Y ≈ 2.00 × 10¹¹ Pa, η ≈ 0.78 × 10¹¹ Pa, and σ = Y/(2η) − 1 ≈ 0.28.',
   ],
   precautions: [
-    'পরীক্ষার শুরুতে তারের বাঁক দূর করতে সামান্য প্রাথমিক ওজন (Dead Load) ঝুলিয়ে রাখতে হবে।',
-    'ওজন যোগ বা কমানোর সময় ঝাঁকুনি এড়িয়ে ধীরে ধীরে হ্যাঙ্গারে বসাতে হবে।',
+    'পরীক্ষার শুরুতে তারের বাঁক দূর করতে উভয় তারে ১.০ কেজি প্রাথমিক ওজন (Dead Load) ঝুলিয়ে শূন্য পাঠ নিতে হবে এবং সূত্রে কেবল অতিরিক্ত ভার M বসাতে হবে।',
+    'ওজন যোগ (Loading) বা কমানোর (Unloading) সময় ঝাঁকুনি এড়িয়ে ধীরে ধীরে হ্যাঙ্গারে বসাতে হবে।',
     'স্ক্রু গেজের পিচ ত্রুটি (Backlash Error) এড়াতে স্ক্রুটি একই দিকে ঘোরাতে হবে।',
     'তারের ব্যাসার্ধ (r) বিভিন্ন স্থানে ও লম্বভাবে কয়েকবার মেপে গড় মান নিতে হবে।',
-    'মোট ওজন কখনোই তারের স্থিতিস্থাপক সীমার বাইরে নেওয়া যাবে না।',
+    'অতিরিক্ত ভার কখনোই তারের স্থিতিস্থাপক সীমার (≈ ৫.০ কেজি) বাইরে নেওয়া যাবে না।',
     'প্রতিবার ওজন বদলানোর পর পাঠ নেওয়ার আগে কিছুক্ষণ অপেক্ষা করে স্পিরিট লেভেল ঠিক করতে হবে।',
   ],
 };
@@ -383,7 +385,7 @@ export const SEARLES_REPORT: LabReportContent = {
 export const LEES_VIVA: VivaItem[] = [
   {
     id: 1,
-    question: 'লীর ডিস্কের সাহায্যে কী নির্ণয় করা হয়?',
+    question: 'লি-এর ডিস্কের সাহায্যে কী নির্ণয় করা হয়?',
     answer: 'কাঠ, কার্ডবোর্ড বা ইবোনাইটের মতো কুপরিবাহী (Bad Conductor) পদার্থের তাপ পরিবাহিতাঙ্ক K নির্ণয় করা হয়।',
   },
   {
@@ -454,7 +456,7 @@ export const LEES_REPORT: LabReportContent = {
     'কুপরিবাহী নমুনা ডিস্কটি পাতলা ও সমান পুরুত্বের হতে হবে এবং দুই পৃষ্ঠ পরিষ্কার রাখতে হবে।',
     'ডিস্ক ও বাষ্প প্রকোষ্ঠের মাঝে যেন কোনো বাতাসের ফাঁক না থাকে তা নিশ্চিত করতে হবে।',
     'স্থির অবস্থা (Steady State) না আসা পর্যন্ত T₁ ও T₂ এর চূড়ান্ত পাঠ নেওয়া যাবে না।',
-    'থার্মোমিটারের বাল্ব ছিদ্রে ভালো তাপীয় সংযোগের জন্য সামান্য গ্লিসারিন বা পারদ ব্যবহার করতে হবে।',
+    'থার্মোমিটারের বাল্ব ছিদ্রে এবং ডিস্ক ও নমুনার পরিষ্কার সমতল পৃষ্ঠে ভালো তাপীয় সংযোগের জন্য সামান্য গ্লিসারিন বা নিরাপদ থার্মাল পেস্ট ব্যবহার করতে হবে।',
     'শীতলীকরণের পাঠ T₂ তাপমাত্রার কয়েক ডিগ্রি ওপর থেকে নিচ পর্যন্ত নিয়মিত বিরতিতে নিতে হবে।',
     'তাপমাত্রা কমার হার (dT/dt) নির্ণয়ে T₂ বিন্দুতে স্পর্শকটি অত্যন্ত সতর্কভাবে আঁকতে হবে।',
   ],
@@ -474,12 +476,12 @@ export const FLYWHEEL_VIVA: VivaItem[] = [
   {
     id: 3,
     question: 'ফ্লাইহুইলের ভর বেশিরভাগ প্রান্তে (Rim) রাখা হয় কেন?',
-    answer: 'ভর অক্ষ থেকে বেশি দূরে থাকলে ব্যাসার্ধ r বাড়ে এবং জড়তার ভ্রামক I অনেক বেশি হয়।',
+    answer: 'ভর ঘূর্ণন অক্ষ থেকে বেশি দূরে প্রান্তে থাকলে চক্রগতির ব্যাসার্ধ (Radius of Gyration, k) বাড়ে এবং জড়তার ভ্রামক I = Mk² অনেক বেশি হয় (অক্ষের ব্যাসার্ধ r নয়)।',
   },
   {
     id: 4,
     question: 'চাকার প্রান্তে একটি চিহ্ন দেওয়া হয় কেন?',
-    answer: 'চাকাটি ঘোরার সময় পূর্ণ ঘূর্ণন সংখ্যা (n₁ ও n₂) সঠিকভাবে গুনার জন্য প্রান্তে সাদা চিহ্ন দেওয়া হয়।',
+    answer: 'চাকাটি ঘোরার সময় পূর্ণ ঘূর্ণন সংখ্যা (n₁ ও n₂) সঠিকভাবে গোনার জন্য প্রান্তে সাদা চিহ্ন দেওয়া হয়।',
   },
   {
     id: 5,
@@ -573,27 +575,27 @@ export const COMPOUND_VIVA: VivaItem[] = [
   },
   {
     id: 3,
-    question: 'l = k অবস্থানে যৌগিক দোলকের দোলনকাল T সর্বনিম্ন হয় কেন?',
+    question: 'ℓ = k অবস্থানে যৌগিক দোলকের দোলনকাল T সর্বনিম্ন হয় কেন?',
     answer:
-      'দোলনকাল T = 2π√[(k² + l²)/(g·l)] = 2π√[(k²/l + l)/g]। d(k²/l + l)/dl = 0 বসালে −k²/l² + 1 = 0, অর্থাৎ l = k পাওয়া যায়। তাই l = k অবস্থানে সমতুল্য দৈর্ঘ্য L_min = 2k সর্বনিম্ন হয় এবং দোলনকালও সর্বনিম্ন (≈ ১.৫২ সেকেন্ড) হয়।',
+      'দোলনকাল T = 2π√[(k² + ℓ²)/(g·ℓ)] = 2π√[(k²/ℓ + ℓ)/g]। d(k²/ℓ + ℓ)/dℓ = 0 বসালে −k²/ℓ² + 1 = 0, অর্থাৎ ℓ = k পাওয়া যায়। তাই ℓ = k অবস্থানে সমতুল্য দৈর্ঘ্য L_min = 2k সর্বনিম্ন হয় এবং দোলনকালও সর্বনিম্ন (≈ ১.৫২ সেকেন্ড) হয়।',
   },
   {
     id: 4,
     question: 'অনুবন্ধী বিন্দু (Conjugate Points) কাকে বলে?',
     answer:
-      'যৌগিক দোলকের ভরকেন্দ্র থেকে দুই ভিন্ন দূরত্ব l₁ ও l₂ (যেখানে l₁ < k < l₂)-এ ঝোলালে যদি দোলনকাল T ঠিক সমান হয়, তবে ওই দুটি বিন্দুকে অনুবন্ধী বিন্দু বলে। এরা l₁ + l₂ = L এবং l₁ · l₂ = k² সম্পর্ক মেনে চলে।',
+      'যৌগিক দোলকের ভরকেন্দ্র থেকে দুই ভিন্ন দূরত্ব ℓ₁ ও ℓ₂ (যেখানে ℓ₁ < k < ℓ₂)-এ ঝোলালে যদি দোলনকাল T ঠিক সমান হয়, তবে ওই দুটি বিন্দুকে অনুবন্ধী বিন্দু বলে। এরা ℓ₁ + ℓ₂ = L এবং ℓ₁ · ℓ₂ = k² সম্পর্ক মেনে চলে।',
   },
   {
     id: 5,
     question: 'দোলনকেন্দ্র (Centre of Oscillation) বলতে কী বোঝায়?',
     answer:
-      'ঝোলানোর বিন্দু (Centre of Suspension) থেকে ভরকেন্দ্র হয়ে বিপরীত পাশে মোট সমতুল্য দৈর্ঘ্য L = l + k²/l দূরে যে বিন্দুটি থাকে, তাকে দোলনকেন্দ্র বলে। ঝোলানোর বিন্দু ও দোলনকেন্দ্র পরস্পর বিনিময়যোগ্য (Interchangeable)—দুটিতেই দোলনকাল সমান।',
+      'ঝোলানোর বিন্দু (Centre of Suspension) থেকে ভরকেন্দ্র হয়ে বিপরীত পাশে মোট সমতুল্য দৈর্ঘ্য L = ℓ + k²/ℓ দূরে যে বিন্দুটি থাকে, তাকে দোলনকেন্দ্র বলে। ঝোলানোর বিন্দু ও দোলনকেন্দ্র পরস্পর বিনিময়যোগ্য (Interchangeable)—দুটিতেই দোলনকাল সমান।',
   },
   {
     id: 6,
     question: 'দোলনের বিস্তার (Amplitude) বেশি হলে দোলনকালে কী প্রভাব পড়ে?',
     answer:
-      'সূত্র T = 2π√[(k² + l²)/(g·l)] কেবল ক্ষুদ্র বিস্তারের (θ < ৫°, যখন sinθ ≈ θ) জন্য প্রযোজ্য। বিস্তার বড় হলে sinθ < θ হওয়ার কারণে প্রকৃত দোলনকাল তাত্ত্বিক মানের চেয়ে কিছুটা বেড়ে যায়।',
+      'সূত্র T = 2π√[(k² + ℓ²)/(g·ℓ)] কেবল ক্ষুদ্র বিস্তারের (θ < ৫°, যখন sinθ ≈ θ) জন্য প্রযোজ্য। বিস্তার বড় হলে sinθ < θ হওয়ার কারণে প্রকৃত দোলনকাল তাত্ত্বিক মানের চেয়ে কিছুটা বেড়ে যায়।',
   },
   {
     id: 7,
@@ -611,10 +613,10 @@ export const COMPOUND_VIVA: VivaItem[] = [
 
 export const COMPOUND_REPORT: LabReportContent = {
   theory: [
-    'A compound (physical) pendulum is a rigid uniform metal bar of length 100 cm free to oscillate in a vertical plane about a horizontal knife-edge axis passing through any hole at distance l from its centre of gravity (CG).',
-    'For small angular amplitude (< 5°), its time period is T = 2π√((k² + l²) / (g·l)), where k = L_bar / √12 ≈ 28.9 cm is the radius of gyration about the CG. Comparing with a simple pendulum of equivalent length L = (k² + l²)/l, a horizontal line at period T on the T vs l curve cuts the curve at conjugate distances l₁ and l₂ satisfying L = l₁ + l₂ and k = √(l₁·l₂). Hence g = 4π²L / T².',
+    'A compound (physical) pendulum is a rigid uniform metal bar of length 100 cm free to oscillate in a vertical plane about a horizontal knife-edge axis passing through any hole at distance ℓ from its centre of gravity (CG).',
+    'For small angular amplitude (< 5°), its time period is T = 2π√((k² + ℓ²) / (g·ℓ)), where k = L_bar / √12 ≈ 28.9 cm is the radius of gyration about the CG. Comparing with a simple pendulum of equivalent length L = (k² + ℓ²)/ℓ, a horizontal line at period T on the T vs ℓ curve cuts the curve at conjugate distances ℓ₁ and ℓ₂ satisfying L = ℓ₁ + ℓ₂ and k = √(ℓ₁·ℓ₂). Hence g = 4π²L / T².',
   ],
-  formula: 'T = 2π√((k² + l²) / (g·l))  |  L = l₁ + l₂  |  g = 4π²L / T²  |  k = √(l₁ · l₂)',
+  formula: 'T = 2π√((k² + ℓ²) / (g·ℓ))  |  L = ℓ₁ + ℓ₂  |  g = 4π²L / T²  |  k = √(ℓ₁ · ℓ₂)',
   apparatus: [
     'Uniform metal bar (length 100 cm) with symmetrically drilled holes',
     'Sharp steel knife-edge pivot',
@@ -624,25 +626,25 @@ export const COMPOUND_REPORT: LabReportContent = {
   ],
   procedure: [
     'Balance the uniform 100 cm metal bar on a sharp edge to locate and mark its centre of gravity (CG at 50 cm).',
-    'Ensure the wall bracket is horizontal and suspend the bar from a hole at distance l from the CG using the knife edge.',
+    'Ensure the wall bracket is horizontal and suspend the bar from a hole at distance ℓ from the CG using the knife edge.',
     'Displace the bar gently through a small angle (< 5°) in a single vertical plane without twisting.',
     'Using the stopwatch, measure the time t₂₀ for 20 complete oscillations as the bar crosses the mean position, and compute T = t₂₀ / 20.',
-    'Repeat measurements for holes from l = 10 cm to 45 cm on both sides of the CG (above and below CG).',
-    'Plot T versus signed pivot distance l, mark the minimum period point (l = k), draw a horizontal conjugate line to find l₁ and l₂, and compute L = l₁ + l₂, g = 4π²L / T², and k = √(l₁·l₂).',
+    'Repeat measurements for holes from ℓ = 10 cm to 45 cm on both sides of the CG (above and below CG).',
+    'Plot T versus signed pivot distance ℓ, mark the minimum period point (ℓ = k), draw a horizontal conjugate line to find ℓ₁ and ℓ₂, and compute L = ℓ₁ + ℓ₂, g = 4π²L / T², and k = √(ℓ₁·ℓ₂).',
   ],
   discussion: [
-    'The T vs l curve forms two symmetric U-shaped branches on opposite sides of the CG with minimum period T_min ≈ 1.52 s at l = k ≈ 28.9 cm.',
+    'The T vs ℓ curve forms two symmetric U-shaped branches on opposite sides of the CG with minimum period T_min ≈ 1.52 s at ℓ = k ≈ 28.9 cm.',
     'Measuring 20 oscillations reduces human reaction timing noise (±0.1 s) by a factor of 20 on the period T.',
-    'Conjugate points (l₁ and l₂) give an accurate graphical determination of both g and k without assuming the theoretical bar geometry.',
+    'Conjugate points (ℓ₁ and ℓ₂) give an accurate graphical determination of both g and k without assuming the theoretical bar geometry.',
     'Small deviations from g = 9.81 m/s² and k = 28.9 cm arise mainly from stopwatch timing error and slight air damping.',
   ],
   precautions: [
     'দোলনের বিস্তার ক্ষুদ্র (<৫°) রাখতে হবে যাতে সরল ছন্দিত গতির শর্ত বজায় থাকে।',
     'ছুরি ধার ধারালো ও পরিষ্কার হতে হবে এবং দেয়ালের ব্র্যাকেটটি একদম আনুভূমিক থাকতে হবে।',
     'দণ্ডটি যেন একটি নির্দিষ্ট উল্লম্ব সমতলেই দোলে এবং কোনো মোচড় বা পার্শ্ব-কম্পন না হয়।',
-    'দোলন গণনার সময় সাম্যাবস্থান (মাঝের দাগ) লক্ষ্য করে ০ থেকে ২০ পর্যন্ত নির্ভুলভাবে গুনতে হবে।',
+    'দোলন গণনার সময় সাম্যাবস্থা (মাঝের দাগ) লক্ষ্য করে ০ থেকে ২০ পর্যন্ত নির্ভুলভাবে গুনতে হবে।',
     'বাতাসের ঝাপটা এড়াতে পরীক্ষার সময় ঘরের পাখা ও জানালা বন্ধ রাখতে হবে।',
-    'প্রতিটি ছিদ্রের দূরত্ব l ভরকেন্দ্র (CG) থেকে মিটার স্কেলে লম্বন ত্রুটি এড়িয়ে নিখুঁতভাবে মাপতে হবে।',
+    'প্রতিটি ছিদ্রের দূরত্ব ℓ ভরকেন্দ্র (CG) থেকে মিটার স্কেলে লম্বন ত্রুটি এড়িয়ে নিখুঁতভাবে মাপতে হবে।',
   ],
 };
 

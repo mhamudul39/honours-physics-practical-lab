@@ -10,6 +10,7 @@ import {
 interface SlideCalipersSimProps {
   objectId: CalipersObjectId;
   practiceMode: boolean;
+  revealPractice?: boolean;
   trueObjectSizeCm: number;
   jawPositionCm: number;
   reading: CalipersReadingBreakdown;
@@ -23,20 +24,24 @@ const SCALE_Y = 128;
 export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
   objectId,
   practiceMode,
+  revealPractice = false,
   trueObjectSizeCm,
   jawPositionCm,
   reading,
   zeroErrorMode,
 }) => {
+  const hideAnswers = practiceMode && !revealPractice;
   // Position of vernier zero line on main scale (exact pixel math)
   const jawOffsetPx = jawPositionCm * 10 * PX_PER_MM;
   const vernierZeroX = SCALE_X0 + jawOffsetPx;
   const vsdStepPx = 0.9 * PX_PER_MM; // 10 VSD = 9 MSD exact physics
 
-  // Object drawn between fixed jaw right edge (SCALE_X0 - 4) and moving jaw left edge
+  // Physical gap between fixed jaw inner face (SCALE_X0) and moving jaw inner face
   const jawInnerFixedX = SCALE_X0;
-  const objWidthPx = Math.max(24, trueObjectSizeCm * 10 * PX_PER_MM);
-  const objCenterX = jawInnerFixedX + objWidthPx / 2;
+  const physicalGapCm = Math.max(0, reading.correctedCm);
+  const clampedWidthPx = physicalGapCm * 10 * PX_PER_MM;
+  const movingJawInnerX = jawInnerFixedX + clampedWidthPx;
+  const objCenterX = jawInnerFixedX + clampedWidthPx / 2;
 
   // Zero-error zoom inset offset in px
   const zeroShiftPx = reading.zeroErrorDiv * 4.5;
@@ -66,6 +71,11 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
             <stop offset="0%" stopColor="#fbbf24" />
             <stop offset="100%" stopColor="#d97706" />
           </linearGradient>
+          <radialGradient id="sc-ball" cx="35%" cy="32%" r="68%">
+            <stop offset="0%" stopColor="#e0f2fe" />
+            <stop offset="45%" stopColor="#38bdf8" />
+            <stop offset="100%" stopColor="#0369a1" />
+          </radialGradient>
         </defs>
 
         {/* Subtle workshop grid */}
@@ -118,89 +128,96 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
         {/* Fixed outer jaw */}
         <HighlightGroup partKey="jaws">
           <path
-            d={`M ${SCALE_X0 - 26} ${SCALE_Y + 36} L ${SCALE_X0} ${SCALE_Y + 36} L ${SCALE_X0} ${SCALE_Y + 126} L ${SCALE_X0 - 12} ${SCALE_Y + 126} L ${SCALE_X0 - 26} ${SCALE_Y + 90} Z`}
+            d={`M ${SCALE_X0 - 26} ${SCALE_Y + 36} L ${SCALE_X0} ${SCALE_Y + 36} L ${SCALE_X0} ${SCALE_Y + 132} L ${SCALE_X0 - 12} ${SCALE_Y + 132} L ${SCALE_X0 - 26} ${SCALE_Y + 94} Z`}
             fill="url(#sc-steel)"
             stroke="#334155"
             strokeWidth="1.4"
           />
 
-          {/* Object resting between jaws */}
-          <g opacity={jawPositionCm > 0.3 ? 1 : 0.35}>
-            {objectId === 'coin' && (
-              <ellipse
-                cx={objCenterX}
-                cy={SCALE_Y + 92}
-                rx={objWidthPx / 2}
-                ry={18}
-                fill="url(#sc-obj)"
-                stroke="#fef3c7"
-                strokeWidth="1.4"
-              />
-            )}
-            {objectId === 'ball' && (
-              <circle
-                cx={objCenterX}
-                cy={SCALE_Y + 92}
-                r={Math.min(40, objWidthPx / 2)}
-                fill="#38bdf8"
-                stroke="#e0f2fe"
-                strokeWidth="1.4"
-              />
-            )}
-            {objectId === 'cylinder' && (
-              <rect
-                x={jawInnerFixedX}
-                y={SCALE_Y + 64}
-                width={objWidthPx}
-                height={52}
-                rx="10"
-                fill="#10b981"
-                stroke="#d1fae5"
-                strokeWidth="1.4"
-              />
-            )}
-            {objectId === 'block' && (
-              <rect
-                x={jawInnerFixedX}
-                y={SCALE_Y + 68}
-                width={objWidthPx}
-                height={46}
-                rx="2"
-                fill="url(#sc-obj)"
-                stroke="#fef3c7"
-                strokeWidth="1.4"
-              />
-            )}
-            <text
-              x={objCenterX}
-              y={SCALE_Y + 148}
-              textAnchor="middle"
-              fill="#cbd5e1"
-              fontSize="11.5"
-              fontFamily="IBM Plex Mono, monospace"
-            >
-              {practiceMode ? 'Practice Object (?)' : `${activeObj.englishName} (${trueObjectSizeCm.toFixed(2)} cm)`}
-            </text>
-          </g>
+          {/* Object clamped tightly between fixed jaw (SCALE_X0) and moving jaw (movingJawInnerX) */}
+          {clampedWidthPx >= 4 && (
+            <g>
+              {objectId === 'coin' && (
+                <rect
+                  x={jawInnerFixedX}
+                  y={SCALE_Y + 80}
+                  width={clampedWidthPx}
+                  height={32}
+                  rx={Math.min(16, clampedWidthPx / 2)}
+                  fill="url(#sc-obj)"
+                  stroke="#fef3c7"
+                  strokeWidth="1.4"
+                />
+              )}
+              {objectId === 'ball' && (
+                <ellipse
+                  cx={objCenterX}
+                  cy={SCALE_Y + 96}
+                  rx={clampedWidthPx / 2}
+                  ry={Math.min(34, clampedWidthPx / 2)}
+                  fill="url(#sc-ball)"
+                  stroke="#e0f2fe"
+                  strokeWidth="1.4"
+                />
+              )}
+              {objectId === 'cylinder' && (
+                <rect
+                  x={jawInnerFixedX}
+                  y={SCALE_Y + 72}
+                  width={clampedWidthPx}
+                  height={48}
+                  rx="8"
+                  fill="#10b981"
+                  stroke="#d1fae5"
+                  strokeWidth="1.4"
+                />
+              )}
+              {objectId === 'block' && (
+                <rect
+                  x={jawInnerFixedX}
+                  y={SCALE_Y + 74}
+                  width={clampedWidthPx}
+                  height={44}
+                  rx="2"
+                  fill="url(#sc-obj)"
+                  stroke="#fef3c7"
+                  strokeWidth="1.4"
+                />
+              )}
+              {/* Contact point highlights on both jaws */}
+              <line x1={jawInnerFixedX} y1={SCALE_Y + 82} x2={jawInnerFixedX} y2={SCALE_Y + 110} stroke="#34d399" strokeWidth="2.4" />
+              <line x1={movingJawInnerX} y1={SCALE_Y + 82} x2={movingJawInnerX} y2={SCALE_Y + 110} stroke="#34d399" strokeWidth="2.4" />
+              <text
+                x={objCenterX}
+                y={SCALE_Y + 152}
+                textAnchor="middle"
+                fill="#cbd5e1"
+                fontSize="11.5"
+                fontFamily="IBM Plex Mono, monospace"
+              >
+                {practiceMode ? 'Practice Object (?)' : activeObj.englishName}
+              </text>
+            </g>
+          )}
         </HighlightGroup>
 
         {/* Moving Vernier carriage + outer jaw */}
         <HighlightGroup partKey="vernier-scale">
           {/* Upper inner moving jaw */}
           <path
-            d={`M ${vernierZeroX} ${SCALE_Y - 58} L ${vernierZeroX + 24} ${SCALE_Y - 58} L ${vernierZeroX + 24} ${SCALE_Y - 22} L ${vernierZeroX} ${SCALE_Y - 22} Z`}
+            d={`M ${movingJawInnerX} ${SCALE_Y - 58} L ${movingJawInnerX + 24} ${SCALE_Y - 58} L ${movingJawInnerX + 24} ${SCALE_Y - 22} L ${movingJawInnerX} ${SCALE_Y - 22} Z`}
             fill="url(#sc-steel)"
             stroke="#334155"
             strokeWidth="1.2"
           />
-          {/* Moving outer jaw */}
+          {/* Moving outer jaw (inner face flush with clamped object at movingJawInnerX) */}
           <path
-            d={`M ${vernierZeroX} ${SCALE_Y + 36} L ${vernierZeroX + 26} ${SCALE_Y + 36} L ${vernierZeroX + 26} ${SCALE_Y + 90} L ${vernierZeroX + 12} ${SCALE_Y + 126} L ${vernierZeroX} ${SCALE_Y + 126} Z`}
+            d={`M ${movingJawInnerX} ${SCALE_Y + 36} L ${movingJawInnerX + 26} ${SCALE_Y + 36} L ${movingJawInnerX + 26} ${SCALE_Y + 94} L ${movingJawInnerX + 12} ${SCALE_Y + 132} L ${movingJawInnerX} ${SCALE_Y + 132} Z`}
             fill="url(#sc-steel)"
             stroke="#334155"
             strokeWidth="1.4"
           />
-          {/* Vernier plate */}
+          {/* Vernier plate (zero tick aligned at vernierZeroX = SCALE_X0 + observedCm) */}
           <rect
             x={vernierZeroX - 6}
             y={SCALE_Y + 36}
@@ -214,7 +231,7 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
           {/* Vernier division ticks (10 divisions = 9 MSD) */}
           {Array.from({ length: 11 }).map((_, idx) => {
             const x = vernierZeroX + idx * vsdStepPx;
-            const isMatch = idx === reading.vsrDiv;
+            const isMatch = !hideAnswers && idx === reading.vsrDiv;
             return (
               <g key={idx}>
                 <line
@@ -242,17 +259,21 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
             );
           })}
 
-          {/* Coincidence vertical highlight guide line */}
-          <line
-            x1={coincX}
-            y1={SCALE_Y + 18}
-            x2={coincX}
-            y2={SCALE_Y + 58}
-            stroke="#ef4444"
-            strokeWidth="1.8"
-            strokeDasharray="3 2"
-          />
-          <circle cx={coincX} cy={SCALE_Y + 36} r="3.5" fill="#ef4444" />
+          {/* Coincidence vertical highlight guide line (hidden in Practice Mode until checked) */}
+          {!hideAnswers && (
+            <>
+              <line
+                x1={coincX}
+                y1={SCALE_Y + 18}
+                x2={coincX}
+                y2={SCALE_Y + 58}
+                stroke="#ef4444"
+                strokeWidth="1.8"
+                strokeDasharray="3 2"
+              />
+              <circle cx={coincX} cy={SCALE_Y + 36} r="3.5" fill="#ef4444" />
+            </>
+          )}
         </HighlightGroup>
 
         {/* Lock screw on top of vernier carriage */}
@@ -261,16 +282,22 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
           <line x1={vernierZeroX + 55} y1={SCALE_Y - 22} x2={vernierZeroX + 55} y2={SCALE_Y - 12} stroke="#92400e" strokeWidth="3" />
         </HighlightGroup>
 
-        {/* Live Vernier coincidence callout pill */}
+        {/* Live Vernier coincidence callout pill (hidden in Practice Mode until checked) */}
         <g>
-          <rect x="24" y="18" width="320" height="36" rx="8" fill="#111827" stroke="#334155" strokeWidth="1.2" />
-          <text x="38" y="40" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
-            MSR: <tspan fill="#fbbf24" fontWeight="700">{reading.msrCm.toFixed(1)} cm</tspan>
-            {'  ·  '}
-            VSR: <tspan fill="#f87171" fontWeight="700">{reading.vsrDiv}</tspan>
-            {'  ·  '}
-            VC: <tspan fill="#38bdf8" fontWeight="700">0.01 cm</tspan>
-          </text>
+          <rect x="24" y="18" width="335" height="36" rx="8" fill="#111827" stroke="#334155" strokeWidth="1.2" />
+          {hideAnswers ? (
+            <text x="38" y="40" fill="#cbd5e1" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
+              Practice Mode · স্কেল দেখে পড়ো · VC: 0.01 cm
+            </text>
+          ) : (
+            <text x="38" y="40" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
+              MSR: <tspan fill="#fbbf24" fontWeight="700">{reading.msrCm.toFixed(1)} cm</tspan>
+              {'  ·  '}
+              VSR: <tspan fill="#f87171" fontWeight="700">{reading.vsrDiv}</tspan>
+              {'  ·  '}
+              VC: <tspan fill="#38bdf8" fontWeight="700">0.01 cm</tspan>
+            </text>
+          )}
         </g>
 
         {/* Zero Error Zoom Inset */}

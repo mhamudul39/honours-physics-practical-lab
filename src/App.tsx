@@ -44,7 +44,22 @@ export default function App() {
     if (entry?.component) {
       const ExperimentComponent = entry.component;
       return (
-        <Suspense fallback={<div className="min-h-screen bg-[#0b1120]" />}>
+        <Suspense
+          fallback={
+            <div
+              data-testid="route-loading-indicator"
+              className="min-h-screen bg-[#0b1120] text-slate-200 flex flex-col items-center justify-center gap-3 px-4"
+            >
+              <div
+                className="w-8 h-8 rounded-full border-2 border-slate-700 border-t-amber-400 animate-spin"
+                aria-hidden="true"
+              />
+              <p className="text-sm font-medium text-slate-300">
+                লোড হচ্ছে... (Loading experiment)
+              </p>
+            </div>
+          }
+        >
           <ExperimentComponent onBackHome={() => navigate('home')} />
         </Suspense>
       );

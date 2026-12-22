@@ -70,7 +70,7 @@ export const VIVA_QUESTIONS: VivaQuestionItem[] = [
     id: 7,
     question: 'রোধ বাক্সের (Resistance Box) মান পরিবর্তন করলে সন্তুলন বিন্দু কীভাবে বদলায়?',
     answer:
-      'সূত্র l = 100·X / (X + S) অনুযায়ী, S বাড়ালে l কমে এবং S কমালে l বাড়ে।',
+      'সূত্র ℓ = 100·X / (X + S) অনুযায়ী, S বাড়ালে ℓ কমে এবং S কমালে ℓ বাড়ে।',
   },
   {
     id: 8,
@@ -83,9 +83,9 @@ export const VIVA_QUESTIONS: VivaQuestionItem[] = [
 export const LAB_REPORT_SECTIONS = {
   theory: [
     'A Meter Bridge is a practical form of the Wheatstone Bridge used to measure an unknown electrical resistance by comparing it against a known resistance.',
-    'A uniform 100 cm wire of high-resistivity alloy (such as Manganin or Constantan) is stretched along a wooden board with a meter scale. With the unknown resistance X in the left gap and a known resistance S in the right gap, the jockey is moved along the wire until the galvanometer shows zero deflection at length l from the left end (0 cm).',
+    'A uniform 100 cm wire of high-resistivity alloy (such as Manganin or Constantan) is stretched along a wooden board with a meter scale. With the unknown resistance X in the left gap and a known resistance S in the right gap, the jockey is moved along the wire until the galvanometer shows zero deflection at length ℓ from the left end (0 cm).',
   ],
-  formula: 'X / S = l / (100 − l)   ⇒   X = S · l / (100 − l)',
+  formula: 'X / S = ℓ / (100 − ℓ)   ⇒   X = S · ℓ / (100 − ℓ)',
   apparatus: [
     'Meter Bridge (100 cm uniform resistance wire on wooden board with 0–100 cm scale)',
     'Unknown resistance coil (X)',
@@ -102,7 +102,7 @@ export const LAB_REPORT_SECTIONS = {
     'Connect the galvanometer between the central brass strip and the movable jockey.',
     'Close the plug key and set a known resistance S (1–50 Ω) in the resistance box.',
     'Slide the jockey along the 100 cm wire to locate the exact null point where the galvanometer needle rests at zero (0).',
-    'Record the reading l and calculate (100 − l) and X = S · l / (100 − l).',
+    'Record the reading ℓ and calculate (100 − ℓ) and X = S · ℓ / (100 − ℓ).',
     'Repeat for several different values of S to keep readings well distributed around the middle of the wire.',
     'Compute the mean value of X and determine the percentage error.',
   ],
@@ -116,7 +116,7 @@ export const LAB_REPORT_SECTIONS = {
   precautions: [
     'সব বৈদ্যুতিক সংযোগ পরিষ্কার ও শক্তভাবে লাগাতে হবে এবং তারের ইনসুলেশন ঠিক রাখতে হবে।',
     'জকি কখনোই তারের ওপর ঘষে ঘষে চালানো যাবে না; হালকা করে স্পর্শ করে পরীক্ষা করতে হবে।',
-    'প্রান্তীয় ত্রুটি কমাতে সন্তুলন বিন্দু (l) তারের মাঝামাঝি অংশে (৪০–৬০ সেমি) রাখা ভালো।',
+    'প্রান্তীয় ত্রুটি কমাতে সন্তুলন বিন্দু (ℓ) তারের মাঝামাঝি অংশে (৪০–৬০ সেমি) রাখা ভালো।',
     'পাঠ নেওয়া শেষ হলে বা ব্যবহারের সময় না হলে প্লাগ কি (Plug Key) খুলে রাখতে হবে।',
     'গ্যালভানোমিটারে হঠাৎ বেশি তড়িৎ প্রবাহ এড়াতে শুরুতে উপযুক্ত রোধ (S) নির্বাচন করতে হবে।',
     'মিটার স্কেলের পাঠ নেওয়ার সময় লম্বন ত্রুটি (Parallax Error) এড়াতে লম্বভাবে তাকাতে হবে।',

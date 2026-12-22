@@ -32,5 +32,32 @@ test('createSonometerReading applies ±0.1–0.2 cm error and summary calculates
   assert.ok(Math.abs(r.errorCm) >= 0.1 && Math.abs(r.errorCm) <= 0.2);
   const summary = computeSonometerSummary([r]);
   assert.equal(summary.count, 1);
+  assert.equal(summary.hasMixedConditions, false);
+  assert.ok(summary.averageN !== null);
   assert.ok(summary.averageFreqErrorPct !== null && summary.averageFreqErrorPct < 5);
+});
+
+test('wire diameter (1/d) and material density (1/sqrt(rho)) scale frequency accurately and mixed conditions are never averaged together', async () => {
+  const { calculateLinearMassDensityKgPerM } = await import('./sonometer');
+  const muThin = calculateLinearMassDensityKgPerM(0.20, 7850);
+  const muThick = calculateLinearMassDensityKgPerM(0.40, 7850);
+  assert.ok(Math.abs(muThick / muThin - 4) < 1e-9, 'mu must scale with d^2');
+
+  const nThin = calculateWireFrequencyHz(40, 2, muThin);
+  const nThick = calculateWireFrequencyHz(40, 2, muThick);
+  assert.ok(Math.abs(nThin / nThick - 2) < 1e-9, 'n must scale as 1/d');
+
+  const muAl = calculateLinearMassDensityKgPerM(0.22, 2700);
+  const muSteel = calculateLinearMassDensityKgPerM(0.22, 7850);
+  const nAl = calculateWireFrequencyHz(40, 2, muAl);
+  const nSteel = calculateWireFrequencyHz(40, 2, muSteel);
+  assert.ok(Math.abs(nAl / nSteel - Math.sqrt(7850 / 2700)) < 1e-6, 'n must scale as 1/sqrt(rho)');
+
+  // Mixed conditions (256 Hz vs 512 Hz) MUST NOT produce a combined averageN
+  const r1 = createSonometerReading('m1', 1, 2, calculateResonanceLengthCm(256, 2), 256, () => 0.5);
+  const r2 = createSonometerReading('m2', 2, 2, calculateResonanceLengthCm(512, 2), 512, () => 0.5);
+  const mixed = computeSonometerSummary([r1, r2]);
+  assert.equal(mixed.hasMixedConditions, true);
+  assert.equal(mixed.groups.length, 2);
+  assert.equal(mixed.averageN, null);
 });

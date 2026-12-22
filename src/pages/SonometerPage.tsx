@@ -1,16 +1,24 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { AlertTriangle, Eye, EyeOff, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import {
   SONOMETER_REPORT,
   SONOMETER_TEXTS,
   SONOMETER_VIVA,
 } from '../data/experimentsContent';
 import {
+  DEFAULT_WIRE_DIAMETER_MM,
+  DEFAULT_WIRE_MATERIAL_ID,
   FORK_FREQUENCIES,
   MAX_MASS_KG,
   MIN_LENGTH_CM,
   MIN_MASS_KG,
+  RESONANCE_MIN_AMPLITUDE,
+  RESONANCE_TOLERANCE_PCT,
+  SONOMETER_MATERIALS,
+  SonometerMaterialId,
   SonometerReading,
+  WIRE_DIAMETER_OPTIONS_MM,
+  calculateLinearMassDensityKgPerM,
   calculateResonanceAmplitude,
   calculateResonanceLengthCm,
   calculateTensionN,
@@ -18,9 +26,17 @@ import {
   clamp,
   computeSonometerSummary,
   createSonometerReading,
+  getSonometerMaterial,
   isAtResonance,
   roundTo,
 } from '../utils/sonometer';
+import {
+  DUPLICATE_SETTING_WARNING,
+  hasDuplicateSetting,
+  hasEnoughReadings,
+  validateSonometerReading,
+} from '../utils/readingValidation';
+import { useExperimentReadings } from '../utils/useExperimentReadings';
 import { ExperimentShell, HighlightGroup } from '../components/ExperimentShell';
 import { MobileStickyBar } from '../components/MobileStickyBar';
 import { CalculationSection, CalculationStep } from '../components/CalculationSection';
@@ -28,6 +44,8 @@ import { ResultSection } from '../components/ResultSection';
 import { PrecautionsSection } from '../components/PrecautionsSection';
 import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
+import { ConfirmClearButton } from '../components/ConfirmClearButton';
+import { NoiseNotice } from '../components/NoiseNotice';
 
 interface SonometerPageProps {
   onBackHome: () => void;
@@ -40,18 +58,26 @@ const BOX_RIGHT = 740;
 const WIRE_Y = 230;
 const SCALE_X_START = 110;
 const SCALE_X_END = 710; // 600 px for 100 cm => 6 px/cm
+const MAX_BRIDGE_POS_CM = 98;
+const MIN_BRIDGE_POS_CM = 2;
 
 export const SonometerPage: React.FC<SonometerPageProps> = ({
   onBackHome,
 }) => {
   const [massKg, setMassKg] = useState<number>(2);
   const [forkHz, setForkHz] = useState<number>(256);
-  // Two movable bridge positions in cm (0 to 100 cm along the wooden box)
-  const [leftBridgeCm, setLeftBridgeCm] = useState<number>(18);
-  const [rightBridgeCm, setRightBridgeCm] = useState<number>(60);
+  const [diameterMm, setDiameterMm] = useState<number>(DEFAULT_WIRE_DIAMETER_MM);
+  const [materialId, setMaterialId] = useState<SonometerMaterialId>(DEFAULT_WIRE_MATERIAL_ID);
+  // Left bridge starts fixed at 10 cm; length slider moves ONLY the right bridge (right = left + ℓ)
+  const [leftBridgeCm, setLeftBridgeCm] = useState<number>(10);
+  const [rightBridgeCm, setRightBridgeCm] = useState<number>(52);
   const [draggingBridge, setDraggingBridge] = useState<'left' | 'right' | null>(null);
   const [riderFallen, setRiderFallen] = useState<boolean>(false);
-  const [readings, setReadings] = useState<SonometerReading[]>([]);
+  const [showHint, setShowHint] = useState<boolean>(false);
+  const [readings, setReadings, clearStoredReadings] =
+    useExperimentReadings<SonometerReading>('sonometer');
+  const [readingWarning, setReadingWarning] = useState<string | null>(null);
+  const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
   const nextSeqRef = useRef<number>(1);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -60,56 +86,81 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
   const wavePhaseRef = useRef<number>(0);
   const riderFallRef = useRef<number>(0);
 
+  const activeMaterial = useMemo(() => getSonometerMaterial(materialId), [materialId]);
+  const wireMu = useMemo(
+    () => calculateLinearMassDensityKgPerM(diameterMm, activeMaterial.densityKgM3),
+    [diameterMm, activeMaterial.densityKgM3]
+  );
+
+  const maxLengthFromLeft = roundTo(Math.min(90, MAX_BRIDGE_POS_CM - leftBridgeCm), 1);
   const lengthCm = roundTo(Math.max(MIN_LENGTH_CM, rightBridgeCm - leftBridgeCm), 1);
   const tensionN = useMemo(() => calculateTensionN(massKg), [massKg]);
   const wireHz = useMemo(
-    () => calculateWireFrequencyHz(lengthCm, massKg),
-    [lengthCm, massKg]
+    () => calculateWireFrequencyHz(lengthCm, massKg, wireMu),
+    [lengthCm, massKg, wireMu]
   );
   const resonanceAmplitude = useMemo(
     () => calculateResonanceAmplitude(wireHz, forkHz),
     [wireHz, forkHz]
   );
   const resonant = useMemo(
-    () => isAtResonance(wireHz, forkHz),
-    [wireHz, forkHz]
+    () => isAtResonance(wireHz, forkHz) && resonanceAmplitude >= RESONANCE_MIN_AMPLITUDE,
+    [wireHz, forkHz, resonanceAmplitude]
   );
   const targetResonanceCm = useMemo(
-    () => calculateResonanceLengthCm(forkHz, massKg),
-    [forkHz, massKg]
+    () => calculateResonanceLengthCm(forkHz, massKg, wireMu),
+    [forkHz, massKg, wireMu]
   );
 
   const summary = useMemo(() => computeSonometerSummary(readings), [readings]);
+  const resultUnlocked = hasEnoughReadings(readings.length);
 
-  const calculationSteps = useMemo<CalculationStep[]>(
-    () =>
-      readings.map((r) => {
-        const lM = r.lengthCm / 100;
-        return {
-          title: `Reading #${r.index} (M = ${r.massKg.toFixed(1)} kg, Fork = ${r.forkHz} Hz)`,
-          expression: `T = ${r.massKg.toFixed(1)} × 9.81 = ${r.tensionN.toFixed(2)} N, l = ${lM.toFixed(3)} m → n = (1 / 2l)√(T / μ)`,
-          result: `n = ${r.frequencyHz.toFixed(1)} Hz`,
-        };
-      }),
-    [readings]
-  );
+  const calculationSteps = useMemo<CalculationStep[]>(() => {
+    const muStep: CalculationStep = {
+      title: `Active Wire Linear Mass Density μ (${activeMaterial.nameEn}, d = ${diameterMm.toFixed(2)} mm)`,
+      expression: `μ = (π d² / 4) · ρ = (π × (${(diameterMm / 1000).toExponential(2)} m)² / 4) × ${activeMaterial.densityKgM3} kg/m³`,
+      result: `μ = ${wireMu.toExponential(3)} kg/m (${wireMu.toFixed(6)} kg/m)`,
+    };
+    const rowSteps: CalculationStep[] = readings.map((r) => {
+      const lM = r.lengthCm / 100;
+      const rDia = r.diameterMm ?? DEFAULT_WIRE_DIAMETER_MM;
+      const rMat = getSonometerMaterial(r.materialId ?? DEFAULT_WIRE_MATERIAL_ID);
+      const rMu = r.muKgPerM ?? calculateLinearMassDensityKgPerM(rDia, rMat.densityKgM3);
+      const errPct = (Math.abs(r.frequencyHz - r.forkHz) / r.forkHz) * 100;
+      return {
+        title: `Reading #${r.index} (Fork ${r.forkHz} Hz · M = ${r.massKg.toFixed(1)} kg · ${rMat.nameEn} d=${rDia.toFixed(2)}mm)`,
+        expression: `T = ${r.massKg.toFixed(1)} × 9.81 = ${r.tensionN.toFixed(2)} N, μ = ${rMu.toExponential(3)} kg/m, ℓ = ${lM.toFixed(3)} m → n_calc = (1 / 2ℓ)√(T / μ) | % Error = |${r.frequencyHz.toFixed(1)} − ${r.forkHz}| / ${r.forkHz} × 100% = ${errPct.toFixed(2)}%`,
+        result: `n = ${r.frequencyHz.toFixed(1)} Hz`,
+      };
+    });
+    return readings.length > 0 ? [muStep, ...rowSteps] : [muStep];
+  }, [readings, activeMaterial, diameterMm, wireMu]);
 
   const calculationSummary = useMemo<string[]>(() => {
-    if (
-      readings.length === 0 ||
-      summary.averageN === null ||
-      summary.averageFreqErrorPct === null
-    ) {
+    if (!resultUnlocked || summary.averageFreqErrorPct === null) {
       return [];
     }
-    const vals = readings.map((r) => r.frequencyHz.toFixed(1)).join(' + ');
-    return [
-      `Average n = (${vals}) / ${readings.length} = ${summary.averageN.toFixed(1)} Hz`,
-      `Average Frequency Error (%) = ${summary.averageFreqErrorPct.toFixed(2)}%`,
+    const lines: string[] = [
+      'Error Definition: % Error = |n_calc − n_fork| / n_fork × 100%',
     ];
-  }, [readings, summary]);
+    if (summary.hasMixedConditions) {
+      lines.push(
+        `Grouped by condition (${summary.groups.length} sets — frequencies are NOT averaged across different forks/loads/wires):`
+      );
+      for (const g of summary.groups) {
+        lines.push(
+          `• Fork ${g.forkHz} Hz, M=${g.massKg.toFixed(1)} kg, ${g.materialName} d=${g.diameterMm.toFixed(2)} mm (${g.count}x): Avg ℓ = ${g.averageLengthCm.toFixed(1)} cm, Avg n = ${g.averageN.toFixed(1)} Hz, Avg % Error = ${g.averageFreqErrorPct.toFixed(2)}%`
+        );
+      }
+    } else if (summary.averageN !== null) {
+      const vals = readings.map((r) => r.frequencyHz.toFixed(1)).join(' + ');
+      lines.push(`Average n = (${vals}) / ${readings.length} = ${summary.averageN.toFixed(1)} Hz`);
+    }
+    lines.push(`Mean % Error across all readings = ${summary.averageFreqErrorPct.toFixed(2)}%`);
+    return lines;
+  }, [readings, summary, resultUnlocked]);
 
-  // Trigger paper rider falling animation when hitting resonance
+  // Trigger paper rider falling animation when hitting tight resonance
   useEffect(() => {
     if (resonant && !riderFallen) {
       setRiderFallen(true);
@@ -181,7 +232,10 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
     const rect = svg.getBoundingClientRect();
     if (rect.width <= 0) return 50;
     const svgX = ((clientX - rect.left) / rect.width) * SVG_W;
-    return roundTo(clamp(((svgX - SCALE_X_START) / (SCALE_X_END - SCALE_X_START)) * 100, 2, 98), 1);
+    return roundTo(
+      clamp(((svgX - SCALE_X_START) / (SCALE_X_END - SCALE_X_START)) * 100, MIN_BRIDGE_POS_CM, MAX_BRIDGE_POS_CM),
+      1
+    );
   };
 
   const handleBridgePointerDown = (
@@ -198,10 +252,11 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
     e.preventDefault();
     const cm = clientXToCm(e.clientX);
     if (draggingBridge === 'left') {
-      setLeftBridgeCm(clamp(cm, 2, rightBridgeCm - MIN_LENGTH_CM));
+      setLeftBridgeCm(roundTo(clamp(cm, MIN_BRIDGE_POS_CM, rightBridgeCm - MIN_LENGTH_CM), 1));
     } else {
-      setRightBridgeCm(clamp(cm, leftBridgeCm + MIN_LENGTH_CM, 98));
+      setRightBridgeCm(roundTo(clamp(cm, leftBridgeCm + MIN_LENGTH_CM, MAX_BRIDGE_POS_CM), 1));
     }
+    setReadingWarning(null);
   };
 
   const handleBridgePointerUp = (e: React.PointerEvent<SVGGElement>) => {
@@ -214,31 +269,94 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
     setDraggingBridge(null);
   };
 
-  const handleSetLengthSlider = (nextLen: number) => {
-    const clampedLen = clamp(nextLen, MIN_LENGTH_CM, 90);
-    const center = (leftBridgeCm + rightBridgeCm) / 2;
-    let nextL = center - clampedLen / 2;
-    let nextR = center + clampedLen / 2;
-    if (nextL < 2) {
-      nextL = 2;
-      nextR = 2 + clampedLen;
-    } else if (nextR > 98) {
-      nextR = 98;
-      nextL = 98 - clampedLen;
+  const handleBridgeKeyDown = (
+    bridge: 'left' | 'right',
+    e: React.KeyboardEvent<SVGGElement>
+  ) => {
+    const step = e.shiftKey ? 1 : 0.2;
+    if (bridge === 'left') {
+      const maxLeft = roundTo(rightBridgeCm - MIN_LENGTH_CM, 1);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        setLeftBridgeCm((prev) => roundTo(clamp(prev - step, MIN_BRIDGE_POS_CM, maxLeft), 1));
+        setReadingWarning(null);
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setLeftBridgeCm((prev) => roundTo(clamp(prev + step, MIN_BRIDGE_POS_CM, maxLeft), 1));
+        setReadingWarning(null);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        setLeftBridgeCm(MIN_BRIDGE_POS_CM);
+        setReadingWarning(null);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        setLeftBridgeCm(maxLeft);
+        setReadingWarning(null);
+      }
+    } else {
+      const minRight = roundTo(leftBridgeCm + MIN_LENGTH_CM, 1);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        setRightBridgeCm((prev) => roundTo(clamp(prev - step, minRight, MAX_BRIDGE_POS_CM), 1));
+        setReadingWarning(null);
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setRightBridgeCm((prev) => roundTo(clamp(prev + step, minRight, MAX_BRIDGE_POS_CM), 1));
+        setReadingWarning(null);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        setRightBridgeCm(minRight);
+        setReadingWarning(null);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        setRightBridgeCm(MAX_BRIDGE_POS_CM);
+        setReadingWarning(null);
+      }
     }
-    setLeftBridgeCm(roundTo(nextL, 1));
-    setRightBridgeCm(roundTo(nextR, 1));
+  };
+
+  // Length slider moves ONLY the second (right) bridge while keeping the first (left) bridge fixed!
+  const handleSetLengthSlider = (nextLen: number) => {
+    const clampedLen = clamp(nextLen, MIN_LENGTH_CM, maxLengthFromLeft);
+    const nextRight = roundTo(
+      clamp(leftBridgeCm + clampedLen, leftBridgeCm + MIN_LENGTH_CM, MAX_BRIDGE_POS_CM),
+      1
+    );
+    setRightBridgeCm(nextRight);
+    setReadingWarning(null);
   };
 
   const handleAddReading = () => {
+    const check = validateSonometerReading({ resonanceAmplitude });
+    if (!check.ok) {
+      setReadingWarning(check.error ?? 'অনুনাদ বিন্দু খুঁজে তারপর রিডিং নাও।');
+      return;
+    }
+    setReadingWarning(null);
+
+    const isDup = hasDuplicateSetting(
+      readings,
+      (r) =>
+        r.forkHz === forkHz &&
+        Math.abs(r.massKg - massKg) < 0.05 &&
+        Math.abs((r.diameterMm ?? DEFAULT_WIRE_DIAMETER_MM) - diameterMm) < 0.005 &&
+        (r.materialId ?? DEFAULT_WIRE_MATERIAL_ID) === materialId
+    );
+    setDuplicateWarning(isDup ? DUPLICATE_SETTING_WARNING : null);
+
     const seq = nextSeqRef.current++;
     const id = `sn-${Date.now()}-${seq}`;
     const mNow = massKg;
     const lNow = lengthCm;
     const fNow = forkHz;
+    const dNow = diameterMm;
+    const matNow = materialId;
     setReadings((prev) => [
       ...prev,
-      createSonometerReading(id, prev.length + 1, mNow, lNow, fNow),
+      createSonometerReading(id, prev.length + 1, mNow, lNow, fNow, Math.random, {
+        diameterMm: dNow,
+        materialId: matNow,
+      }),
     ]);
   };
 
@@ -246,6 +364,13 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
     setReadings((prev) =>
       prev.filter((r) => r.id !== id).map((r, i) => ({ ...r, index: i + 1 }))
     );
+  };
+
+  const handleClearAll = () => {
+    clearStoredReadings();
+    nextSeqRef.current = 1;
+    setReadingWarning(null);
+    setDuplicateWarning(null);
   };
 
   const buildWavePath = (amp: number) => {
@@ -260,10 +385,13 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
     return pts.join(' ');
   };
 
-  // Graph: n vs 1/l straight line for current massKg (zoomed to data/curve range)
+  // Visual wire stroke width reflects chosen diameter d (0.18–0.32 mm)
+  const wireStrokeW = roundTo(1.6 + ((diameterMm - 0.18) / (0.32 - 0.18)) * 1.8, 2);
+
+  // Graph: n vs 1/ℓ auto-scaled so ALL student points & reference line fit without clipping
   const GW = 540;
   const GH = 250;
-  const padL = 54;
+  const padL = 56;
   const padR = 20;
   const padT = 20;
   const padB = 42;
@@ -271,20 +399,30 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
   const plotH = GH - padT - padB;
   const invVals = readings.map((r) => r.invLengthM);
   const nVals = readings.map((r) => r.frequencyHz);
-  const invMin = invVals.length > 0 ? Math.max(0.5, Math.floor((Math.min(...invVals) - 0.3) * 2) / 2) : 0.8;
-  const invMax = invVals.length > 0 ? Math.ceil((Math.max(...invVals) + 0.3) * 2) / 2 : 5.0;
+  const invMin =
+    invVals.length > 0
+      ? Math.max(0.5, Math.floor((Math.min(...invVals) - 0.35) * 2) / 2)
+      : 0.8;
+  const invMax =
+    invVals.length > 0
+      ? Math.ceil((Math.max(...invVals) + 0.35) * 2) / 2
+      : 5.0;
   const lineStartInv = invMin;
   const lineEndInv = invMax;
-  const lineStartN = calculateWireFrequencyHz(100 / lineStartInv, massKg);
-  const lineEndN = calculateWireFrequencyHz(100 / lineEndInv, massKg);
+  const lineStartN = calculateWireFrequencyHz(100 / lineStartInv, massKg, wireMu);
+  const lineEndN = calculateWireFrequencyHz(100 / lineEndInv, massKg, wireMu);
   const minAllN = nVals.length > 0 ? Math.min(...nVals, lineStartN) : 100;
   const maxAllN = nVals.length > 0 ? Math.max(...nVals, lineEndN) : 650;
-  const nMin = nVals.length > 0 ? Math.max(0, Math.floor((minAllN - 25) / 25) * 25) : 100;
-  const nMax = nVals.length > 0 ? Math.ceil((maxAllN + 25) / 25) * 25 : 650;
+  const nMin =
+    nVals.length > 0 ? Math.max(0, Math.floor((minAllN - 30) / 25) * 25) : 100;
+  const nMax =
+    nVals.length > 0 ? Math.ceil((maxAllN + 30) / 25) * 25 : 650;
   const nTicks = Array.from({ length: 6 }, (_, i) => nMin + ((nMax - nMin) * i) / 5);
   const invTicks = Array.from({ length: 5 }, (_, i) => invMin + ((invMax - invMin) * i) / 4);
-  const xToPx = (inv: number) => padL + ((inv - invMin) / Math.max(0.1, invMax - invMin)) * plotW;
-  const yToPx = (n: number) => padT + plotH - ((n - nMin) / Math.max(1, nMax - nMin)) * plotH;
+  const xToPx = (inv: number) =>
+    padL + ((inv - invMin) / Math.max(0.1, invMax - invMin)) * plotW;
+  const yToPx = (n: number) =>
+    padT + plotH - ((n - nMin) / Math.max(1, nMax - nMin)) * plotH;
 
   return (
     <ExperimentShell
@@ -294,7 +432,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
       printButtonLabel={SONOMETER_TEXTS.printReportButton}
       onBackHome={onBackHome}
       onOpenReport={() => setReportOpen(true)}
-      footerFormula="n = (1 / 2l) · √(T / μ)  ·  T = M · g"
+      footerFormula="n = (1 / 2ℓ) · √(T / μ)  ·  T = M·g  ·  μ = (π d² / 4)·ρ"
       reportModal={
         <GenericLabReportModal
           open={reportOpen}
@@ -303,29 +441,40 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
           subtitle={SONOMETER_TEXTS.subtitle}
           tableHeading={SONOMETER_TEXTS.tableHeading}
           content={SONOMETER_REPORT}
-          columns={['#', 'M (kg)', 'T (N)', 'l (cm)', 'n (Hz)']}
-          rows={readings.map((r) => [
-            r.index,
-            r.massKg.toFixed(1),
-            r.tensionN.toFixed(2),
-            r.lengthCm.toFixed(1),
-            r.frequencyHz.toFixed(1),
-          ])}
+          columns={['#', 'Fork (Hz)', 'M (kg)', 'Wire (d, ρ)', 'ℓ (cm)', 'n_calc (Hz)']}
+          rows={readings.map((r) => {
+            const mat = getSonometerMaterial(r.materialId ?? DEFAULT_WIRE_MATERIAL_ID);
+            const dia = r.diameterMm ?? DEFAULT_WIRE_DIAMETER_MM;
+            return [
+              r.index,
+              r.forkHz,
+              r.massKg.toFixed(1),
+              `${mat.nameEn} ${dia.toFixed(2)}mm`,
+              r.lengthCm.toFixed(1),
+              r.frequencyHz.toFixed(1),
+            ];
+          })}
           calculationSteps={calculationSteps}
           calculationSummary={calculationSummary}
           resultItems={[
             {
-              label: 'Average n',
-              value: summary.averageN !== null ? `${summary.averageN.toFixed(1)} Hz` : '—',
+              label: summary.hasMixedConditions ? 'Condition Groups' : 'Average n',
+              value: !resultUnlocked
+                ? 'আরও রিডিং নিন'
+                : summary.hasMixedConditions
+                ? `${summary.groups.length} আলাদা শর্ত`
+                : summary.averageN !== null
+                ? `${summary.averageN.toFixed(1)} Hz`
+                : '—',
             },
             {
-              label: 'Error (%)',
+              label: 'Mean Error (%)',
               value:
-                summary.averageFreqErrorPct !== null
+                resultUnlocked && summary.averageFreqErrorPct !== null
                   ? `${summary.averageFreqErrorPct.toFixed(2)}%`
                   : '—',
             },
-            { label: 'Fork', value: `${forkHz} Hz` },
+            { label: 'Active μ', value: `${wireMu.toExponential(3)} kg/m` },
           ]}
         />
       }
@@ -333,17 +482,17 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
         <MobileStickyBar>
           <div className="flex items-center gap-2.5">
             <div className="flex items-center gap-1.5 text-[11px] font-mono tabular-nums shrink-0">
-              <span className="text-sky-300">l:{lengthCm.toFixed(1)}</span>
+              <span className="text-sky-300">ℓ:{lengthCm.toFixed(1)}</span>
               <span className={resonant ? 'text-emerald-400 font-semibold' : 'text-amber-400'}>
                 n:{wireHz.toFixed(0)}
               </span>
             </div>
             <input
               type="range"
-              aria-label={`${SONOMETER_TEXTS.labels.bridge} l (cm)`}
+              aria-label={`${SONOMETER_TEXTS.labels.bridge} 2 — ℓ (cm)`}
               min={MIN_LENGTH_CM}
-              max={90}
-              step={0.2}
+              max={maxLengthFromLeft}
+              step={0.1}
               value={lengthCm}
               onChange={(e) => handleSetLengthSlider(parseFloat(e.target.value))}
               className="lab-slider flex-1 min-w-0 cursor-pointer"
@@ -363,6 +512,9 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
               <span>{SONOMETER_TEXTS.addReadingButton}</span>
             </button>
           </div>
+          {readingWarning && (
+            <p className="text-[11px] text-red-300 leading-snug">{readingWarning}</p>
+          )}
         </MobileStickyBar>
       }
     >
@@ -372,10 +524,12 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
           <h2 className="text-base md:text-lg font-semibold text-slate-100">
             {SONOMETER_TEXTS.apparatusHeading}
           </h2>
-          <div className="flex items-center gap-2 md:gap-3 text-xs font-mono text-slate-400 tabular-nums">
-            <span>l: <strong className="text-sky-300">{lengthCm.toFixed(1)} cm</strong></span>
+          <div className="flex flex-wrap items-center gap-2 md:gap-3 text-xs font-mono text-slate-400 tabular-nums">
+            <span>ℓ: <strong className="text-sky-300">{lengthCm.toFixed(1)} cm</strong></span>
             <span aria-hidden="true">·</span>
             <span>n: <strong className={resonant ? 'text-emerald-400' : 'text-amber-400'}>{wireHz.toFixed(1)} Hz</strong></span>
+            <span aria-hidden="true">·</span>
+            <span>Amp: <strong className={resonant ? 'text-emerald-400' : 'text-slate-300'}>{(resonanceAmplitude * 100).toFixed(0)}%</strong></span>
             {resonant && (
               <>
                 <span aria-hidden="true">·</span>
@@ -448,8 +602,8 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
                 {/* Fixed wire pegs on left */}
                 <rect x="92" y="226" width="12" height="38" rx="2" fill="#475569" stroke="#94a3b8" />
                 {/* Static wire sections outside bridges */}
-                <line x1="98" y1={WIRE_Y} x2={leftX} y2={WIRE_Y} stroke="#cbd5e1" strokeWidth="2.4" />
-                <line x1={rightX} y1={WIRE_Y} x2="778" y2={WIRE_Y} stroke="#cbd5e1" strokeWidth="2.4" />
+                <line x1="98" y1={WIRE_Y} x2={leftX} y2={WIRE_Y} stroke={activeMaterial.wireColor} strokeWidth={wireStrokeW} />
+                <line x1={rightX} y1={WIRE_Y} x2="778" y2={WIRE_Y} stroke={activeMaterial.wireColor} strokeWidth={wireStrokeW} />
 
                 {/* Vibrating standing wave envelope + live wire between bridges */}
                 <path
@@ -470,13 +624,13 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
                   ref={liveWaveRef}
                   d={buildWavePath(0)}
                   fill="none"
-                  stroke={resonant ? '#34d399' : '#f8fafc'}
-                  strokeWidth="2.6"
+                  stroke={resonant ? '#34d399' : activeMaterial.wireColor}
+                  strokeWidth={wireStrokeW + 0.4}
                 />
               </HighlightGroup>
 
               <HighlightGroup partKey="paperRider">
-                {/* Paper Rider at center (falls off at resonance!) */}
+                {/* Paper Rider at center (falls off at tight resonance!) */}
                 <g ref={riderRef}>
                   <polygon
                     points={`${midX - 10},${WIRE_Y + 4} ${midX},${WIRE_Y - 12} ${midX + 10},${WIRE_Y + 4}`}
@@ -498,49 +652,55 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
               </text>
 
               <HighlightGroup partKey="bridge">
-                {/* Draggable Left Bridge */}
+                {/* Keyboard + pointer draggable Left Bridge (Fixed reference by default) */}
                 <g
                   role="slider"
                   tabIndex={0}
-                  aria-label={`${SONOMETER_TEXTS.labels.bridge} 1`}
-                  aria-valuemin={2}
-                  aria-valuemax={rightBridgeCm - MIN_LENGTH_CM}
+                  data-testid="sono-bridge-left"
+                  aria-label={`${SONOMETER_TEXTS.labels.bridge} 1 (Left Bridge)`}
+                  aria-valuemin={MIN_BRIDGE_POS_CM}
+                  aria-valuemax={roundTo(rightBridgeCm - MIN_LENGTH_CM, 1)}
                   aria-valuenow={leftBridgeCm}
+                  aria-valuetext={`${leftBridgeCm.toFixed(1)} cm`}
                   onPointerDown={(e) => handleBridgePointerDown('left', e)}
                   onPointerMove={handleBridgePointerMove}
                   onPointerUp={handleBridgePointerUp}
                   onPointerCancel={handleBridgePointerUp}
-                  className="cursor-ew-resize"
+                  onKeyDown={(e) => handleBridgeKeyDown('left', e)}
+                  className="cursor-ew-resize focus:outline-none"
                 >
                   <rect x={leftX - 18} y={WIRE_Y - 8} width="36" height="46" fill="transparent" />
-                  <polygon points={`${leftX - 13},264 ${leftX + 13},264 ${leftX},${WIRE_Y - 2}`} fill="#e2e8f0" stroke="#475569" strokeWidth="1.4" />
-                  <circle cx={leftX} cy={254} r="3" fill="#f59e0b" />
+                  <polygon points={`${leftX - 13},264 ${leftX + 13},264 ${leftX},${WIRE_Y - 2}`} fill="#cbd5e1" stroke="#475569" strokeWidth="1.4" />
+                  <circle cx={leftX} cy={254} r="3" fill="#94a3b8" />
                 </g>
 
-                {/* Draggable Right Bridge */}
+                {/* Keyboard + pointer draggable Right Bridge (Moved by length slider) */}
                 <g
                   role="slider"
                   tabIndex={0}
-                  aria-label={`${SONOMETER_TEXTS.labels.bridge} 2`}
-                  aria-valuemin={leftBridgeCm + MIN_LENGTH_CM}
-                  aria-valuemax={98}
+                  data-testid="sono-bridge-right"
+                  aria-label={`${SONOMETER_TEXTS.labels.bridge} 2 (Right Bridge)`}
+                  aria-valuemin={roundTo(leftBridgeCm + MIN_LENGTH_CM, 1)}
+                  aria-valuemax={MAX_BRIDGE_POS_CM}
                   aria-valuenow={rightBridgeCm}
+                  aria-valuetext={`${rightBridgeCm.toFixed(1)} cm`}
                   onPointerDown={(e) => handleBridgePointerDown('right', e)}
                   onPointerMove={handleBridgePointerMove}
                   onPointerUp={handleBridgePointerUp}
                   onPointerCancel={handleBridgePointerUp}
-                  className="cursor-ew-resize"
+                  onKeyDown={(e) => handleBridgeKeyDown('right', e)}
+                  className="cursor-ew-resize focus:outline-none"
                 >
                   <rect x={rightX - 18} y={WIRE_Y - 8} width="36" height="46" fill="transparent" />
-                  <polygon points={`${rightX - 13},264 ${rightX + 13},264 ${rightX},${WIRE_Y - 2}`} fill="#e2e8f0" stroke="#475569" strokeWidth="1.4" />
-                  <circle cx={rightX} cy={254} r="3" fill="#f59e0b" />
+                  <polygon points={`${rightX - 13},264 ${rightX + 13},264 ${rightX},${WIRE_Y - 2}`} fill="#fef3c7" stroke="#b45309" strokeWidth="1.6" />
+                  <circle cx={rightX} cy={254} r="3.4" fill="#f59e0b" />
                 </g>
               </HighlightGroup>
 
               {/* Length readout between bridges */}
               <line x1={leftX} y1="210" x2={rightX} y2="210" stroke="#38bdf8" strokeWidth="1" strokeDasharray="3 3" />
               <text x={midX} y="202" textAnchor="middle" fill="#bae6fd" fontSize="11.5" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
-                l = {lengthCm.toFixed(1)} cm
+                ℓ = {lengthCm.toFixed(1)} cm ({leftBridgeCm.toFixed(1)} → {rightBridgeCm.toFixed(1)})
               </text>
 
               <HighlightGroup partKey="pulley">
@@ -552,7 +712,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
 
               <HighlightGroup partKey="weight">
                 {/* Vertical hanging wire + weights */}
-                <line x1="792" y1="242" x2="792" y2="310" stroke="#cbd5e1" strokeWidth="2.2" />
+                <line x1="792" y1="242" x2="792" y2="310" stroke={activeMaterial.wireColor} strokeWidth="2.2" />
                 {Array.from({ length: Math.min(5, Math.round(massKg)) }).map((_, idx) => (
                   <rect
                     key={idx}
@@ -591,6 +751,11 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
                 </g>
               </HighlightGroup>
 
+              {/* Wire specs badge inside SVG */}
+              <text x="530" y="54" textAnchor="middle" fill="#94a3b8" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
+                {activeMaterial.nameEn} (ρ={activeMaterial.densityKgM3} kg/m³) · d={diameterMm.toFixed(2)} mm · μ={wireMu.toExponential(3)} kg/m
+              </text>
+
               {/* Exact Bangla Labels */}
               <text x="410" y="378" textAnchor="middle" fill="#f1f5f9" fontSize="14" fontWeight="600">
                 {SONOMETER_TEXTS.labels.soundBox}
@@ -598,8 +763,11 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
               <text x="410" y="138" textAnchor="middle" fill="#e2e8f0" fontSize="13" fontWeight="600">
                 {SONOMETER_TEXTS.labels.wire}
               </text>
-              <text x={leftX} y="331" textAnchor="middle" fill="#fef3c7" fontSize="12" fontWeight="600">
-                {SONOMETER_TEXTS.labels.bridge}
+              <text x={leftX} y="331" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="600">
+                {SONOMETER_TEXTS.labels.bridge} ১
+              </text>
+              <text x={rightX} y="331" textAnchor="middle" fill="#fef3c7" fontSize="11.5" fontWeight="600">
+                {SONOMETER_TEXTS.labels.bridge} ২
               </text>
               <text x="792" y="216" textAnchor="middle" fill="#f1f5f9" fontSize="13" fontWeight="600">
                 {SONOMETER_TEXTS.labels.pulley}
@@ -614,7 +782,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
 
       {/* Section 2: Interactive Controls */}
       <section id="readings" className="scroll-mt-20">
-        <div className="rounded-xl border border-slate-800 bg-[#111827] p-3.5 md:p-5 flex flex-col justify-between space-y-3 md:space-y-5">
+        <div className="rounded-xl border border-slate-800 bg-[#111827] p-3.5 md:p-5 flex flex-col justify-between space-y-3.5 md:space-y-5">
           {/* Fork Frequency Selector */}
           <div className="space-y-2">
             <div className="text-[15px] md:text-sm font-medium text-slate-200">
@@ -628,6 +796,9 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
                   onClick={() => {
                     setForkHz(f);
                     setRiderFallen(false);
+                    setShowHint(false);
+                    setReadingWarning(null);
+                    setDuplicateWarning(null);
                   }}
                   className={`min-h-[44px] md:min-h-0 py-2 text-xs font-mono font-semibold rounded-lg border transition-colors cursor-pointer ${
                     forkHz === f
@@ -639,6 +810,81 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Wire Diameter (d) & Material / Density (ρ) Controls for 1/d and 1/√ρ laws */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+            <div className="space-y-1.5">
+              <div className="text-xs sm:text-sm font-medium text-slate-200">
+                তারের ব্যাস (Wire Diameter d) — 1/d সূত্র
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {WIRE_DIAMETER_OPTIONS_MM.map((dVal) => (
+                  <button
+                    key={dVal}
+                    type="button"
+                    data-testid={`sono-dia-${dVal}`}
+                    onClick={() => {
+                      setDiameterMm(dVal);
+                      setRiderFallen(false);
+                      setShowHint(false);
+                      setReadingWarning(null);
+                      setDuplicateWarning(null);
+                    }}
+                    className={`min-h-[40px] md:min-h-0 py-1.5 text-xs font-mono font-semibold rounded-lg border transition-colors cursor-pointer ${
+                      diameterMm === dVal
+                        ? 'bg-sky-500 text-slate-950 border-sky-400'
+                        : 'bg-[#0b1120] text-slate-300 border-slate-700 hover:border-slate-500'
+                    }`}
+                  >
+                    {dVal.toFixed(2)} mm
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="text-xs sm:text-sm font-medium text-slate-200">
+                তারের উপাদান ও ঘনত্ব (Material ρ) — 1/√ρ সূত্র
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                {SONOMETER_MATERIALS.map((mat) => (
+                  <button
+                    key={mat.id}
+                    type="button"
+                    data-testid={`sono-mat-${mat.id}`}
+                    onClick={() => {
+                      setMaterialId(mat.id);
+                      setRiderFallen(false);
+                      setShowHint(false);
+                      setReadingWarning(null);
+                      setDuplicateWarning(null);
+                    }}
+                    className={`min-h-[40px] md:min-h-0 px-2 py-1.5 text-[11px] font-mono font-semibold rounded-lg border transition-colors cursor-pointer ${
+                      materialId === mat.id
+                        ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                        : 'bg-[#0b1120] text-slate-300 border-slate-700 hover:border-slate-500'
+                    }`}
+                  >
+                    <div>{mat.nameEn}</div>
+                    <div className="text-[10px] opacity-80">{mat.densityKgM3}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Live μ = (π d² / 4) · ρ Derivation Box */}
+          <div
+            data-testid="sono-mu-readout"
+            className="rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2 text-xs font-mono text-slate-300 flex flex-wrap items-center justify-between gap-2"
+          >
+            <span>
+              μ = (π d² / 4) · ρ = (π × ({diameterMm.toFixed(2)} mm)² / 4) × {activeMaterial.densityKgM3} kg/m³
+            </span>
+            <strong className="text-sky-300 tabular-nums">
+              μ = {wireMu.toExponential(3)} kg/m ({wireMu.toFixed(6)} kg/m)
+            </strong>
           </div>
 
           {/* Hanging Mass M Slider */}
@@ -661,54 +907,70 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
               onChange={(e) => {
                 setMassKg(parseFloat(e.target.value));
                 setRiderFallen(false);
+                setShowHint(false);
+                setReadingWarning(null);
+                setDuplicateWarning(null);
               }}
               className="lab-slider w-full cursor-pointer"
             />
           </div>
 
-          {/* Fine Bridge Separation Slider */}
+          {/* Fine Right-Bridge Length Slider (Left bridge stays fixed!) */}
           <div className="space-y-1 md:space-y-2">
-            <div className="flex items-center justify-between text-[15px] md:text-sm">
+            <div className="flex items-center justify-between text-[15px] md:text-sm gap-2">
               <label htmlFor="sono-len-slider" className="font-medium text-slate-200">
-                {SONOMETER_TEXTS.labels.bridge} — l (cm)
+                দ্বিতীয় সেতু (Right Bridge) — ℓ (cm)
               </label>
               <span className="font-mono text-sky-300 font-semibold tabular-nums">
-                {lengthCm.toFixed(1)} cm
+                ℓ = {lengthCm.toFixed(1)} cm <span className="text-[11px] text-slate-400">({leftBridgeCm.toFixed(1)}→{rightBridgeCm.toFixed(1)})</span>
               </span>
             </div>
             <input
               id="sono-len-slider"
               type="range"
               min={MIN_LENGTH_CM}
-              max={90}
-              step={0.2}
+              max={maxLengthFromLeft}
+              step={0.1}
               value={lengthCm}
               onChange={(e) => handleSetLengthSlider(parseFloat(e.target.value))}
               className="lab-slider w-full cursor-pointer"
             />
+            <p className="text-[11px] text-slate-400">
+              স্লাইডার কেবল দ্বিতীয় (ডান) সেতু সরায় (প্রথম সেতু {leftBridgeCm.toFixed(1)} cm-এ স্থির)। চিত্রে দুই সেতুতেই Tab ও Arrow কী দিয়ে সূক্ষ্মভাবে সরানো যায়।
+            </p>
           </div>
 
           {/* Live Readout Row */}
-          <div className="grid grid-cols-3 gap-2 md:gap-3 py-2 md:py-3 border-y border-slate-800 text-center">
+          <div className="grid grid-cols-4 gap-2 md:gap-3 py-2 md:py-3 border-y border-slate-800 text-center">
             <div>
               <div className="text-[11px] font-mono text-slate-400">T (N)</div>
-              <div className="text-base font-mono font-semibold text-slate-100 tabular-nums mt-0.5">
+              <div className="text-sm sm:text-base font-mono font-semibold text-slate-100 tabular-nums mt-0.5">
                 {tensionN.toFixed(2)}
               </div>
             </div>
-            <div className="border-x border-slate-800">
-              <div className="text-[11px] font-mono text-slate-400">n (Hz)</div>
-              <div className={`text-base font-mono font-semibold tabular-nums mt-0.5 ${resonant ? 'text-emerald-400' : 'text-amber-300'}`}>
+            <div className="border-l border-slate-800">
+              <div className="text-[11px] font-mono text-slate-400">n_wire (Hz)</div>
+              <div className={`text-sm sm:text-base font-mono font-semibold tabular-nums mt-0.5 ${resonant ? 'text-emerald-400' : 'text-amber-300'}`}>
                 {wireHz.toFixed(1)}
               </div>
             </div>
-            <div>
+            <div className="border-x border-slate-800">
               <div className="text-[11px] font-mono text-slate-400">Fork (Hz)</div>
-              <div className="text-base font-mono font-semibold text-sky-300 tabular-nums mt-0.5">
+              <div className="text-sm sm:text-base font-mono font-semibold text-sky-300 tabular-nums mt-0.5">
                 {forkHz}
               </div>
             </div>
+            <div>
+              <div className="text-[11px] font-mono text-slate-400">Amplitude</div>
+              <div className={`text-sm sm:text-base font-mono font-semibold tabular-nums mt-0.5 ${resonant ? 'text-emerald-400' : 'text-slate-300'}`}>
+                {(resonanceAmplitude * 100).toFixed(0)}%
+              </div>
+            </div>
           </div>
+
+          <p className="text-[11px] font-mono text-slate-400" data-testid="sono-threshold-note">
+            অনুনাদ সীমা (Resonance Threshold): |n − n_fork| ≤ {RESONANCE_TOLERANCE_PCT}% (কম্পন মাত্রা ≥ {(RESONANCE_MIN_AMPLITUDE * 100).toFixed(0)}%)
+          </p>
 
           <div className="flex flex-wrap gap-2 md:gap-2.5">
             {riderFallen && (
@@ -733,37 +995,78 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
               {SONOMETER_TEXTS.addReadingButton}
             </button>
           </div>
-          <p className="text-xs font-mono text-slate-400 tabular-nums">
-            Hint: Resonance length ≈ {targetResonanceCm.toFixed(1)} cm
-          </p>
+
+          {readingWarning && (
+            <div
+              role="alert"
+              data-testid="reading-warning"
+              className="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs sm:text-sm text-red-200"
+            >
+              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{readingWarning}</span>
+            </div>
+          )}
+
+          {duplicateWarning && (
+            <div
+              role="status"
+              data-testid="duplicate-warning"
+              className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs sm:text-sm text-amber-200"
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{duplicateWarning}</span>
+            </div>
+          )}
+
+          {/* Resonance Hint — hidden by default behind explicit button */}
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setShowHint((prev) => !prev)}
+              data-testid="sono-hint-toggle"
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-700 bg-[#0b1120] text-slate-300 hover:border-amber-500/40 hover:text-amber-300 transition-colors cursor-pointer"
+            >
+              {showHint ? (
+                <EyeOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              )}
+              <span>{showHint ? 'Hint লুকান' : 'Hint দেখুন'}</span>
+            </button>
+            {showHint && (
+              <p
+                data-testid="sono-hint-text"
+                className="text-xs font-mono text-amber-300/90 tabular-nums"
+              >
+                অনুনাদ দৈর্ঘ্য (Resonance ℓ) ≈ {targetResonanceCm.toFixed(1)} cm
+              </p>
+            )}
+          </div>
+
+          <NoiseNotice toleranceText="±0.2 cm" />
         </div>
       </section>
 
       {/* Section 3: Data Table */}
       <section id="data-table" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-          <div className="flex items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
             <h2 className="text-base md:text-lg font-semibold text-slate-100">{SONOMETER_TEXTS.tableHeading}</h2>
             {readings.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setReadings([])}
-                className="min-h-[36px] md:min-h-0 px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-red-300 rounded-md border border-slate-700 cursor-pointer"
-              >
-                Clear
-              </button>
+              <ConfirmClearButton onConfirmClear={handleClearAll} />
             )}
           </div>
           <div className="overflow-x-auto md:overflow-visible">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-800 bg-[#0d1424] text-[11px] sm:text-xs font-mono text-slate-400">
-                  <th className="py-2.5 px-2 sm:py-3 sm:px-4">#</th>
-                  <th className="py-2.5 px-2 sm:py-3 sm:px-4">M<span className="hidden sm:inline"> (kg)</span></th>
-                  <th className="hidden sm:table-cell py-3 px-4">T (N)</th>
-                  <th className="py-2.5 px-2 sm:py-3 sm:px-4">l<span className="hidden sm:inline"> (cm)</span></th>
-                  <th className="py-2.5 px-2 sm:py-3 sm:px-4">n<span className="hidden sm:inline"> (Hz)</span></th>
-                  <th className="py-2.5 px-1.5 sm:py-3 sm:px-4 text-right">
+                  <th className="py-2.5 px-2 sm:py-3 sm:px-3">#</th>
+                  <th className="py-2.5 px-2 sm:py-3 sm:px-3">Fork</th>
+                  <th className="py-2.5 px-2 sm:py-3 sm:px-3">M<span className="hidden sm:inline"> (kg)</span></th>
+                  <th className="hidden md:table-cell py-3 px-3">Wire (d, ρ)</th>
+                  <th className="py-2.5 px-2 sm:py-3 sm:px-3">ℓ<span className="hidden sm:inline"> (cm)</span></th>
+                  <th className="py-2.5 px-2 sm:py-3 sm:px-3">n<span className="hidden sm:inline"> (Hz)</span></th>
+                  <th className="py-2.5 px-1.5 sm:py-3 sm:px-3 text-right">
                     <span className="sr-only sm:not-sr-only">Action</span>
                   </th>
                 </tr>
@@ -771,33 +1074,42 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
               <tbody>
                 {readings.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-xs sm:text-sm font-mono text-slate-500">
+                    <td colSpan={7} className="py-8 text-center text-xs sm:text-sm font-mono text-slate-500">
                       — {SONOMETER_TEXTS.addReadingButton} —
                     </td>
                   </tr>
                 ) : (
-                  readings.map((r) => (
-                    <tr key={r.id} className="border-b border-slate-800/70 last:border-b-0 text-xs sm:text-sm font-mono tabular-nums">
-                      <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-slate-400">{r.index}</td>
-                      <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-slate-100">
-                        {r.massKg.toFixed(1)}
-                        <div className="sm:hidden text-[10px] text-slate-400">{r.tensionN.toFixed(1)}N</div>
-                      </td>
-                      <td className="hidden sm:table-cell py-3 px-4 text-slate-300">{r.tensionN.toFixed(2)}</td>
-                      <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-sky-300">{r.lengthCm.toFixed(1)}</td>
-                      <td className="py-2.5 px-2 sm:py-3 sm:px-4 font-semibold text-amber-400">{r.frequencyHz.toFixed(1)}</td>
-                      <td className="py-2 px-1 sm:py-3 sm:px-4 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteReading(r.id)}
-                          aria-label={`Delete reading #${r.index}`}
-                          className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-md text-slate-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
+                  readings.map((r) => {
+                    const mat = getSonometerMaterial(r.materialId ?? DEFAULT_WIRE_MATERIAL_ID);
+                    const dia = r.diameterMm ?? DEFAULT_WIRE_DIAMETER_MM;
+                    return (
+                      <tr key={r.id} className="border-b border-slate-800/70 last:border-b-0 text-xs sm:text-sm font-mono tabular-nums">
+                        <td className="py-2.5 px-2 sm:py-3 sm:px-3 text-slate-400">{r.index}</td>
+                        <td className="py-2.5 px-2 sm:py-3 sm:px-3 text-emerald-300">{r.forkHz}</td>
+                        <td className="py-2.5 px-2 sm:py-3 sm:px-3 text-slate-100">
+                          {r.massKg.toFixed(1)}
+                          <div className="md:hidden text-[10px] text-slate-400">
+                            {mat.nameEn} {dia.toFixed(2)}mm
+                          </div>
+                        </td>
+                        <td className="hidden md:table-cell py-3 px-3 text-slate-300 text-xs">
+                          {mat.nameEn} · {dia.toFixed(2)}mm
+                        </td>
+                        <td className="py-2.5 px-2 sm:py-3 sm:px-3 text-sky-300">{r.lengthCm.toFixed(1)}</td>
+                        <td className="py-2.5 px-2 sm:py-3 sm:px-3 font-semibold text-amber-400">{r.frequencyHz.toFixed(1)}</td>
+                        <td className="py-2 px-1 sm:py-3 sm:px-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteReading(r.id)}
+                            aria-label={`Delete reading #${r.index}`}
+                            className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-md text-slate-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -805,14 +1117,14 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
         </div>
       </section>
 
-      {/* Section 4: Live Zoomed n vs 1/l Graph */}
+      {/* Section 4: Live Zoomed n vs 1/ℓ Graph */}
       <section id="graph" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] p-5 flex flex-col justify-between gap-3">
           <h3 className="text-sm font-semibold text-slate-200">
-            Graph: n vs 1/l (m⁻¹)
+            Graph: n vs 1/ℓ (m⁻¹)
           </h3>
           <div className="rounded-lg bg-[#0b1120] border border-slate-800/80 p-2">
-            <svg viewBox={`0 0 ${GW} ${GH}`} className="w-full h-auto block" role="img" aria-label="n vs 1/l straight line graph">
+            <svg viewBox={`0 0 ${GW} ${GH}`} className="w-full h-auto block" role="img" aria-label="n vs 1/ℓ straight line graph">
               {nTicks.map((n) => (
                 <g key={n.toFixed(1)}>
                   <line x1={padL} y1={yToPx(n)} x2={GW - padR} y2={yToPx(n)} stroke="#1e293b" strokeWidth="1" />
@@ -832,27 +1144,29 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
               <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#475569" strokeWidth="1.2" />
               <line x1={padL} y1={padT + plotH} x2={GW - padR} y2={padT + plotH} stroke="#475569" strokeWidth="1.2" />
               <text x={padL + plotW / 2} y={GH - 8} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
-                1 / l (m⁻¹)
+                1 / ℓ (m⁻¹)
               </text>
               <text x={15} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 15 ${padT + plotH / 2})`}>
                 n (Hz)
               </text>
-              {/* Theoretical straight line for current tension */}
-              <line
-                x1={xToPx(lineStartInv)}
-                y1={yToPx(clamp(lineStartN, nMin, nMax))}
-                x2={xToPx(lineEndInv)}
-                y2={yToPx(clamp(lineEndN, nMin, nMax))}
-                stroke="#38bdf8"
-                strokeWidth="1.8"
-                strokeDasharray="6 4"
-              />
+              {/* Reference straight line for active T, d, ρ shown once >= 3 readings */}
+              {resultUnlocked && (
+                <line
+                  x1={xToPx(lineStartInv)}
+                  y1={yToPx(clamp(lineStartN, nMin, nMax))}
+                  x2={xToPx(lineEndInv)}
+                  y2={yToPx(clamp(lineEndN, nMin, nMax))}
+                  stroke="#38bdf8"
+                  strokeWidth="1.8"
+                  strokeDasharray="6 4"
+                />
+              )}
               {/* Recorded points */}
               {readings.map((r) => (
                 <circle
                   key={r.id}
-                  cx={xToPx(clamp(r.invLengthM, invMin, invMax))}
-                  cy={yToPx(clamp(r.frequencyHz, nMin, nMax))}
+                  cx={xToPx(r.invLengthM)}
+                  cy={yToPx(r.frequencyHz)}
                   r="5"
                   fill="#f59e0b"
                   stroke="#0b1120"
@@ -862,8 +1176,16 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
             </svg>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-400">
-            <span className="inline-flex items-center gap-1.5 text-amber-300"><span className="w-2.5 h-2.5 rounded-full bg-amber-400" />Recorded</span>
-            <span className="inline-flex items-center gap-1.5 text-sky-300"><span className="w-4 h-0.5 bg-sky-400" />T = {tensionN.toFixed(1)} N</span>
+            <span className="inline-flex items-center gap-1.5 text-amber-300">
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+              Recorded Points
+            </span>
+            {resultUnlocked && (
+              <span className="inline-flex items-center gap-1.5 text-sky-300">
+                <span className="w-4 h-0 border-t-2 border-dashed border-sky-400" />
+                Reference Line (T={tensionN.toFixed(1)}N, {activeMaterial.nameEn} {diameterMm.toFixed(2)}mm)
+              </span>
+            )}
           </div>
         </div>
       </section>
@@ -875,21 +1197,58 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
         summaryLines={calculationSummary}
       />
 
-      {/* Section 6: Result */}
+      {/* Section 6: Result (Grouped strictly by condition — never averages across differing conditions!) */}
       <ResultSection
+        readingsCount={readings.length}
         items={[
           {
-            label: 'Average n',
-            value: summary.averageN !== null ? `${summary.averageN.toFixed(1)} Hz` : '—',
+            label: summary.hasMixedConditions ? 'Condition Groups' : 'Average n (Same Condition)',
+            value: summary.hasMixedConditions
+              ? `${summary.groups.length} আলাদা শর্ত`
+              : summary.averageN !== null
+              ? `${summary.averageN.toFixed(1)} Hz`
+              : '—',
             tone: 'amber',
           },
           {
-            label: 'Error (%)',
+            label: 'Mean Error (%)',
             value: summary.averageFreqErrorPct !== null ? `${summary.averageFreqErrorPct.toFixed(2)}%` : '—',
             tone: 'emerald',
           },
           { label: 'Count', value: `${summary.count}`, tone: 'slate' },
         ]}
+        discussion={
+          <div className="space-y-2">
+            <p>
+              <strong className="text-slate-100">ত্রুটির সংজ্ঞা (Error Definition):</strong>{' '}
+              <span className="font-mono text-sky-300">
+                % Error = |n_calc − n_fork| / n_fork × 100%
+              </span>
+              , যেখানে <span className="font-mono text-amber-300">n_calc = (1 / 2ℓ)√(T / μ)</span> এবং{' '}
+              <span className="font-mono text-amber-300">μ = (π d² / 4)·ρ</span>।
+            </p>
+            {summary.hasMixedConditions && (
+              <p className="text-amber-300" data-testid="sono-mixed-warning">
+                ভিন্ন শর্তের (ভিন্ন সুরশলাকা / ভর / তারের ব্যাস বা উপাদান) রিডিং একসাথে গড় করা হয়নি — নিচে প্রতিটি শর্তের আলাদা গড় দেখানো হলো:
+              </p>
+            )}
+            <div className="space-y-1 font-mono text-xs text-slate-300">
+              {summary.groups.map((g) => (
+                <div
+                  key={g.key}
+                  className="rounded border border-slate-800 bg-[#0b1120] px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2"
+                >
+                  <span>
+                    Fork <strong className="text-emerald-300">{g.forkHz} Hz</strong> · M={g.massKg.toFixed(1)} kg · {g.materialName} d={g.diameterMm.toFixed(2)} mm ({g.count}x)
+                  </span>
+                  <span className="text-sky-300">
+                    Avg ℓ = {g.averageLengthCm.toFixed(1)} cm · Avg n = {g.averageN.toFixed(1)} Hz · Err = {g.averageFreqErrorPct.toFixed(2)}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        }
       />
 
       {/* Section 7: Precautions */}

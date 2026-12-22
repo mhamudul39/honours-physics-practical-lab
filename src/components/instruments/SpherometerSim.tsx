@@ -19,16 +19,41 @@ export const SpherometerSim: React.FC<SpherometerSimProps> = ({
 }) => {
   const legHalfSpanPx = reading.legSideDCm * 28; // visual separation scaled cleanly with d
   const cx = 310;
-  const baseLineY = 258;
-  const domeRisePx = Math.min(48, reading.hMm * 14);
+  const baseLineY = 262;
+  const domeRisePx = Math.min(44, reading.hMm * 14);
   const discCx = 735;
   const discCy = 172;
   const discR = 78;
   const pointerAngleDeg = (reading.circularDiv / 100) * 360 - 90;
   const activeSurface = SPHEROMETER_SURFACES.find((s) => s.id === surfaceId) ?? SPHEROMETER_SURFACES[0];
 
-  const screwTopY = 104 - domeRisePx * 0.7;
-  const screwTipY = baseLineY - domeRisePx;
+  const isFlat = surfaceId === 'flat' && !practiceMode;
+  const isConcave = surfaceId === 'concave-mirror' && !practiceMode;
+
+  // Exact contact geometry:
+  // - Flat: legs and screw tip all rest on baseLineY
+  // - Convex: legs rest at baseLineY, dome apex rises to baseLineY - domeRisePx
+  // - Concave: bowl center rests at baseLineY, rim/legs rest higher at baseLineY - domeRisePx
+  const legTipY = isFlat ? baseLineY : isConcave ? baseLineY - domeRisePx : baseLineY;
+  const screwTipY = isFlat ? baseLineY : isConcave ? baseLineY : baseLineY - domeRisePx;
+  const frameY = legTipY - 88;
+  const screwTopY = Math.min(frameY - 56, screwTipY - 120);
+
+  // Build exact parabolic surface curve passing through (cx ± legHalfSpanPx, legTipY) and (cx, screwTipY)
+  const buildCurvedSurfacePath = () => {
+    const ext = legHalfSpanPx + 20;
+    const samples = 24;
+    const topPts: string[] = [];
+    for (let i = 0; i <= samples; i++) {
+      const frac = -1 + (2 * i) / samples;
+      const dx = frac * ext;
+      const u = dx / legHalfSpanPx;
+      const y = screwTipY + (legTipY - screwTipY) * u * u;
+      topPts.push(`${i === 0 ? 'M' : 'L'} ${(cx + dx).toFixed(1)} ${y.toFixed(1)}`);
+    }
+    const bottomY = baseLineY + 6;
+    return `${topPts.join(' ')} L ${(cx + ext).toFixed(1)} ${bottomY} L ${(cx - ext).toFixed(1)} ${bottomY} Z`;
+  };
 
   return (
     <div className="rounded-xl border border-slate-800 bg-[#0d1424] overflow-hidden">
@@ -50,42 +75,49 @@ export const SpherometerSim: React.FC<SpherometerSimProps> = ({
         {/* Flat base table */}
         <rect x="60" y={baseLineY + 6} width="500" height="16" rx="3" fill="#1e293b" stroke="#475569" strokeWidth="1.2" />
 
-        {/* Surface (Flat Plate or Curved Lens/Watch Glass) */}
+        {/* Surface (Flat Plate, Convex Lens/Watch Glass, or Concave Mirror) */}
         <HighlightGroup partKey="surface">
-          {surfaceId === 'flat' && !practiceMode ? (
-            <rect x={cx - 190} y={baseLineY - 6} width="380" height="12" rx="2" fill="#38bdf8" fillOpacity="0.35" stroke="#38bdf8" strokeWidth="1.4" />
+          {isFlat ? (
+            <rect x={cx - 190} y={baseLineY} width="380" height="6" rx="1.5" fill="#38bdf8" fillOpacity="0.35" stroke="#38bdf8" strokeWidth="1.4" />
           ) : (
             <path
-              d={`M ${cx - legHalfSpanPx - 14} ${baseLineY + 2} Q ${cx} ${baseLineY - domeRisePx * 2.1} ${cx + legHalfSpanPx + 14} ${baseLineY + 2} L ${cx + legHalfSpanPx + 14} ${baseLineY + 6} L ${cx - legHalfSpanPx - 14} ${baseLineY + 6} Z`}
-              fill="#38bdf8"
-              fillOpacity="0.3"
-              stroke="#38bdf8"
-              strokeWidth="1.6"
+              d={buildCurvedSurfacePath()}
+              fill={isConcave ? '#a78bfa' : '#38bdf8'}
+              fillOpacity="0.28"
+              stroke={isConcave ? '#c4b5fd' : '#38bdf8'}
+              strokeWidth="1.8"
             />
           )}
           <text x={cx} y={baseLineY + 42} textAnchor="middle" fill="#cbd5e1" fontSize="12" fontFamily="IBM Plex Mono, monospace">
-            {practiceMode ? 'Curved Surface (Find R)' : `${activeSurface.englishName}`}
+            {practiceMode
+              ? 'Curved Surface (Find R)'
+              : isConcave
+              ? `${activeSurface.englishName} (Concave · অবতল)`
+              : activeSurface.englishName}
           </text>
         </HighlightGroup>
 
-        {/* Three fixed legs & frame */}
+        {/* Three fixed legs & frame — tips touch surface exactly at (cx ± legHalfSpanPx, legTipY) */}
         <HighlightGroup partKey="legs">
           {/* Tripod frame bar */}
-          <rect x={cx - legHalfSpanPx - 10} y="166" width={legHalfSpanPx * 2 + 20} height="16" rx="4" fill="url(#sp-brass)" stroke="#78350f" strokeWidth="1.2" />
+          <rect x={cx - legHalfSpanPx - 10} y={frameY} width={legHalfSpanPx * 2 + 20} height="16" rx="4" fill="url(#sp-brass)" stroke="#78350f" strokeWidth="1.2" />
           {/* Left leg */}
-          <line x1={cx - legHalfSpanPx} y1="182" x2={cx - legHalfSpanPx} y2={baseLineY} stroke="#cbd5e1" strokeWidth="6" strokeLinecap="round" />
+          <line x1={cx - legHalfSpanPx} y1={frameY + 16} x2={cx - legHalfSpanPx} y2={legTipY} stroke="#cbd5e1" strokeWidth="6" strokeLinecap="round" />
           {/* Right leg */}
-          <line x1={cx + legHalfSpanPx} y1="182" x2={cx + legHalfSpanPx} y2={baseLineY} stroke="#cbd5e1" strokeWidth="6" strokeLinecap="round" />
+          <line x1={cx + legHalfSpanPx} y1={frameY + 16} x2={cx + legHalfSpanPx} y2={legTipY} stroke="#cbd5e1" strokeWidth="6" strokeLinecap="round" />
           {/* Rear leg hint */}
-          <line x1={cx} y1="182" x2={cx} y2={baseLineY - 2} stroke="#64748b" strokeWidth="3.5" strokeDasharray="4 3" opacity="0.5" />
+          <line x1={cx} y1={frameY + 16} x2={cx} y2={legTipY} stroke="#64748b" strokeWidth="3.5" strokeDasharray="4 3" opacity="0.5" />
+          {/* Contact markers at leg tips */}
+          <circle cx={cx - legHalfSpanPx} cy={legTipY} r="3" fill="#34d399" />
+          <circle cx={cx + legHalfSpanPx} cy={legTipY} r="3" fill="#34d399" />
         </HighlightGroup>
 
         {/* Vertical main scale post */}
-        <rect x={cx - legHalfSpanPx - 28} y="76" width="16" height="106" rx="2" fill="#cbd5e1" stroke="#334155" strokeWidth="1.1" />
+        <rect x={cx - legHalfSpanPx - 28} y={frameY - 90} width="16" height="106" rx="2" fill="#cbd5e1" stroke="#334155" strokeWidth="1.1" />
         {[0, 1, 2, 3, 4, 5].map((mm) => (
           <g key={mm}>
-            <line x1={cx - legHalfSpanPx - 12} y1={166 - mm * 16} x2={cx - legHalfSpanPx - 22} y2={166 - mm * 16} stroke="#0f172a" strokeWidth="1.3" />
-            <text x={cx - legHalfSpanPx - 34} y={170 - mm * 16} textAnchor="end" fill="#94a3b8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+            <line x1={cx - legHalfSpanPx - 12} y1={frameY - mm * 16} x2={cx - legHalfSpanPx - 22} y2={frameY - mm * 16} stroke="#0f172a" strokeWidth="1.3" />
+            <text x={cx - legHalfSpanPx - 34} y={frameY + 4 - mm * 16} textAnchor="end" fill="#94a3b8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
               {mm}
             </text>
           </g>
@@ -100,23 +132,24 @@ export const SpherometerSim: React.FC<SpherometerSimProps> = ({
           {/* Knob */}
           <rect x={cx - 16} y={screwTopY - 10} width="32" height="22" rx="4" fill="#d97706" stroke="#78350f" strokeWidth="1.2" />
 
-          {/* Sagitta height h marker */}
+          {/* Sagitta height h marker between leg plane (legTipY) and screw tip (screwTipY) */}
           {reading.hMm > 0.02 && (
             <g>
-              <line x1={cx + 22} y1={baseLineY} x2={cx + 22} y2={screwTipY} stroke="#34d399" strokeWidth="2" />
-              <text x={cx + 30} y={(baseLineY + screwTipY) / 2 + 4} fill="#34d399" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              <line x1={cx - legHalfSpanPx} y1={legTipY} x2={cx + legHalfSpanPx} y2={legTipY} stroke="#34d399" strokeWidth="1" strokeDasharray="3 3" opacity="0.55" />
+              <line x1={cx + 22} y1={legTipY} x2={cx + 22} y2={screwTipY} stroke="#34d399" strokeWidth="2.2" />
+              <text x={cx + 30} y={(legTipY + screwTipY) / 2 + 4} fill="#34d399" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                 h = {reading.hMm.toFixed(2)} mm
               </text>
             </g>
           )}
-        {/* Dimension line for leg distance d (drawn behind pill label below) */}
-        <g>
-          <line x1={cx - legHalfSpanPx} y1="202" x2={cx + legHalfSpanPx} y2="202" stroke="#fbbf24" strokeWidth="1.4" strokeDasharray="4 3" />
-          <rect x={cx - 42} y="191" width="84" height="19" rx="4" fill="#0b1120" stroke="#fbbf24" strokeOpacity="0.45" strokeWidth="1" />
-          <text x={cx} y="204" textAnchor="middle" fill="#fbbf24" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-            d = {reading.legSideDCm.toFixed(1)} cm
-          </text>
-        </g>
+          {/* Dimension line for leg distance d */}
+          <g>
+            <line x1={cx - legHalfSpanPx} y1={frameY + 34} x2={cx + legHalfSpanPx} y2={frameY + 34} stroke="#fbbf24" strokeWidth="1.4" strokeDasharray="4 3" />
+            <rect x={cx - 42} y={frameY + 23} width="84" height="19" rx="4" fill="#0b1120" stroke="#fbbf24" strokeOpacity="0.45" strokeWidth="1" />
+            <text x={cx} y={frameY + 36} textAnchor="middle" fill="#fbbf24" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              d = {reading.legSideDCm.toFixed(1)} cm
+            </text>
+          </g>
         </HighlightGroup>
 
         {/* Top-down Circular Scale Zoom Dial */}

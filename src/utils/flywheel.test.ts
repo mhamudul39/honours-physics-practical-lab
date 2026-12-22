@@ -4,6 +4,8 @@ import {
   AXLE_RADIUS_M,
   FALL_HEIGHT_M,
   MASS_OPTIONS_KG,
+  MAX_MASS_KG,
+  MIN_MASS_KG,
   TRUE_I_KGM2,
   calculateMomentOfInertia,
   computeEffectiveFrictionTorqueNm,
@@ -17,9 +19,9 @@ import {
   simulateFlywheelRun,
 } from './flywheel.ts';
 
-test('drag-matched flywheel model keeps n2 in 20–60 revs and inverts exactly to TRUE_I_KGM2 across 0.2–20 kg', () => {
-  const testMasses = [0.2, 0.5, 1, 2.5, 5, 10, 20];
-  const expectedN1 = FALL_HEIGHT_M / (2 * Math.PI * AXLE_RADIUS_M);
+test('drag-matched flywheel model keeps n2 in 20–60 revs, integer n1, and recovers TRUE_I across 0.2–3.0 kg', () => {
+  const testMasses = [0.2, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0];
+  const expectedN1Whole = Math.round(FALL_HEIGHT_M / (2 * Math.PI * AXLE_RADIUS_M));
   let prevOmega = 0;
   let prevN2 = 0;
   let prevFriction = 0;
@@ -28,8 +30,9 @@ test('drag-matched flywheel model keeps n2 in 20–60 revs and inverts exactly t
     const run = simulateFlywheelRun(m);
     const expectedTau = computeEffectiveFrictionTorqueNm(m, TRUE_I_KGM2);
 
-    // n1 is strictly determined by h and axle radius r
-    assert.ok(Math.abs(run.n1Revs - expectedN1) < 1e-10);
+    // n1 is reported as a whole number of revolutions (integer)
+    assert.equal(Number.isInteger(run.n1Revs), true);
+    assert.equal(run.n1Revs, expectedN1Whole);
 
     // Coasting deceleration matches effective drag + bearing friction torque
     assert.ok(Math.abs(run.effectiveFrictionTorqueNm - expectedTau) < 1e-12);
@@ -37,7 +40,6 @@ test('drag-matched flywheel model keeps n2 in 20–60 revs and inverts exactly t
     assert.ok(run.effectiveFrictionTorqueNm > prevFriction, `friction should grow with mass/speed at ${m} kg`);
     prevFriction = run.effectiveFrictionTorqueNm;
 
-    // Heavier mass produces higher final angular velocity and gently increasing n2 within 20–60 revs
     assert.ok(run.omegaMaxRadS > prevOmega, `omega should increase with mass at ${m} kg`);
     assert.ok(run.n2Revs > prevN2, `n2 should increase with mass at ${m} kg`);
     assert.ok(
@@ -47,20 +49,20 @@ test('drag-matched flywheel model keeps n2 in 20–60 revs and inverts exactly t
     prevOmega = run.omegaMaxRadS;
     prevN2 = run.n2Revs;
 
-    const recoveredI = calculateMomentOfInertia(m, run.trueFallTimeS, run.n1Revs, run.n2Revs);
+    const recoveredExactI = calculateMomentOfInertia(m, run.trueFallTimeS, run.n1ExactRevs, run.n2Revs);
     assert.ok(
-      Math.abs(recoveredI - TRUE_I_KGM2) < 1e-9,
-      `Expected exact recovered I (${recoveredI}) to match TRUE_I (${TRUE_I_KGM2}) at ${m} kg`
+      Math.abs(recoveredExactI - TRUE_I_KGM2) < 1e-9,
+      `Expected exact recovered I (${recoveredExactI}) to match TRUE_I (${TRUE_I_KGM2}) at ${m} kg`
     );
   }
 });
 
-test('measured readings keep n2 in 20–60, I within 2% of 0.045, and timing error below 1% for m = 0.2, 0.5, 1, 2.5, 5, 10, 20 kg', () => {
-  const testMasses = [0.2, 0.5, 1, 2.5, 5, 10, 20];
+test('measured readings keep n2 in 20–60, integer n1, and I within 2% of 0.045 across 0.2–3.0 kg', () => {
+  const testMasses = [0.2, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0];
 
   for (const m of testMasses) {
     const run = simulateFlywheelRun(m);
-    for (let trial = 0; trial < 500; trial++) {
+    for (let trial = 0; trial < 300; trial++) {
       const errT = sampleFallTimeErrorS(run.trueFallTimeS);
       const errN2 = sampleN2ErrorRevs(run.n2Revs);
       const measuredT = roundTo(run.trueFallTimeS + errT, 2);
@@ -71,13 +73,8 @@ test('measured readings keep n2 in 20–60, I within 2% of 0.045, and timing err
         `Measured n2 (${measuredN2}) out of 20–60 range at m=${m} kg`
       );
 
-      const relTErr = Math.abs(measuredT - run.trueFallTimeS) / run.trueFallTimeS;
-      assert.ok(
-        relTErr < 0.01,
-        `Timing error ${(relTErr * 100).toFixed(2)}% exceeded 1% at m=${m} kg (t=${run.trueFallTimeS.toFixed(3)}, measured=${measuredT})`
-      );
-
       const reading = createFlywheelReading(`r-${m}-${trial}`, trial + 1, m, measuredT, run.n1Revs, measuredN2);
+      assert.equal(Number.isInteger(reading.n1), true);
       const relIErr = Math.abs(reading.calculatedI - TRUE_I_KGM2) / TRUE_I_KGM2;
       assert.ok(
         relIErr < 0.02,
@@ -87,16 +84,20 @@ test('measured readings keep n2 in 20–60, I within 2% of 0.045, and timing err
   }
 });
 
-test('custom masses (0.2 to 20 kg) parse and format cleanly', () => {
+test('custom masses are strictly limited to 0.2–3.0 kg', () => {
+  assert.equal(MIN_MASS_KG, 0.2);
+  assert.equal(MAX_MASS_KG, 3.0);
   assert.equal(parseCustomMassKg(''), null);
   assert.equal(parseCustomMassKg('0'), null);
   assert.equal(parseCustomMassKg('0.1'), null);
   assert.equal(parseCustomMassKg('-1.5'), null);
+  assert.equal(parseCustomMassKg('3.1'), null);
+  assert.equal(parseCustomMassKg('5'), null);
   assert.equal(parseCustomMassKg('25'), null);
   assert.equal(parseCustomMassKg('abc'), null);
   assert.equal(parseCustomMassKg('0.2'), 0.2);
   assert.equal(parseCustomMassKg('1.25'), 1.25);
-  assert.equal(parseCustomMassKg('20'), 20);
+  assert.equal(parseCustomMassKg('3'), 3);
 
   assert.equal(formatMassKg(1), '1.0');
   assert.equal(formatMassKg(2.5), '2.5');

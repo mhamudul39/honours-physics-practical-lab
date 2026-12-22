@@ -10,6 +10,7 @@ import {
 interface ScrewGaugeSimProps {
   objectId: ScrewObjectId;
   practiceMode: boolean;
+  revealPractice?: boolean;
   trueThicknessMm: number;
   positionMm: number;
   reading: ScrewGaugeBreakdown;
@@ -23,13 +24,15 @@ const DATUM_Y = 162;
 export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
   objectId,
   practiceMode,
+  revealPractice = false,
   trueThicknessMm,
   positionMm,
   reading,
   zeroErrorMode,
 }) => {
-  const gapPx = Math.max(0, positionMm * 20); // visual anvil-spindle opening
-  const objWidthPx = Math.max(8, trueThicknessMm * 20);
+  const hideAnswers = practiceMode && !revealPractice;
+  const physicalMm = Math.max(0, reading.correctedMm);
+  const gapPx = Math.max(0, physicalMm * 22); // physical anvil-spindle opening matching corrected reading
   const thimbleEdgeX = SLEEVE_X0 + positionMm * PX_PER_MM;
 
   const activeObj = SCREW_OBJECTS.find((o) => o.id === objectId) ?? SCREW_OBJECTS[0];
@@ -82,7 +85,7 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
           <rect
             x={168 + gapPx}
             y={DATUM_Y - 10}
-            width={Math.max(120, 232 - gapPx)}
+            width={Math.max(40, 230 - gapPx)}
             height="20"
             rx="1"
             fill="url(#sg-steel)"
@@ -90,21 +93,27 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
             strokeWidth="1.2"
           />
 
-          {/* Object clamped between anvil and spindle */}
-          <rect
-            x="168"
-            y={DATUM_Y - (objectId === 'metal-sheet' || objectId === 'glass-slide' ? 28 : 16)}
-            width={objWidthPx}
-            height={objectId === 'metal-sheet' || objectId === 'glass-slide' ? 56 : 32}
-            rx={objectId === 'thin-wire' || objectId === 'copper-wire' ? 6 : 2}
-            fill={objectId === 'glass-slide' ? '#38bdf8' : objectId === 'copper-wire' ? '#f97316' : '#f59e0b'}
-            fillOpacity={objectId === 'glass-slide' ? 0.65 : 1}
-            stroke="#fef3c7"
-            strokeWidth="1.2"
-          />
-          <text x={168 + objWidthPx / 2} y={DATUM_Y + 46} textAnchor="middle" fill="#cbd5e1" fontSize="11" fontFamily="IBM Plex Mono, monospace">
-            {practiceMode ? 'Object (?)' : `${activeObj.englishName}`}
-          </text>
+          {/* Object clamped strictly flush between anvil (168) and spindle (168 + gapPx) */}
+          {gapPx >= 2 && (
+            <g>
+              <rect
+                x="168"
+                y={DATUM_Y - (objectId === 'metal-sheet' || objectId === 'glass-slide' ? 28 : 16)}
+                width={gapPx}
+                height={objectId === 'metal-sheet' || objectId === 'glass-slide' ? 56 : 32}
+                rx={objectId === 'thin-wire' || objectId === 'copper-wire' ? Math.min(6, gapPx / 2) : 2}
+                fill={objectId === 'glass-slide' ? '#38bdf8' : objectId === 'copper-wire' ? '#f97316' : '#f59e0b'}
+                fillOpacity={objectId === 'glass-slide' ? 0.65 : 1}
+                stroke="#fef3c7"
+                strokeWidth="1.2"
+              />
+              <line x1="168" y1={DATUM_Y - 12} x2="168" y2={DATUM_Y + 12} stroke="#34d399" strokeWidth="2.2" />
+              <line x1={168 + gapPx} y1={DATUM_Y - 12} x2={168 + gapPx} y2={DATUM_Y + 12} stroke="#34d399" strokeWidth="2.2" />
+              <text x={168 + gapPx / 2} y={DATUM_Y + 46} textAnchor="middle" fill="#cbd5e1" fontSize="11" fontFamily="IBM Plex Mono, monospace">
+                {practiceMode ? 'Object (?)' : `${activeObj.englishName}`}
+              </text>
+            </g>
+          )}
         </HighlightGroup>
 
         {/* Sleeve (Main Linear Scale) */}
@@ -151,7 +160,7 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
           {visibleOffsets.map((offset) => {
             const div = (reading.thimbleDiv + offset + 50) % 50;
             const y = DATUM_Y - offset * 5.2;
-            const isCenter = offset === 0;
+            const isCenter = !hideAnswers && offset === 0;
             const isMajor = div % 5 === 0;
             return (
               <g key={offset}>
@@ -210,16 +219,22 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
           </text>
         </HighlightGroup>
 
-        {/* Live scale summary badge */}
+        {/* Live scale summary badge (hidden in Practice Mode until checked) */}
         <g>
           <rect x="24" y="18" width="380" height="36" rx="8" fill="#111827" stroke="#334155" strokeWidth="1.2" />
-          <text x="38" y="40" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
-            Sleeve: <tspan fill="#fbbf24" fontWeight="700">{reading.sleeveReadingMm.toFixed(1)} mm</tspan>
-            {'  ·  '}
-            Thimble: <tspan fill="#f87171" fontWeight="700">{reading.thimbleDiv}</tspan>
-            {'  ·  '}
-            LC: <tspan fill="#38bdf8" fontWeight="700">0.01 mm</tspan>
-          </text>
+          {hideAnswers ? (
+            <text x="38" y="40" fill="#cbd5e1" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
+              Practice Mode · স্লিভ ও থিম্বল পড়ে মান বের করো · LC: 0.01 mm
+            </text>
+          ) : (
+            <text x="38" y="40" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
+              Sleeve: <tspan fill="#fbbf24" fontWeight="700">{reading.sleeveReadingMm.toFixed(1)} mm</tspan>
+              {'  ·  '}
+              Thimble: <tspan fill="#f87171" fontWeight="700">{reading.thimbleDiv}</tspan>
+              {'  ·  '}
+              LC: <tspan fill="#38bdf8" fontWeight="700">0.01 mm</tspan>
+            </text>
+          )}
         </g>
 
         {/* Zero Error Zoom Inset */}

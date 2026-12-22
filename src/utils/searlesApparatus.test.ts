@@ -27,3 +27,27 @@ test('createSearlesReading applies small micrometer error and computes summary',
   assert.ok(summary.percentError < 5);
   assert.ok(formatSciPa(2.0e11).includes('2.00'));
 });
+
+test('Searle loading/unloading paired mean, rigidity modulus η, and Poisson ratio σ compute accurately', async () => {
+  const {
+    TRUE_ETA_PA,
+    TRUE_POISSON_SIGMA,
+    calculatePoissonRatio,
+    calculateRigidityModulusPa,
+    calculateTorsionPeriodS,
+  } = await import('./searlesApparatus');
+
+  const rLoad = createSearlesReading('l1', 1, 2.0, () => 0.5, 'loading');
+  const rUnload = createSearlesReading('u1', 2, 2.0, () => 0.5, 'unloading');
+  const summary = computeSearlesSummary([rLoad, rUnload], TRUE_Y_PA);
+  assert.equal(summary.pairedRows.length, 1);
+  assert.ok(summary.pairedRows[0].loadingMm !== null && summary.pairedRows[0].unloadingMm !== null);
+
+  const t0 = calculateTorsionPeriodS(50, TRUE_ETA_PA);
+  const etaCalc = calculateRigidityModulusPa(50, t0);
+  assert.ok(Math.abs(etaCalc - TRUE_ETA_PA) / TRUE_ETA_PA < 1e-6);
+
+  const sigma = calculatePoissonRatio(TRUE_Y_PA, etaCalc);
+  assert.ok(Math.abs(sigma - TRUE_POISSON_SIGMA) < 1e-4);
+  assert.ok(sigma > 0.2 && sigma < 0.35);
+});

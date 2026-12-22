@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Flame, Pause, Play, Plus, RotateCcw, Snowflake, Trash2 } from 'lucide-react';
+import { AlertTriangle, Flame, Pause, Play, Plus, RotateCcw, Snowflake, Trash2 } from 'lucide-react';
 import {
   LEES_REPORT,
   LEES_TEXTS,
@@ -8,17 +8,28 @@ import {
 import {
   COOLING_START_TEMP_C,
   LEES_AREA_M2,
+  LEES_BRASS_SPEC_HEAT,
   LEES_DISC_MASS_KG,
+  LEES_RADIUS_M,
   LEES_SAMPLE_THICKNESS_M,
   LeesCoolingReading,
   ROOM_TEMP_C,
   STEADY_T1_C,
   STEADY_T2_C,
+  TRUE_K_WMK,
   calculateCoolingTemperatureC,
   clamp,
   computeLeesSummary,
   createLeesReading,
+  deduplicateCoolingReadings,
 } from '../utils/leesDisc';
+import {
+  DUPLICATE_SETTING_WARNING,
+  hasDuplicateSetting,
+  hasEnoughReadings,
+  validateLeesDiscReading,
+} from '../utils/readingValidation';
+import { useExperimentReadings } from '../utils/useExperimentReadings';
 import { ExperimentShell, HighlightGroup } from '../components/ExperimentShell';
 import { MobileStickyBar } from '../components/MobileStickyBar';
 import { CalculationSection, CalculationStep } from '../components/CalculationSection';
@@ -26,6 +37,8 @@ import { ResultSection } from '../components/ResultSection';
 import { PrecautionsSection } from '../components/PrecautionsSection';
 import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
+import { ConfirmClearButton } from '../components/ConfirmClearButton';
+import { NoiseNotice } from '../components/NoiseNotice';
 
 interface LeesDiscPageProps {
   onBackHome: () => void;
@@ -40,49 +53,80 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
   const [t2, setT2] = useState<number>(ROOM_TEMP_C);
   const [coolTimeSec, setCoolTimeSec] = useState<number>(0);
   const [flameTick, setFlameTick] = useState<number>(0);
-  const [readings, setReadings] = useState<LeesCoolingReading[]>([]);
+  const [readings, setReadings, clearStoredReadings] =
+    useExperimentReadings<LeesCoolingReading>('lees-disc');
+  const [readingWarning, setReadingWarning] = useState<string | null>(null);
+  const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
+  const [hasReachedSteady, setHasReachedSteady] = useState<boolean>(false);
   const nextSeqRef = useRef<number>(1);
   const lastRecordedStepRef = useRef<number>(-1);
 
+  const steadyReached = t1 >= STEADY_T1_C - 0.5 && t2 >= STEADY_T2_C - 0.5;
+  const canStartCooling = steadyReached || hasReachedSteady || mode === 'cooling';
+  const canAddReading = mode === 'cooling' || steadyReached || hasReachedSteady;
   const summary = useMemo(() => computeLeesSummary(readings), [readings]);
+  const resultUnlocked = hasEnoughReadings(readings.length);
+
+  useEffect(() => {
+    if (steadyReached && !hasReachedSteady) {
+      setHasReachedSteady(true);
+    }
+  }, [steadyReached, hasReachedSteady]);
 
   const calculationSteps = useMemo<CalculationStep[]>(() => {
     if (readings.length === 0) return [];
-    if (readings.length === 1 || summary.slopeCPerSec === null || summary.calculatedK === null) {
+    const discDiameterCm = LEES_RADIUS_M * 200;
+    const areaCm2 = LEES_AREA_M2 * 1e4;
+    const constantsStep: CalculationStep = {
+      title: 'Step 1 — Brass Disc Geometry & Constants (r, A, s)',
+      expression: `D = ${discDiameterCm.toFixed(1)} cm ⇒ r = D / 2 = ${LEES_RADIUS_M.toFixed(3)} m; A = πr² = π × (${LEES_RADIUS_M.toFixed(3)})² = ${LEES_AREA_M2.toExponential(3)} m² (${areaCm2.toFixed(2)} cm²); m = ${LEES_DISC_MASS_KG} kg; s (brass) = ${LEES_BRASS_SPEC_HEAT} J/(kg·K); d = ${LEES_SAMPLE_THICKNESS_M} m`,
+      result: `A = ${LEES_AREA_M2.toExponential(3)} m², s = ${LEES_BRASS_SPEC_HEAT} J/(kg·K)`,
+    };
+
+    const uniquePts = deduplicateCoolingReadings(readings);
+    if (uniquePts.length < 2 || summary.slopeCPerSec === null || summary.calculatedK === null) {
       const r0 = readings[0];
       return [
+        constantsStep,
         {
           title: `Reading #1 (t = ${r0.timeSec} s)`,
-          expression: `T = ${r0.temperatureC.toFixed(1)} °C — আরও রিডিং যোগ করলে ঢাল (dT/dt) ও K হিসাব হবে`,
+          expression: `T_disc = ${r0.temperatureC.toFixed(1)} °C — ভিন্ন সময়ে আরও রিডিং যোগ করলে ঢাল (dT/dt) ও K হিসাব হবে`,
           result: 'Pending',
         },
       ];
     }
-    const first = readings[0];
-    const last = readings[readings.length - 1];
+    const first = uniquePts[0];
+    const last = uniquePts[uniquePts.length - 1];
     const dT = STEADY_T1_C - STEADY_T2_C;
+    const dedupNote =
+      uniquePts.length < readings.length
+        ? ` (${readings.length} rows → ${uniquePts.length} unique timestamps averaged)`
+        : '';
     return [
+      constantsStep,
       {
-        title: `Step 1 — Cooling Curve Slope at T₂ (${STEADY_T2_C} °C)`,
-        expression: `From ${readings.length} readings (t = ${first.timeSec}–${last.timeSec} s, T = ${first.temperatureC.toFixed(1)}–${last.temperatureC.toFixed(1)} °C) → tangent slope dT/dt`,
+        title: `Step 2 — Cooling Curve Slope at T₂ (${STEADY_T2_C} °C)`,
+        expression: `From ${uniquePts.length} unique time points${dedupNote} (t = ${first.timeSec}–${last.timeSec} s, T_disc = ${first.temperatureC.toFixed(1)}–${last.temperatureC.toFixed(1)} °C) → local tangent slope dT/dt`,
         result: `dT/dt = ${summary.slopeCPerSec.toFixed(5)} °C/s`,
       },
       {
-        title: 'Step 2 — Thermal Conductivity K',
-        expression: `K = [${LEES_DISC_MASS_KG} × s × ${summary.slopeCPerSec.toFixed(5)} × ${LEES_SAMPLE_THICKNESS_M}] / [${LEES_AREA_M2.toExponential(3)} × (${STEADY_T1_C} − ${STEADY_T2_C})] (ΔT = ${dT} °C)`,
+        title: 'Step 3 — Thermal Conductivity K',
+        expression: `K = [${LEES_DISC_MASS_KG} × ${LEES_BRASS_SPEC_HEAT} × ${summary.slopeCPerSec.toFixed(5)} × ${LEES_SAMPLE_THICKNESS_M}] / [${LEES_AREA_M2.toExponential(3)} × (${STEADY_T1_C} − ${STEADY_T2_C})] (ΔT = ${dT} °C)`,
         result: `K = ${summary.calculatedK.toFixed(4)} W/(m·K)`,
       },
     ];
   }, [readings, summary]);
 
   const calculationSummary = useMemo<string[]>(() => {
-    if (summary.calculatedK === null || summary.percentError === null) return [];
+    if (!resultUnlocked || summary.calculatedK === null || summary.percentError === null) {
+      return [];
+    }
     return [
       `Calculated K = ${summary.calculatedK.toFixed(4)} W/(m·K)`,
       `Error (%) = ${summary.percentError.toFixed(2)}%`,
     ];
-  }, [summary]);
+  }, [summary, resultUnlocked]);
 
   // Accelerated physics simulation loop (heating & auto-recording cooling curve)
   useEffect(() => {
@@ -93,11 +137,11 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
 
       if (mode === 'heating') {
         setT1((prev) => {
-          const next = prev + (STEADY_T1_C - prev) * 0.14;
+          const next = prev + (STEADY_T1_C - prev) * 0.24;
           return Math.abs(STEADY_T1_C - next) < 0.08 ? STEADY_T1_C : next;
         });
         setT2((prev) => {
-          const next = prev + (STEADY_T2_C - prev) * 0.11;
+          const next = prev + (STEADY_T2_C - prev) * 0.20;
           return Math.abs(STEADY_T2_C - next) < 0.08 ? STEADY_T2_C : next;
         });
       } else if (mode === 'cooling') {
@@ -126,18 +170,27 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
     }, 450);
 
     return () => window.clearInterval(interval);
-  }, [mode, isPaused]);
+  }, [mode, isPaused, setReadings]);
 
   const handleStartHeating = () => {
     setMode('heating');
     setIsPaused(false);
+    setReadingWarning(null);
   };
 
   const handleStartCooling = () => {
+    if (!canStartCooling) {
+      setReadingWarning(
+        'আগে তাপ দিয়ে স্থির অবস্থা (Steady State: T₁ ≈ 98°C, T₂ ≈ 72°C) অর্জন করো — তারপর শীতলীকরণ শুরু করো।'
+      );
+      return;
+    }
     setMode('cooling');
     setIsPaused(false);
+    setReadingWarning(null);
+    setDuplicateWarning(null);
     setCoolTimeSec(0);
-    setT1((prev) => (prev < STEADY_T1_C - 5 ? STEADY_T1_C : prev));
+    setT1(STEADY_T1_C);
     setT2(COOLING_START_TEMP_C);
     lastRecordedStepRef.current = 0;
     const seq = nextSeqRef.current++;
@@ -151,26 +204,50 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
   };
 
   const handleManualAddReading = () => {
+    const validationPhase =
+      mode === 'cooling'
+        ? 'cooling'
+        : steadyReached
+        ? 'steady'
+        : mode;
+    const check = validateLeesDiscReading({ phase: validationPhase });
+    if (!check.ok) {
+      setReadingWarning(check.error ?? 'আগে স্থির অবস্থা পূর্ণ করে শীতলীকরণ পর্ব শুরু করো।');
+      return;
+    }
+    setReadingWarning(null);
+
+    const curSec = mode === 'cooling' ? coolTimeSec : 0;
+    const isDup = hasDuplicateSetting(readings, (r) => r.timeSec === curSec);
+    setDuplicateWarning(isDup ? DUPLICATE_SETTING_WARNING : null);
+
     const seq = nextSeqRef.current++;
     const id = `ld-${Date.now()}-${seq}`;
-    const isCoolingNow = mode === 'cooling';
-    const curSec = coolTimeSec;
     const curT2 = t2;
-    setReadings((prev) => {
-      const timeS = isCoolingNow ? curSec : prev.length * 45;
-      const tempC = isCoolingNow ? curT2 : calculateCoolingTemperatureC(prev.length * 45);
-      return [...prev, createLeesReading(id, prev.length + 1, timeS, tempC)];
-    });
+    setReadings((prev) => [
+      ...prev,
+      createLeesReading(id, prev.length + 1, curSec, curT2),
+    ]);
   };
 
   const handleReset = () => {
     setMode('idle');
     setIsPaused(false);
+    setHasReachedSteady(false);
     setT1(ROOM_TEMP_C);
     setT2(ROOM_TEMP_C);
     setCoolTimeSec(0);
-    setReadings([]);
+    setReadingWarning(null);
+    setDuplicateWarning(null);
     lastRecordedStepRef.current = -1;
+  };
+
+  const handleClearReadings = () => {
+    clearStoredReadings();
+    nextSeqRef.current = 1;
+    lastRecordedStepRef.current = -1;
+    setReadingWarning(null);
+    setDuplicateWarning(null);
   };
 
   const handleDeleteReading = (id: string) => {
@@ -179,7 +256,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
     );
   };
 
-  // Cooling curve SVG dimensions
+  // Cooling curve SVG dimensions — auto-scaled strictly from student readings (never pre-drawn!)
   const GW = 540;
   const GH = 250;
   const padL = 52;
@@ -188,19 +265,45 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
   const padB = 42;
   const plotW = GW - padL - padR;
   const plotH = GH - padT - padB;
-  const tMaxSec = 650;
-  const tempMin = 50;
-  const tempMax = 85;
-  const xToPx = (sec: number) => padL + (clamp(sec, 0, tMaxSec) / tMaxSec) * plotW;
-  const yToPx = (temp: number) => padT + plotH - ((clamp(temp, tempMin, tempMax) - tempMin) / (tempMax - tempMin)) * plotH;
 
-  // Tangent line through exact T2 = 72 °C point
-  const t2CrossingSec = -Math.log((STEADY_T2_C - ROOM_TEMP_C) / (COOLING_START_TEMP_C - ROOM_TEMP_C)) / 0.000733;
-  const activeSlope = summary.slopeCPerSec ?? 0.03372;
-  const tangentX1 = Math.max(0, t2CrossingSec - 160);
-  const tangentX2 = Math.min(tMaxSec, t2CrossingSec + 160);
-  const tangentY1 = STEADY_T2_C + activeSlope * (t2CrossingSec - tangentX1);
-  const tangentY2 = STEADY_T2_C - activeSlope * (tangentX2 - t2CrossingSec);
+  const sortedReadings = useMemo(
+    () => [...readings].sort((a, b) => a.timeSec - b.timeSec),
+    [readings]
+  );
+
+  const uniqueCurvePoints = useMemo(
+    () => deduplicateCoolingReadings(readings),
+    [readings]
+  );
+
+  const maxDataSec = uniqueCurvePoints.length > 0 ? uniqueCurvePoints[uniqueCurvePoints.length - 1].timeSec : 0;
+  const tMaxSec = Math.max(300, Math.ceil((maxDataSec + 45) / 60) * 60);
+  const minDataTemp = uniqueCurvePoints.length > 0 ? Math.min(...uniqueCurvePoints.map((r) => r.temperatureC)) : 50;
+  const maxDataTemp = uniqueCurvePoints.length > 0 ? Math.max(...uniqueCurvePoints.map((r) => r.temperatureC)) : 85;
+  const tempMin = uniqueCurvePoints.length > 0 ? Math.max(20, Math.floor((minDataTemp - 4) / 5) * 5) : 50;
+  const tempMax = uniqueCurvePoints.length > 0 ? Math.min(100, Math.ceil((maxDataTemp + 4) / 5) * 5) : 85;
+
+  const tempTicks = Array.from({ length: 6 }, (_, i) => tempMin + ((tempMax - tempMin) * i) / 5);
+  const timeTicks = Array.from({ length: 5 }, (_, i) => Math.round((tMaxSec * i) / 4));
+
+  const xToPx = (sec: number) => padL + (clamp(sec, 0, tMaxSec) / Math.max(1, tMaxSec)) * plotW;
+  const yToPx = (temp: number) =>
+    padT + plotH - ((clamp(temp, tempMin, tempMax) - tempMin) / Math.max(1, tempMax - tempMin)) * plotH;
+
+  // Tangent line derived ONLY from deduplicated student readings (requires >= 2 unique time points)
+  const studentTangent = useMemo(() => {
+    if (uniqueCurvePoints.length < 2 || summary.slopeCPerSec === null) return null;
+    const local = uniqueCurvePoints.filter((r) => Math.abs(r.temperatureC - STEADY_T2_C) <= 10);
+    const pool = local.length >= 2 ? local : uniqueCurvePoints;
+    const meanT = pool.reduce((s, r) => s + r.timeSec, 0) / pool.length;
+    const meanTemp = pool.reduce((s, r) => s + r.temperatureC, 0) / pool.length;
+    const span = Math.max(60, (pool[pool.length - 1].timeSec - pool[0].timeSec) * 0.65);
+    const x1 = clamp(meanT - span, 0, tMaxSec);
+    const x2 = clamp(meanT + span, 0, tMaxSec);
+    const y1 = meanTemp + summary.slopeCPerSec * (meanT - x1);
+    const y2 = meanTemp - summary.slopeCPerSec * (x2 - meanT);
+    return { x1, y1, x2, y2 };
+  }, [uniqueCurvePoints, summary.slopeCPerSec, tMaxSec]);
 
   const flameScale = 0.92 + (flameTick % 3) * 0.08;
   const t1FillH = clamp(((t1 - 20) / 85) * 90, 6, 90);
@@ -223,7 +326,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
           subtitle={LEES_TEXTS.subtitle}
           tableHeading={LEES_TEXTS.tableHeading}
           content={LEES_REPORT}
-          columns={['#', 'Time (s)', 'Temp (°C)']}
+          columns={['#', 'Time (s)', 'Disc Temp T₂ (°C)']}
           rows={readings.map((r) => [r.index, r.timeSec, r.temperatureC.toFixed(1)])}
           calculationSteps={calculationSteps}
           calculationSummary={calculationSummary}
@@ -231,18 +334,21 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
             {
               label: 'K',
               value:
-                summary.calculatedK !== null
+                resultUnlocked && summary.calculatedK !== null
                   ? `${summary.calculatedK.toFixed(4)} W/(m·K)`
-                  : '—',
+                  : 'আরও রিডিং নিন',
             },
             {
               label: 'Error (%)',
-              value: summary.percentError !== null ? `${summary.percentError.toFixed(2)}%` : '—',
+              value:
+                resultUnlocked && summary.percentError !== null
+                  ? `${summary.percentError.toFixed(2)}%`
+                  : '—',
             },
             {
               label: 'dT/dt',
               value:
-                summary.slopeCPerSec !== null
+                resultUnlocked && summary.slopeCPerSec !== null
                   ? `${summary.slopeCPerSec.toFixed(5)} °C/s`
                   : '—',
             },
@@ -253,10 +359,12 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
         <MobileStickyBar>
           <div className="flex items-center justify-between gap-2 text-xs font-mono tabular-nums px-0.5">
             <span className="text-slate-300">
-              T1:<strong className="text-red-400">{t1.toFixed(1)}°</strong>
+              {mode === 'cooling' ? 'T1(স্থির):' : 'T1:'}
+              <strong className="text-red-400">{t1.toFixed(1)}°</strong>
             </span>
             <span className="text-slate-300">
-              T2:<strong className="text-sky-300">{t2.toFixed(1)}°</strong>
+              {mode === 'cooling' ? 'ডিস্ক T₂:' : 'T2:'}
+              <strong className="text-sky-300">{t2.toFixed(1)}°</strong>
             </span>
             <span className="text-slate-300">
               t:<strong className="text-amber-400">{coolTimeSec}s</strong>
@@ -278,11 +386,14 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
             <button
               type="button"
               onClick={handleStartCooling}
+              disabled={!canStartCooling}
               aria-label="Cooling Mode"
-              className={`inline-flex items-center justify-center min-h-[44px] w-11 rounded-lg shrink-0 cursor-pointer ${
-                mode === 'cooling'
-                  ? 'bg-sky-500 text-slate-950'
-                  : 'bg-slate-800 border border-sky-500/40 text-sky-300'
+              className={`inline-flex items-center justify-center min-h-[44px] w-11 rounded-lg shrink-0 transition-opacity ${
+                !canStartCooling
+                  ? 'bg-slate-800/60 border border-slate-700 text-slate-500 opacity-50 cursor-not-allowed'
+                  : mode === 'cooling'
+                  ? 'bg-sky-500 text-slate-950 cursor-pointer'
+                  : 'bg-slate-800 border border-sky-500/40 text-sky-300 cursor-pointer'
               }`}
             >
               <Snowflake className="w-4 h-4" aria-hidden="true" />
@@ -290,13 +401,21 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
             <button
               type="button"
               onClick={handleManualAddReading}
+              disabled={!canAddReading}
               data-testid="ld-mobile-add-reading"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 active:bg-amber-400 cursor-pointer whitespace-nowrap"
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-sm font-semibold rounded-lg whitespace-nowrap ${
+                !canAddReading
+                  ? 'bg-slate-800 border border-slate-700 text-slate-500 cursor-not-allowed'
+                  : 'bg-amber-500 text-slate-950 active:bg-amber-400 cursor-pointer'
+              }`}
             >
               <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{LEES_TEXTS.addReadingButton}</span>
             </button>
           </div>
+          {readingWarning && (
+            <p className="text-[11px] text-red-300 leading-snug">{readingWarning}</p>
+          )}
         </MobileStickyBar>
       }
     >
@@ -307,9 +426,17 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
             {LEES_TEXTS.apparatusHeading}
           </h2>
           <div className="flex items-center gap-2 md:gap-3 text-xs font-mono text-slate-400 tabular-nums">
-            <span>T1: <strong className="text-red-400">{t1.toFixed(1)} °C</strong></span>
+            <span>
+              {mode === 'cooling' ? 'T1 (স্থির)' : 'T1'}:{' '}
+              <strong className={mode === 'cooling' ? 'text-slate-400' : 'text-red-400'}>
+                {t1.toFixed(1)} °C
+              </strong>
+            </span>
             <span aria-hidden="true">·</span>
-            <span>T2: <strong className="text-sky-300">{t2.toFixed(1)} °C</strong></span>
+            <span>
+              {mode === 'cooling' ? 'ডিস্কের তাপমাত্রা T₂' : 'T2'}:{' '}
+              <strong className="text-sky-300">{t2.toFixed(1)} °C</strong>
+            </span>
             <span aria-hidden="true">·</span>
             <span>t: <strong className="text-amber-400">{coolTimeSec} s</strong></span>
           </div>
@@ -345,7 +472,6 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
               <rect x="240" y="22" width="280" height="12" rx="3" fill="#334155" stroke="#64748b" />
 
               <HighlightGroup partKey="steamChamber">
-                {/* Steam Chamber (hidden slightly/lifted in cooling mode) */}
                 <g
                   style={{
                     opacity: mode === 'cooling' ? 0.34 : 1,
@@ -354,10 +480,8 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                   }}
                 >
                   <rect x="276" y="128" width="208" height="72" rx="6" fill="url(#ldMetal)" stroke="#cbd5e1" strokeWidth="1.5" />
-                  {/* Steam inlet/outlet pipes */}
                   <path d="M 276 156 L 210 156" stroke="#94a3b8" strokeWidth="8" strokeLinecap="round" />
                   <path d="M 484 156 L 542 156" stroke="#94a3b8" strokeWidth="8" strokeLinecap="round" />
-                  {/* Rising steam wisps when heating */}
                   {mode === 'heating' && (
                     <g fill="#e2e8f0" fillOpacity="0.45">
                       <circle cx={552} cy={144 - (flameTick % 4) * 5} r="5" />
@@ -372,7 +496,6 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
               </HighlightGroup>
 
               <HighlightGroup partKey="specimenDisc">
-                {/* Thin Insulating Specimen Disc */}
                 <rect
                   x="278"
                   y="202"
@@ -386,7 +509,6 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
               </HighlightGroup>
 
               <HighlightGroup partKey="disc">
-                {/* Heavy Brass Disc */}
                 <rect
                   x="276"
                   y="220"
@@ -403,38 +525,35 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
               </HighlightGroup>
 
               <HighlightGroup partKey="thermometer">
-                {/* Thermometer T1 (top / steam chamber) */}
-                <g transform="translate(150, 96)">
+                <g transform="translate(150, 96)" opacity={mode === 'cooling' ? 0.5 : 1}>
                   <rect x="0" y="0" width="24" height="122" rx="12" fill="#e2e8f0" stroke="#475569" strokeWidth="1.4" />
                   <rect x="8" y={102 - t1FillH} width="8" height={t1FillH} rx="3" fill="#dc2626" />
                   <circle cx="12" cy="108" r="7" fill="#dc2626" />
                   <line x1="24" y1="74" x2="126" y2="74" stroke="#ef4444" strokeWidth="2" strokeDasharray="3 3" />
                   <text x="12" y="-12" textAnchor="middle" fill="#fca5a5" fontSize="12" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
-                    T1: {t1.toFixed(1)}°
+                    {mode === 'cooling' ? `T1(স্থির): ${t1.toFixed(1)}°` : `T1: ${t1.toFixed(1)}°`}
                   </text>
                   <text x="12" y="142" textAnchor="middle" fill="#e2e8f0" fontSize="12" fontWeight="600">
                     {LEES_TEXTS.labels.thermometer} 1
                   </text>
                 </g>
 
-                {/* Thermometer T2 (lower brass disc) */}
                 <g transform="translate(558, 178)">
-                  <rect x="0" y="0" width="24" height="122" rx="12" fill="#e2e8f0" stroke="#475569" strokeWidth="1.4" />
+                  <rect x="0" y="0" width="24" height="122" rx="12" fill="#e2e8f0" stroke={mode === 'cooling' ? '#38bdf8' : '#475569'} strokeWidth={mode === 'cooling' ? '2' : '1.4'} />
                   <rect x="8" y={102 - t2FillH} width="8" height={t2FillH} rx="3" fill="#0284c7" />
                   <circle cx="12" cy="108" r="7" fill="#0284c7" />
                   <line x1="-74" y1="62" x2="0" y2="62" stroke="#38bdf8" strokeWidth="2" strokeDasharray="3 3" />
                   <text x="12" y="-12" textAnchor="middle" fill="#bae6fd" fontSize="12" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
-                    T2: {t2.toFixed(1)}°
+                    {mode === 'cooling' ? `T_disc: ${t2.toFixed(1)}°` : `T2: ${t2.toFixed(1)}°`}
                   </text>
                   <text x="12" y="142" textAnchor="middle" fill="#e2e8f0" fontSize="12" fontWeight="600">
-                    {LEES_TEXTS.labels.thermometer} 2
+                    {mode === 'cooling' ? 'ডিস্কের তাপমাত্রা (T2)' : `${LEES_TEXTS.labels.thermometer} 2`}
                   </text>
                 </g>
               </HighlightGroup>
 
               {/* Bunsen Burner with Animated Flame */}
               <g transform="translate(340, 326)">
-                {/* Burner base & barrel */}
                 <rect x="10" y="76" width="60" height="12" rx="3" fill="#475569" stroke="#94a3b8" />
                 <rect x="31" y="24" width="18" height="52" rx="2" fill="#64748b" stroke="#cbd5e1" />
                 {mode === 'heating' && (
@@ -459,7 +578,6 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
               </g>
 
               <HighlightGroup partKey="stopwatch">
-                {/* Digital Stopwatch */}
                 <g transform="translate(668, 128)">
                   <rect x="0" y="0" width="204" height="148" rx="14" fill="#1e293b" stroke="#475569" strokeWidth="1.8" />
                   <rect x="77" y="-12" width="50" height="12" rx="3" fill="#eab308" />
@@ -476,7 +594,13 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                     {coolTimeSec} s
                   </text>
                   <text x="102" y="108" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
-                    {mode === 'heating' ? 'HEATING' : mode === 'cooling' ? 'COOLING' : 'READY'}
+                    {mode === 'heating'
+                      ? steadyReached
+                        ? 'STEADY STATE'
+                        : 'HEATING'
+                      : mode === 'cooling'
+                      ? 'COOLING'
+                      : 'READY'}
                   </text>
                   <text x="102" y="132" textAnchor="middle" fill="#f8fafc" fontSize="13.5" fontWeight="600">
                     {LEES_TEXTS.labels.stopwatch}
@@ -486,7 +610,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
 
               {/* Constants caption */}
               <text x="380" y="440" textAnchor="middle" fill="#94a3b8" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
-                m = {LEES_DISC_MASS_KG} kg · d = {(LEES_SAMPLE_THICKNESS_M * 1000).toFixed(1)} mm · A = {(LEES_AREA_M2 * 1e4).toFixed(1)} cm²
+                m = {LEES_DISC_MASS_KG} kg · s = {LEES_BRASS_SPEC_HEAT} J/(kg·K) · r = {(LEES_RADIUS_M * 100).toFixed(1)} cm · d = {(LEES_SAMPLE_THICKNESS_M * 1000).toFixed(1)} mm · A = {(LEES_AREA_M2 * 1e4).toFixed(1)} cm²
               </text>
             </svg>
           </div>
@@ -498,19 +622,23 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
         <div className="rounded-xl border border-slate-800 bg-[#111827] p-3.5 md:p-5 flex flex-col justify-between space-y-3 md:space-y-5">
           <div className="grid grid-cols-3 gap-2 md:gap-3 py-2 md:py-3 border-b border-slate-800 text-center">
             <div>
-              <div className="text-[11px] font-mono text-slate-400">T1 (°C)</div>
-              <div className="text-base md:text-lg font-mono font-semibold text-red-400 tabular-nums mt-0.5">
+              <div className="text-[11px] font-mono text-slate-400">
+                {mode === 'cooling' ? 'Steam T₁ (স্থির)' : 'Steam T₁ (°C)'}
+              </div>
+              <div className={`text-base md:text-lg font-mono font-semibold tabular-nums mt-0.5 ${mode === 'cooling' ? 'text-slate-400' : 'text-red-400'}`}>
                 {t1.toFixed(1)}
               </div>
             </div>
             <div className="border-x border-slate-800">
-              <div className="text-[11px] font-mono text-slate-400">T2 (°C)</div>
+              <div className="text-[11px] font-mono text-slate-400">
+                {mode === 'cooling' ? 'ডিস্কের তাপমাত্রা T₂ (°C)' : 'Disc T₂ (°C)'}
+              </div>
               <div className="text-base md:text-lg font-mono font-semibold text-sky-300 tabular-nums mt-0.5">
                 {t2.toFixed(1)}
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-mono text-slate-400">Time (s)</div>
+              <div className="text-[11px] font-mono text-slate-400">Cooling Time (s)</div>
               <div className="text-base md:text-lg font-mono font-semibold text-amber-400 tabular-nums mt-0.5">
                 {coolTimeSec}
               </div>
@@ -535,13 +663,24 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
             <button
               type="button"
               onClick={handleStartCooling}
+              disabled={!canStartCooling}
               data-testid="ld-start-cooling"
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-4 py-2.5 text-sm font-semibold rounded-lg border border-sky-500/40 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25 transition-colors cursor-pointer"
+              className={`inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-4 py-2.5 text-sm font-semibold rounded-lg border transition-colors ${
+                !canStartCooling
+                  ? 'border-slate-700 bg-slate-800/50 text-slate-500 cursor-not-allowed'
+                  : 'border-sky-500/40 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25 cursor-pointer'
+              }`}
             >
               <Snowflake className="w-4 h-4" />
               Cooling Mode
             </button>
           </div>
+
+          {!canStartCooling && (
+            <p className="text-xs text-slate-400" data-testid="ld-steady-gate-note">
+              আগে বাষ্প দিয়ে স্থির অবস্থা (Steady State: T₁ ≈ {STEADY_T1_C.toFixed(0)}°C, T₂ ≈ {STEADY_T2_C.toFixed(0)}°C) অর্জন করো — তখন Cooling Mode ও রিডিং যোগ সক্রিয় হবে।
+            </p>
+          )}
 
           <div className="flex flex-wrap gap-2 md:gap-2.5">
             <button
@@ -567,28 +706,51 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
           <button
             type="button"
             onClick={handleManualAddReading}
+            disabled={!canAddReading}
             data-testid="ld-add-reading"
-            className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg border border-amber-500/50 text-amber-300 hover:bg-amber-500/10 transition-colors cursor-pointer"
+            className={`w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg border transition-colors ${
+              !canAddReading
+                ? 'border-slate-700 bg-slate-800/40 text-slate-500 cursor-not-allowed'
+                : 'border-amber-500/50 text-amber-300 hover:bg-amber-500/10 cursor-pointer'
+            }`}
           >
             <Plus className="w-4 h-4" />
             {LEES_TEXTS.addReadingButton}
           </button>
+
+          {readingWarning && (
+            <div
+              role="alert"
+              data-testid="reading-warning"
+              className="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs sm:text-sm text-red-200"
+            >
+              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{readingWarning}</span>
+            </div>
+          )}
+
+          {duplicateWarning && (
+            <div
+              role="status"
+              data-testid="duplicate-warning"
+              className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs sm:text-sm text-amber-200"
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{duplicateWarning}</span>
+            </div>
+          )}
+
+          <NoiseNotice toleranceText="±0.2 °C" />
         </div>
       </section>
 
       {/* Section 3: Data Table */}
       <section id="data-table" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-          <div className="flex items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
             <h2 className="text-base md:text-lg font-semibold text-slate-100">{LEES_TEXTS.tableHeading}</h2>
             {readings.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setReadings([])}
-                className="min-h-[36px] md:min-h-0 px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-red-300 rounded-md border border-slate-700 cursor-pointer"
-              >
-                Clear
-              </button>
+              <ConfirmClearButton onConfirmClear={handleClearReadings} />
             )}
           </div>
           <div className="overflow-x-auto md:overflow-visible">
@@ -598,8 +760,8 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                   <th className="py-2.5 px-2 sm:py-3 sm:px-4">#</th>
                   <th className="py-2.5 px-2 sm:py-3 sm:px-4">Time (s)</th>
                   <th className="py-2.5 px-2 sm:py-3 sm:px-4">
-                    <span className="sm:hidden">T (°C)</span>
-                    <span className="hidden sm:inline">Temperature (°C)</span>
+                    <span className="sm:hidden">T_disc (°C)</span>
+                    <span className="hidden sm:inline">Disc Temp T₂ (°C)</span>
                   </th>
                   <th className="py-2.5 px-1.5 sm:py-3 sm:px-4 text-right">
                     <span className="sr-only sm:not-sr-only">Action</span>
@@ -638,23 +800,36 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
         </div>
       </section>
 
-      {/* Section 4: Live Zoomed Cooling Curve Graph */}
+      {/* Section 4: Live Cooling Curve Graph (drawn ONLY from student readings) */}
       <section id="graph" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] p-5 flex flex-col justify-between gap-3">
           <h3 className="text-sm font-semibold text-slate-200">
             {LEES_TEXTS.labels.coolingCurve} (T vs t)
           </h3>
-          <div className="rounded-lg bg-[#0b1120] border border-slate-800/80 p-2">
-            <svg viewBox={`0 0 ${GW} ${GH}`} className="w-full h-auto block" role="img" aria-label={LEES_TEXTS.labels.coolingCurve}>
-              {[50, 57, 64, 71, 78, 85].map((temp) => (
-                <g key={temp}>
+          <div className="rounded-lg bg-[#0b1120] border border-slate-800/80 p-2 relative">
+            {sortedReadings.length === 0 && (
+              <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-4">
+                <span className="text-xs font-mono text-slate-400 bg-[#0b1120]/90 px-3 py-1.5 rounded border border-slate-800 text-center">
+                  শীতলীকরণ রিডিং নিলে লেখচিত্র ও স্পর্শক আঁকা হবে
+                </span>
+              </div>
+            )}
+            <svg
+              viewBox={`0 0 ${GW} ${GH}`}
+              className="w-full h-auto block"
+              role="img"
+              aria-label={LEES_TEXTS.labels.coolingCurve}
+              data-testid="lees-cooling-graph"
+            >
+              {tempTicks.map((temp) => (
+                <g key={temp.toFixed(1)}>
                   <line x1={padL} y1={yToPx(temp)} x2={GW - padR} y2={yToPx(temp)} stroke="#1e293b" strokeWidth="1" />
                   <text x={padL - 8} y={yToPx(temp) + 4} textAnchor="end" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
-                    {temp}
+                    {temp.toFixed(0)}
                   </text>
                 </g>
               ))}
-              {[0, 150, 300, 450, 600].map((sec) => (
+              {timeTicks.map((sec) => (
                 <g key={sec}>
                   <line x1={xToPx(sec)} y1={padT} x2={xToPx(sec)} y2={padT + plotH} stroke="#1e293b" strokeWidth="1" />
                   <text x={xToPx(sec)} y={padT + plotH + 16} textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
@@ -665,39 +840,41 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
               <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#475569" strokeWidth="1.2" />
               <line x1={padL} y1={padT + plotH} x2={GW - padR} y2={padT + plotH} stroke="#475569" strokeWidth="1.2" />
               <text x={padL + plotW / 2} y={GH - 8} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
-                Time (s)
+                Time t (s)
               </text>
               <text x={15} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 15 ${padT + plotH / 2})`}>
                 T (°C)
               </text>
 
-              {/* Smooth exponential cooling curve */}
-              <polyline
-                fill="none"
-                stroke="#38bdf8"
-                strokeOpacity="0.4"
-                strokeWidth="1.6"
-                points={Array.from({ length: 33 })
-                  .map((_, i) => {
-                    const sec = i * 20;
-                    return `${xToPx(sec).toFixed(1)},${yToPx(calculateCoolingTemperatureC(sec)).toFixed(1)}`;
-                  })
-                  .join(' ')}
-              />
+              {/* Cooling curve drawn ONLY from deduplicated student recorded readings */}
+              {uniqueCurvePoints.length >= 2 && (
+                <polyline
+                  data-testid="lees-student-curve"
+                  fill="none"
+                  stroke="#38bdf8"
+                  strokeWidth="2"
+                  points={uniqueCurvePoints
+                    .map((r) => `${xToPx(r.timeSec).toFixed(1)},${yToPx(r.temperatureC).toFixed(1)}`)
+                    .join(' ')}
+                />
+              )}
 
-              {/* Tangent slope line at T2 */}
-              <line
-                x1={xToPx(tangentX1)}
-                y1={yToPx(tangentY1)}
-                x2={xToPx(tangentX2)}
-                y2={yToPx(tangentY2)}
-                stroke="#10b981"
-                strokeWidth="1.8"
-                strokeDasharray="6 4"
-              />
+              {/* Tangent line drawn ONLY from student readings */}
+              {studentTangent && (
+                <line
+                  data-testid="lees-student-tangent"
+                  x1={xToPx(studentTangent.x1)}
+                  y1={yToPx(studentTangent.y1)}
+                  x2={xToPx(studentTangent.x2)}
+                  y2={yToPx(studentTangent.y2)}
+                  stroke="#10b981"
+                  strokeWidth="1.8"
+                  strokeDasharray="6 4"
+                />
+              )}
 
               {/* Recorded points */}
-              {readings.map((r) => (
+              {sortedReadings.map((r) => (
                 <circle
                   key={r.id}
                   cx={xToPx(r.timeSec)}
@@ -711,10 +888,17 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
             </svg>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-400">
-            <span className="inline-flex items-center gap-1.5 text-amber-300"><span className="w-2.5 h-2.5 rounded-full bg-amber-400" />Recorded</span>
+            <span className="inline-flex items-center gap-1.5 text-amber-300">
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+              Recorded Points
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-sky-300">
+              <span className="w-4 h-0.5 bg-sky-400" />
+              Cooling Curve (Student)
+            </span>
             <span className="inline-flex items-center gap-1.5 text-emerald-300">
-              <span className="w-4 h-0.5 bg-emerald-400" />
-              Slope: {activeSlope.toFixed(4)} °C/s
+              <span className="w-4 h-0 border-t-2 border-dashed border-emerald-400" />
+              Tangent dT/dt: {summary.slopeCPerSec !== null ? `${summary.slopeCPerSec.toFixed(4)} °C/s` : '—'}
             </span>
           </div>
         </div>
@@ -729,6 +913,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
 
       {/* Section 6: Result */}
       <ResultSection
+        readingsCount={readings.length}
         items={[
           {
             label: 'Thermal Conductivity K',
@@ -742,6 +927,14 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
           },
           { label: 'Count', value: `${summary.count}`, tone: 'slate' },
         ]}
+        discussion={
+          <span>
+            <strong className="text-slate-100">আলোচনা (Discussion):</strong> ইবোনাইট নমুনার আদর্শ তাপ পরিবাহিতাঙ্ক{' '}
+            <span className="font-mono text-sky-300">K₀ = {TRUE_K_WMK.toFixed(4)} W/(m·K)</span>। তোমার নির্ণীত মান{' '}
+            <span className="font-mono text-amber-300">{summary.calculatedK?.toFixed(4)} W/(m·K)</span> এবং ত্রুটি{' '}
+            <span className="font-mono text-emerald-300">{summary.percentError?.toFixed(2)}%</span>।
+          </span>
+        }
       />
 
       {/* Section 7: Precautions */}

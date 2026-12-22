@@ -29,7 +29,6 @@ import {
   computeCompoundSummary,
   createCompoundReading,
   generateAutoCompoundReadings,
-  getTheoreticalConjugatePoints,
   getTheoreticalMinPeriodS,
   roundTo,
   sampleStopwatchNoiseS,
@@ -41,12 +40,21 @@ import { ResultSection } from '../components/ResultSection';
 import { PrecautionsSection } from '../components/PrecautionsSection';
 import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
+import { ConfirmClearButton } from '../components/ConfirmClearButton';
+import { NoiseNotice } from '../components/NoiseNotice';
+import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  DUPLICATE_SETTING_WARNING,
+  MIN_READINGS_FOR_RESULT,
+  hasDuplicateSetting,
+  hasEnoughReadings,
+} from '../utils/readingValidation';
 
 interface CompoundPendulumPageProps {
   onBackHome: () => void;
 }
 
-const HOLE_PRESETS_CM = [15, 20, 25, 28.9, 30, 35, 40] as const;
+const HOLE_PRESETS_CM = [15, 20, 25, 30, 35, 40] as const;
 const STANDARD_BAR_HOLES_CM = [10, 15, 20, 25, 30, 35, 40, 45] as const;
 
 export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
@@ -62,9 +70,12 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   const [oscillationCount, setOscillationCount] = useState<number>(0);
   const [captured20Sec, setCaptured20Sec] = useState<number | null>(null);
 
-  // Recorded table & interactive conjugate line T
-  const [readings, setReadings] = useState<CompoundReading[]>([]);
+  // Recorded table & interactive conjugate line T (persisted across in-site navigation)
+  const [readings, setReadings, clearReadings] =
+    useExperimentReadings<CompoundReading>('compound-pendulum');
   const [refPeriodOverride, setRefPeriodOverride] = useState<number | undefined>(undefined);
+  const [warningMsg, setWarningMsg] = useState<string | null>(null);
+  const [confirmAutoReplace, setConfirmAutoReplace] = useState<boolean>(false);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
 
   const nextSeqRef = useRef<number>(1);
@@ -76,80 +87,88 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   );
   const theoreticalTMinS = useMemo(() => getTheoreticalMinPeriodS(), []);
   const signedLCm = pivotSide === 'above' ? pivotLCm : -pivotLCm;
-  const isNearMinimum = Math.abs(pivotLCm - TRUE_K_CM) <= 1.2;
 
   const summary = useMemo(
     () => computeCompoundSummary(readings, refPeriodOverride, TRUE_G_MS2, TRUE_K_CM),
     [readings, refPeriodOverride]
   );
+  const resultUnlocked = hasEnoughReadings(readings.length);
 
-  // Reset captured 20-osc stopwatch reading whenever pivot position changes
-  useEffect(() => {
-    setCaptured20Sec(null);
-    if (!stopwatchRunning) {
-      setStopwatchSec(0);
-      setOscillationCount(0);
-    }
-  }, [pivotLCm, pivotSide]);
-
-  // Smooth small-angle (< 5 deg) pendulum swing animation matching exact calculated period T
+  // Refs for unified pendulum + stopwatch simulation clock
   const periodRef = useRef<number>(exactPeriodS);
   periodRef.current = exactPeriodS;
+  const isSwingingRef = useRef<boolean>(isSwinging);
+  isSwingingRef.current = isSwinging;
+  const stopwatchRunningRef = useRef<boolean>(stopwatchRunning);
+  stopwatchRunningRef.current = stopwatchRunning;
+  const phaseRadRef = useRef<number>(0);
+  const swElapsedRef = useRef<number>(0);
 
+  // Reset stopwatch & captured reading cleanly whenever pivot position or side changes
   useEffect(() => {
-    if (!isSwinging) return;
+    setCaptured20Sec(null);
+    setWarningMsg(null);
+    setStopwatchRunning(false);
+    stopwatchRunningRef.current = false;
+    swElapsedRef.current = 0;
+    setStopwatchSec(0);
+    setOscillationCount(0);
+  }, [pivotLCm, pivotSide]);
+
+  // Single unified RAF loop: pendulum swing, stopwatch, and oscillation count stay strictly in sync
+  useEffect(() => {
     let rafId = 0;
-    const start = performance.now();
+    let lastNow = performance.now();
+
     const tick = (now: number) => {
-      const elapsed = (now - start) / 1000;
-      const omega = (2 * Math.PI) / periodRef.current;
-      // Realistic small-angle swing (±4.6 degrees, < 5° SHM condition)
-      const deg = 4.6 * Math.sin(omega * elapsed);
-      if (pendulumGroupRef.current) {
-        pendulumGroupRef.current.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+      const dt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+
+      if (isSwingingRef.current) {
+        const T = periodRef.current;
+        phaseRadRef.current += ((2 * Math.PI) / T) * dt;
+        const deg = 4.6 * Math.sin(phaseRadRef.current);
+        if (pendulumGroupRef.current) {
+          pendulumGroupRef.current.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+        }
+
+        if (stopwatchRunningRef.current) {
+          swElapsedRef.current += dt;
+          const completed = Math.floor(swElapsedRef.current / T);
+          if (completed >= OSCILLATIONS_COUNT) {
+            const measured = roundTo(
+              OSCILLATIONS_COUNT * T + sampleStopwatchNoiseS(),
+              2
+            );
+            swElapsedRef.current = measured;
+            stopwatchRunningRef.current = false;
+            setStopwatchSec(measured);
+            setOscillationCount(OSCILLATIONS_COUNT);
+            setCaptured20Sec(measured);
+            setStopwatchRunning(false);
+          } else {
+            setStopwatchSec(swElapsedRef.current);
+            setOscillationCount(completed);
+          }
+        }
       }
+
       rafId = requestAnimationFrame(tick);
     };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [isSwinging]);
 
-  // Real-time stopwatch timer & live oscillation counter
-  useEffect(() => {
-    if (!stopwatchRunning) return;
-    let rafId = 0;
-    const startedAt = performance.now() - stopwatchSec * 1000;
-    const tick = (now: number) => {
-      const elapsed = (now - startedAt) / 1000;
-      setStopwatchSec(elapsed);
-      const completed = Math.floor(elapsed / periodRef.current);
-      setOscillationCount(completed);
-      if (completed >= OSCILLATIONS_COUNT) {
-        // Auto-stop right at 20 oscillations with small human reaction noise
-        const measured = roundTo(
-          OSCILLATIONS_COUNT * periodRef.current + sampleStopwatchNoiseS(),
-          2
-        );
-        setStopwatchSec(measured);
-        setOscillationCount(OSCILLATIONS_COUNT);
-        setCaptured20Sec(measured);
-        setStopwatchRunning(false);
-        return;
-      }
-      rafId = requestAnimationFrame(tick);
-    };
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stopwatchRunning]);
+  }, []);
 
   const handleTime20Helper = () => {
     setIsSwinging(true);
     setStopwatchRunning(false);
+    stopwatchRunningRef.current = false;
     const measured = roundTo(
       OSCILLATIONS_COUNT * exactPeriodS + sampleStopwatchNoiseS(),
       2
     );
+    swElapsedRef.current = measured;
     setStopwatchSec(measured);
     setOscillationCount(OSCILLATIONS_COUNT);
     setCaptured20Sec(measured);
@@ -157,12 +176,21 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
 
   const handleResetStopwatch = () => {
     setStopwatchRunning(false);
+    stopwatchRunningRef.current = false;
+    swElapsedRef.current = 0;
     setStopwatchSec(0);
     setOscillationCount(0);
     setCaptured20Sec(null);
   };
 
   const handleAddReading = () => {
+    const isDup = hasDuplicateSetting(
+      readings,
+      (r) => r.side === pivotSide && Math.abs(r.lCm - pivotLCm) < 0.05
+    );
+    setWarningMsg(isDup ? DUPLICATE_SETTING_WARNING : null);
+    setConfirmAutoReplace(false);
+
     const seq = nextSeqRef.current++;
     const id = `cp-${Date.now()}-${seq}`;
     const reading = createCompoundReading(id, readings.length + 1, pivotLCm, pivotSide, {
@@ -172,16 +200,35 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
     setCaptured20Sec(null);
   };
 
-  const handleAutoReadings = () => {
+  const applyAutoReadings = () => {
     const demo = generateAutoCompoundReadings();
     setReadings(demo);
     setRefPeriodOverride(undefined);
+    setWarningMsg(null);
+    setConfirmAutoReplace(false);
+  };
+
+  const handleAutoReadingsClick = () => {
+    if (readings.length > 0) {
+      setConfirmAutoReplace(true);
+      return;
+    }
+    applyAutoReadings();
   };
 
   const handleDeleteReading = (id: string) => {
     setReadings((prev) =>
       prev.filter((r) => r.id !== id).map((r, idx) => ({ ...r, index: idx + 1 }))
     );
+  };
+
+  const handleClearReadings = () => {
+    clearReadings();
+    nextSeqRef.current = 1;
+    setRefPeriodOverride(undefined);
+    setWarningMsg(null);
+    setConfirmAutoReplace(false);
+    handleResetStopwatch();
   };
 
   // Calculation steps from student readings
@@ -194,12 +241,12 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
       return [
         {
           title: `1. Conjugate Points at T = ${c.refPeriodS.toFixed(3)} s`,
-          expression: `From T vs l graph: inner l₁ = ${c.l1Cm.toFixed(2)} cm, outer l₂ = ${c.l2Cm.toFixed(2)} cm (same T)`,
-          result: `l₁ = ${c.l1Cm.toFixed(2)} cm, l₂ = ${c.l2Cm.toFixed(2)} cm`,
+          expression: `From T vs ℓ graph: inner ℓ₁ = ${c.l1Cm.toFixed(2)} cm, outer ℓ₂ = ${c.l2Cm.toFixed(2)} cm (same T)`,
+          result: `ℓ₁ = ${c.l1Cm.toFixed(2)} cm, ℓ₂ = ${c.l2Cm.toFixed(2)} cm`,
         },
         {
           title: '2. Equivalent Simple Pendulum Length (L)',
-          expression: `L = l₁ + l₂ = ${c.l1Cm.toFixed(2)} + ${c.l2Cm.toFixed(2)} cm`,
+          expression: `L = ℓ₁ + ℓ₂ = ${c.l1Cm.toFixed(2)} + ${c.l2Cm.toFixed(2)} cm`,
           result: `L = ${c.equivalentLengthCm.toFixed(2)} cm (${lMeters} m)`,
         },
         {
@@ -209,7 +256,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
         },
         {
           title: '4. Radius of Gyration (k)',
-          expression: `k = √(l₁ · l₂) = √(${c.l1Cm.toFixed(2)} × ${c.l2Cm.toFixed(2)})  [Theory: 100/√12 = ${TRUE_K_DISPLAY_CM} cm]`,
+          expression: `k = √(ℓ₁ · ℓ₂) = √(${c.l1Cm.toFixed(2)} × ${c.l2Cm.toFixed(2)})`,
           result: `k = ${c.calculatedKCm.toFixed(2)} cm`,
         },
       ];
@@ -217,20 +264,22 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
 
     // Direct single-reading calculation when conjugate graph method is not yet available
     return readings.map((r) => {
-      const lM = r.lCm / 100;
-      const kM = TRUE_K_CM / 100;
-      const eqLenCm = ((kM * kM + lM * lM) / lM) * 100;
       return {
-        title: `Reading #${r.index} (${r.side === 'above' ? '+' : '−'}${r.lCm.toFixed(1)} cm)`,
-        expression: `L_eq = (k² + l²)/l = ${eqLenCm.toFixed(2)} cm → g = 4π² × ${(eqLenCm / 100).toFixed(4)} / (${r.periodS.toFixed(3)})²`,
-        result: `g = ${r.directG.toFixed(3)} m/s²`,
+        title: `Reading #${r.index} (ℓ = ${r.side === 'above' ? '+' : '−'}${r.lCm.toFixed(1)} cm)`,
+        expression: `t₂₀ = ${r.time20s.toFixed(2)} s → T = t₂₀ / 20 = ${r.periodS.toFixed(3)} s`,
+        result: `T = ${r.periodS.toFixed(3)} s`,
       };
     });
   }, [readings, summary]);
 
   const calculationSummary = useMemo<string[]>(() => {
-    if (readings.length === 0 || summary.calculatedG === null || summary.gPercentError === null) {
+    if (!resultUnlocked) {
       return [];
+    }
+    if (summary.method !== 'conjugate' || summary.calculatedG === null || summary.gPercentError === null) {
+      return [
+        'অনুবন্ধী/লেখচিত্র পদ্ধতিতে g ও k নির্ণয়ের জন্য ℓ ≤ ২৬ সেমি ও ℓ ≥ ৩১ সেমি—উভয় অঞ্চল থেকে রিডিং নাও।',
+      ];
     }
     const lines = [
       `g = ${summary.calculatedG.toFixed(3)} m/s²  |  Error vs 9.81 m/s² = ${summary.gPercentError.toFixed(2)}%`,
@@ -239,39 +288,36 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
       lines.push(
         `k = ${summary.calculatedKCm.toFixed(2)} cm  |  Error vs ${TRUE_K_DISPLAY_CM} cm = ${summary.kPercentError.toFixed(2)}%`
       );
-    } else {
-      lines.push(
-        'টিপস: l < ২৬ সেমি ও l > ৩১ সেমি—উভয় পাশ থেকে রিডিং যোগ করলে গ্রাফের অনুবন্ধী বিন্দু (l₁, l₂) দিয়ে সরাসরি g ও k নির্ণয় হবে।'
-      );
     }
     return lines;
-  }, [readings.length, summary]);
+  }, [resultUnlocked, summary]);
 
-  // Precompute theoretical T vs l curves for both sides of CG
+  // Precompute theoretical T vs ℓ curves (only displayed as reference once result is unlocked)
   const curveBranches = useMemo(() => buildCompoundCurveBranches(TRUE_G_MS2, TRUE_K_CM), []);
 
-  // Active conjugate points for graph overlay (student fit when available, else theoretical teaching guide)
+  // Active conjugate points ONLY from student readings (never pre-drawn from theory before measurement)
   const activeConjugate = useMemo(() => {
-    if (summary.conjugate) {
-      return {
-        isStudentFit: true,
-        refPeriodS: summary.conjugate.refPeriodS,
-        l1Cm: summary.conjugate.l1Cm,
-        l2Cm: summary.conjugate.l2Cm,
-        equivalentLengthCm: summary.conjugate.equivalentLengthCm,
-      };
-    }
-    const refT = refPeriodOverride ?? 1.58;
-    const theory = getTheoreticalConjugatePoints(refT, TRUE_G_MS2, TRUE_K_CM);
-    if (!theory) return null;
+    if (!resultUnlocked || !summary.conjugate) return null;
     return {
-      isStudentFit: false,
-      refPeriodS: refT,
-      l1Cm: theory.l1Cm,
-      l2Cm: theory.l2Cm,
-      equivalentLengthCm: theory.equivalentLengthCm,
+      isStudentFit: true,
+      refPeriodS: summary.conjugate.refPeriodS,
+      minRefPeriodS: summary.conjugate.minRefPeriodS,
+      maxRefPeriodS: summary.conjugate.maxRefPeriodS,
+      l1Cm: summary.conjugate.l1Cm,
+      l2Cm: summary.conjugate.l2Cm,
+      equivalentLengthCm: summary.conjugate.equivalentLengthCm,
     };
-  }, [summary.conjugate, refPeriodOverride]);
+  }, [resultUnlocked, summary.conjugate]);
+
+  // Student-recorded polyline branches sorted by signed ℓ
+  const studentPosLine = useMemo(
+    () => [...readings].filter((r) => r.side === 'above').sort((a, b) => a.signedLCm - b.signedLCm),
+    [readings]
+  );
+  const studentNegLine = useMemo(
+    () => [...readings].filter((r) => r.side === 'below').sort((a, b) => a.signedLCm - b.signedLCm),
+    [readings]
+  );
 
   // SVG Apparatus geometry
   // Wall bracket & knife edge fixed at (310, 128). 100 cm bar scaled at 2.35 px/cm (235 px long).
@@ -279,12 +325,12 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   const pivotY = 128;
   const pxPerCm = 2.35;
   const halfBarPx = (BAR_LENGTH_CM / 2) * pxPerCm; // 117.5 px
-  // CG always hangs BELOW the knife edge at y = pivotY + l * pxPerCm
+  // CG always hangs BELOW the knife edge at y = pivotY + ℓ * pxPerCm
   const cgLocalY = pivotLCm * pxPerCm;
   const barTopLocalY = cgLocalY - halfBarPx;
   const barBottomLocalY = cgLocalY + halfBarPx;
 
-  // Graph SVG geometry (zoomed Y axis around 1.48 s to 1.98 s, or tighter if readings don't include l < 13 cm)
+  // Graph SVG geometry — auto-scaled so NO student point is ever clipped
   const GW = 640;
   const GH = 290;
   const padL = 54;
@@ -295,35 +341,50 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   const plotH = GH - padT - padB;
   const xMin = -48;
   const xMax = 48;
-  const maxDataT = readings.reduce((m, r) => Math.max(m, r.periodS), 1.65);
-  const yMin = 1.48;
-  const yMax = Math.max(1.78, Math.min(2.02, Math.ceil((maxDataT + 0.06) * 20) / 20));
+
+  const { yMin, yMax, yStep } = useMemo(() => {
+    const vals = readings.map((r) => r.periodS);
+    if (activeConjugate) vals.push(activeConjugate.refPeriodS);
+    if (resultUnlocked) vals.push(theoreticalTMinS);
+    if (vals.length === 0) {
+      return { yMin: 1.45, yMax: 1.95, yStep: 0.1 };
+    }
+    const lo = Math.min(...vals);
+    const hi = Math.max(...vals);
+    // Always cover at least up to 1.95 s (so l = 10 cm ≈ 1.94 s is never clipped)
+    const minBound = Math.min(1.45, Math.max(1.0, Math.floor((lo - 0.05) * 20) / 20));
+    const maxBound = Math.max(1.95, Math.ceil((hi + 0.05) * 20) / 20);
+    const span = Math.max(0.45, maxBound - minBound);
+    const step = span > 0.6 ? 0.1 : 0.05;
+    const niceMin = roundTo(Math.floor(minBound / step) * step, 2);
+    const niceMax = roundTo(Math.max(1.95, Math.ceil(maxBound / step) * step), 2);
+    return { yMin: niceMin, yMax: niceMax, yStep: step };
+  }, [readings, activeConjugate, resultUnlocked, theoreticalTMinS]);
 
   const xToPx = (signedL: number) => padL + ((signedL - xMin) / (xMax - xMin)) * plotW;
-  const yToPx = (t: number) =>
-    padT + plotH - ((Math.max(yMin, Math.min(yMax, t)) - yMin) / (yMax - yMin)) * plotH;
+  const yToPx = (t: number) => padT + plotH - ((t - yMin) / (yMax - yMin)) * plotH;
 
   const positiveCurvePath = useMemo(() => {
-    const pts = curveBranches.positive.filter((p) => p.periodS <= yMax + 0.02);
+    const pts = curveBranches.positive.filter((p) => p.periodS >= yMin && p.periodS <= yMax);
     return pts
       .map((p, i) => `${i === 0 ? 'M' : 'L'} ${xToPx(p.signedLCm).toFixed(1)} ${yToPx(p.periodS).toFixed(1)}`)
       .join(' ');
-  }, [curveBranches.positive, yMax]);
+  }, [curveBranches.positive, yMin, yMax]);
 
   const negativeCurvePath = useMemo(() => {
-    const pts = curveBranches.negative.filter((p) => p.periodS <= yMax + 0.02);
+    const pts = curveBranches.negative.filter((p) => p.periodS >= yMin && p.periodS <= yMax);
     return pts
       .map((p, i) => `${i === 0 ? 'M' : 'L'} ${xToPx(p.signedLCm).toFixed(1)} ${yToPx(p.periodS).toFixed(1)}`)
       .join(' ');
-  }, [curveBranches.negative, yMax]);
+  }, [curveBranches.negative, yMin, yMax]);
 
   const yTicks = useMemo(() => {
     const ticks: number[] = [];
-    for (let t = 1.5; t <= yMax + 0.001; t += 0.05) {
+    for (let t = yMin; t <= yMax + 0.0001; t += yStep) {
       ticks.push(roundTo(t, 2));
     }
     return ticks;
-  }, [yMax]);
+  }, [yMin, yMax, yStep]);
 
   return (
     <ExperimentShell
@@ -333,7 +394,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
       printButtonLabel={COMPOUND_TEXTS.printReportButton}
       onBackHome={onBackHome}
       onOpenReport={() => setReportOpen(true)}
-      footerFormula="T = 2π√((k² + l²) / (g·l))  ·  L = l₁ + l₂  ·  g = 4π²L / T²  ·  k = √(l₁·l₂)"
+      footerFormula="T = 2π√((k² + ℓ²) / (g·ℓ))  ·  L = ℓ₁ + ℓ₂  ·  g = 4π²L / T²  ·  k = √(ℓ₁·ℓ₂)"
       reportModal={
         <GenericLabReportModal
           open={reportOpen}
@@ -342,7 +403,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
           subtitle={COMPOUND_TEXTS.subtitle}
           tableHeading={COMPOUND_TEXTS.tableHeading}
           content={COMPOUND_REPORT}
-          columns={['#', 'Side', 'l (cm)', 't₂₀ (s)', 'T (s)']}
+          columns={['#', 'Side', 'ℓ (cm)', 't₂₀ (s)', 'T (s)']}
           rows={readings.map((r) => [
             r.index,
             r.side === 'above' ? 'Above CG (+)' : 'Below CG (−)',
@@ -356,20 +417,23 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             {
               label: 'Calculated g',
               value:
-                summary.calculatedG !== null
+                resultUnlocked && summary.calculatedG !== null
                   ? `${summary.calculatedG.toFixed(3)} m/s² (${summary.gPercentError?.toFixed(2)}% err)`
                   : '—',
             },
             {
               label: 'Radius of Gyration k',
               value:
-                summary.calculatedKCm !== null
+                resultUnlocked && summary.calculatedKCm !== null
                   ? `${summary.calculatedKCm.toFixed(2)} cm (${summary.kPercentError?.toFixed(2)}% err)`
                   : '—',
             },
             {
-              label: 'T_min (theory)',
-              value: `${theoreticalTMinS.toFixed(3)} s at l = ${TRUE_K_DISPLAY_CM} cm`,
+              label: 'Min Observed T',
+              value:
+                resultUnlocked && summary.minObservedPeriodS !== null
+                  ? `${summary.minObservedPeriodS.toFixed(3)} s`
+                  : '—',
             },
           ]}
         />
@@ -379,14 +443,14 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
           <div className="flex items-center gap-2.5">
             <div className="flex items-center gap-1.5 text-[11px] font-mono tabular-nums shrink-0">
               <span className="text-amber-400">
-                l:{pivotSide === 'above' ? '+' : '−'}
+                ℓ:{pivotSide === 'above' ? '+' : '−'}
                 {pivotLCm.toFixed(1)}
               </span>
               <span className="text-sky-300">T:{exactPeriodS.toFixed(2)}s</span>
             </div>
             <input
               type="range"
-              aria-label="Pivot distance l from CG (cm)"
+              aria-label="Pivot distance ℓ from CG (cm)"
               min={MIN_PIVOT_L_CM}
               max={MAX_PIVOT_L_CM}
               step={0.5}
@@ -432,7 +496,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             {COMPOUND_TEXTS.apparatusHeading}
           </h2>
           <span className="text-xs font-mono text-slate-400">
-            Bar = {BAR_LENGTH_CM} cm · k = {TRUE_K_DISPLAY_CM} cm · g = {TRUE_G_MS2} m/s²
+            Uniform Bar Length = {BAR_LENGTH_CM} cm · CG at 50 cm
           </span>
         </div>
 
@@ -530,7 +594,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             <g transform={`translate(${pivotX}, ${pivotY})`}>
               <g ref={pendulumGroupRef} style={{ transformOrigin: '0px 0px' }}>
                 <HighlightGroup partKey="bar">
-                  {/* Uniform 100 cm metal bar */}
+                  {/* Uniform 100 cm metal bar — physically flips 180° when pivoted Below CG */}
                   <rect
                     x="-11"
                     y={barTopLocalY}
@@ -542,29 +606,97 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                     strokeWidth="1.5"
                   />
 
-                  {/* End A and End B labels (flip when side toggles) */}
+                  {/* Colored End-A (amber, 0 cm) and End-B (sky, 100 cm) bands that flip upside down */}
+                  <rect
+                    x="-11"
+                    y={barTopLocalY}
+                    width="22"
+                    height="18"
+                    rx="3"
+                    fill={pivotSide === 'above' ? '#f59e0b' : '#0284c7'}
+                  />
+                  <rect
+                    x="-11"
+                    y={barBottomLocalY - 18}
+                    width="22"
+                    height="18"
+                    rx="3"
+                    fill={pivotSide === 'above' ? '#0284c7' : '#f59e0b'}
+                  />
+
+                  {/* Half-bar tint showing A-half vs B-half flipped visually */}
+                  <rect
+                    x="-10"
+                    y={pivotSide === 'above' ? barTopLocalY + 18 : cgLocalY}
+                    width="4"
+                    height={halfBarPx - 18}
+                    fill="#f59e0b"
+                    fillOpacity="0.45"
+                  />
+                  <rect
+                    x="-10"
+                    y={pivotSide === 'above' ? cgLocalY : barTopLocalY + 18}
+                    width="4"
+                    height={halfBarPx - 18}
+                    fill="#38bdf8"
+                    fillOpacity="0.45"
+                  />
+
+                  {/* End A and End B labels (physically inverted when Below CG) */}
                   <text
                     x="0"
-                    y={barTopLocalY + 11}
+                    y={barTopLocalY + 12.5}
                     textAnchor="middle"
                     fill="#0f172a"
-                    fontSize="9.5"
-                    fontWeight="700"
+                    fontSize="10"
+                    fontWeight="800"
                     fontFamily="IBM Plex Mono, monospace"
                   >
                     {pivotSide === 'above' ? 'A' : 'B'}
                   </text>
                   <text
-                    x="0"
-                    y={barBottomLocalY - 4}
-                    textAnchor="middle"
-                    fill="#0f172a"
+                    x="-16"
+                    y={barTopLocalY + 12}
+                    textAnchor="end"
+                    fill={pivotSide === 'above' ? '#fcd34d' : '#7dd3fc'}
                     fontSize="9.5"
                     fontWeight="700"
                     fontFamily="IBM Plex Mono, monospace"
                   >
+                    {pivotSide === 'above' ? '0 cm' : '100 cm'}
+                  </text>
+                  <text
+                    x="0"
+                    y={barBottomLocalY - 5.5}
+                    textAnchor="middle"
+                    fill="#0f172a"
+                    fontSize="10"
+                    fontWeight="800"
+                    fontFamily="IBM Plex Mono, monospace"
+                  >
                     {pivotSide === 'above' ? 'B' : 'A'}
                   </text>
+                  <text
+                    x="-16"
+                    y={barBottomLocalY - 5.5}
+                    textAnchor="end"
+                    fill={pivotSide === 'above' ? '#7dd3fc' : '#fcd34d'}
+                    fontSize="9.5"
+                    fontWeight="700"
+                    fontFamily="IBM Plex Mono, monospace"
+                  >
+                    {pivotSide === 'above' ? '100 cm' : '0 cm'}
+                  </text>
+
+                  {/* Inverted orientation tag when bar is flipped */}
+                  {pivotSide === 'below' && (
+                    <g transform={`translate(22, ${barTopLocalY + 2})`} data-testid="cp-bar-flipped-badge">
+                      <rect x="0" y="0" width="96" height="17" rx="4" fill="#0c4a6e" stroke="#38bdf8" strokeWidth="1" />
+                      <text x="48" y="11.5" textAnchor="middle" fill="#bae6fd" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                        Flipped (B up)
+                      </text>
+                    </g>
+                  )}
 
                   {/* Symmetrically drilled holes along both sides of CG */}
                   {STANDARD_BAR_HOLES_CM.map((hCm) => {
@@ -591,7 +723,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                     </text>
                   </g>
 
-                  {/* Distance l bracket from knife edge (y=0) to CG (y=cgLocalY) */}
+                  {/* Distance ℓ bracket from knife edge (y=0) to CG (y=cgLocalY) */}
                   <line x1="-26" y1="0" x2="-26" y2={cgLocalY} stroke="#38bdf8" strokeWidth="1.5" />
                   <line x1="-31" y1="0" x2="-21" y2="0" stroke="#38bdf8" strokeWidth="1.5" />
                   <line x1="-31" y1={cgLocalY} x2="-21" y2={cgLocalY} stroke="#38bdf8" strokeWidth="1.5" />
@@ -604,7 +736,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                     fontWeight="700"
                     fontFamily="IBM Plex Mono, monospace"
                   >
-                    l = {pivotLCm.toFixed(1)} cm
+                    ℓ = {pivotLCm.toFixed(1)} cm
                   </text>
                 </HighlightGroup>
               </g>
@@ -686,17 +818,18 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
 
             {/* Live status card bottom-right */}
             <g transform="translate(505, 260)">
-              <rect x="0" y="0" width="224" height="92" rx="10" fill="#0f172a" stroke={isNearMinimum ? '#10b981' : '#1e293b'} strokeWidth="1.3" />
+              <rect x="0" y="0" width="224" height="92" rx="10" fill="#0f172a" stroke="#1e293b" strokeWidth="1.3" />
               <text x="14" y="24" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
-                Side: <tspan fill="#e2e8f0" fontWeight="700">{pivotSide === 'above' ? 'Above CG (+l)' : 'Below CG (−l)'}</tspan>
+                Side: <tspan fill="#e2e8f0" fontWeight="700">{pivotSide === 'above' ? 'Above CG (+ℓ)' : 'Below CG (−ℓ)'}</tspan>
               </text>
               <text x="14" y="46" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
                 20 Osc ≈ <tspan fill="#38bdf8" fontWeight="700">{(exactPeriodS * 20).toFixed(2)} s</tspan>
               </text>
-              <text x="14" y="68" fill={isNearMinimum ? '#34d399' : '#fbbf24'} fontSize="10.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                {isNearMinimum
-                  ? '✓ Near minimum T ≈ 1.52 s (l ≈ k)'
-                  : `T_min = ${theoreticalTMinS.toFixed(2)} s at l = ${TRUE_K_DISPLAY_CM} cm`}
+              <text x="14" y="68" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
+                Status:{' '}
+                <tspan fill={isSwinging ? '#34d399' : '#fbbf24'} fontWeight="700">
+                  {isSwinging ? 'Swinging (SHM)' : 'Paused'}
+                </tspan>
               </text>
             </g>
           </svg>
@@ -721,7 +854,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                       : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
                   }`}
                 >
-                  Above CG (+l)
+                  Above CG (+ℓ)
                 </button>
                 <button
                   type="button"
@@ -733,7 +866,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                       : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
                   }`}
                 >
-                  Below CG (−l)
+                  Below CG (−ℓ)
                 </button>
               </div>
             </div>
@@ -741,7 +874,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             <div className="md:col-span-8 space-y-2">
               <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
                 <label htmlFor="cp-pivot-slider" className="font-medium text-slate-200">
-                  Pivot Distance from CG (l)
+                  Pivot Distance from CG (ℓ)
                 </label>
                 <span className="font-mono font-semibold text-amber-400 tabular-nums">
                   {signedLCm > 0 ? `+${pivotLCm.toFixed(1)}` : `−${pivotLCm.toFixed(1)}`} cm
@@ -770,7 +903,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                         : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-600'
                     }`}
                   >
-                    {val === 28.9 ? '28.9 (k)' : `${val} cm`}
+                    {val} cm
                   </button>
                 ))}
               </div>
@@ -780,7 +913,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
           {/* Live Readout Strip */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
             <div className="rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2.5 text-center">
-              <div className="text-[11px] text-slate-400">Signed l</div>
+              <div className="text-[11px] text-slate-400">Signed ℓ</div>
               <div className="text-sm sm:text-base font-mono font-semibold text-amber-400 tabular-nums">
                 {signedLCm > 0 ? `+${pivotLCm.toFixed(1)}` : `−${pivotLCm.toFixed(1)}`} cm
               </div>
@@ -820,6 +953,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               data-testid="stopwatch-toggle-btn"
               onClick={() => {
                 if (!stopwatchRunning && oscillationCount >= OSCILLATIONS_COUNT) {
+                  swElapsedRef.current = 0;
                   setStopwatchSec(0);
                   setOscillationCount(0);
                   setCaptured20Sec(null);
@@ -859,13 +993,51 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             <button
               type="button"
               data-testid="cp-auto-readings"
-              onClick={handleAutoReadings}
+              onClick={handleAutoReadingsClick}
               className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 cursor-pointer"
             >
               <Sparkles className="w-4 h-4" aria-hidden="true" />
               <span>Auto Readings (১২টি)</span>
             </button>
           </div>
+
+          {confirmAutoReplace && (
+            <div
+              role="alert"
+              data-testid="cp-auto-confirm"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/50 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100"
+            >
+              <span>আগের {readings.length}টি রিডিং মুছে ১২টি অটো রিডিং বসাতে চাও?</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="cp-auto-confirm-yes"
+                  onClick={applyAutoReadings}
+                  className="px-3 py-1.5 rounded-md bg-amber-500 text-slate-950 font-semibold text-xs hover:bg-amber-400 cursor-pointer"
+                >
+                  হ্যাঁ, বদলে দাও
+                </button>
+                <button
+                  type="button"
+                  data-testid="cp-auto-confirm-no"
+                  onClick={() => setConfirmAutoReplace(false)}
+                  className="px-3 py-1.5 rounded-md border border-slate-600 bg-slate-900 text-slate-200 text-xs hover:bg-slate-800 cursor-pointer"
+                >
+                  বাতিল
+                </button>
+              </div>
+            </div>
+          )}
+
+          {warningMsg && (
+            <div
+              role="alert"
+              data-testid="cp-warning"
+              className="rounded-lg border border-amber-500/45 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-amber-200 leading-relaxed"
+            >
+              {warningMsg}
+            </div>
+          )}
 
           <button
             type="button"
@@ -876,24 +1048,18 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>{COMPOUND_TEXTS.addReadingButton}</span>
           </button>
+
+          <NoiseNotice toleranceText="±0.10 s (২০ দোলনে)" />
         </div>
       </section>
 
       {/* Data Table */}
       <section id="data-table" className="scroll-mt-20 space-y-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold text-slate-100">
             {COMPOUND_TEXTS.tableHeading}
           </h2>
-          {readings.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setReadings([])}
-              className="text-xs font-mono px-2.5 py-1 rounded border border-slate-700 text-slate-400 hover:text-slate-100 cursor-pointer"
-            >
-              Clear ({readings.length})
-            </button>
-          )}
+          <ConfirmClearButton count={readings.length} onConfirm={handleClearReadings} />
         </div>
 
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
@@ -902,7 +1068,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               <tr className="border-b border-slate-800 bg-[#0d1424] text-slate-400">
                 <th className="py-2.5 px-2.5 sm:px-4">#</th>
                 <th className="py-2.5 px-2 sm:px-4">Side</th>
-                <th className="py-2.5 px-2 sm:px-4">l (cm)</th>
+                <th className="py-2.5 px-2 sm:px-4">ℓ (cm)</th>
                 <th className="py-2.5 px-2 sm:px-4">t₂₀ (s)</th>
                 <th className="py-2.5 px-2 sm:px-4">T (s)</th>
                 <th className="py-2.5 px-2 sm:px-4 text-right">Del</th>
@@ -912,7 +1078,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               {readings.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-6 px-4 text-center font-sans text-sm text-slate-400">
-                    এখনো কোনো রিডিং যোগ করা হয়নি। ছুরি ধারের অবস্থান l বেছে নিয়ে "রিডিং যোগ করুন" অথবা "Auto Readings (১২টি)" ব্যবহার করো।
+                    এখনো কোনো রিডিং যোগ করা হয়নি। ছুরি ধারের অবস্থান ℓ বেছে নিয়ে &quot;রিডিং যোগ করুন&quot; অথবা &quot;Auto Readings (১২টি)&quot; ব্যবহার করো।
                   </td>
                 </tr>
               ) : (
@@ -953,14 +1119,16 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
         </div>
       </section>
 
-      {/* Zoomed T vs l Graph with Minimum Period & Conjugate Points */}
+      {/* Zoomed T vs ℓ Graph with Student Curves & Conjugate Points */}
       <section id="graph" className="scroll-mt-20 space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-semibold text-slate-100">
-            লেখচিত্র: দোলনকাল T বনাম দূরত্ব l (T vs l Graph)
+            লেখচিত্র: দোলনকাল T বনাম দূরত্ব ℓ (T vs ℓ Graph)
           </h2>
-          <span className="text-xs font-mono text-amber-300">
-            Minimum at l = ±{TRUE_K_DISPLAY_CM} cm (T_min ≈ {theoreticalTMinS.toFixed(2)} s)
+          <span className="text-xs font-mono text-slate-400">
+            {resultUnlocked
+              ? `Theory reference: T_min ≈ ${theoreticalTMinS.toFixed(2)} s at ℓ = ±${TRUE_K_DISPLAY_CM} cm`
+              : `কমপক্ষে ${MIN_READINGS_FOR_RESULT}টি রিডিং নিলে সম্পূর্ণ বিশ্লেষণ দেখাবে`}
           </span>
         </div>
 
@@ -970,7 +1138,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             data-testid="compound-graph-svg"
             className="block w-full h-auto select-none"
             role="img"
-            aria-label="Compound pendulum period T versus pivot distance l graph"
+            aria-label="Compound pendulum period T versus pivot distance ℓ graph"
           >
             <rect x="0" y="0" width={GW} height={GH} rx="8" fill="#0b1120" />
 
@@ -1026,35 +1194,69 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             <line x1={padL} y1={padT} x2={padL} y2={GH - padB} stroke="#475569" strokeWidth="1.4" />
             <line x1={padL} y1={GH - padB} x2={GW - padR} y2={GH - padB} stroke="#475569" strokeWidth="1.4" />
 
-            {/* Theoretical smooth T vs l U-curves on both sides of CG */}
-            <path d={negativeCurvePath} fill="none" stroke="#38bdf8" strokeWidth="2.2" opacity="0.85" />
-            <path d={positiveCurvePath} fill="none" stroke="#f59e0b" strokeWidth="2.2" opacity="0.9" />
+            {/* Theoretical reference curves — revealed ONLY after >= 3 student readings */}
+            {resultUnlocked && (
+              <g data-testid="compound-theory-overlay">
+                <path
+                  d={negativeCurvePath}
+                  fill="none"
+                  stroke="#38bdf8"
+                  strokeWidth="1.5"
+                  strokeDasharray="5 4"
+                  opacity="0.55"
+                />
+                <path
+                  d={positiveCurvePath}
+                  fill="none"
+                  stroke="#f59e0b"
+                  strokeWidth="1.5"
+                  strokeDasharray="5 4"
+                  opacity="0.55"
+                />
+                {[-TRUE_K_CM, TRUE_K_CM].map((kSigned) => {
+                  const mx = xToPx(kSigned);
+                  const my = yToPx(theoreticalTMinS);
+                  return (
+                    <g key={kSigned}>
+                      <line x1={mx} y1={my} x2={mx} y2={GH - padB} stroke="#10b981" strokeWidth="1.2" strokeDasharray="3 3" />
+                      <circle cx={mx} cy={my} r="4" fill="#10b981" stroke="#ecfdf5" strokeWidth="1.2" />
+                    </g>
+                  );
+                })}
+                <text
+                  x={xToPx(TRUE_K_CM)}
+                  y={yToPx(theoreticalTMinS) + 16}
+                  textAnchor="middle"
+                  fill="#34d399"
+                  fontSize="9.5"
+                  fontWeight="700"
+                  fontFamily="IBM Plex Mono, monospace"
+                >
+                  T_min (ℓ=k)
+                </text>
+              </g>
+            )}
 
-            {/* Minimum period markers at l = ±k */}
-            {[-TRUE_K_CM, TRUE_K_CM].map((kSigned) => {
-              const mx = xToPx(kSigned);
-              const my = yToPx(theoreticalTMinS);
-              return (
-                <g key={kSigned}>
-                  <line x1={mx} y1={my} x2={mx} y2={GH - padB} stroke="#10b981" strokeWidth="1.2" strokeDasharray="3 3" />
-                  <circle cx={mx} cy={my} r="4" fill="#10b981" stroke="#ecfdf5" strokeWidth="1.2" />
-                </g>
-              );
-            })}
-            <text
-              x={xToPx(TRUE_K_CM)}
-              y={yToPx(theoreticalTMinS) + 16}
-              textAnchor="middle"
-              fill="#34d399"
-              fontSize="9.5"
-              fontWeight="700"
-              fontFamily="IBM Plex Mono, monospace"
-            >
-              T_min (l=k)
-            </text>
+            {/* Student-recorded polylines (always drawn from student data) */}
+            {studentPosLine.length >= 2 && (
+              <polyline
+                fill="none"
+                stroke="#f59e0b"
+                strokeWidth="2.2"
+                points={studentPosLine.map((r) => `${xToPx(r.signedLCm).toFixed(1)},${yToPx(r.periodS).toFixed(1)}`).join(' ')}
+              />
+            )}
+            {studentNegLine.length >= 2 && (
+              <polyline
+                fill="none"
+                stroke="#38bdf8"
+                strokeWidth="2.2"
+                points={studentNegLine.map((r) => `${xToPx(r.signedLCm).toFixed(1)},${yToPx(r.periodS).toFixed(1)}`).join(' ')}
+              />
+            )}
 
-            {/* Horizontal Conjugate Points Line (cuts at -l2, -l1, +l1, +l2) */}
-            {activeConjugate && activeConjugate.refPeriodS <= yMax && (
+            {/* Horizontal Conjugate Points Line (drawn strictly from student readings) */}
+            {activeConjugate && activeConjugate.refPeriodS <= yMax && activeConjugate.refPeriodS >= yMin && (
               <g>
                 <line
                   x1={xToPx(-activeConjugate.l2Cm)}
@@ -1065,10 +1267,9 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                   strokeWidth="1.8"
                   strokeDasharray="5 3"
                 />
-                {/* Drop lines for +l1 and +l2 */}
                 {[
-                  { val: activeConjugate.l1Cm, label: 'l₁' },
-                  { val: activeConjugate.l2Cm, label: 'l₂' },
+                  { val: activeConjugate.l1Cm, label: 'ℓ₁' },
+                  { val: activeConjugate.l2Cm, label: 'ℓ₂' },
                 ].map((pt) => {
                   const px = xToPx(pt.val);
                   const py = yToPx(activeConjugate.refPeriodS);
@@ -1082,7 +1283,6 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                     </g>
                   );
                 })}
-                {/* Symmetric mirror dots on negative branch */}
                 <circle cx={xToPx(-activeConjugate.l1Cm)} cy={yToPx(activeConjugate.refPeriodS)} r="3.5" fill="#ec4899" opacity="0.75" />
                 <circle cx={xToPx(-activeConjugate.l2Cm)} cy={yToPx(activeConjugate.refPeriodS)} r="3.5" fill="#ec4899" opacity="0.75" />
                 <text
@@ -1097,6 +1297,19 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                   T = {activeConjugate.refPeriodS.toFixed(3)} s · L = {activeConjugate.equivalentLengthCm.toFixed(1)} cm
                 </text>
               </g>
+            )}
+
+            {/* Empty-state message inside graph */}
+            {readings.length === 0 && (
+              <text
+                x={padL + plotW / 2}
+                y={padT + plotH / 2}
+                textAnchor="middle"
+                fill="#64748b"
+                fontSize="12"
+              >
+                রিডিং যোগ করলে এখানে T বনাম ℓ লেখচিত্র আঁকা হবে
+              </text>
             )}
 
             {/* Student Recorded Data Points */}
@@ -1121,7 +1334,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
-              Distance from CG, l (cm)  [← Below CG (−l) | Above CG (+l) →]
+              Distance from CG, ℓ (cm)  [← Below CG (−ℓ) | Above CG (+ℓ) →]
             </text>
             <text
               x="16"
@@ -1140,17 +1353,21 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-slate-800/80 text-xs">
             <div className="flex flex-wrap items-center gap-3 text-slate-300 font-mono">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> +l (Above CG)
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> +ℓ (Above CG)
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-sky-400" /> −l (Below CG)
+                <span className="w-2.5 h-2.5 rounded-full bg-sky-400" /> −ℓ (Below CG)
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" /> T_min (l = k)
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-pink-500" /> Conjugate (l₁, l₂)
-              </span>
+              {resultUnlocked && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" /> Theory T_min (ℓ=k)
+                </span>
+              )}
+              {activeConjugate && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-pink-500" /> Conjugate (ℓ₁, ℓ₂)
+                </span>
+              )}
             </div>
 
             {activeConjugate && (
@@ -1160,10 +1377,11 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                 </label>
                 <input
                   id="conjugate-t-slider"
+                  data-testid="conjugate-t-slider"
                   type="range"
-                  min={1.545}
-                  max={1.66}
-                  step={0.005}
+                  min={activeConjugate.minRefPeriodS}
+                  max={activeConjugate.maxRefPeriodS}
+                  step={0.002}
                   value={activeConjugate.refPeriodS}
                   onChange={(e) => setRefPeriodOverride(roundTo(parseFloat(e.target.value), 3))}
                   className="w-24 accent-pink-500 cursor-pointer"
@@ -1177,13 +1395,15 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
 
       {/* Step-by-Step Calculation */}
       <CalculationSection
-        formula="L = l₁ + l₂   |   g = 4π²L / T²   |   k = √(l₁ · l₂)"
+        formula="L = ℓ₁ + ℓ₂   |   g = 4π²L / T²   |   k = √(ℓ₁ · ℓ₂)"
         steps={calculationSteps}
         summaryLines={calculationSummary}
       />
 
       {/* Final Result */}
       <ResultSection
+        readingsCount={readings.length}
+        minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {
             label: 'Calculated g (অভিকর্ষজ ত্বরণ)',
@@ -1191,7 +1411,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               summary.calculatedG !== null ? `${summary.calculatedG.toFixed(3)} m/s²` : '—',
             subValue:
               summary.gPercentError !== null
-                ? `(${summary.gPercentError.toFixed(2)}% err vs 9.81)`
+                ? `(${summary.gPercentError.toFixed(2)}% err)`
                 : undefined,
             tone: 'amber',
             testId: 'result-g-value',
@@ -1202,7 +1422,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               summary.calculatedKCm !== null ? `${summary.calculatedKCm.toFixed(2)} cm` : '—',
             subValue:
               summary.kPercentError !== null
-                ? `(${summary.kPercentError.toFixed(2)}% err vs ${TRUE_K_DISPLAY_CM} cm)`
+                ? `(${summary.kPercentError.toFixed(2)}% err)`
                 : undefined,
             tone: 'emerald',
             testId: 'result-k-value',
@@ -1213,11 +1433,21 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               summary.minObservedPeriodS !== null
                 ? `${summary.minObservedPeriodS.toFixed(3)} s`
                 : '—',
-            subValue: `Theory: ${theoreticalTMinS.toFixed(2)} s`,
             tone: 'sky',
             testId: 'result-tmin-value',
           },
         ]}
+        discussion={
+          summary.calculatedG !== null ? (
+            <p>
+              আলোচনা (Discussion): আদর্শ মান g₀ = {TRUE_G_MS2.toFixed(2)} m/s², সুষম ১০০ সেমি দণ্ডের তাত্ত্বিক চক্রগতির ব্যাসার্ধ k₀ = 100/√12 ≈ {TRUE_K_DISPLAY_CM} cm এবং ন্যূনতম দোলনকাল T_min ≈ {theoreticalTMinS.toFixed(2)} s। তোমার প্রাপ্ত g = {summary.calculatedG.toFixed(3)} m/s² (ত্রুটি {summary.gPercentError?.toFixed(2)}%)।
+            </p>
+          ) : resultUnlocked ? (
+            <p className="text-amber-300">
+              অনুবন্ধী (Conjugate) লেখচিত্র পদ্ধতিতে g ও k বের করতে ℓ ≤ ২৬ সেমি এবং ℓ ≥ ৩১ সেমি—উভয় অঞ্চল থেকেই রিডিং যোগ করো (একক রিডিং থেকে তাত্ত্বিক k বসিয়ে g হিসাব করা হয় না)।
+            </p>
+          ) : undefined
+        }
       />
 
       {/* Precautions */}

@@ -1,5 +1,8 @@
 import React from 'react';
+import { AlertCircle } from 'lucide-react';
 import { STANDING_TEXTS } from '../data/experimentsContent';
+import { toBanglaDigits } from '../data/learningGuides';
+import { MIN_READINGS_FOR_RESULT } from '../utils/readingValidation';
 
 export interface ResultMetric {
   label: string;
@@ -12,6 +15,11 @@ export interface ResultMetric {
 interface ResultSectionProps {
   items: ResultMetric[];
   heading?: string;
+  /** When provided, gates final results until at least minReadings (default 3) are recorded. */
+  readingsCount?: number;
+  minReadings?: number;
+  /** Optional post-result discussion/comparison (rendered only when enough readings exist). */
+  discussion?: React.ReactNode;
 }
 
 const toneClass: Record<NonNullable<ResultMetric['tone']>, string> = {
@@ -24,41 +32,75 @@ const toneClass: Record<NonNullable<ResultMetric['tone']>, string> = {
 export const ResultSection: React.FC<ResultSectionProps> = ({
   items,
   heading = STANDING_TEXTS.resultHeading,
+  readingsCount,
+  minReadings = MIN_READINGS_FOR_RESULT,
+  discussion,
 }) => {
+  const needsMoreReadings =
+    readingsCount !== undefined && readingsCount < minReadings;
+
   return (
     <section id="result" className="scroll-mt-20 space-y-3">
       <h2 className="text-lg font-semibold text-slate-100">{heading}</h2>
       <div
-        className="grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-xl border border-slate-800 bg-[#111827] p-5"
+        className="rounded-xl border border-slate-800 bg-[#111827] p-5 space-y-4"
         data-testid="result-section"
       >
-        {items.map((item, idx) => (
+        {needsMoreReadings && (
           <div
-            key={item.label}
-            className={`flex flex-col gap-1 ${
-              idx > 0 ? 'sm:border-l sm:border-slate-800 sm:pl-5' : ''
-            }`}
+            data-testid="more-readings-notice"
+            className="flex items-start gap-2.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-amber-200"
           >
-            <span className="text-xs sm:text-sm font-medium text-slate-400">
-              {item.label}
-            </span>
-            <span
-              className={`text-2xl font-mono font-semibold tabular-nums ${
-                item.value === '—'
-                  ? 'text-slate-500'
-                  : toneClass[item.tone ?? 'slate']
-              }`}
-              data-testid={item.testId}
-            >
-              {item.value}
-              {item.subValue && (
-                <span className="text-xs font-normal text-slate-400 ml-2">
-                  {item.subValue}
-                </span>
-              )}
+            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>
+              আরও রিডিং নিন — চূড়ান্ত ফলাফলের জন্য কমপক্ষে {toBanglaDigits(minReadings)}টি
+              রিডিং প্রয়োজন (বর্তমান: {toBanglaDigits(readingsCount)}/
+              {toBanglaDigits(minReadings)})।
             </span>
           </div>
-        ))}
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {items.map((item, idx) => {
+            const displayValue = needsMoreReadings ? '—' : item.value;
+            return (
+              <div
+                key={item.label}
+                className={`flex flex-col gap-1 ${
+                  idx > 0 ? 'sm:border-l sm:border-slate-800 sm:pl-5' : ''
+                }`}
+              >
+                <span className="text-xs sm:text-sm font-medium text-slate-400">
+                  {item.label}
+                </span>
+                <span
+                  className={`text-2xl font-mono font-semibold tabular-nums ${
+                    displayValue === '—'
+                      ? 'text-slate-500'
+                      : toneClass[item.tone ?? 'slate']
+                  }`}
+                  data-testid={item.testId}
+                >
+                  {displayValue}
+                  {!needsMoreReadings && item.subValue && (
+                    <span className="text-xs font-normal text-slate-400 ml-2">
+                      {item.subValue}
+                    </span>
+                  )}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {!needsMoreReadings && discussion && (
+          <div
+            data-testid="result-discussion"
+            className="border-t border-slate-800 pt-3 text-xs sm:text-sm text-slate-300 leading-relaxed"
+          >
+            {discussion}
+          </div>
+        )}
       </div>
     </section>
   );

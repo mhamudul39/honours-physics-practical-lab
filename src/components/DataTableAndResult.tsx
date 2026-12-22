@@ -1,10 +1,11 @@
 import React from 'react';
-import { Trash2, RotateCcw } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { EXACT_BANGLA_TEXTS } from '../data/labContent';
 import {
   BridgeReading,
   ExperimentSummary,
 } from '../utils/meterBridge';
+import { ConfirmClearButton } from './ConfirmClearButton';
 
 interface DataTableAndResultProps {
   readings: BridgeReading[];
@@ -76,19 +77,12 @@ export const DataTableAndResult: React.FC<DataTableAndResultProps> = ({
 
       {/* Data Table Card */}
       <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-        <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-slate-800">
-          <h2 className="text-lg font-semibold text-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-800">
+          <h2 className="text-base sm:text-lg font-semibold text-slate-100">
             {EXACT_BANGLA_TEXTS.tableHeading}
           </h2>
           {readings.length > 0 && (
-            <button
-              type="button"
-              onClick={onClearAll}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-red-300 rounded-md border border-slate-700 hover:border-red-500/40 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              Clear
-            </button>
+            <ConfirmClearButton onConfirmClear={onClearAll} />
           )}
         </div>
 
@@ -98,11 +92,11 @@ export const DataTableAndResult: React.FC<DataTableAndResultProps> = ({
               <tr className="border-b border-slate-800 bg-[#0d1424] text-[11px] sm:text-xs font-mono text-slate-400">
                 <th className="py-2.5 px-2 sm:py-3 sm:px-4 font-medium">#</th>
                 <th className="py-2.5 px-2 sm:py-3 sm:px-4 font-medium">S (Ω)</th>
-                <th className="py-2.5 px-2 sm:py-3 sm:px-4 font-medium">l (cm)</th>
-                <th className="hidden sm:table-cell py-3 px-4 font-medium">100 − l (cm)</th>
+                <th className="py-2.5 px-2 sm:py-3 sm:px-4 font-medium">ℓ (cm)</th>
+                <th className="hidden sm:table-cell py-3 px-4 font-medium">100 − ℓ (cm)</th>
                 <th className="py-2.5 px-2 sm:py-3 sm:px-4 font-medium">
                   <span className="sm:hidden">X (Ω)</span>
-                  <span className="hidden sm:inline">X = S·l / (100 − l) (Ω)</span>
+                  <span className="hidden sm:inline">X = S·ℓ / (100 − ℓ) (Ω)</span>
                 </th>
                 <th className="py-2.5 px-2 sm:py-3 sm:px-4 font-medium text-right">
                   <span className="sr-only sm:not-sr-only">Action</span>

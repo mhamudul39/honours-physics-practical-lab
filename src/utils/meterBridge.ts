@@ -10,6 +10,46 @@ export const MIN_RESISTANCE_OHM = 1;
 export const MAX_RESISTANCE_OHM = 50;
 export const MAX_GALVO_DEFLECTION = 30;
 export const NULL_DEADZONE_CM = 0.08;
+export const END_ERROR_MIN_CM = 30;
+export const END_ERROR_MAX_CM = 70;
+export const RESISTANCE_BOX_PLUGS = [20, 10, 10, 5, 2, 2, 1] as const;
+
+export const END_ERROR_ZONE_WARNING =
+  'সতর্কতা: নিষ্পন্দ বিন্দু ৩০–৭০ সেমি সীমার বাইরে চলে গেছে — এতে প্রান্তীয় ত্রুটি (End Error) বেড়ে যায়। রোধ S এমনভাবে বেছে নাও যেন ℓ মান ৪০–৬০ সেমি-এর মধ্যে থাকে।';
+
+export interface PlugBoxDecomposition {
+  plugValues: readonly number[];
+  removedMask: boolean[];
+  removedPlugs: number[];
+  sumOhm: number;
+}
+
+/**
+ * Decomposes an integer resistance S (1–50 Ω) into standard resistance-box plugs
+ * [20, 10, 10, 5, 2, 2, 1] Ω. Pulling a plug inserts that coil into the circuit.
+ */
+export function decomposeResistanceBoxPlugs(resistanceOhm: number): PlugBoxDecomposition {
+  let remaining = clamp(Math.round(resistanceOhm), MIN_RESISTANCE_OHM, MAX_RESISTANCE_OHM);
+  const removedPlugs: number[] = [];
+  const removedMask = RESISTANCE_BOX_PLUGS.map((val) => {
+    if (remaining >= val) {
+      remaining -= val;
+      removedPlugs.push(val);
+      return true;
+    }
+    return false;
+  });
+  return {
+    plugValues: RESISTANCE_BOX_PLUGS,
+    removedMask,
+    removedPlugs,
+    sumOhm: removedPlugs.reduce((acc, v) => acc + v, 0),
+  };
+}
+
+export function isBalanceInEndErrorZone(lengthCm: number): boolean {
+  return lengthCm < END_ERROR_MIN_CM || lengthCm > END_ERROR_MAX_CM;
+}
 
 export interface BridgeReading {
   id: string;

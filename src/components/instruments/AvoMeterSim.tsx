@@ -3,29 +3,50 @@ import { HighlightGroup } from '../ExperimentShell';
 import {
   AVO_CIRCUITS,
   AvoCircuitId,
+  AvoCircuitSpec,
   AvoMeterReading,
   AvoMode,
+  resistanceToOhmFraction,
 } from '../../utils/measuringInstruments';
 
 interface AvoMeterSimProps {
   mode: AvoMode;
   rangeLabel: string;
   circuitId: AvoCircuitId;
+  overrideCircuit?: AvoCircuitSpec;
+  hideReading?: boolean;
   reading: AvoMeterReading;
   zeroAdjusted: boolean;
 }
+
+const OHM_DIAL_MARKS: Array<{ label: string; value: number; major: boolean }> = [
+  { label: '∞', value: Infinity, major: true },
+  { label: '200', value: 200, major: false },
+  { label: '100', value: 100, major: true },
+  { label: '50', value: 50, major: true },
+  { label: '40', value: 40, major: false },
+  { label: '30', value: 30, major: true },
+  { label: '20', value: 20, major: true },
+  { label: '10', value: 10, major: true },
+  { label: '5', value: 5, major: true },
+  { label: '2', value: 2, major: false },
+  { label: '0Ω', value: 0, major: true },
+];
 
 export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
   mode,
   rangeLabel,
   circuitId,
+  overrideCircuit,
+  hideReading = false,
   reading,
   zeroAdjusted,
 }) => {
   const cx = 295;
   const cy = 204;
   const needleR = 132;
-  const activeCircuit = AVO_CIRCUITS.find((c) => c.id === circuitId) ?? AVO_CIRCUITS[0];
+  const activeCircuit =
+    overrideCircuit ?? AVO_CIRCUITS.find((c) => c.id === circuitId) ?? AVO_CIRCUITS[0];
 
   const isDanger = reading.warning === 'live-ohm-danger' || reading.warning === 'overload';
   const needleColor = isDanger ? '#ef4444' : reading.isOptimalRange ? '#10b981' : '#f59e0b';
@@ -67,37 +88,57 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
               const clampedAngle = -52 + clampedFrac * 104;
               return (
                 <>
-                  {/* Upper Ohm scale arc (∞ left, 0Ω right) */}
-                  <path d={arcPath(138)} fill="none" stroke="#0f766e" strokeWidth="2" />
-                  {[
-                    { label: '∞', f: 0.02 },
-                    { label: '100', f: 0.17 },
-                    { label: '50', f: 0.29 },
-                    { label: '20', f: 0.5 },
-                    { label: '10', f: 0.67 },
-                    { label: '5', f: 0.8 },
-                    { label: '0Ω', f: 0.98 },
-                  ].map((mark) => {
-                    const p = polar(152, mark.f);
+                  {/* Upper Ohm scale arc (∞ left, 0Ω right) using exact resistanceToOhmFraction */}
+                  <path d={arcPath(136)} fill="none" stroke="#0f766e" strokeWidth="2" />
+                  {OHM_DIAL_MARKS.map((mark) => {
+                    const f = Number.isFinite(mark.value)
+                      ? resistanceToOhmFraction(mark.value, 1)
+                      : 0;
+                    const t1 = polar(130, f);
+                    const t2 = polar(mark.major ? 142 : 140, f);
+                    const tp = polar(152, f);
                     return (
-                      <text key={mark.label} x={p.x} y={p.y + 3} textAnchor="middle" fill="#0f766e" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                        {mark.label}
-                      </text>
+                      <g key={mark.label}>
+                        <line
+                          x1={t1.x}
+                          y1={t1.y}
+                          x2={t2.x}
+                          y2={t2.y}
+                          stroke="#0f766e"
+                          strokeWidth={mark.major ? 1.8 : 1.1}
+                        />
+                        {mark.major && (
+                          <text
+                            x={tp.x}
+                            y={tp.y + 3}
+                            textAnchor="middle"
+                            fill="#0f766e"
+                            fontSize="9.5"
+                            fontWeight="700"
+                            fontFamily="IBM Plex Mono, monospace"
+                          >
+                            {mark.label}
+                          </text>
+                        )}
+                      </g>
                     );
                   })}
 
                   {/* Linear V / A scale arc */}
                   <path d={arcPath(112)} fill="none" stroke="#0f172a" strokeWidth="2" />
-                  {[0, 0.2, 0.4, 0.6, 0.8, 1.0].map((f) => {
-                    const p1 = polar(105, f);
+                  {[0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0].map((f) => {
+                    const isMajor = Math.round(f * 10) % 2 === 0;
+                    const p1 = polar(isMajor ? 104 : 107, f);
                     const p2 = polar(114, f);
                     const tp = polar(92, f);
                     return (
                       <g key={f}>
-                        <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="#0f172a" strokeWidth="1.6" />
-                        <text x={tp.x} y={tp.y + 3} textAnchor="middle" fill="#0f172a" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                          {Math.round(f * 10)}
-                        </text>
+                        <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="#0f172a" strokeWidth={isMajor ? 1.6 : 1} />
+                        {isMajor && (
+                          <text x={tp.x} y={tp.y + 3} textAnchor="middle" fill="#0f172a" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+                            {Math.round(f * 10)}
+                          </text>
+                        )}
                       </g>
                     );
                   })}
@@ -107,7 +148,7 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
 
                   {/* Dial mode badge inside top-left corner */}
                   <text x="80" y="56" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                    {mode} · {rangeLabel} {isDanger ? '⚠' : ''}
+                    {mode} · {rangeLabel} {isDanger ? '⚠' : !zeroAdjusted ? '· ZERO ERR' : ''}
                   </text>
 
                   {/* Moving Needle clipped strictly inside dial window */}
@@ -236,7 +277,7 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
             )}
 
             <text x="153" y="274" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
-              {reading.displayedText}
+              {hideReading ? 'Practice Mode — ডায়াল দেখে মান পড়ো' : reading.displayedText}
             </text>
           </g>
         </HighlightGroup>

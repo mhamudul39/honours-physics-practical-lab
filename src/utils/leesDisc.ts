@@ -32,9 +32,16 @@ export interface LeesCoolingReading {
 
 export interface LeesSummary {
   count: number;
+  uniqueTimeCount: number;
   slopeCPerSec: number | null;
   calculatedK: number | null;
   percentError: number | null;
+}
+
+export interface DeduplicatedCoolingPoint {
+  timeSec: number;
+  temperatureC: number;
+  sampleCount: number;
 }
 
 export function clamp(val: number, min: number, max: number): number {
@@ -77,19 +84,46 @@ export function calculateThermalConductivityK(
 }
 
 /**
- * Estimates magnitude of cooling slope |dT/dt| near T2 from recorded points
- * using least-squares linear fit over points closest to T2 (or all points if <= 4).
+ * Averages readings taken at identical timestamps so duplicate timestamps
+ * are never double-weighted in cooling-slope regression.
+ */
+export function deduplicateCoolingReadings(
+  readings: LeesCoolingReading[]
+): DeduplicatedCoolingPoint[] {
+  const grouped = new Map<number, { sumTemp: number; count: number }>();
+  for (const r of readings) {
+    const tKey = Math.round(r.timeSec);
+    const existing = grouped.get(tKey);
+    if (existing) {
+      existing.sumTemp += r.temperatureC;
+      existing.count += 1;
+    } else {
+      grouped.set(tKey, { sumTemp: r.temperatureC, count: 1 });
+    }
+  }
+  return Array.from(grouped.entries())
+    .sort((a, b) => a[0] - b[0])
+    .map(([timeSec, agg]) => ({
+      timeSec,
+      temperatureC: roundTo(agg.sumTemp / agg.count, 2),
+      sampleCount: agg.count,
+    }));
+}
+
+/**
+ * Estimates magnitude of cooling slope |dT/dt| near T2 from deduplicated recorded points
+ * using least-squares linear fit over points closest to T2 (or all unique points if <= 4).
  */
 export function estimateCoolingSlopeCPerSec(
   readings: LeesCoolingReading[],
   targetTempC: number = STEADY_T2_C
 ): number | null {
-  if (readings.length < 2) return null;
+  const uniquePoints = deduplicateCoolingReadings(readings);
+  if (uniquePoints.length < 2) return null;
 
   // Prefer points within ±10 °C of T2 for accurate local tangent slope
-  const sorted = [...readings].sort((a, b) => a.timeSec - b.timeSec);
-  const local = sorted.filter((r) => Math.abs(r.temperatureC - targetTempC) <= 10);
-  const pool = local.length >= 2 ? local : sorted;
+  const local = uniquePoints.filter((r) => Math.abs(r.temperatureC - targetTempC) <= 10);
+  const pool = local.length >= 2 ? local : uniquePoints;
 
   const n = pool.length;
   const meanX = pool.reduce((s, p) => s + p.timeSec, 0) / n;
@@ -133,10 +167,12 @@ export function computeLeesSummary(
   readings: LeesCoolingReading[],
   trueK: number = TRUE_K_WMK
 ): LeesSummary {
+  const uniquePoints = deduplicateCoolingReadings(readings);
   const slope = estimateCoolingSlopeCPerSec(readings, STEADY_T2_C);
   if (slope === null) {
     return {
       count: readings.length,
+      uniqueTimeCount: uniquePoints.length,
       slopeCPerSec: null,
       calculatedK: null,
       percentError: null,
@@ -146,6 +182,7 @@ export function computeLeesSummary(
   const percentError = (Math.abs(k - trueK) / trueK) * 100;
   return {
     count: readings.length,
+    uniqueTimeCount: uniquePoints.length,
     slopeCPerSec: roundTo(slope, 5),
     calculatedK: roundTo(k, 4),
     percentError: roundTo(percentError, 2),

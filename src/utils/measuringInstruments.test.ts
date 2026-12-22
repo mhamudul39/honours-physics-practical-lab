@@ -96,6 +96,18 @@ test('AVO Meter handles optimal range, overload, too-small, wrong mode, and live
 
   assert.ok(resistanceToOhmFraction(0, 1) > resistanceToOhmFraction(20, 1));
   assert.ok(resistanceToOhmFraction(20, 1) > resistanceToOhmFraction(200, 1));
+
+  // 470 Ω on ×10 multiplier must read ~47 on the top Ohm scale (same fraction as 47 Ω on ×1)
+  const frac470x10 = resistanceToOhmFraction(470, 10);
+  const frac47x1 = resistanceToOhmFraction(47, 1);
+  assert.ok(Math.abs(frac470x10 - frac47x1) < 1e-6);
+
+  // Zero-adjust OFF causes small zero-error offset and flags hasZeroError
+  const zeroOn = computeAvoReading('OHM', 'x10', 'resistor-470', false, true);
+  const zeroOff = computeAvoReading('OHM', 'x10', 'resistor-470', false, false);
+  assert.equal(zeroOn.hasZeroError, false);
+  assert.equal(zeroOff.hasZeroError, true);
+  assert.ok(Math.abs(zeroOff.needleFraction - zeroOn.needleFraction) > 0.01 && Math.abs(zeroOff.needleFraction - zeroOn.needleFraction) < 0.05);
 });
 
 test('Practice checker and summary compute correctness and average errors', () => {

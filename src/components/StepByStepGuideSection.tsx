@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, ListChecks, Play, X } from 'lucide-react';
 import { GUIDE_TEXTS, GuideStepItem, toBanglaDigits } from '../data/learningGuides';
 
@@ -14,12 +14,21 @@ export const StepByStepGuideSection: React.FC<StepByStepGuideSectionProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  useEffect(() => {
+    setCurrentIndex(0);
+    if (isOpen && steps.length > 0) {
+      onHighlightPart(steps[0].highlightPartKey ?? null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [steps]);
+
   if (steps.length === 0) return null;
 
-  const currentStep = steps[currentIndex];
-  const isFirst = currentIndex === 0;
-  const isLast = currentIndex === steps.length - 1;
-  const progressPct = ((currentIndex + 1) / steps.length) * 100;
+  const safeIndex = Math.min(currentIndex, steps.length - 1);
+  const currentStep = steps[safeIndex];
+  const isFirst = safeIndex === 0;
+  const isLast = safeIndex === steps.length - 1;
+  const progressPct = ((safeIndex + 1) / steps.length) * 100;
 
   const handleStart = () => {
     setCurrentIndex(0);
@@ -34,14 +43,14 @@ export const StepByStepGuideSection: React.FC<StepByStepGuideSectionProps> = ({
 
   const handlePrev = () => {
     if (isFirst) return;
-    const nextIdx = currentIndex - 1;
+    const nextIdx = safeIndex - 1;
     setCurrentIndex(nextIdx);
     onHighlightPart(steps[nextIdx].highlightPartKey ?? null);
   };
 
   const handleNext = () => {
     if (isLast) return;
-    const nextIdx = currentIndex + 1;
+    const nextIdx = safeIndex + 1;
     setCurrentIndex(nextIdx);
     onHighlightPart(steps[nextIdx].highlightPartKey ?? null);
   };
@@ -101,7 +110,7 @@ export const StepByStepGuideSection: React.FC<StepByStepGuideSectionProps> = ({
                   data-testid="step-guide-counter"
                   className="text-xs font-mono font-semibold text-emerald-300 tabular-nums shrink-0"
                 >
-                  ধাপ {toBanglaDigits(currentIndex + 1)}/{toBanglaDigits(steps.length)}
+                  ধাপ {toBanglaDigits(safeIndex + 1)}/{toBanglaDigits(steps.length)}
                 </span>
                 <span className="text-slate-700" aria-hidden="true">
                   |

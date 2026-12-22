@@ -30,6 +30,10 @@ export interface CompoundReading {
 export interface ConjugateSolution {
   /** Chosen reference period T for horizontal conjugate line */
   refPeriodS: number;
+  /** Minimum valid reference period above fitted T_min (s) */
+  minRefPeriodS: number;
+  /** Maximum valid reference period keeping both l1 and l2 within [10, 45] cm (s) */
+  maxRefPeriodS: number;
   /** Inner conjugate pivot distance from CG (cm), l1 < k */
   l1Cm: number;
   /** Outer conjugate pivot distance from CG (cm), l2 > k */
@@ -45,7 +49,7 @@ export interface ConjugateSolution {
 }
 
 export interface CompoundSummary {
-  method: 'conjugate' | 'direct' | 'none';
+  method: 'conjugate' | 'insufficient' | 'none';
   conjugate: ConjugateSolution | null;
   calculatedG: number | null;
   gPercentError: number | null;
@@ -276,21 +280,29 @@ export function computeCompoundSummary(
         const gMs2 = (4 * Math.PI * Math.PI) / fitB;
         const fittedTMinS = 2 * Math.PI * Math.sqrt((2 * kM) / gMs2);
 
-        // Pick a clean reference T above fittedTMinS within the visible U-curve
-        // Default around 1.56 s (or slightly above fittedTMinS if readings are tighter)
-        const maxPossibleT = Math.min(
-          calculateCompoundPeriodS(Math.max(MIN_PIVOT_L_CM, minL), gMs2, kCm),
-          calculateCompoundPeriodS(Math.min(MAX_PIVOT_L_CM, maxL), gMs2, kCm)
+        // Maximum T where BOTH conjugate roots l1 and l2 remain strictly inside the bar [10, 45] cm
+        const tAtMinBar = calculateCompoundPeriodS(MIN_PIVOT_L_CM, gMs2, kCm);
+        const tAtMaxBar = calculateCompoundPeriodS(MAX_PIVOT_L_CM, gMs2, kCm);
+        const rawMaxBarT = Math.min(tAtMinBar, tAtMaxBar);
+        const minRefPeriodS = roundTo(fittedTMinS + 0.012, 3);
+        const maxRefPeriodS = roundTo(
+          Math.max(minRefPeriodS + 0.005, rawMaxBarT - 0.002),
+          3
         );
+
         const defaultRefT = roundTo(
-          Math.max(fittedTMinS + 0.02, Math.min(1.56, (fittedTMinS + maxPossibleT) / 2)),
+          Math.max(
+            minRefPeriodS,
+            Math.min(maxRefPeriodS, Math.min(1.56, (minRefPeriodS + maxRefPeriodS) / 2))
+          ),
           3
         );
         const refT =
-          preferredRefPeriodS !== undefined &&
-          preferredRefPeriodS > fittedTMinS + 0.008 &&
-          preferredRefPeriodS <= 1.75
-            ? roundTo(preferredRefPeriodS, 3)
+          preferredRefPeriodS !== undefined
+            ? roundTo(
+                Math.max(minRefPeriodS, Math.min(maxRefPeriodS, preferredRefPeriodS)),
+                3
+              )
             : defaultRefT;
 
         // Solve B * l^2 - refT^2 * l + A = 0 (in meters)
@@ -312,6 +324,8 @@ export function computeCompoundSummary(
             method: 'conjugate',
             conjugate: {
               refPeriodS: refT,
+              minRefPeriodS,
+              maxRefPeriodS,
               l1Cm: roundTo(l1Cm, 2),
               l2Cm: roundTo(l2Cm, 2),
               equivalentLengthCm: roundTo(eqLenCm, 2),
@@ -332,14 +346,12 @@ export function computeCompoundSummary(
     }
   }
 
-  // Fallback: direct calculation from single or unspanned readings
-  const avgG = readings.reduce((acc, r) => acc + r.directG, 0) / readings.length;
-  const gRounded = roundTo(avgG, 3);
+  // Require conjugate/graph method — never compute g from a single reading using theoretical k
   return {
-    method: 'direct',
+    method: 'insufficient',
     conjugate: null,
-    calculatedG: gRounded,
-    gPercentError: roundTo((Math.abs(avgG - trueG) / trueG) * 100, 2),
+    calculatedG: null,
+    gPercentError: null,
     calculatedKCm: null,
     kPercentError: null,
     minObservedPeriodS: roundTo(minObservedPeriodS, 3),

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Play, Plus, RotateCcw, Square, Trash2 } from 'lucide-react';
+import { AlertTriangle, Play, Plus, RotateCcw, Square, Trash2 } from 'lucide-react';
 import {
   FLYWHEEL_REPORT,
   FLYWHEEL_TEXTS,
@@ -24,6 +24,13 @@ import {
   sampleN2ErrorRevs,
   simulateFlywheelRun,
 } from '../utils/flywheel';
+import {
+  DUPLICATE_SETTING_WARNING,
+  hasDuplicateSetting,
+  hasEnoughReadings,
+  validateFlywheelReading,
+} from '../utils/readingValidation';
+import { useExperimentReadings } from '../utils/useExperimentReadings';
 import { ExperimentShell, HighlightGroup } from '../components/ExperimentShell';
 import { MobileStickyBar } from '../components/MobileStickyBar';
 import { CalculationSection, CalculationStep } from '../components/CalculationSection';
@@ -31,6 +38,8 @@ import { ResultSection } from '../components/ResultSection';
 import { PrecautionsSection } from '../components/PrecautionsSection';
 import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
+import { ConfirmClearButton } from '../components/ConfirmClearButton';
+import { NoiseNotice } from '../components/NoiseNotice';
 
 interface FlywheelPageProps {
   onBackHome: () => void;
@@ -44,9 +53,9 @@ const WHEEL_R = 122;
 const THREAD_X = 438;
 const WEIGHT_TOP_Y = 262;
 const FLOOR_TOP_Y = 424;
-const FALL_DURATION_REAL_S = 2.4;
-const COAST_DURATION_REAL_S = 3.8;
-const getWeightHeightPx = (m: number) => clamp(16 + m * 8, 20, 56);
+const getFallDurationRealS = (m: number) => clamp(3.1 - (m - 0.2) * 0.35, 2.0, 3.1);
+const getCoastDurationRealS = (n2Revs: number) => clamp(3.8 + (n2Revs - 20) * 0.16, 4.5, 7.6);
+const getWeightHeightPx = (m: number) => clamp(16 + m * 10, 20, 52);
 
 export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
   const [massKg, setMassKg] = useState<number>(1);
@@ -60,7 +69,10 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     n2: number;
     calculatedI: number;
   } | null>(null);
-  const [readings, setReadings] = useState<FlywheelReading[]>([]);
+  const [readings, setReadings, clearStoredReadings] =
+    useExperimentReadings<FlywheelReading>('flywheel');
+  const [readingWarning, setReadingWarning] = useState<string | null>(null);
+  const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
   const nextSeqRef = useRef<number>(1);
 
@@ -95,18 +107,20 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     [readings]
   );
 
+  const resultUnlocked = hasEnoughReadings(readings.length);
+
   const calculationSteps = useMemo<CalculationStep[]>(
     () =>
       readings.map((r) => ({
         title: `Reading #${r.index} (m = ${formatMassKg(r.massKg)} kg)`,
-        expression: `I = ${formatMassKg(r.massKg)} × (${AXLE_RADIUS_M})² × (9.81×${r.fallTimeS.toFixed(2)}² / (2×${FALL_HEIGHT_M}) − 1) × [${r.n2.toFixed(1)} / (${r.n1.toFixed(2)} + ${r.n2.toFixed(1)})]`,
+        expression: `I = ${formatMassKg(r.massKg)} × (${AXLE_RADIUS_M})² × (9.81×${r.fallTimeS.toFixed(2)}² / (2×${FALL_HEIGHT_M}) − 1) × [${r.n2.toFixed(1)} / (${Math.round(r.n1)} + ${r.n2.toFixed(1)})]`,
         result: `I = ${r.calculatedI.toFixed(5)} kg·m²`,
       })),
     [readings]
   );
 
   const calculationSummary = useMemo<string[]>(() => {
-    if (readings.length === 0 || summary.averageI === null || summary.percentError === null) {
+    if (!resultUnlocked || summary.averageI === null || summary.percentError === null) {
       return [];
     }
     const vals = readings.map((r) => r.calculatedI.toFixed(5)).join(' + ');
@@ -114,7 +128,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
       `Average I = (${vals}) / ${readings.length} = ${summary.averageI.toFixed(5)} kg·m²`,
       `Error (%) = |${summary.averageI.toFixed(5)} − ${TRUE_I_KGM2.toFixed(3)}| / ${TRUE_I_KGM2.toFixed(3)} × 100 = ${summary.percentError.toFixed(2)}%`,
     ];
-  }, [readings, summary]);
+  }, [readings, summary, resultUnlocked]);
 
   const resetVisuals = () => {
     if (wheelRef.current) {
@@ -148,7 +162,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
       liveTimeRef.current.style.color = '';
     }
     if (liveN1Ref.current) {
-      liveN1Ref.current.textContent = '0.00';
+      liveN1Ref.current.textContent = '0';
     }
     if (liveN2Ref.current) {
       liveN2Ref.current.textContent = '0.0';
@@ -158,7 +172,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
       mobileTimeRef.current.style.color = '';
     }
     if (mobileN1Ref.current) {
-      mobileN1Ref.current.textContent = '0.00';
+      mobileN1Ref.current.textContent = '0';
     }
     if (mobileN2Ref.current) {
       mobileN2Ref.current.textContent = '0.0';
@@ -184,6 +198,8 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
       setCustomMassText(formatMassKg(m));
     }
     setCustomMassError(null);
+    setReadingWarning(null);
+    setDuplicateWarning(null);
     setPhase('idle');
     setMeasuredResult(null);
     animStateRef.current.phase = 'idle';
@@ -198,7 +214,8 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
 
   const handleCustomMassChange = (raw: string) => {
     setCustomMassText(raw);
-    if (!raw.trim()) {
+    const trimmed = raw.trim();
+    if (!trimmed) {
       setCustomMassError(null);
       return;
     }
@@ -206,11 +223,17 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     if (parsed !== null) {
       applyMassKg(parsed, false);
     } else {
-      const n = Number(raw.trim());
-      if (Number.isFinite(n) && n > MAX_MASS_KG) {
-        setCustomMassError(`${MIN_MASS_KG}–${MAX_MASS_KG} kg`);
-      } else {
-        setCustomMassError(null);
+      const n = Number(trimmed);
+      if (!Number.isFinite(n)) {
+        setCustomMassError(`সঠিক সংখ্যা লেখো (${MIN_MASS_KG}–${MAX_MASS_KG} kg)`);
+      } else if (n > MAX_MASS_KG) {
+        setCustomMassError(
+          `সতর্কতা: ৩.০ kg-এর বেশি ভর নিরাপদ নয় (সীমা ${MIN_MASS_KG}–${MAX_MASS_KG.toFixed(1)} kg)। আগের ভর অপরিবর্তিত রাখা হয়েছে।`
+        );
+      } else if (n < MIN_MASS_KG) {
+        setCustomMassError(
+          `সতর্কতা: ভর কমপক্ষে ${MIN_MASS_KG} kg হতে হবে (সীমা ${MIN_MASS_KG}–${MAX_MASS_KG.toFixed(1)} kg)।`
+        );
       }
     }
   };
@@ -219,7 +242,16 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     e.preventDefault();
     const parsed = parseCustomMassKg(customMassText);
     if (parsed === null) {
-      setCustomMassError(`${MIN_MASS_KG}–${MAX_MASS_KG} kg`);
+      const n = Number(customMassText.trim());
+      if (Number.isFinite(n) && n > MAX_MASS_KG) {
+        setCustomMassError(
+          `সতর্কতা: ৩.০ kg-এর বেশি ভর নিরাপদ নয় (সীমা ${MIN_MASS_KG}–${MAX_MASS_KG.toFixed(1)} kg)। আগের ভর অপরিবর্তিত রাখা হয়েছে।`
+        );
+      } else {
+        setCustomMassError(
+          `সঠিক ভর দাও: ${MIN_MASS_KG}–${MAX_MASS_KG.toFixed(1)} kg এর মধ্যে হতে হবে।`
+        );
+      }
       return;
     }
     applyMassKg(parsed, true);
@@ -250,6 +282,8 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
       pendingN2Err: errN2,
     };
     setMeasuredResult(null);
+    setReadingWarning(null);
+    setDuplicateWarning(null);
     setPhase('falling');
     resetVisuals();
     if (phaseLabelRef.current) {
@@ -268,13 +302,16 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
       const fallDistPx = FLOOR_TOP_Y - wHeight - WEIGHT_TOP_Y;
       const measuredT = roundTo(r.trueFallTimeS + st.pendingErrorS, 2);
 
+      const fallDurationRealS = getFallDurationRealS(r.massKg);
+      const coastDurationRealS = getCoastDurationRealS(r.n2Revs);
+
       if (st.phase === 'falling') {
-        const u = clamp(st.phaseElapsedRealS / FALL_DURATION_REAL_S, 0, 1);
+        const u = clamp(st.phaseElapsedRealS / fallDurationRealS, 0, 1);
         const simT = u * r.trueFallTimeS;
         const displayT = u >= 1 ? measuredT : u * measuredT;
         const angleRad = 0.5 * r.alpha1RadS2 * simT * simT;
         const angleDeg = (angleRad * 180) / Math.PI;
-        const n1Now = angleRad / (2 * Math.PI);
+        const n1WholeNow = Math.min(r.n1Revs, Math.floor(angleRad / (2 * Math.PI)));
         const dropPx = u * u * fallDistPx;
 
         if (wheelRef.current) {
@@ -305,10 +342,10 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           mobileTimeRef.current.textContent = `${displayT.toFixed(2)}s`;
         }
         if (liveN1Ref.current) {
-          liveN1Ref.current.textContent = n1Now.toFixed(2);
+          liveN1Ref.current.textContent = String(n1WholeNow);
         }
         if (mobileN1Ref.current) {
-          mobileN1Ref.current.textContent = n1Now.toFixed(2);
+          mobileN1Ref.current.textContent = String(n1WholeNow);
         }
 
         // Exact moment thread finishes unwinding & weight hits the floor:
@@ -334,10 +371,10 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
             phaseLabelRef.current.setAttribute('fill', '#34d399');
           }
           if (liveN1Ref.current) {
-            liveN1Ref.current.textContent = r.n1Revs.toFixed(2);
+            liveN1Ref.current.textContent = String(r.n1Revs);
           }
           if (mobileN1Ref.current) {
-            mobileN1Ref.current.textContent = r.n1Revs.toFixed(2);
+            mobileN1Ref.current.textContent = String(r.n1Revs);
           }
           if (coilGroupRef.current) {
             coilGroupRef.current.setAttribute('opacity', '0');
@@ -355,7 +392,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           }
         }
       } else if (st.phase === 'coasting') {
-        const u = clamp(st.phaseElapsedRealS / COAST_DURATION_REAL_S, 0, 1);
+        const u = clamp(st.phaseElapsedRealS / coastDurationRealS, 0, 1);
         const simCoastT = u * r.coastTimeS;
         const thetaFall = 0.5 * r.alpha1RadS2 * r.trueFallTimeS * r.trueFallTimeS;
         const thetaCoast =
@@ -381,7 +418,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         if (u >= 1) {
           st.running = false;
           st.phase = 'stopped';
-          const n1Final = roundTo(r.n1Revs, 2);
+          const n1Final = Math.round(r.n1Revs);
           const n2Final = measuredN2;
           const calcI = calculateMomentOfInertia(r.massKg, measuredT, n1Final, n2Final);
           setPhase('stopped');
@@ -420,25 +457,37 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
   };
 
   const handleAddReading = () => {
-    const seq = nextSeqRef.current++;
-    const id = `fw-${Date.now()}-${seq}`;
-    // Allow adding the finished run; if user hasn't run yet, simulate a quick measurement
-    if (measuredResult) {
-      const { massKg: m, fallTimeS, n1, n2 } = measuredResult;
-      setReadings((prev) => [
-        ...prev,
-        createFlywheelReading(id, prev.length + 1, m, fallTimeS, n1, n2),
-      ]);
+    const check = validateFlywheelReading({
+      runCompleted: phase === 'stopped' && measuredResult !== null,
+    });
+    if (!check.ok || !measuredResult) {
+      setReadingWarning(
+        check.error ?? 'আগে ওজন ছেড়ে ফ্লাইহুইল সম্পূর্ণ থামা পর্যন্ত অপেক্ষা করো।'
+      );
       return;
     }
-    const run = simulateFlywheelRun(massKg);
-    const t = roundTo(run.trueFallTimeS + sampleFallTimeErrorS(run.trueFallTimeS), 2);
-    const n2 = Math.max(0.5, roundTo(run.n2Revs + sampleN2ErrorRevs(run.n2Revs), 1));
-    const mNow = massKg;
+    setReadingWarning(null);
+
+    const isDup = hasDuplicateSetting(
+      readings,
+      (r) => Math.abs(r.massKg - measuredResult.massKg) < 1e-4
+    );
+    setDuplicateWarning(isDup ? DUPLICATE_SETTING_WARNING : null);
+
+    const seq = nextSeqRef.current++;
+    const id = `fw-${Date.now()}-${seq}`;
+    const { massKg: m, fallTimeS, n1, n2 } = measuredResult;
     setReadings((prev) => [
       ...prev,
-      createFlywheelReading(id, prev.length + 1, mNow, t, run.n1Revs, n2),
+      createFlywheelReading(id, prev.length + 1, m, fallTimeS, n1, n2),
     ]);
+  };
+
+  const handleClearReadings = () => {
+    clearStoredReadings();
+    nextSeqRef.current = 1;
+    setReadingWarning(null);
+    setDuplicateWarning(null);
   };
 
   const handleDeleteReading = (id: string) => {
@@ -447,7 +496,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     );
   };
 
-  // Graph: I (kg·m²) per reading
+  // Graph: I (kg·m²) per reading — auto-scaled strictly from student readings (never leaks true I)
   const GW = 540;
   const GH = 250;
   const padL = 62;
@@ -456,11 +505,20 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
   const padB = 42;
   const plotW = GW - padL - padR;
   const plotH = GH - padT - padB;
-  // Zoom y-axis around true value (0.040–0.050 kg·m²), widening smoothly if any reading exceeds it
-  const minDataI = readings.length > 0 ? Math.min(...readings.map((r) => r.calculatedI)) : TRUE_I_KGM2;
-  const maxDataI = readings.length > 0 ? Math.max(...readings.map((r) => r.calculatedI)) : TRUE_I_KGM2;
-  const iMin = minDataI < 0.04 ? Math.floor((minDataI - 0.001) * 500) / 500 : 0.04;
-  const iMax = maxDataI > 0.05 ? Math.ceil((maxDataI + 0.001) * 500) / 500 : 0.05;
+  const allPlotI =
+    readings.length > 0
+      ? resultUnlocked
+        ? [...readings.map((r) => r.calculatedI), TRUE_I_KGM2]
+        : readings.map((r) => r.calculatedI)
+      : [];
+  const iMin =
+    allPlotI.length > 0
+      ? Math.max(0, Math.floor((Math.min(...allPlotI) - 0.004) * 500) / 500)
+      : 0.02;
+  const iMax =
+    allPlotI.length > 0
+      ? Math.ceil((Math.max(...allPlotI) + 0.004) * 500) / 500
+      : 0.08;
   const yTicks: number[] = [];
   for (let i = 0; i <= 5; i++) {
     yTicks.push(iMin + ((iMax - iMin) * i) / 5);
@@ -469,7 +527,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
   const xToPx = (idx: number) =>
     padL + (maxIdx === 1 ? plotW / 2 : ((idx - 0.5) / maxIdx) * plotW);
   const yToPx = (val: number) =>
-    padT + plotH - ((clamp(val, iMin, iMax) - iMin) / (iMax - iMin)) * plotH;
+    padT + plotH - ((clamp(val, iMin, iMax) - iMin) / Math.max(0.001, iMax - iMin)) * plotH;
 
   const isRunning = phase === 'falling' || phase === 'coasting';
   const weightHeightPx = getWeightHeightPx(massKg);
@@ -497,7 +555,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
             r.index,
             formatMassKg(r.massKg),
             r.fallTimeS.toFixed(2),
-            r.n1.toFixed(2),
+            String(Math.round(r.n1)),
             r.n2.toFixed(1),
             r.calculatedI.toFixed(5),
           ])}
@@ -507,12 +565,16 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
             {
               label: 'Average I',
               value:
-                summary.averageI !== null ? `${summary.averageI.toFixed(5)} kg·m²` : '—',
+                resultUnlocked && summary.averageI !== null
+                  ? `${summary.averageI.toFixed(5)} kg·m²`
+                  : 'আরও রিডিং নিন',
             },
             {
               label: 'Error (%)',
               value:
-                summary.percentError !== null ? `${summary.percentError.toFixed(2)}%` : '—',
+                resultUnlocked && summary.percentError !== null
+                  ? `${summary.percentError.toFixed(2)}%`
+                  : '—',
             },
             {
               label: 'r / h',
@@ -531,7 +593,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
               t:<strong ref={mobileTimeRef} className="text-amber-400">0.00s</strong>
             </span>
             <span className="text-slate-300">
-              n₁:<strong ref={mobileN1Ref} className="text-sky-300">0.00</strong>
+              n₁:<strong ref={mobileN1Ref} className="text-sky-300">0</strong>
             </span>
             <span className="text-slate-300">
               n₂:<strong ref={mobileN2Ref} className="text-emerald-400">0.0</strong>
@@ -562,13 +624,17 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
             <button
               type="button"
               onClick={handleAddReading}
+              disabled={phase !== 'stopped' || measuredResult === null}
               data-testid="fw-mobile-add-reading"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 active:bg-amber-400 cursor-pointer whitespace-nowrap"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 active:bg-amber-400 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{FLYWHEEL_TEXTS.addReadingButton}</span>
             </button>
           </div>
+          {readingWarning && (
+            <p className="text-[11px] text-red-300 leading-snug">{readingWarning}</p>
+          )}
         </MobileStickyBar>
       }
     >
@@ -904,10 +970,11 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
             </form>
             {customMassError && (
               <p
+                role="alert"
                 data-testid="fw-custom-mass-error"
-                className="text-xs font-mono text-red-400"
+                className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/35 rounded-md px-2.5 py-1.5"
               >
-                Range: {customMassError}
+                {customMassError}
               </p>
             )}
           </div>
@@ -935,7 +1002,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 data-testid="fw-live-n1"
                 className="text-base md:text-lg font-mono font-semibold text-sky-300 tabular-nums mt-0.5"
               >
-                0.00
+                0
               </div>
             </div>
             <div>
@@ -956,7 +1023,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           {measuredResult && (
             <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 md:px-4 py-2 md:py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
               <span className="text-emerald-200">
-                t = {measuredResult.fallTimeS.toFixed(2)} s · n₁ = {measuredResult.n1.toFixed(2)} · n₂ = {measuredResult.n2.toFixed(1)}
+                t = {measuredResult.fallTimeS.toFixed(2)} s · n₁ = {Math.round(measuredResult.n1)} · n₂ = {measuredResult.n2.toFixed(1)}
               </span>
               <strong className="text-amber-300">
                 I = {measuredResult.calculatedI.toFixed(5)} kg·m²
@@ -1000,28 +1067,52 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           <button
             type="button"
             onClick={handleAddReading}
+            disabled={phase !== 'stopped' || measuredResult === null}
             data-testid="fw-add-reading"
-            className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg border border-amber-500/50 text-amber-300 hover:bg-amber-500/10 transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg border border-amber-500/50 text-amber-300 hover:bg-amber-500/10 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             {FLYWHEEL_TEXTS.addReadingButton}
           </button>
+          {(phase !== 'stopped' || measuredResult === null) && (
+            <p className="text-[11px] text-slate-400 text-center">
+              চাকাটি সম্পূর্ণ থামার পর রিডিং যোগ করার বাটন সক্রিয় হবে।
+            </p>
+          )}
+
+          {readingWarning && (
+            <div
+              role="alert"
+              data-testid="reading-warning"
+              className="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs sm:text-sm text-red-200"
+            >
+              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{readingWarning}</span>
+            </div>
+          )}
+
+          {duplicateWarning && (
+            <div
+              role="status"
+              data-testid="duplicate-warning"
+              className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs sm:text-sm text-amber-200"
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{duplicateWarning}</span>
+            </div>
+          )}
+
+          <NoiseNotice toleranceText="±0.8% সময় ও ±1% ঘূর্ণন" />
         </div>
       </section>
 
       {/* Section 3: Data Table */}
       <section id="data-table" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-          <div className="flex items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
             <h2 className="text-base md:text-lg font-semibold text-slate-100">{FLYWHEEL_TEXTS.tableHeading}</h2>
             {readings.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setReadings([])}
-                className="min-h-[36px] md:min-h-0 px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-red-300 rounded-md border border-slate-700 cursor-pointer"
-              >
-                Clear
-              </button>
+              <ConfirmClearButton onConfirmClear={handleClearReadings} />
             )}
           </div>
           <div className="overflow-x-auto md:overflow-visible">
@@ -1054,10 +1145,10 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                       <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-sky-300">
                         {r.fallTimeS.toFixed(2)}
                         <div className="sm:hidden text-[10px] text-slate-400">
-                          {r.n1.toFixed(1)}/{r.n2.toFixed(0)}
+                          {Math.round(r.n1)}/{r.n2.toFixed(0)}
                         </div>
                       </td>
-                      <td className="hidden sm:table-cell py-3 px-4 text-slate-300">{r.n1.toFixed(2)}</td>
+                      <td className="hidden sm:table-cell py-3 px-4 text-slate-300">{Math.round(r.n1)}</td>
                       <td className="hidden sm:table-cell py-3 px-4 text-emerald-300">{r.n2.toFixed(1)}</td>
                       <td className="py-2.5 px-2 sm:py-3 sm:px-4 font-semibold text-amber-400">{r.calculatedI.toFixed(5)}</td>
                       <td className="py-2 px-1 sm:py-3 sm:px-4 text-right">
@@ -1125,17 +1216,19 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 />
               )}
 
-              {/* True I faint reference line */}
-              <line
-                x1={padL}
-                y1={yToPx(TRUE_I_KGM2)}
-                x2={GW - padR}
-                y2={yToPx(TRUE_I_KGM2)}
-                stroke="#38bdf8"
-                strokeOpacity="0.45"
-                strokeWidth="1.4"
-                strokeDasharray="3 3"
-              />
+              {/* Reference I line — revealed ONLY after >= 3 readings */}
+              {resultUnlocked && (
+                <line
+                  x1={padL}
+                  y1={yToPx(TRUE_I_KGM2)}
+                  x2={GW - padR}
+                  y2={yToPx(TRUE_I_KGM2)}
+                  stroke="#38bdf8"
+                  strokeOpacity="0.65"
+                  strokeWidth="1.5"
+                  strokeDasharray="3 3"
+                />
+              )}
 
               {/* Connected readings polyline */}
               {readings.length > 1 && (
@@ -1168,9 +1261,15 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
               Recorded I
             </span>
             <span className="inline-flex items-center gap-1.5 text-emerald-300">
-              <span className="w-4 h-0.5 bg-emerald-400" />
+              <span className="w-4 h-0 border-t-2 border-dashed border-emerald-400" />
               Mean I: {summary.averageI !== null ? summary.averageI.toFixed(5) : '—'} kg·m²
             </span>
+            {resultUnlocked && (
+              <span className="inline-flex items-center gap-1.5 text-sky-300">
+                <span className="w-4 h-0 border-t-2 border-dotted border-sky-400" />
+                Reference I₀: {TRUE_I_KGM2.toFixed(3)} kg·m²
+              </span>
+            )}
           </div>
         </div>
       </section>
@@ -1184,6 +1283,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
 
       {/* Section 6: Result */}
       <ResultSection
+        readingsCount={readings.length}
         items={[
           {
             label: 'Average I',
@@ -1197,6 +1297,14 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           },
           { label: 'Count', value: `${summary.count}`, tone: 'slate' },
         ]}
+        discussion={
+          <span>
+            <strong className="text-slate-100">আলোচনা (Discussion):</strong> ফ্লাইহুইলের আদর্শ জড়তার ভ্রামক{' '}
+            <span className="font-mono text-sky-300">I₀ = {TRUE_I_KGM2.toFixed(3)} kg·m²</span>। তোমার গড় নির্ণীত মান{' '}
+            <span className="font-mono text-amber-300">{summary.averageI?.toFixed(5)} kg·m²</span> এবং ত্রুটি{' '}
+            <span className="font-mono text-emerald-300">{summary.percentError?.toFixed(2)}%</span>।
+          </span>
+        }
       />
 
       {/* Section 7: Precautions */}

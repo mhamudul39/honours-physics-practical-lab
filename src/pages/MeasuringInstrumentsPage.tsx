@@ -18,6 +18,7 @@ import {
   AVO_RANGES,
   AvoCircuitId,
   AvoMode,
+  AvoPracticeTarget,
   CALIPERS_OBJECTS,
   CalipersObjectId,
   InstrumentTabId,
@@ -36,6 +37,7 @@ import {
   computeMeasuringSummary,
   computeScrewGaugeReading,
   computeSpherometerReading,
+  generateAvoPractice,
   generateCalipersPractice,
   generateScrewPractice,
   generateSpherometerPractice,
@@ -53,6 +55,14 @@ import { ResultSection } from '../components/ResultSection';
 import { PrecautionsSection } from '../components/PrecautionsSection';
 import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
+import { ConfirmClearButton } from '../components/ConfirmClearButton';
+import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  DUPLICATE_SETTING_WARNING,
+  MIN_READINGS_FOR_RESULT,
+  hasDuplicateSetting,
+  hasEnoughReadings,
+} from '../utils/readingValidation';
 
 interface MeasuringInstrumentsPageProps {
   onBackHome: () => void;
@@ -76,7 +86,9 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
 }) => {
   const [activeTab, setActiveTab] = useState<InstrumentTabId>('slide-calipers');
   const [reportOpen, setReportOpen] = useState(false);
-  const [readings, setReadings] = useState<MeasuringPracticeReading[]>([]);
+  const [readings, setReadings, clearReadings] =
+    useExperimentReadings<MeasuringPracticeReading>('measuring-instruments');
+  const [warningMsg, setWarningMsg] = useState<string | null>(null);
   const nextSeqRef = useRef(1);
 
   // Tab 1: Slide Calipers state
@@ -90,6 +102,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   }>(() => ({ trueSizeCm: 2.74, objectLabel: 'Coin (মুদ্রা)' }));
   const [calAnswer, setCalAnswer] = useState('');
   const [calCheck, setCalCheck] = useState<PracticeCheckResult | null>(null);
+  const [calValErr, setCalValErr] = useState<string | null>(null);
 
   // Tab 2: Screw Gauge state
   const [sgObjId, setSgObjId] = useState<ScrewObjectId>('copper-wire');
@@ -102,6 +115,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   }>(() => ({ trueThicknessMm: 1.63, objectLabel: 'Copper Wire (তামার তার)' }));
   const [sgAnswer, setSgAnswer] = useState('');
   const [sgCheck, setSgCheck] = useState<PracticeCheckResult | null>(null);
+  const [sgValErr, setSgValErr] = useState<string | null>(null);
 
   // Tab 3: Spherometer state
   const [spSurfaceId, setSpSurfaceId] = useState<SpherometerSurfaceId>('convex-lens');
@@ -123,13 +137,21 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   }));
   const [spAnswer, setSpAnswer] = useState('');
   const [spCheck, setSpCheck] = useState<PracticeCheckResult | null>(null);
+  const [spValErr, setSpValErr] = useState<string | null>(null);
 
-  // Tab 4: AVO Meter state
+  // Tab 4: AVO Meter state + Practice Mode
   const [avoMode, setAvoMode] = useState<AvoMode>('DCV');
   const [avoRangeId, setAvoRangeId] = useState<string>('10V');
   const [avoCircuitId, setAvoCircuitId] = useState<AvoCircuitId>('battery-dc');
   const [avoLiveOhm, setAvoLiveOhm] = useState<boolean>(false);
   const [avoZeroAdj, setAvoZeroAdj] = useState<boolean>(true);
+  const [avoPractice, setAvoPractice] = useState<boolean>(false);
+  const [avoPracticeTarget, setAvoPracticeTarget] = useState<AvoPracticeTarget>(() =>
+    generateAvoPractice(() => 0.2)
+  );
+  const [avoAnswer, setAvoAnswer] = useState('');
+  const [avoCheck, setAvoCheck] = useState<PracticeCheckResult | null>(null);
+  const [avoValErr, setAvoValErr] = useState<string | null>(null);
 
   const tabMeta = MEASURING_TABS[activeTab];
 
@@ -164,16 +186,32 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   const avoRangeList = AVO_RANGES[avoMode];
   const activeAvoRange =
     avoRangeList.find((r) => r.id === avoRangeId) ?? avoRangeList[0];
-  const activeAvoCircuit =
-    AVO_CIRCUITS.find((c) => c.id === avoCircuitId) ?? AVO_CIRCUITS[0];
+  const activeAvoCircuit = avoPractice
+    ? avoPracticeTarget.circuit
+    : AVO_CIRCUITS.find((c) => c.id === avoCircuitId) ?? AVO_CIRCUITS[0];
   const avoReading = useMemo(
-    () => computeAvoReading(avoMode, activeAvoRange.id, avoCircuitId, avoLiveOhm, avoZeroAdj),
-    [avoMode, activeAvoRange.id, avoCircuitId, avoLiveOhm, avoZeroAdj]
+    () =>
+      computeAvoReading(
+        avoMode,
+        activeAvoRange.id,
+        avoCircuitId,
+        avoLiveOhm,
+        avoZeroAdj,
+        avoPractice ? avoPracticeTarget.circuit : undefined
+      ),
+    [avoMode, activeAvoRange.id, avoCircuitId, avoLiveOhm, avoZeroAdj, avoPractice, avoPracticeTarget]
   );
 
   const summary = useMemo(() => computeMeasuringSummary(readings), [readings]);
+  const resultUnlocked = hasEnoughReadings(readings.length);
+  const calHidePractice = calPractice && calCheck === null;
+  const sgHidePractice = sgPractice && sgCheck === null;
+  const spHidePractice = spPractice && spCheck === null;
+  const avoHidePractice = avoPractice && avoCheck === null;
 
-  // Handlers
+  const EMPTY_INPUT_MSG = 'আগে একটি সংখ্যাসূচক মান লেখো, তারপর "যাচাই করো" চাপো।';
+
+  // Handlers (all clear stale practice feedback when controls change)
   const selectCalipersObject = (objId: CalipersObjectId) => {
     const obj = CALIPERS_OBJECTS.find((o) => o.id === objId);
     if (!obj) return;
@@ -181,12 +219,23 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
     setCalObjId(objId);
     setCalJawCm(calipersObservedForObject(obj.trueSizeCm, calZeroErr));
     setCalCheck(null);
+    setCalValErr(null);
+    setWarningMsg(null);
   };
 
   const changeCalipersZeroError = (mode: ZeroErrorMode) => {
     setCalZeroErr(mode);
     setCalJawCm(calipersObservedForObject(calTrueSize, mode));
     setCalCheck(null);
+    setCalValErr(null);
+    setWarningMsg(null);
+  };
+
+  const handleCalJawChange = (val: number) => {
+    setCalJawCm(val);
+    setCalCheck(null);
+    setCalValErr(null);
+    setWarningMsg(null);
   };
 
   const startCalipersPractice = () => {
@@ -196,9 +245,12 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
     setCalJawCm(calipersObservedForObject(target.trueSizeCm, calZeroErr));
     setCalAnswer('');
     setCalCheck(null);
+    setCalValErr(null);
+    setWarningMsg(null);
   };
 
   const checkCalipersPractice = () => {
+    setWarningMsg(null);
     const res = checkPracticeAnswer(
       calAnswer,
       calPracticeTarget.trueSizeCm,
@@ -206,6 +258,12 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
       'cm',
       'মনে রাখো: সঠিক মান = MSR + (0.01 × VSR) − Zero Error।'
     );
+    if (!res) {
+      setCalCheck(null);
+      setCalValErr(EMPTY_INPUT_MSG);
+      return;
+    }
+    setCalValErr(null);
     setCalCheck(res);
   };
 
@@ -216,12 +274,23 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
     setSgObjId(objId);
     setSgPosMm(screwObservedForObject(obj.trueThicknessMm, sgZeroErr));
     setSgCheck(null);
+    setSgValErr(null);
+    setWarningMsg(null);
   };
 
   const changeScrewZeroError = (mode: ZeroErrorMode) => {
     setSgZeroErr(mode);
     setSgPosMm(screwObservedForObject(sgTrueThickness, mode));
     setSgCheck(null);
+    setSgValErr(null);
+    setWarningMsg(null);
+  };
+
+  const handleSgPosChange = (val: number) => {
+    setSgPosMm(val);
+    setSgCheck(null);
+    setSgValErr(null);
+    setWarningMsg(null);
   };
 
   const startScrewPractice = () => {
@@ -231,9 +300,12 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
     setSgPosMm(screwObservedForObject(target.trueThicknessMm, sgZeroErr));
     setSgAnswer('');
     setSgCheck(null);
+    setSgValErr(null);
+    setWarningMsg(null);
   };
 
   const checkScrewPractice = () => {
+    setWarningMsg(null);
     const res = checkPracticeAnswer(
       sgAnswer,
       sgPracticeTarget.trueThicknessMm,
@@ -241,6 +313,12 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
       'mm',
       'মনে রাখো: সঠিক মান = Sleeve + (0.01 × Thimble) − Zero Error।'
     );
+    if (!res) {
+      setSgCheck(null);
+      setSgValErr(EMPTY_INPUT_MSG);
+      return;
+    }
+    setSgValErr(null);
     setSgCheck(res);
   };
 
@@ -251,10 +329,15 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
     setSpSurfaceId(surfaceId);
     setSpHMm(spec.radiusCm ? roundTo(calculateSagittaCm(spec.radiusCm, spLegD) * 10, 2) : 0);
     setSpCheck(null);
+    setSpValErr(null);
+    setWarningMsg(null);
   };
 
   const changeSpherometerD = (nextD: number) => {
     setSpLegD(nextD);
+    setSpCheck(null);
+    setSpValErr(null);
+    setWarningMsg(null);
     if (!spPractice) {
       const spec = SPHEROMETER_SURFACES.find((s) => s.id === spSurfaceId);
       if (spec?.radiusCm) {
@@ -263,15 +346,25 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
     }
   };
 
+  const handleSpHChange = (val: number) => {
+    setSpHMm(val);
+    setSpCheck(null);
+    setSpValErr(null);
+    setWarningMsg(null);
+  };
+
   const startSpherometerPractice = () => {
     const target = generateSpherometerPractice();
     setSpPractice(true);
     setSpPracticeTarget(target);
     setSpAnswer('');
     setSpCheck(null);
+    setSpValErr(null);
+    setWarningMsg(null);
   };
 
   const checkSpherometerPractice = () => {
+    setWarningMsg(null);
     const res = checkPracticeAnswer(
       spAnswer,
       spPracticeTarget.trueRadiusCm,
@@ -279,6 +372,12 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
       'cm',
       'মনে রাখো: h কে cm-এ রূপান্তর করে R = d²/(6h) + h/2 বসাও।'
     );
+    if (!res) {
+      setSpCheck(null);
+      setSpValErr(EMPTY_INPUT_MSG);
+      return;
+    }
+    setSpValErr(null);
     setSpCheck(res);
   };
 
@@ -286,15 +385,86 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
     setAvoMode(mode);
     setAvoRangeId(AVO_RANGES[mode][Math.min(1, AVO_RANGES[mode].length - 1)].id);
     if (mode !== 'OHM') setAvoLiveOhm(false);
+    setAvoCheck(null);
+    setAvoValErr(null);
+    setWarningMsg(null);
+  };
+
+  const selectAvoCircuit = (id: AvoCircuitId) => {
+    setAvoPractice(false);
+    setAvoCircuitId(id);
+    setAvoCheck(null);
+    setAvoValErr(null);
+    setWarningMsg(null);
+  };
+
+  const startAvoPractice = () => {
+    const target = generateAvoPractice();
+    setAvoPractice(true);
+    setAvoPracticeTarget(target);
+    setAvoMode(target.circuit.expectedMode);
+    const list = AVO_RANGES[target.circuit.expectedMode];
+    setAvoRangeId(list[Math.min(1, list.length - 1)].id);
+    setAvoLiveOhm(false);
+    setAvoZeroAdj(true);
+    setAvoAnswer('');
+    setAvoCheck(null);
+    setAvoValErr(null);
+    setWarningMsg(null);
+  };
+
+  const checkAvoPractice = () => {
+    setWarningMsg(null);
+    const res = checkPracticeAnswer(
+      avoAnswer,
+      avoPracticeTarget.circuit.trueValue,
+      avoPracticeTarget.toleranceAbs,
+      avoPracticeTarget.circuit.unit,
+      avoPracticeTarget.promptHintBangla
+    );
+    if (!res) {
+      setAvoCheck(null);
+      setAvoValErr(EMPTY_INPUT_MSG);
+      return;
+    }
+    setAvoValErr(null);
+    setAvoCheck(res);
   };
 
   const pushReading = (row: Omit<MeasuringPracticeReading, 'id' | 'index'>) => {
-    const idx = nextSeqRef.current++;
-    setReadings((prev) => [...prev, { ...row, id: `mi-${idx}`, index: idx }]);
+    const isDup = hasDuplicateSetting(
+      readings,
+      (r) =>
+        r.instrumentTab === row.instrumentTab &&
+        r.objectLabel === row.objectLabel &&
+        r.readingText === row.readingText
+    );
+    setWarningMsg(isDup ? DUPLICATE_SETTING_WARNING : null);
+    const seq = nextSeqRef.current++;
+    setReadings((prev) => [
+      ...prev,
+      { ...row, id: `mi-${Date.now()}-${seq}`, index: prev.length + 1 },
+    ]);
+  };
+
+  const handleDeleteReading = (id: string) => {
+    setReadings((prev) =>
+      prev.filter((item) => item.id !== id).map((item, idx) => ({ ...item, index: idx + 1 }))
+    );
+  };
+
+  const handleClearReadings = () => {
+    clearReadings();
+    nextSeqRef.current = 1;
+    setWarningMsg(null);
   };
 
   const handleAddCurrentReading = () => {
     if (activeTab === 'slide-calipers') {
+      if (calHidePractice) {
+        setWarningMsg('অনুশীলন মোডে আগে তোমার উত্তর লিখে "যাচাই করো" চাপো, তারপর রিডিং যোগ করো।');
+        return;
+      }
       const val = calPractice && calCheck ? calCheck.enteredValue : calReading.correctedCm;
       const tru = calTrueSize;
       const absErr = roundTo(Math.abs(val - tru), 3);
@@ -313,6 +483,10 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
         isCorrect: absErr <= 0.015,
       });
     } else if (activeTab === 'screw-gauge') {
+      if (sgHidePractice) {
+        setWarningMsg('অনুশীলন মোডে আগে তোমার উত্তর লিখে "যাচাই করো" চাপো, তারপর রিডিং যোগ করো।');
+        return;
+      }
       const val = sgPractice && sgCheck ? sgCheck.enteredValue : sgReading.correctedMm;
       const tru = sgTrueThickness;
       const absErr = roundTo(Math.abs(val - tru), 3);
@@ -331,11 +505,33 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
         isCorrect: absErr <= 0.015,
       });
     } else if (activeTab === 'spherometer') {
+      if (spHidePractice) {
+        setWarningMsg('অনুশীলন মোডে আগে তোমার R হিসাব করে "যাচাই করো" চাপো, তারপর রিডিং যোগ করো।');
+        return;
+      }
       const spec = SPHEROMETER_SURFACES.find((s) => s.id === spSurfaceId);
       const tru = spPractice ? spPracticeTarget.trueRadiusCm : spec?.radiusCm ?? 0;
+      if (!spPractice && spSurfaceId === 'flat') {
+        pushReading({
+          instrumentTab: 'spherometer',
+          instrumentLabel: 'Spherometer',
+          objectLabel: 'Flat Glass Plate (Zero Reference)',
+          readingText: `h = ${spReading.hMm.toFixed(2)} mm (R = ∞)`,
+          trueValueText: 'h = 0.00 mm (R = ∞)',
+          readingValue: spReading.hMm,
+          trueValue: 0,
+          unit: 'mm',
+          absError: roundTo(Math.abs(spReading.hMm), 3),
+          pctError: 0,
+          isCorrect: Math.abs(spReading.hMm) <= 0.01,
+        });
+        setWarningMsg(
+          'সমতল কাচ প্লেটে h = 0.00 mm (R = ∞) শূন্য-ভিত্তি (Zero Reference) হিসেবে ডেটা টেবিলে যোগ হয়েছে। বক্রতার ব্যাসার্ধ R মাপতে উত্তল লেন্স, ওয়াচ গ্লাস বা অবতল দর্পণ ব্যবহার করো।'
+        );
+        return;
+      }
       const val =
         spPractice && spCheck ? spCheck.enteredValue : spReading.radiusCm ?? 0;
-      if (tru <= 0) return;
       const absErr = roundTo(Math.abs(val - tru), 3);
       const pctErr = tru > 0 ? roundTo((absErr / tru) * 100, 2) : 0;
       pushReading({
@@ -354,12 +550,23 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
         isCorrect: absErr <= 0.25,
       });
     } else {
-      if (avoReading.warning === 'wrong-mode' || avoReading.warning === 'live-ohm-danger' || avoReading.warning === 'overload') {
+      if (avoHidePractice) {
+        setWarningMsg('AVO অনুশীলন মোডে আগে ডায়াল দেখে মান লিখে "যাচাই করো" চাপো, তারপর রিডিং যোগ করো।');
         return;
       }
-      const val = avoReading.displayedText.includes(' ')
-        ? Number(avoReading.displayedText.split(' ')[0])
-        : activeAvoCircuit.trueValue;
+      if (avoReading.warning === 'wrong-mode' || avoReading.warning === 'live-ohm-danger' || avoReading.warning === 'overload') {
+        setWarningMsg(
+          avoReading.warningBangla ||
+            'সঠিক মোড ও রেঞ্জ নির্বাচন করো এবং নিরাপদ সংযোগ নিশ্চিত করে তারপর রিডিং যোগ করো।'
+        );
+        return;
+      }
+      const val =
+        avoPractice && avoCheck
+          ? avoCheck.enteredValue
+          : avoReading.displayedText.includes(' ')
+          ? Number(avoReading.displayedText.split(' ')[0])
+          : activeAvoCircuit.trueValue;
       const tru = activeAvoCircuit.trueValue;
       const absErr = roundTo(Math.abs(val - tru), 3);
       const pctErr = tru > 0 ? roundTo((absErr / tru) * 100, 2) : 0;
@@ -374,12 +581,12 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
         unit: activeAvoCircuit.unit,
         absError: absErr,
         pctError: pctErr,
-        isCorrect: pctErr <= 2,
+        isCorrect: avoPractice && avoCheck ? avoCheck.isCorrect : pctErr <= 2,
       });
     }
   };
 
-  // Calculation section steps for the active instrument
+  // Calculation section steps for the active instrument (strictly hide practice answers until checked!)
   const calculationSteps = useMemo<CalculationStep[]>(() => {
     if (activeTab === 'slide-calipers') {
       return [
@@ -388,11 +595,17 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
           expression: 'VC = 1 MSD / N = 0.1 cm / 10',
           result: '0.01 cm',
         },
-        {
-          title: 'Total Reading (Slide Calipers)',
-          expression: `Total = ${calReading.msrCm.toFixed(1)} + (0.01 × ${calReading.vsrDiv}) − (${calReading.zeroErrorCm.toFixed(2)})`,
-          result: `${calReading.correctedCm.toFixed(2)} cm`,
-        },
+        calHidePractice
+          ? {
+              title: 'Total Reading (Practice Mode)',
+              expression: 'Total = MSR + (VC × VSR) − Zero Error (উত্তর যাচাই করার পর হিসাব দেখাবে)',
+              result: '—',
+            }
+          : {
+              title: 'Total Reading (Slide Calipers)',
+              expression: `Total = ${calReading.msrCm.toFixed(1)} + (0.01 × ${calReading.vsrDiv}) − (${calReading.zeroErrorCm.toFixed(2)})`,
+              result: `${calReading.correctedCm.toFixed(2)} cm`,
+            },
       ];
     }
     if (activeTab === 'screw-gauge') {
@@ -402,11 +615,17 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
           expression: 'LC = Pitch / Divisions = 0.5 mm / 50',
           result: '0.01 mm',
         },
-        {
-          title: 'Total Reading (Screw Gauge)',
-          expression: `Total = ${sgReading.sleeveReadingMm.toFixed(1)} + (0.01 × ${sgReading.thimbleDiv}) − (${sgReading.zeroErrorMm.toFixed(2)})`,
-          result: `${sgReading.correctedMm.toFixed(2)} mm`,
-        },
+        sgHidePractice
+          ? {
+              title: 'Total Reading (Practice Mode)',
+              expression: 'Total = Sleeve + (LC × Thimble) − Zero Error (উত্তর যাচাই করার পর হিসাব দেখাবে)',
+              result: '—',
+            }
+          : {
+              title: 'Total Reading (Screw Gauge)',
+              expression: `Total = ${sgReading.sleeveReadingMm.toFixed(1)} + (0.01 × ${sgReading.thimbleDiv}) − (${sgReading.zeroErrorMm.toFixed(2)})`,
+              result: `${sgReading.correctedMm.toFixed(2)} mm`,
+            },
       ];
     }
     if (activeTab === 'spherometer') {
@@ -416,34 +635,53 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
           expression: `LC = 1.0/100 = 0.01 mm | h = ${spReading.mainScaleMm} + (0.01 × ${spReading.circularDiv}) = ${spReading.hMm.toFixed(2)} mm`,
           result: `${spReading.hCm.toFixed(4)} cm`,
         },
-        {
-          title: 'Radius of Curvature (R)',
-          expression:
-            spReading.radiusCm !== null
-              ? `R = (${spReading.legSideDCm.toFixed(1)})² / (6 × ${spReading.hCm.toFixed(4)}) + ${spReading.hCm.toFixed(4)} / 2`
-              : 'Flat surface (h = 0) ⇒ R = ∞',
-          result: spReading.radiusCm !== null ? `${spReading.radiusCm.toFixed(2)} cm` : '∞',
-        },
+        spHidePractice
+          ? {
+              title: 'Radius of Curvature (Practice Mode)',
+              expression: 'R = d² / (6h) + h / 2 (উত্তর যাচাই করার পর হিসাব দেখাবে)',
+              result: '—',
+            }
+          : {
+              title: 'Radius of Curvature (R)',
+              expression:
+                spReading.radiusCm !== null
+                  ? `R = (${spReading.legSideDCm.toFixed(1)})² / (6 × ${spReading.hCm.toFixed(4)}) + ${spReading.hCm.toFixed(4)} / 2`
+                  : 'Flat surface (h = 0) ⇒ R = ∞',
+              result: spReading.radiusCm !== null ? `${spReading.radiusCm.toFixed(2)} cm` : '∞',
+            },
       ];
     }
     return [
       {
         title: `AVO Meter (${avoMode} · ${activeAvoRange.label})`,
         expression: `Circuit: ${activeAvoCircuit.englishName} | Connection: ${activeAvoCircuit.connectionType}`,
-        result: avoReading.displayedText,
+        result: avoHidePractice ? '— (যাচাইয়ের পর দেখাবে)' : avoReading.displayedText,
       },
     ];
-  }, [activeTab, calReading, sgReading, spReading, avoMode, activeAvoRange.label, activeAvoCircuit, avoReading.displayedText]);
+  }, [
+    activeTab,
+    calHidePractice,
+    sgHidePractice,
+    spHidePractice,
+    avoHidePractice,
+    calReading,
+    sgReading,
+    spReading,
+    avoMode,
+    activeAvoRange.label,
+    activeAvoCircuit,
+    avoReading.displayedText,
+  ]);
 
   const calculationSummary = useMemo(() => {
-    if (readings.length === 0 || summary.averagePctError === null || summary.accuracyPct === null) {
+    if (!resultUnlocked || summary.averagePctError === null || summary.accuracyPct === null) {
       return [];
     }
     return [
       `Total readings: ${summary.count} (${summary.correctCount} correct)`,
       `Average Error (%) = ${summary.averagePctError.toFixed(2)}% | Accuracy = ${summary.accuracyPct.toFixed(1)}%`,
     ];
-  }, [readings.length, summary]);
+  }, [resultUnlocked, summary]);
 
   const tabBar = (
     <div
@@ -461,7 +699,10 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
             role="tab"
             aria-selected={isActive}
             data-testid={`tab-${id}`}
-            onClick={() => setActiveTab(id)}
+            onClick={() => {
+              setActiveTab(id);
+              setWarningMsg(null);
+            }}
             className={`min-h-[44px] px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold text-center leading-snug transition-colors cursor-pointer ${
               isActive
                 ? 'bg-amber-500 text-slate-950 border-amber-400'
@@ -476,40 +717,42 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
     </div>
   );
 
-  // Mobile sticky bar stays synced with active tab
+  // Mobile sticky bar stays synced with active tab (hides practice values until checked)
   const stickyBar = (
     <MobileStickyBar>
       {activeTab === 'slide-calipers' && (
         <div className="flex items-center gap-2.5">
           <span className="text-xs font-mono text-amber-300 font-semibold tabular-nums shrink-0">
-            {calPractice ? `MSR:${calReading.msrCm.toFixed(1)} V:${calReading.vsrDiv}` : `${calReading.correctedCm.toFixed(2)} cm`}
+            {calHidePractice ? 'Practice (?)' : `${calReading.correctedCm.toFixed(2)} cm`}
           </span>
           <input
             type="range"
             min={0}
             max={5.8}
             step={0.01}
+            disabled={calHidePractice}
             value={calJawCm}
             aria-label="Vernier jaw position cm"
-            onChange={(e) => setCalJawCm(parseFloat(e.target.value))}
-            className="lab-slider flex-1 min-w-0 cursor-pointer"
+            onChange={(e) => handleCalJawChange(parseFloat(e.target.value))}
+            className="lab-slider flex-1 min-w-0 cursor-pointer disabled:opacity-40"
           />
         </div>
       )}
       {activeTab === 'screw-gauge' && (
         <div className="flex items-center gap-2.5">
           <span className="text-xs font-mono text-amber-300 font-semibold tabular-nums shrink-0">
-            {sgPractice ? `S:${sgReading.sleeveReadingMm.toFixed(1)} T:${sgReading.thimbleDiv}` : `${sgReading.correctedMm.toFixed(2)} mm`}
+            {sgHidePractice ? 'Practice (?)' : `${sgReading.correctedMm.toFixed(2)} mm`}
           </span>
           <input
             type="range"
             min={0}
             max={4.8}
             step={0.01}
+            disabled={sgHidePractice}
             value={sgPosMm}
             aria-label="Screw gauge thimble position mm"
-            onChange={(e) => setSgPosMm(parseFloat(e.target.value))}
-            className="lab-slider flex-1 min-w-0 cursor-pointer"
+            onChange={(e) => handleSgPosChange(parseFloat(e.target.value))}
+            className="lab-slider flex-1 min-w-0 cursor-pointer disabled:opacity-40"
           />
         </div>
       )}
@@ -526,7 +769,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
             value={activeSpHMm}
             aria-label="Spherometer height h mm"
             disabled={spPractice}
-            onChange={(e) => setSpHMm(parseFloat(e.target.value))}
+            onChange={(e) => handleSpHChange(parseFloat(e.target.value))}
             className="lab-slider flex-1 min-w-0 cursor-pointer"
           />
         </div>
@@ -535,7 +778,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
         <div className="flex items-center justify-between gap-2 text-xs font-mono tabular-nums">
           <span className="text-sky-300 font-semibold">{avoMode} · {activeAvoRange.label}</span>
           <span className={avoReading.warning !== 'none' ? 'text-red-400 font-semibold' : 'text-emerald-400 font-semibold'}>
-            {avoReading.displayedText}
+            {avoHidePractice ? 'Practice (?)' : avoReading.displayedText}
           </span>
         </div>
       )}
@@ -609,6 +852,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
           <SlideCalipersSim
             objectId={calObjId}
             practiceMode={calPractice}
+            revealPractice={calCheck !== null}
             trueObjectSizeCm={calTrueSize}
             jawPositionCm={calJawCm}
             reading={calReading}
@@ -619,6 +863,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
           <ScrewGaugeSim
             objectId={sgObjId}
             practiceMode={sgPractice}
+            revealPractice={sgCheck !== null}
             trueThicknessMm={sgTrueThickness}
             positionMm={sgPosMm}
             reading={sgReading}
@@ -637,6 +882,8 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
             mode={avoMode}
             rangeLabel={activeAvoRange.label}
             circuitId={avoCircuitId}
+            overrideCircuit={avoPractice ? avoPracticeTarget.circuit : undefined}
+            hideReading={avoHidePractice}
             reading={avoReading}
             zeroAdjusted={avoZeroAdj}
           />
@@ -669,16 +916,19 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-[15px] md:text-sm">
                     <span className="text-slate-200 font-medium">Jaw Position (cm)</span>
-                    <span className="font-mono text-amber-300 tabular-nums">{calJawCm.toFixed(2)} cm</span>
+                    <span className="font-mono text-amber-300 tabular-nums">
+                      {calHidePractice ? '?? cm' : `${calJawCm.toFixed(2)} cm`}
+                    </span>
                   </div>
                   <input
                     type="range"
                     min={0}
                     max={5.8}
                     step={0.01}
+                    disabled={calHidePractice}
                     value={calJawCm}
-                    onChange={(e) => setCalJawCm(parseFloat(e.target.value))}
-                    className="lab-slider w-full cursor-pointer"
+                    onChange={(e) => handleCalJawChange(parseFloat(e.target.value))}
+                    className="lab-slider w-full cursor-pointer disabled:opacity-40"
                   />
                 </div>
 
@@ -706,20 +956,26 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center font-mono tabular-nums pt-2 border-t border-slate-800">
                 <div className="rounded-lg bg-[#0b1120] border border-slate-800 p-2.5">
                   <div className="text-[11px] text-slate-400">MSR</div>
-                  <div className="text-base font-semibold text-amber-300">{calReading.msrCm.toFixed(1)} cm</div>
+                  <div className="text-base font-semibold text-amber-300">
+                    {calHidePractice ? '??' : `${calReading.msrCm.toFixed(1)} cm`}
+                  </div>
                 </div>
                 <div className="rounded-lg bg-[#0b1120] border border-slate-800 p-2.5">
                   <div className="text-[11px] text-slate-400">Vernier Div (VSR)</div>
-                  <div className="text-base font-semibold text-red-400">{calReading.vsrDiv}</div>
+                  <div className="text-base font-semibold text-red-400">
+                    {calHidePractice ? '??' : calReading.vsrDiv}
+                  </div>
                 </div>
                 <div className="rounded-lg bg-[#0b1120] border border-slate-800 p-2.5">
                   <div className="text-[11px] text-slate-400">Uncorrected</div>
-                  <div className="text-base font-semibold text-slate-200">{calReading.totalReadingCm.toFixed(2)} cm</div>
+                  <div className="text-base font-semibold text-slate-200">
+                    {calHidePractice ? '?? cm' : `${calReading.totalReadingCm.toFixed(2)} cm`}
+                  </div>
                 </div>
                 <div className="rounded-lg bg-[#0b1120] border border-slate-800 p-2.5">
                   <div className="text-[11px] text-slate-400">Corrected</div>
                   <div className="text-base font-semibold text-emerald-400">
-                    {calPractice ? '?? cm' : `${calReading.correctedCm.toFixed(2)} cm`}
+                    {calHidePractice ? '?? cm' : `${calReading.correctedCm.toFixed(2)} cm`}
                   </div>
                 </div>
               </div>
@@ -734,8 +990,13 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 answer={calAnswer}
                 unit="cm"
                 checkResult={calCheck}
+                validationError={calValErr}
                 onStartPractice={startCalipersPractice}
-                onAnswerChange={setCalAnswer}
+                onAnswerChange={(v) => {
+                  setCalAnswer(v);
+                  setCalCheck(null);
+                  setCalValErr(null);
+                }}
                 onCheck={checkCalipersPractice}
                 onAddReading={handleAddCurrentReading}
               />
@@ -765,16 +1026,19 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-[15px] md:text-sm">
                     <span className="text-slate-200 font-medium">Thimble Position (mm)</span>
-                    <span className="font-mono text-amber-300 tabular-nums">{sgPosMm.toFixed(2)} mm</span>
+                    <span className="font-mono text-amber-300 tabular-nums">
+                      {sgHidePractice ? '?? mm' : `${sgPosMm.toFixed(2)} mm`}
+                    </span>
                   </div>
                   <input
                     type="range"
                     min={0}
                     max={4.8}
                     step={0.01}
+                    disabled={sgHidePractice}
                     value={sgPosMm}
-                    onChange={(e) => setSgPosMm(parseFloat(e.target.value))}
-                    className="lab-slider w-full cursor-pointer"
+                    onChange={(e) => handleSgPosChange(parseFloat(e.target.value))}
+                    className="lab-slider w-full cursor-pointer disabled:opacity-40"
                   />
                 </div>
 
@@ -802,11 +1066,15 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center font-mono tabular-nums pt-2 border-t border-slate-800">
                 <div className="rounded-lg bg-[#0b1120] border border-slate-800 p-2.5">
                   <div className="text-[11px] text-slate-400">Sleeve</div>
-                  <div className="text-base font-semibold text-amber-300">{sgReading.sleeveReadingMm.toFixed(1)} mm</div>
+                  <div className="text-base font-semibold text-amber-300">
+                    {sgHidePractice ? '??' : `${sgReading.sleeveReadingMm.toFixed(1)} mm`}
+                  </div>
                 </div>
                 <div className="rounded-lg bg-[#0b1120] border border-slate-800 p-2.5">
                   <div className="text-[11px] text-slate-400">Thimble Div</div>
-                  <div className="text-base font-semibold text-red-400">{sgReading.thimbleDiv}</div>
+                  <div className="text-base font-semibold text-red-400">
+                    {sgHidePractice ? '??' : sgReading.thimbleDiv}
+                  </div>
                 </div>
                 <div className="rounded-lg bg-[#0b1120] border border-slate-800 p-2.5">
                   <div className="text-[11px] text-slate-400">LC (0.5/50)</div>
@@ -815,7 +1083,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 <div className="rounded-lg bg-[#0b1120] border border-slate-800 p-2.5">
                   <div className="text-[11px] text-slate-400">Corrected</div>
                   <div className="text-base font-semibold text-emerald-400">
-                    {sgPractice ? '?? mm' : `${sgReading.correctedMm.toFixed(2)} mm`}
+                    {sgHidePractice ? '?? mm' : `${sgReading.correctedMm.toFixed(2)} mm`}
                   </div>
                 </div>
               </div>
@@ -830,8 +1098,13 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 answer={sgAnswer}
                 unit="mm"
                 checkResult={sgCheck}
+                validationError={sgValErr}
                 onStartPractice={startScrewPractice}
-                onAnswerChange={setSgAnswer}
+                onAnswerChange={(v) => {
+                  setSgAnswer(v);
+                  setSgCheck(null);
+                  setSgValErr(null);
+                }}
                 onCheck={checkScrewPractice}
                 onAddReading={handleAddCurrentReading}
               />
@@ -887,7 +1160,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                     step={0.01}
                     disabled={spPractice}
                     value={activeSpHMm}
-                    onChange={(e) => setSpHMm(parseFloat(e.target.value))}
+                    onChange={(e) => handleSpHChange(parseFloat(e.target.value))}
                     className="lab-slider w-full cursor-pointer"
                   />
                 </div>
@@ -909,7 +1182,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 <div className="rounded-lg bg-[#0b1120] border border-slate-800 p-2.5">
                   <div className="text-[11px] text-slate-400">Radius R</div>
                   <div className="text-base font-semibold text-emerald-400">
-                    {spPractice ? '?? cm' : spReading.radiusCm !== null ? `${spReading.radiusCm.toFixed(2)} cm` : '∞'}
+                    {spHidePractice ? '?? cm' : spReading.radiusCm !== null ? `${spReading.radiusCm.toFixed(2)} cm` : '∞'}
                   </div>
                 </div>
               </div>
@@ -924,8 +1197,13 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 answer={spAnswer}
                 unit="cm"
                 checkResult={spCheck}
+                validationError={spValErr}
                 onStartPractice={startSpherometerPractice}
-                onAnswerChange={setSpAnswer}
+                onAnswerChange={(v) => {
+                  setSpAnswer(v);
+                  setSpCheck(null);
+                  setSpValErr(null);
+                }}
                 onCheck={checkSpherometerPractice}
                 onAddReading={handleAddCurrentReading}
               />
@@ -941,9 +1219,9 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                     <button
                       key={c.id}
                       type="button"
-                      onClick={() => setAvoCircuitId(c.id)}
+                      onClick={() => selectAvoCircuit(c.id)}
                       className={`min-h-[44px] md:min-h-0 px-3 py-2 text-xs font-medium rounded-lg border cursor-pointer ${
-                        avoCircuitId === c.id
+                        !avoPractice && avoCircuitId === c.id
                           ? 'bg-amber-500 text-slate-950 border-amber-400 font-semibold'
                           : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-slate-500'
                       }`}
@@ -982,7 +1260,12 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                       <button
                         key={r.id}
                         type="button"
-                        onClick={() => setAvoRangeId(r.id)}
+                        onClick={() => {
+                          setAvoRangeId(r.id);
+                          setAvoCheck(null);
+                          setAvoValErr(null);
+                          setWarningMsg(null);
+                        }}
                         className={`min-h-[44px] md:min-h-0 px-2 py-2 text-xs font-medium rounded-lg border cursor-pointer ${
                           activeAvoRange.id === r.id
                             ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
@@ -999,19 +1282,28 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
               <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setAvoZeroAdj((p) => !p)}
+                  onClick={() => {
+                    setAvoZeroAdj((p) => !p);
+                    setAvoCheck(null);
+                    setAvoValErr(null);
+                    setWarningMsg(null);
+                  }}
                   className={`min-h-[44px] md:min-h-0 px-3.5 py-2 text-xs font-medium rounded-lg border cursor-pointer ${
                     avoZeroAdj
                       ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
                       : 'bg-amber-500/15 border-amber-500/40 text-amber-200'
                   }`}
                 >
-                  Zero Adjust: {avoZeroAdj ? 'ON (সঠিক শূন্য)' : 'OFF (ত্রুটি দেখাচ্ছে)'}
+                  Zero Adjust: {avoZeroAdj ? 'ON (সঠিক শূন্য)' : 'OFF (Zero Error)'}
                 </button>
                 {avoMode === 'OHM' && (
                   <button
                     type="button"
-                    onClick={() => setAvoLiveOhm((p) => !p)}
+                    onClick={() => {
+                      setAvoLiveOhm((p) => !p);
+                      setAvoCheck(null);
+                      setAvoValErr(null);
+                    }}
                     className={`min-h-[44px] md:min-h-0 px-3.5 py-2 text-xs font-medium rounded-lg border cursor-pointer ${
                       avoLiveOhm
                         ? 'bg-red-500/20 border-red-400 text-red-200'
@@ -1037,21 +1329,53 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 </div>
               )}
 
-              <button
-                type="button"
-                onClick={handleAddCurrentReading}
-                disabled={
+              {avoReading.hasZeroError && avoReading.zeroErrorNoticeBangla && (
+                <div
+                  role="status"
+                  data-testid="avo-zero-error-notice"
+                  className="rounded-lg border border-amber-500/45 bg-amber-500/10 p-3 text-xs sm:text-sm text-amber-200 flex items-start gap-2.5"
+                >
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{avoReading.zeroErrorNoticeBangla}</span>
+                </div>
+              )}
+
+              <PracticeBar
+                isPractice={avoPractice}
+                promptText={
+                  avoPractice
+                    ? `বস্তু: ${avoPracticeTarget.circuit.banglaName} — ${avoPracticeTarget.promptHintBangla}`
+                    : 'AVO Practice Mode চালু করে অজানা ভোল্টেজ, কারেন্ট বা রোধ ডায়াল দেখে নিজে পড়ার অনুশীলন করো।'
+                }
+                answer={avoAnswer}
+                unit={activeAvoCircuit.unit}
+                checkResult={avoCheck}
+                validationError={avoValErr}
+                addDisabled={
                   avoReading.warning === 'wrong-mode' ||
                   avoReading.warning === 'live-ohm-danger' ||
                   avoReading.warning === 'overload'
                 }
-                data-testid="mi-add-reading"
-                className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-40 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" aria-hidden="true" />
-                <span>রিডিং যোগ করুন</span>
-              </button>
+                onStartPractice={startAvoPractice}
+                onAnswerChange={(v) => {
+                  setAvoAnswer(v);
+                  setAvoCheck(null);
+                  setAvoValErr(null);
+                }}
+                onCheck={checkAvoPractice}
+                onAddReading={handleAddCurrentReading}
+              />
             </>
+          )}
+
+          {warningMsg && (
+            <div
+              role="alert"
+              data-testid="mi-warning"
+              className="rounded-lg border border-amber-500/45 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-amber-200 leading-relaxed"
+            >
+              {warningMsg}
+            </div>
           )}
         </div>
       </section>
@@ -1059,19 +1383,11 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
       {/* Shared Practice Data Table */}
       <section id="data-table" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-          <div className="flex items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
             <h2 className="text-base md:text-lg font-semibold text-slate-100">
               {STANDING_TEXTS.tableHeading}
             </h2>
-            {readings.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setReadings([])}
-                className="min-h-[36px] md:min-h-0 px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-red-300 rounded-md border border-slate-700 cursor-pointer"
-              >
-                Clear
-              </button>
-            )}
+            <ConfirmClearButton count={readings.length} onConfirm={handleClearReadings} />
           </div>
           <div className="overflow-x-auto md:overflow-visible">
             <table className="w-full text-left border-collapse">
@@ -1112,7 +1428,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                       <td className="py-2 px-1 sm:py-3 sm:px-4 text-right">
                         <button
                           type="button"
-                          onClick={() => setReadings((prev) => prev.filter((item) => item.id !== r.id))}
+                          onClick={() => handleDeleteReading(r.id)}
                           aria-label={`Delete reading #${r.index}`}
                           className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-md text-slate-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
                         >
@@ -1137,6 +1453,8 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
 
       {/* Result */}
       <ResultSection
+        readingsCount={readings.length}
+        minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {
             label: 'Average Error (%)',
@@ -1167,6 +1485,8 @@ interface PracticeBarProps {
   answer: string;
   unit: string;
   checkResult: PracticeCheckResult | null;
+  validationError?: string | null;
+  addDisabled?: boolean;
   onStartPractice: () => void;
   onAnswerChange: (val: string) => void;
   onCheck: () => void;
@@ -1179,6 +1499,8 @@ const PracticeBar: React.FC<PracticeBarProps> = ({
   answer,
   unit,
   checkResult,
+  validationError = null,
+  addDisabled = false,
   onStartPractice,
   onAnswerChange,
   onCheck,
@@ -1217,6 +1539,17 @@ const PracticeBar: React.FC<PracticeBarProps> = ({
       </div>
     )}
 
+    {validationError && (
+      <div
+        role="alert"
+        data-testid="practice-validation-error"
+        className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-xs sm:text-sm text-amber-200 flex items-start gap-2"
+      >
+        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+        <span>{validationError}</span>
+      </div>
+    )}
+
     {checkResult && (
       <div
         role="status"
@@ -1238,8 +1571,9 @@ const PracticeBar: React.FC<PracticeBarProps> = ({
     <button
       type="button"
       onClick={onAddReading}
+      disabled={addDisabled}
       data-testid="mi-add-reading"
-      className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 cursor-pointer"
+      className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-40 cursor-pointer"
     >
       <Plus className="w-4 h-4" aria-hidden="true" />
       <span>রিডিং যোগ করুন</span>

@@ -416,22 +416,109 @@ export interface AvoMeterReading {
   needleFraction: number; // 0 = far left, 1 = far right
   warning: AvoWarningType;
   warningBangla: string | null;
+  hasZeroError: boolean;
+  zeroErrorNoticeBangla: string | null;
   displayedText: string;
   isOptimalRange: boolean;
   /** Pointer scale value before multiplier (useful for Ω readings) */
   scaleReading: number;
 }
 
+export interface AvoPracticeTarget {
+  circuit: AvoCircuitSpec;
+  promptHintBangla: string;
+  toleranceAbs: number;
+}
+
+export function generateAvoPractice(rng: () => number = Math.random): AvoPracticeTarget {
+  const pool: Array<{
+    expectedMode: AvoMode;
+    englishName: string;
+    banglaName: string;
+    unit: string;
+    connectionType: 'parallel' | 'series' | 'isolated';
+    values: number[];
+    toleranceAbs: number;
+    promptHintBangla: string;
+  }> = [
+    {
+      expectedMode: 'DCV',
+      englishName: 'Unknown DC Source',
+      banglaName: 'অজানা ডিসি উৎস',
+      unit: 'V',
+      connectionType: 'parallel',
+      values: [3.5, 4.8, 6.4, 7.5, 8.2],
+      toleranceAbs: 0.35,
+      promptHintBangla: 'সঠিক DCV রেঞ্জ বেছে নিয়ে কাঁটার অবস্থান থেকে ভোল্টেজ (V) পড়ো।',
+    },
+    {
+      expectedMode: 'ACV',
+      englishName: 'Unknown AC Supply',
+      banglaName: 'অজানা এসি উৎস',
+      unit: 'V',
+      connectionType: 'parallel',
+      values: [8.0, 14.0, 22.0, 32.0, 40.0],
+      toleranceAbs: 1.5,
+      promptHintBangla: 'সঠিক ACV রেঞ্জ বেছে নিয়ে কাঁটার অবস্থান থেকে ভোল্টেজ (V) পড়ো।',
+    },
+    {
+      expectedMode: 'DCA',
+      englishName: 'Unknown DC Current',
+      banglaName: 'অজানা ডিসি কারেন্ট',
+      unit: 'mA',
+      connectionType: 'series',
+      values: [35, 90, 140, 175, 210],
+      toleranceAbs: 10,
+      promptHintBangla: 'সঠিক DCA রেঞ্জ বেছে নিয়ে কাঁটার অবস্থান থেকে কারেন্ট (mA) পড়ো।',
+    },
+    {
+      expectedMode: 'OHM',
+      englishName: 'Unknown Resistor',
+      banglaName: 'অজানা রোধক',
+      unit: 'Ω',
+      connectionType: 'isolated',
+      values: [15, 25, 47, 120, 220, 330, 470, 680],
+      toleranceAbs: 15,
+      promptHintBangla: 'সঠিক Ω গুণক (×1, ×10, ×100) বেছে নিয়ে উপরের Ω স্কেল × গুণক হিসাব করে রোধ (Ω) লেখো।',
+    },
+  ];
+  const pick = pool[Math.floor(rng() * pool.length)];
+  const val = pick.values[Math.floor(rng() * pick.values.length)];
+  const toleranceAbs =
+    pick.expectedMode === 'OHM' ? Math.max(2, roundTo(val * 0.08, 1)) : pick.toleranceAbs;
+
+  return {
+    circuit: {
+      id: 'battery-dc',
+      englishName: `${pick.englishName} (?)`,
+      banglaName: `${pick.banglaName} (?)`,
+      expectedMode: pick.expectedMode,
+      trueValue: val,
+      unit: pick.unit,
+      connectionType: pick.connectionType,
+    },
+    promptHintBangla: pick.promptHintBangla,
+    toleranceAbs,
+  };
+}
+
 /**
  * Maps a positive resistance reading onto a realistic analog ohmmeter scale:
- *   ∞ on far left (0.0), center ≈ 20 on base ×1 scale (0.5), 0 Ω on far right (1.0).
+ *   ∞ on far left (0.0), center = 20 on base ×1 scale (0.5), 0 Ω on far right (1.0).
  */
+export const OHM_HALF_SCALE = 20;
+
 export function resistanceToOhmFraction(resistanceOhm: number, multiplier: number): number {
   const scaled = resistanceOhm / Math.max(1, multiplier);
+  if (!Number.isFinite(scaled)) return 0;
   if (scaled <= 0) return 1;
-  // Standard analog half-scale resistance R_half = 20 on ×1 dial
-  const halfScale = 20;
-  return clamp(halfScale / (halfScale + scaled), 0.02, 0.995);
+  return clamp(OHM_HALF_SCALE / (OHM_HALF_SCALE + scaled), 0.005, 1.0);
+}
+
+/** Inverse of resistanceToOhmFraction: converts dial fraction back to scaled ohm reading. */
+export function ohmFractionToScaledResistance(fraction: number): number {
+  const f = clamp(fraction, 0.005, 0.999);
+  return OHM_HALF_SCALE * ((1 - f) / f);
 }
 
 export function computeAvoReading(
@@ -439,18 +526,26 @@ export function computeAvoReading(
   rangeId: string,
   circuitId: AvoCircuitId,
   circuitLiveForOhm: boolean = false,
-  zeroAdjusted: boolean = true
+  zeroAdjusted: boolean = true,
+  overrideCircuit?: AvoCircuitSpec
 ): AvoMeterReading {
-  const circuit = AVO_CIRCUITS.find((c) => c.id === circuitId) ?? AVO_CIRCUITS[0];
+  const circuit =
+    overrideCircuit ?? AVO_CIRCUITS.find((c) => c.id === circuitId) ?? AVO_CIRCUITS[0];
   const ranges = AVO_RANGES[mode];
   const range = ranges.find((r) => r.id === rangeId) ?? ranges[0];
-  const zeroDrift = zeroAdjusted ? 0 : 0.05; // 5% unzeroed needle error demo
+  const hasZeroError = !zeroAdjusted;
+  const zeroDrift = zeroAdjusted ? 0 : 0.02; // Small realistic 2% full-scale zero offset
+  const zeroErrorNoticeBangla = hasZeroError
+    ? 'শূন্য ত্রুটি (Zero Error) চালু আছে (প্রায় ২% স্কেল বিচ্যুতি) — নির্ভুল পাঠের জন্য আগে Zero Adjust ON করো।'
+    : null;
 
   if (mode === 'OHM' && circuitLiveForOhm) {
     return {
       needleFraction: 1,
       warning: 'live-ohm-danger',
       warningBangla: 'সতর্কতা! লাইভ (চালু) সার্কিটে কখনো Resistance (Ω) মাপবে না — AVO মিটার স্থায়ীভাবে নষ্ট হতে পারে।',
+      hasZeroError,
+      zeroErrorNoticeBangla,
       displayedText: 'DANGER',
       isOptimalRange: false,
       scaleReading: 0,
@@ -459,9 +554,11 @@ export function computeAvoReading(
 
   if (mode !== circuit.expectedMode) {
     return {
-      needleFraction: mode === 'OHM' ? 0.02 : 0.04,
+      needleFraction: mode === 'OHM' ? 0.01 : 0.02,
       warning: 'wrong-mode',
       warningBangla: `ভুল মোড নির্বাচিত! এই সার্কিটের জন্য ${circuit.expectedMode} মোড নির্বাচন করো।`,
+      hasZeroError,
+      zeroErrorNoticeBangla,
       displayedText: '—',
       isOptimalRange: false,
       scaleReading: 0,
@@ -471,15 +568,23 @@ export function computeAvoReading(
   if (mode === 'OHM') {
     const mult = range.maxValue;
     const baseScale = circuit.trueValue / mult;
-    const frac = clamp(resistanceToOhmFraction(circuit.trueValue, mult) - zeroDrift, 0.01, 0.995);
+    const exactFrac = resistanceToOhmFraction(circuit.trueValue, mult);
+    const frac = clamp(exactFrac - zeroDrift, 0.005, 1.0);
+    const apparentScaled = zeroAdjusted
+      ? baseScale
+      : ohmFractionToScaledResistance(frac);
+    const apparentOhm = roundTo(apparentScaled * mult, mult >= 10 ? 0 : 1);
+
     if (baseScale > 200) {
       return {
         needleFraction: frac,
         warning: 'too-small',
         warningBangla: 'রেঞ্জ খুব ছোট (কাঁটা ∞-এর কাছে চেপে আছে) — বড় গুণক (যেমন ×10 বা ×100) নাও।',
-        displayedText: `${circuit.trueValue} Ω`,
+        hasZeroError,
+        zeroErrorNoticeBangla,
+        displayedText: `${apparentOhm} Ω`,
         isOptimalRange: false,
-        scaleReading: roundTo(baseScale, 1),
+        scaleReading: roundTo(apparentScaled, 1),
       };
     }
     if (baseScale < 2) {
@@ -487,18 +592,22 @@ export function computeAvoReading(
         needleFraction: frac,
         warning: 'too-small',
         warningBangla: 'রেঞ্জ খুব বড় (কাঁটা ০-এর কাছে চেপে আছে) — ছোট গুণক নাও যাতে কাঁটা মাঝামাঝি থাকে।',
-        displayedText: `${circuit.trueValue} Ω`,
+        hasZeroError,
+        zeroErrorNoticeBangla,
+        displayedText: `${apparentOhm} Ω`,
         isOptimalRange: false,
-        scaleReading: roundTo(baseScale, 2),
+        scaleReading: roundTo(apparentScaled, 2),
       };
     }
     return {
       needleFraction: frac,
       warning: 'none',
       warningBangla: null,
-      displayedText: `${circuit.trueValue} Ω`,
-      isOptimalRange: true,
-      scaleReading: roundTo(baseScale, 1),
+      hasZeroError,
+      zeroErrorNoticeBangla,
+      displayedText: `${apparentOhm} Ω`,
+      isOptimalRange: !hasZeroError,
+      scaleReading: roundTo(apparentScaled, 1),
     };
   }
 
@@ -509,7 +618,9 @@ export function computeAvoReading(
     return {
       needleFraction: 1,
       warning: 'overload',
-      warningBangla: `ওভারলোড! মান (${circuit.trueValue} ${circuit.unit}) এই রেঞ্জের (${range.label}) চেয়ে বড় — বড় রেঞ্জ নির্বাচন করো।`,
+      warningBangla: `ওভারলোড! মান (${overrideCircuit ? 'উৎসের মান' : `${circuit.trueValue} ${circuit.unit}`}) এই রেঞ্জের (${range.label}) চেয়ে বড় — বড় রেঞ্জ নির্বাচন করো।`,
+      hasZeroError,
+      zeroErrorNoticeBangla,
       displayedText: 'OVERLOAD',
       isOptimalRange: false,
       scaleReading: range.maxValue,
@@ -520,6 +631,8 @@ export function computeAvoReading(
       needleFraction: clamp(ratio + zeroDrift, 0.01, 1),
       warning: 'too-small',
       warningBangla: `রেঞ্জ খুব বড়! কাঁটা খুব কম নড়ছে — আরও সঠিক পাঠ পেতে ছোট রেঞ্জ নির্বাচন করো।`,
+      hasZeroError,
+      zeroErrorNoticeBangla,
       displayedText: `${displayedVal} ${circuit.unit}`,
       isOptimalRange: false,
       scaleReading: displayedVal,
@@ -530,8 +643,10 @@ export function computeAvoReading(
     needleFraction: clamp(ratio + zeroDrift, 0.01, 1),
     warning: 'none',
     warningBangla: null,
+    hasZeroError,
+    zeroErrorNoticeBangla,
     displayedText: `${displayedVal} ${circuit.unit}`,
-    isOptimalRange: true,
+    isOptimalRange: !hasZeroError,
     scaleReading: displayedVal,
   };
 }
