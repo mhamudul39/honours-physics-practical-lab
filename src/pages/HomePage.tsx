@@ -28,6 +28,22 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <line x1="80" y1="20" x2="80" y2="46" stroke="#ef4444" strokeWidth="1.5" strokeDasharray="2 2" />
         </svg>
       );
+    case 'compound-pendulum':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          <rect x="64" y="10" width="52" height="6" rx="2" fill="#475569" />
+          <g transform="rotate(7 90 16)">
+            <rect x="85" y="12" width="10" height="56" rx="3" fill="#cbd5e1" stroke="#64748b" strokeWidth="1" />
+            <circle cx="90" cy="18" r="2" fill="#0f172a" />
+            <circle cx="90" cy="27" r="2" fill="#0f172a" />
+            <circle cx="90" cy="40" r="2.6" fill="#10b981" />
+            <circle cx="90" cy="53" r="2" fill="#0f172a" />
+            <circle cx="90" cy="62" r="2" fill="#0f172a" />
+          </g>
+          <polygon points="86,18 94,18 90,12" fill="#f59e0b" />
+          <path d="M 66 68 Q 90 74 114 68" fill="none" stroke="#64748b" strokeWidth="1.2" strokeDasharray="3 3" />
+        </svg>
+      );
     case 'katers-pendulum':
       return (
         <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">

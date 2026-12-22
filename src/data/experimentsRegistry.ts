@@ -215,13 +215,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'compound-pendulum',
     course: 'mechanics-properties-of-matter',
     englishName: 'Compound Pendulum: g and Radius of Gyration',
-    banglaName: 'যৌগিক দোলক: g ও চক্রগতির ব্যাসার্ধ',
+    banglaName: 'যৌগিক দোলক দিয়ে g ও চক্রগতির ব্যাসার্ধ নির্ণয়',
     descriptionBn: 'যৌগিক দোলকের দোলনকাল মেপে অভিকর্ষজ ত্বরণ g ও চক্রগতির ব্যাসার্ধ নির্ণয়।',
-    formula: 'g = 4π²L / T²',
+    formula: 'T = 2π√((k²+l²)/(g·l)) | k = √(l₁·l₂)',
+    component: React.lazy(() =>
+      import('../pages/CompoundPendulumPage').then((m) => ({
+        default: m.CompoundPendulumPage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'katers-pendulum',

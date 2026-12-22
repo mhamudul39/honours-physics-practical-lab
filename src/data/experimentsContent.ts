@@ -540,3 +540,109 @@ export const FLYWHEEL_REPORT: LabReportContent = {
     'ভার্নিয়ার ক্যালিপার্স দিয়ে অক্ষের ব্যাস (2r) ও মিটার স্কেলে পতনের উচ্চতা (h) নির্ভুলভাবে মাপতে হবে।',
   ],
 };
+
+export const COMPOUND_TEXTS = {
+  title: 'Compound Pendulum: g and Radius of Gyration',
+  subtitle: 'যৌগিক দোলক দিয়ে g ও চক্রগতির ব্যাসার্ধ নির্ণয়',
+  apparatusHeading: 'যন্ত্রপাতি সাজানো (Apparatus Setup)',
+  addReadingButton: 'রিডিং যোগ করুন',
+  tableHeading: 'ডেটা টেবিল',
+  printReportButton: 'ল্যাব রিপোর্ট প্রিন্ট করুন',
+  vivaHeading: 'ভাইভা প্রশ্ন',
+  labels: {
+    bar: 'ছিদ্রযুক্ত ধাতব দণ্ড (100 cm)',
+    knifeEdge: 'ছুরি ধার (Knife Edge)',
+    wallBracket: 'দেয়াল ব্র্যাকেট',
+    stopwatch: 'স্টপওয়াচ',
+    meterScale: 'মিটার স্কেল',
+  },
+} as const;
+
+export const COMPOUND_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'যৌগিক দোলক (Compound Pendulum) ও সরল দোলকের (Simple Pendulum) মধ্যে পার্থক্য কী?',
+    answer:
+      'সরল দোলক একটি আদর্শ ধারণা, যেখানে ভরহীন সুতায় একটি বিন্দু-ভর ঝুলে দোলে। কিন্তু যৌগিক দোলক হলো যেকোনো বাস্তব দৃঢ় বস্তু (যেমন ধাতব দণ্ড), যার ভর সম্পূর্ণ বস্তু জুড়ে বিস্তৃত এবং এটি ভরকেন্দ্র ছাড়া অন্য কোনো অনুভূমিক অক্ষের সাপেক্ষে অভিকর্ষের টানে দোলে।',
+  },
+  {
+    id: 2,
+    question: 'চক্রগতির ব্যাসার্ধ (Radius of Gyration, k) বলতে কী বোঝায়?',
+    answer:
+      'ভরকেন্দ্রগামী ঘূর্ণন অক্ষ থেকে সেই কাল্পনিক দূরত্ব k, যেখানে বস্তুটির সম্পূর্ণ ভর M কেন্দ্রীভূত থাকলে এর জড়তার ভ্রামক মূল বস্তুর জড়তার ভ্রামকের সমান হয় (I = M·k²)। ১০০ সেমি সুষম দণ্ডের জন্য k = L/√12 ≈ ২৮.৯ সেমি।',
+  },
+  {
+    id: 3,
+    question: 'l = k অবস্থানে যৌগিক দোলকের দোলনকাল T সর্বনিম্ন হয় কেন?',
+    answer:
+      'দোলনকাল T = 2π√[(k² + l²)/(g·l)] = 2π√[(k²/l + l)/g]। d(k²/l + l)/dl = 0 বসালে −k²/l² + 1 = 0, অর্থাৎ l = k পাওয়া যায়। তাই l = k অবস্থানে সমতুল্য দৈর্ঘ্য L_min = 2k সর্বনিম্ন হয় এবং দোলনকালও সর্বনিম্ন (≈ ১.৫২ সেকেন্ড) হয়।',
+  },
+  {
+    id: 4,
+    question: 'অনুবন্ধী বিন্দু (Conjugate Points) কাকে বলে?',
+    answer:
+      'যৌগিক দোলকের ভরকেন্দ্র থেকে দুই ভিন্ন দূরত্ব l₁ ও l₂ (যেখানে l₁ < k < l₂)-এ ঝোলালে যদি দোলনকাল T ঠিক সমান হয়, তবে ওই দুটি বিন্দুকে অনুবন্ধী বিন্দু বলে। এরা l₁ + l₂ = L এবং l₁ · l₂ = k² সম্পর্ক মেনে চলে।',
+  },
+  {
+    id: 5,
+    question: 'দোলনকেন্দ্র (Centre of Oscillation) বলতে কী বোঝায়?',
+    answer:
+      'ঝোলানোর বিন্দু (Centre of Suspension) থেকে ভরকেন্দ্র হয়ে বিপরীত পাশে মোট সমতুল্য দৈর্ঘ্য L = l + k²/l দূরে যে বিন্দুটি থাকে, তাকে দোলনকেন্দ্র বলে। ঝোলানোর বিন্দু ও দোলনকেন্দ্র পরস্পর বিনিময়যোগ্য (Interchangeable)—দুটিতেই দোলনকাল সমান।',
+  },
+  {
+    id: 6,
+    question: 'দোলনের বিস্তার (Amplitude) বেশি হলে দোলনকালে কী প্রভাব পড়ে?',
+    answer:
+      'সূত্র T = 2π√[(k² + l²)/(g·l)] কেবল ক্ষুদ্র বিস্তারের (θ < ৫°, যখন sinθ ≈ θ) জন্য প্রযোজ্য। বিস্তার বড় হলে sinθ < θ হওয়ার কারণে প্রকৃত দোলনকাল তাত্ত্বিক মানের চেয়ে কিছুটা বেড়ে যায়।',
+  },
+  {
+    id: 7,
+    question: 'একটি দোলনের বদলে ২০টি দোলনের সময় মাপা হয় কেন?',
+    answer:
+      'স্টপওয়াচ চালু ও বন্ধ করতে মানুষের প্রতিক্রিয়া সময়জনিত ত্রুটি (প্রায় ±০.১ সেকেন্ড) থাকে। ২০টি দোলনের মোট সময় মেপে ২০ দিয়ে ভাগ করলে প্রতিটি দোলনকালে সেই ত্রুটি ২০ গুণ কমে যায়।',
+  },
+  {
+    id: 8,
+    question: 'অভিকর্ষজ ত্বরণ g এবং চক্রগতির ব্যাসার্ধ k-এর SI একক কী?',
+    answer:
+      'SI পদ্ধতিতে অভিকর্ষজ ত্বরণ g-এর একক m/s² (মিটার/সেকেন্ড²) এবং চক্রগতির ব্যাসার্ধ k-এর একক মিটার (m), যদিও ল্যাব গ্রাফে প্রায়ই সেমি (cm)-এ প্রকাশ করা হয়।',
+  },
+];
+
+export const COMPOUND_REPORT: LabReportContent = {
+  theory: [
+    'A compound (physical) pendulum is a rigid uniform metal bar of length 100 cm free to oscillate in a vertical plane about a horizontal knife-edge axis passing through any hole at distance l from its centre of gravity (CG).',
+    'For small angular amplitude (< 5°), its time period is T = 2π√((k² + l²) / (g·l)), where k = L_bar / √12 ≈ 28.9 cm is the radius of gyration about the CG. Comparing with a simple pendulum of equivalent length L = (k² + l²)/l, a horizontal line at period T on the T vs l curve cuts the curve at conjugate distances l₁ and l₂ satisfying L = l₁ + l₂ and k = √(l₁·l₂). Hence g = 4π²L / T².',
+  ],
+  formula: 'T = 2π√((k² + l²) / (g·l))  |  L = l₁ + l₂  |  g = 4π²L / T²  |  k = √(l₁ · l₂)',
+  apparatus: [
+    'Uniform metal bar (length 100 cm) with symmetrically drilled holes',
+    'Sharp steel knife-edge pivot',
+    'Rigid wall bracket with levelled horizontal support surface',
+    'Digital stopwatch (0.01 s resolution)',
+    'Metre scale and spirit level',
+  ],
+  procedure: [
+    'Balance the uniform 100 cm metal bar on a sharp edge to locate and mark its centre of gravity (CG at 50 cm).',
+    'Ensure the wall bracket is horizontal and suspend the bar from a hole at distance l from the CG using the knife edge.',
+    'Displace the bar gently through a small angle (< 5°) in a single vertical plane without twisting.',
+    'Using the stopwatch, measure the time t₂₀ for 20 complete oscillations as the bar crosses the mean position, and compute T = t₂₀ / 20.',
+    'Repeat measurements for holes from l = 10 cm to 45 cm on both sides of the CG (above and below CG).',
+    'Plot T versus signed pivot distance l, mark the minimum period point (l = k), draw a horizontal conjugate line to find l₁ and l₂, and compute L = l₁ + l₂, g = 4π²L / T², and k = √(l₁·l₂).',
+  ],
+  discussion: [
+    'The T vs l curve forms two symmetric U-shaped branches on opposite sides of the CG with minimum period T_min ≈ 1.52 s at l = k ≈ 28.9 cm.',
+    'Measuring 20 oscillations reduces human reaction timing noise (±0.1 s) by a factor of 20 on the period T.',
+    'Conjugate points (l₁ and l₂) give an accurate graphical determination of both g and k without assuming the theoretical bar geometry.',
+    'Small deviations from g = 9.81 m/s² and k = 28.9 cm arise mainly from stopwatch timing error and slight air damping.',
+  ],
+  precautions: [
+    'দোলনের বিস্তার ক্ষুদ্র (<৫°) রাখতে হবে যাতে সরল ছন্দিত গতির শর্ত বজায় থাকে।',
+    'ছুরি ধার ধারালো ও পরিষ্কার হতে হবে এবং দেয়ালের ব্র্যাকেটটি একদম আনুভূমিক থাকতে হবে।',
+    'দণ্ডটি যেন একটি নির্দিষ্ট উল্লম্ব সমতলেই দোলে এবং কোনো মোচড় বা পার্শ্ব-কম্পন না হয়।',
+    'দোলন গণনার সময় সাম্যাবস্থান (মাঝের দাগ) লক্ষ্য করে ০ থেকে ২০ পর্যন্ত নির্ভুলভাবে গুনতে হবে।',
+    'বাতাসের ঝাপটা এড়াতে পরীক্ষার সময় ঘরের পাখা ও জানালা বন্ধ রাখতে হবে।',
+    'প্রতিটি ছিদ্রের দূরত্ব l ভরকেন্দ্র (CG) থেকে মিটার স্কেলে লম্বন ত্রুটি এড়িয়ে নিখুঁতভাবে মাপতে হবে।',
+  ],
+};
+

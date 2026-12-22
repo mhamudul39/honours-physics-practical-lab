@@ -20,9 +20,9 @@ test('SITE_TITLE is set to the full Honours Physics Practical Lab Bangla name', 
   assert.equal(SITE_TITLE, 'অনার্স ফিজিক্স প্র্যাকটিক্যাল ল্যাব');
 });
 
-test('all 15 courses exist in exact progression order with 98 total cards and 7 ready experiments', () => {
+test('all 15 courses exist in exact progression order with 98 total cards and 8 ready experiments', () => {
   const expected = [
-    { id: 'mechanics-properties-of-matter', headline: 'Mechanics and Properties of Matter Lab · বলবিদ্যা ও পদার্থের ধর্ম ল্যাব', total: 9, ready: 4 },
+    { id: 'mechanics-properties-of-matter', headline: 'Mechanics and Properties of Matter Lab · বলবিদ্যা ও পদার্থের ধর্ম ল্যাব', total: 9, ready: 5 },
     { id: 'thermal-physics', headline: 'Thermal Physics Lab · তাপ পদার্থবিজ্ঞান ল্যাব', total: 7, ready: 1 },
     { id: 'electricity-magnetism', headline: 'Electricity and Magnetism Lab · তড়িৎ ও চুম্বকত্ব ল্যাব', total: 6, ready: 1 },
     { id: 'basic-electronics', headline: 'Basic Electronics Lab · মৌলিক ইলেকট্রনিক্স ল্যাব', total: 7, ready: 0 },
@@ -56,9 +56,9 @@ test('all 15 courses exist in exact progression order with 98 total cards and 7 
 
   const counts = getExperimentCounts();
   assert.equal(counts.total, 98);
-  assert.equal(counts.ready, 7);
-  assert.equal(counts.comingSoon, 91);
-  assert.equal(getReadyExperiments().length, 7);
+  assert.equal(counts.ready, 8);
+  assert.equal(counts.comingSoon, 90);
+  assert.equal(getReadyExperiments().length, 8);
 });
 
 test('every registry entry has unique slug, unique English title within course, valid course, Bangla subtitle & description, and no course codes/year labels', () => {
@@ -98,11 +98,12 @@ test('every registry entry has unique slug, unique English title within course, 
   }
 });
 
-test('ready route helpers return only the 7 ready experiments with unchanged routes', () => {
+test('ready route helpers return only the 8 ready experiments with unchanged routes', () => {
   const slugs = getExperimentSlugs();
   assert.deepEqual(
     slugs.sort(),
     [
+      'compound-pendulum',
       'flywheel',
       'katers-pendulum',
       'lees-disc',
@@ -114,7 +115,7 @@ test('ready route helpers return only the 7 ready experiments with unchanged rou
   );
 
   assert.equal(buildDocumentTitle('home'), SITE_TITLE);
-  assert.equal(getExperimentById('compound-pendulum'), undefined);
+  assert.equal(getExperimentById('youngs-modulus-bending'), undefined);
 
   for (const slug of slugs) {
     const entry = getExperimentById(slug);
