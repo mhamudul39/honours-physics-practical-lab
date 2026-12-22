@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import {
   AppRoute,
   getExperimentById,
@@ -14,26 +14,46 @@ import { NotFoundPage } from './pages/NotFoundPage';
 interface RouteState {
   route: AppRoute;
   pathname: string;
+  pendingRedirect: string | null;
 }
 
 function getInitialRouteState(): RouteState {
   if (typeof window === 'undefined') {
-    return { route: 'home', pathname: '/' };
+    return { route: 'home', pathname: '/', pendingRedirect: null };
   }
   const { route, redirectTo } = resolveLocationRoute(
     window.location.pathname,
     window.location.hash
   );
   if (redirectTo !== null) {
-    window.history.replaceState({ route }, '', redirectTo);
-    return { route, pathname: redirectTo };
+    return { route, pathname: redirectTo, pendingRedirect: redirectTo };
   }
-  return { route, pathname: window.location.pathname || '/' };
+  return {
+    route,
+    pathname: window.location.pathname || '/',
+    pendingRedirect: null,
+  };
 }
 
 export default function App() {
   const [routeState, setRouteState] = useState<RouteState>(getInitialRouteState);
-  const { route, pathname } = routeState;
+  const { route, pathname, pendingRedirect } = routeState;
+
+  useLayoutEffect(() => {
+    if (pendingRedirect === null || typeof window === 'undefined') {
+      return;
+    }
+    const target = `${pendingRedirect}${window.location.search}`;
+    if (
+      window.location.pathname !== pendingRedirect ||
+      window.location.hash !== ''
+    ) {
+      window.history.replaceState({ route }, '', target);
+    }
+    setRouteState((prev) =>
+      prev.pendingRedirect === null ? prev : { ...prev, pendingRedirect: null }
+    );
+  }, [pendingRedirect, route]);
 
   const navigate = useCallback((next: AppRoute) => {
     const nextPath = next === 'home' ? '/' : `/${next}`;
@@ -43,7 +63,7 @@ export default function App() {
     ) {
       window.history.pushState({ route: next }, '', nextPath);
     }
-    setRouteState({ route: next, pathname: nextPath });
+    setRouteState({ route: next, pathname: nextPath, pendingRedirect: null });
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -56,12 +76,18 @@ export default function App() {
         window.location.hash
       );
       if (redirectTo !== null) {
-        window.history.replaceState({ route: resolved }, '', redirectTo);
-        setRouteState({ route: resolved, pathname: redirectTo });
+        const target = `${redirectTo}${window.location.search}`;
+        window.history.replaceState({ route: resolved }, '', target);
+        setRouteState({
+          route: resolved,
+          pathname: redirectTo,
+          pendingRedirect: null,
+        });
       } else {
         setRouteState({
           route: resolved,
           pathname: window.location.pathname || '/',
+          pendingRedirect: null,
         });
       }
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -71,8 +97,13 @@ export default function App() {
       const redirectTo = resolveLegacyHashRedirect(window.location.hash);
       if (redirectTo !== null) {
         const { route: resolved } = resolveLocationRoute(redirectTo, '');
-        window.history.replaceState({ route: resolved }, '', redirectTo);
-        setRouteState({ route: resolved, pathname: redirectTo });
+        const target = `${redirectTo}${window.location.search}`;
+        window.history.replaceState({ route: resolved }, '', target);
+        setRouteState({
+          route: resolved,
+          pathname: redirectTo,
+          pendingRedirect: null,
+        });
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
     };

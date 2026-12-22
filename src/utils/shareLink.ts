@@ -25,7 +25,8 @@ function normalizeSlug(raw: string): string {
     .split('?')[0]
     .replace(/^\/+/, '')
     .replace(/\/+$/, '')
-    .trim();
+    .trim()
+    .toLowerCase();
 }
 
 /**
@@ -81,7 +82,8 @@ export function resolveLegacyHashRedirect(hash: string): string | null {
 
 /**
  * Resolves the active route from window.location.pathname and window.location.hash,
- * returning an optional `redirectTo` real path when a legacy hash URL was visited.
+ * returning an optional `redirectTo` real path when a legacy hash URL or non-canonical
+ * experiment path (e.g. "/Flywheel/" or "/index.html") was visited.
  */
 export function resolveLocationRoute(
   pathname: string,
@@ -95,31 +97,21 @@ export function resolveLocationRoute(
     };
   }
 
+  const route = resolveRouteFromPathname(pathname);
+  if (route === 'home' && pathname && pathname !== '/') {
+    return { route, redirectTo: '/' };
+  }
+  if (route !== 'home' && route !== 'not-found') {
+    const canonicalPath = `/${route}`;
+    if (pathname !== canonicalPath) {
+      return { route, redirectTo: canonicalPath };
+    }
+  }
+
   return {
-    route: resolveRouteFromPathname(pathname),
+    route,
     redirectTo: null,
   };
-}
-
-/**
- * Legacy helper: resolves a window.location.hash string to 'home', a ready experiment slug,
- * 'not-found' for unknown #/ paths, or null for in-page section anchors.
- */
-export function resolveRouteFromHash(hash: string): AppRoute | null {
-  if (!hash || hash === '#' || hash === '#/') {
-    return 'home';
-  }
-  const cleaned = normalizeSlug(hash.replace(/^#\/?/, ''));
-  if (!cleaned || cleaned === 'home') {
-    return 'home';
-  }
-  if (IN_PAGE_SECTION_ANCHORS.has(cleaned) || cleaned.startsWith('course-')) {
-    return null;
-  }
-  if (getExperimentSlugs().includes(cleaned)) {
-    return cleaned;
-  }
-  return 'not-found';
 }
 
 /**

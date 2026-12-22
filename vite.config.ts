@@ -6,6 +6,7 @@ import {defineConfig, type Plugin} from 'vite';
 import {
   SITEMAP_CANONICAL_ORIGIN,
   extractReadySlugsFromRegistrySource,
+  generateRobotsTxt,
   generateSitemapXml,
 } from './src/utils/sitemap';
 
@@ -23,11 +24,26 @@ function registrySitemapPlugin(): Plugin {
   return {
     name: 'registry-sitemap-generator',
     configureServer(server) {
-      server.middlewares.use('/sitemap.xml', (_req, res) => {
-        const xml = buildSitemapFromRegistry(__dirname);
-        res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-        res.statusCode = 200;
-        res.end(xml);
+      server.middlewares.use((req, res, next) => {
+        const urlPath = (req.url || '').split('?')[0];
+        if (urlPath === '/sitemap.xml') {
+          const xml = buildSitemapFromRegistry(__dirname);
+          res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+          res.statusCode = 200;
+          res.end(xml);
+          return;
+        }
+        if (urlPath === '/robots.txt') {
+          const robotsPath = path.resolve(__dirname, 'public/robots.txt');
+          const txt = fs.existsSync(robotsPath)
+            ? fs.readFileSync(robotsPath, 'utf-8')
+            : generateRobotsTxt(SITEMAP_CANONICAL_ORIGIN);
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          res.statusCode = 200;
+          res.end(txt);
+          return;
+        }
+        next();
       });
     },
     buildStart() {
@@ -35,6 +51,14 @@ function registrySitemapPlugin(): Plugin {
       fs.mkdirSync(publicDir, {recursive: true});
       const xml = buildSitemapFromRegistry(__dirname);
       fs.writeFileSync(path.resolve(publicDir, 'sitemap.xml'), xml, 'utf-8');
+      const robotsPath = path.resolve(publicDir, 'robots.txt');
+      if (!fs.existsSync(robotsPath)) {
+        fs.writeFileSync(
+          robotsPath,
+          generateRobotsTxt(SITEMAP_CANONICAL_ORIGIN),
+          'utf-8'
+        );
+      }
     },
     closeBundle(error?: Error) {
       if (error) return;
@@ -42,6 +66,11 @@ function registrySitemapPlugin(): Plugin {
       if (fs.existsSync(distDir)) {
         const xml = buildSitemapFromRegistry(__dirname);
         fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), xml, 'utf-8');
+        const publicRobots = path.resolve(__dirname, 'public/robots.txt');
+        const robotsTxt = fs.existsSync(publicRobots)
+          ? fs.readFileSync(publicRobots, 'utf-8')
+          : generateRobotsTxt(SITEMAP_CANONICAL_ORIGIN);
+        fs.writeFileSync(path.resolve(distDir, 'robots.txt'), robotsTxt, 'utf-8');
       }
     },
   };

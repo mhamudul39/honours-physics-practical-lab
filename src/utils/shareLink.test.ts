@@ -5,7 +5,6 @@ import {
   buildExperimentShareUrl,
   resolveLegacyHashRedirect,
   resolveLocationRoute,
-  resolveRouteFromHash,
   resolveRouteFromPathname,
 } from './shareLink';
 
@@ -17,8 +16,10 @@ test('resolveRouteFromPathname maps root to home, every ready slug to itself, an
   for (const id of getExperimentSlugs()) {
     assert.equal(resolveRouteFromPathname(`/${id}`), id);
     assert.equal(resolveRouteFromPathname(`/${id}/`), id);
+    assert.equal(resolveRouteFromPathname(`/${id.toUpperCase()}`), id);
   }
 
+  assert.equal(resolveRouteFromPathname('/xyz-abc'), 'not-found');
   assert.equal(resolveRouteFromPathname('/ohms-law'), 'not-found');
   assert.equal(resolveRouteFromPathname('/does-not-exist'), 'not-found');
   assert.equal(resolveRouteFromPathname('/nested/unknown/path'), 'not-found');
@@ -44,7 +45,7 @@ test('resolveLegacyHashRedirect maps old #/slug URLs to real paths and preserves
   assert.equal(resolveLegacyHashRedirect('#course-mechanics-properties-of-matter'), null);
 });
 
-test('resolveLocationRoute prioritizes legacy hash redirect cleanly and resolves direct paths', () => {
+test('resolveLocationRoute prioritizes legacy hash redirect cleanly, canonicalizes paths, and resolves direct paths', () => {
   assert.deepEqual(resolveLocationRoute('/', '#/flywheel'), {
     route: 'flywheel',
     redirectTo: '/flywheel',
@@ -53,26 +54,26 @@ test('resolveLocationRoute prioritizes legacy hash redirect cleanly and resolves
     route: 'flywheel',
     redirectTo: null,
   });
+  assert.deepEqual(resolveLocationRoute('/Flywheel/', ''), {
+    route: 'flywheel',
+    redirectTo: '/flywheel',
+  });
+  assert.deepEqual(resolveLocationRoute('/index.html', ''), {
+    route: 'home',
+    redirectTo: '/',
+  });
   assert.deepEqual(resolveLocationRoute('/flywheel', '#apparatus'), {
     route: 'flywheel',
     redirectTo: null,
   });
-  assert.deepEqual(resolveLocationRoute('/does-not-exist', ''), {
+  assert.deepEqual(resolveLocationRoute('/xyz-abc', ''), {
     route: 'not-found',
     redirectTo: null,
   });
-  assert.deepEqual(resolveLocationRoute('/', '#/does-not-exist'), {
+  assert.deepEqual(resolveLocationRoute('/', '#/xyz-abc'), {
     route: 'not-found',
-    redirectTo: '/does-not-exist',
+    redirectTo: '/xyz-abc',
   });
-});
-
-test('resolveRouteFromHash retains compatibility for hash strings and in-page anchors', () => {
-  assert.equal(resolveRouteFromHash(''), 'home');
-  assert.equal(resolveRouteFromHash('#/'), 'home');
-  assert.equal(resolveRouteFromHash('#/flywheel'), 'flywheel');
-  assert.equal(resolveRouteFromHash('#apparatus'), null);
-  assert.equal(resolveRouteFromHash('#/does-not-exist'), 'not-found');
 });
 
 test('buildExperimentShareUrl produces clean canonical real-path URLs and normalizes ais-dev origin', () => {
