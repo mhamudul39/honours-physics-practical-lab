@@ -81,6 +81,8 @@ export const VIVA_QUESTIONS: VivaQuestionItem[] = [
 ];
 
 export const LAB_REPORT_SECTIONS = {
+  objective:
+    'মিটার ব্রিজ ও হুইটস্টোন ব্রিজ নীতি ব্যবহার করে একটি অজানা বৈদ্যুতিক রোধের (X) মান নির্ণয় করা। (To determine an unknown electrical resistance X using a Meter Bridge based on the Wheatstone Bridge principle.)',
   theory: [
     'A Meter Bridge is a practical form of the Wheatstone Bridge used to measure an unknown electrical resistance by comparing it against a known resistance.',
     'A uniform 100 cm wire of high-resistivity alloy (such as Manganin or Constantan) is stretched along a wooden board with a meter scale. With the unknown resistance X in the left gap and a known resistance S in the right gap, the jockey is moved along the wire until the galvanometer shows zero deflection at length ℓ from the left end (0 cm).',

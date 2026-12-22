@@ -378,6 +378,26 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
             r.t2.toFixed(3),
             r.calculatedG !== null ? r.calculatedG.toFixed(3) : '— (T1≠T2)',
           ])}
+          graph={{
+            title: 'Periods T₁ and T₂ (s) vs Movable Mass Position x (cm)',
+            xLabel: 'Movable Mass Position x (cm)',
+            yLabel: 'Time Period T (s)',
+            emptyNote: 'রিডিং যোগ করলে T₁ ও T₂ বনাম x ছেদবিন্দুর লেখচিত্র এখানে প্রদর্শিত হবে।',
+            series: [
+              {
+                name: 'T₁ (Knife Edge 1)',
+                kind: 'line',
+                color: '#0f172a',
+                points: readings.map((r) => ({ x: r.massPosCm, y: r.t1 })),
+              },
+              {
+                name: 'T₂ (Knife Edge 2)',
+                kind: 'line',
+                color: '#0369a1',
+                points: readings.map((r) => ({ x: r.massPosCm, y: r.t2 })),
+              },
+            ],
+          }}
           calculationSteps={calculationSteps}
           calculationSummary={calculationSummary}
           resultItems={[

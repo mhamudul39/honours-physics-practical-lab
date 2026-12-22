@@ -346,6 +346,20 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
           content={LEES_REPORT}
           columns={['#', 'Time (s)', 'Disc Temp T₂ (°C)']}
           rows={readings.map((r) => [r.index, r.timeSec, r.temperatureC.toFixed(1)])}
+          graph={{
+            title: 'Cooling Curve: Disc Temperature T₂ (°C) vs Time t (s)',
+            xLabel: 'Time t (s)',
+            yLabel: 'Disc Temperature T₂ (°C)',
+            emptyNote: 'শীতলীকরণ রিডিং যোগ করলে T₂ বনাম t শীতলীকরণ বক্ররেখা এখানে প্রদর্শিত হবে।',
+            series: [
+              {
+                name: 'Recorded Cooling Points',
+                kind: 'line',
+                color: '#0f172a',
+                points: readings.map((r) => ({ x: r.timeSec, y: r.temperatureC })),
+              },
+            ],
+          }}
           calculationSteps={calculationSteps}
           calculationSummary={calculationSummary}
           resultItems={[

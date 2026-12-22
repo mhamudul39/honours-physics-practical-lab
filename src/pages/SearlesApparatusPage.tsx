@@ -320,12 +320,43 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             r.extensionMm.toFixed(3),
             formatSciPa(r.calculatedYPa),
           ])}
+          graph={{
+            title: 'Wire Extension e (mm) vs Added Load M (kg)',
+            xLabel: 'Added Load M (kg)',
+            yLabel: 'Extension e (mm)',
+            emptyNote: 'লোডিং/আনলোডিং রিডিং যোগ করলে e বনাম M লেখচিত্র এখানে প্রদর্শিত হবে।',
+            series: [
+              {
+                name: 'Loading ↑',
+                kind: 'line',
+                color: '#0f172a',
+                points: readings
+                  .filter((r) => (r.cycle ?? 'loading') === 'loading')
+                  .map((r) => ({ x: r.loadKg, y: r.extensionMm })),
+              },
+              {
+                name: 'Unloading ↓',
+                kind: 'line',
+                color: '#0369a1',
+                points: readings
+                  .filter((r) => r.cycle === 'unloading')
+                  .map((r) => ({ x: r.loadKg, y: r.extensionMm })),
+              },
+            ],
+          }}
           calculationSteps={calculationSteps}
           calculationSummary={calculationSummary}
           resultItems={[
             {
               label: 'Average Y',
               value: resultUnlocked && summary.averageYPa !== null ? formatSciPa(summary.averageYPa) : '—',
+            },
+            {
+              label: 'Error (%)',
+              value:
+                resultUnlocked && summary.percentError !== null
+                  ? `${summary.percentError.toFixed(2)}%`
+                  : '—',
             },
             {
               label: 'Rigidity η',

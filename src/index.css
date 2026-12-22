@@ -107,39 +107,109 @@ input[type="range"].lab-slider::-moz-range-thumb {
   animation: apparatusGlowPulse 1.5s ease-in-out infinite;
 }
 
+/* Printable lab report stays mounted in DOM for instant window.print() and Ctrl+P,
+   while staying hidden on screen unless explicitly opened in preview mode. */
+@media screen {
+  .print-only-report-hidden {
+    display: none;
+  }
+}
+
 @media print {
   @page {
     size: A4 portrait;
-    margin: 14mm;
+    margin: 12mm 14mm;
   }
 
   html,
-  body {
+  body,
+  #root,
+  .experiment-shell-root {
     background: #ffffff !important;
-    color: #0f172a !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
     color-scheme: light !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
-  .no-print {
+  /* Hide all interactive screen UI: header, footer, nav, search, simulation, sliders, buttons */
+  .no-print,
+  input,
+  select,
+  textarea,
+  button {
     display: none !important;
   }
 
-  .print-only-report {
+  .print-only-report,
+  .print-only-report-hidden {
     position: static !important;
     inset: auto !important;
     display: block !important;
     width: 100% !important;
     max-width: none !important;
     max-height: none !important;
+    height: auto !important;
     overflow: visible !important;
     background: #ffffff !important;
-    color: #0f172a !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
     margin: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
+  .print-only-report article {
+    padding: 0 !important;
+    color: #000000 !important;
+  }
+
+  .print-only-report h1,
+  .print-only-report h2,
+  .print-only-report h3 {
+    color: #000000 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-only-report table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    border: 1px solid #000000 !important;
+  }
+
+  .print-only-report thead {
+    display: table-header-group;
+  }
+
+  .print-only-report tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-only-report th,
+  .print-only-report td {
+    border: 1px solid #000000 !important;
+    color: #000000 !important;
+  }
+
+  .print-only-report svg {
+    display: block !important;
+    max-width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .print-keep-together,
   .print-page-break {
     break-inside: avoid;
     page-break-inside: avoid;

@@ -862,6 +862,20 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
             r.trueValueText,
             `${r.pctError.toFixed(2)}%`,
           ])}
+          graph={{
+            title: 'Measurement Percentage Error (%) by Reading #',
+            xLabel: 'Reading Number (#)',
+            yLabel: 'Error (%)',
+            emptyNote: 'রিডিং যোগ করলে প্রতিটি পাঠের শতকরা ত্রুটির লেখচিত্র এখানে প্রদর্শিত হবে।',
+            series: [
+              {
+                name: 'Error (%)',
+                kind: 'line',
+                color: '#0f172a',
+                points: readings.map((r) => ({ x: r.index, y: r.pctError })),
+              },
+            ],
+          }}
           calculationSteps={calculationSteps}
           calculationSummary={calculationSummary}
           resultItems={[

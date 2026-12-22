@@ -435,6 +435,32 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             r.time20s.toFixed(2),
             r.periodS.toFixed(3),
           ])}
+          graph={{
+            title: 'Time Period T (s) vs Pivot Distance ℓ from CG (cm)',
+            xLabel: 'Distance from CG, ℓ (cm)',
+            yLabel: 'Time Period T (s)',
+            xDomain: [-50, 50],
+            yDomain: [1.4, 2.05],
+            emptyNote: 'CG-এর উপরে ও নিচে রিডিং যোগ করলে T বনাম ℓ প্রতিসম লেখচিত্র এখানে প্রদর্শিত হবে।',
+            series: [
+              {
+                name: 'Above CG (+ℓ)',
+                kind: 'line',
+                color: '#0f172a',
+                points: readings
+                  .filter((r) => r.side === 'above')
+                  .map((r) => ({ x: r.lCm, y: r.periodS })),
+              },
+              {
+                name: 'Below CG (−ℓ)',
+                kind: 'line',
+                color: '#0369a1',
+                points: readings
+                  .filter((r) => r.side === 'below')
+                  .map((r) => ({ x: -r.lCm, y: r.periodS })),
+              },
+            ],
+          }}
           calculationSteps={calculationSteps}
           calculationSummary={calculationSummary}
           resultItems={[

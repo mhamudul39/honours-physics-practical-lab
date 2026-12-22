@@ -482,6 +482,22 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
               r.frequencyHz.toFixed(1),
             ];
           })}
+          graph={{
+            title: 'Frequency n (Hz) vs Inverse Resonant Length 1/ℓ (m⁻¹)',
+            xLabel: 'Inverse Length 1/ℓ (m⁻¹)',
+            yLabel: 'Frequency n (Hz)',
+            emptyNote: 'অনুনাদ রিডিং যোগ করলে n বনাম 1/ℓ লেখচিত্র এখানে প্রদর্শিত হবে।',
+            series: [
+              {
+                name: 'Recorded Resonance Points',
+                kind: 'line',
+                color: '#0f172a',
+                points: readings
+                  .filter((r) => r.lengthCm > 0)
+                  .map((r) => ({ x: Number((100 / r.lengthCm).toFixed(3)), y: r.forkHz })),
+              },
+            ],
+          }}
           calculationSteps={calculationSteps}
           calculationSummary={calculationSummary}
           resultItems={[

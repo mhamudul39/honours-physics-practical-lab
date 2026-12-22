@@ -572,6 +572,33 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
             r.n2.toFixed(1),
             r.calculatedI.toFixed(5),
           ])}
+          graph={{
+            title: 'Calculated Moment of Inertia I (kg·m²) vs Hanging Mass m (kg)',
+            xLabel: 'Hanging Mass m (kg)',
+            yLabel: 'Moment of Inertia I (kg·m²)',
+            emptyNote: 'রিডিং যোগ করলে I বনাম m লেখচিত্র এখানে প্রদর্শিত হবে।',
+            series: [
+              {
+                name: 'Measured I',
+                kind: 'scatter',
+                color: '#0f172a',
+                points: readings.map((r) => ({ x: r.massKg, y: r.calculatedI })),
+              },
+              ...(resultUnlocked && summary.averageI !== null
+                ? [
+                    {
+                      name: `Mean I (${summary.averageI.toFixed(5)} kg·m²)`,
+                      kind: 'dashed' as const,
+                      color: '#0369a1',
+                      points: [
+                        { x: Math.min(...readings.map((r) => r.massKg)), y: summary.averageI },
+                        { x: Math.max(...readings.map((r) => r.massKg)), y: summary.averageI },
+                      ],
+                    },
+                  ]
+                : []),
+            ],
+          }}
           calculationSteps={calculationSteps}
           calculationSummary={calculationSummary}
           resultItems={[

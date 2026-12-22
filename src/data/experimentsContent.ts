@@ -5,6 +5,7 @@ export interface VivaItem {
 }
 
 export interface LabReportContent {
+  objective?: string;
   theory: string[];
   formula: string;
   apparatus: string[];
@@ -23,14 +24,16 @@ export const STANDING_TEXTS = {
   vivaHeading: 'ভাইভা প্রশ্ন',
   printReportButton: 'ল্যাব রিপোর্ট প্রিন্ট করুন',
   reportSections: {
-    theory: '1. তত্ত্ব (Theory)',
-    apparatus: '2. যন্ত্রপাতি (Apparatus)',
-    procedure: '3. কার্যপদ্ধতি (Procedure)',
-    dataTable: '4. ডেটা টেবিল',
-    calculation: '5. হিসাব (Calculation)',
-    result: '6. ফলাফল (Result)',
-    discussion: '7. আলোচনা (Discussion)',
-    precautions: '8. পূর্ব সতর্কতা (Precautions)',
+    objective: '1. উদ্দেশ্য (Objective)',
+    theory: '2. তত্ত্ব (Theory)',
+    apparatus: '3. যন্ত্রপাতি (Apparatus)',
+    procedure: '4. কার্যপদ্ধতি (Procedure)',
+    dataTable: '5. ডেটা টেবিল (Data Table)',
+    graph: '6. লেখচিত্র (Graph)',
+    calculation: '7. হিসাব (Calculation)',
+    result: '8. ফলাফল (Result)',
+    discussion: '9. আলোচনা (Discussion)',
+    precautions: '10. পূর্ব সতর্কতা (Precautions)',
   },
 } as const;
 
@@ -185,6 +188,8 @@ export const KATERS_VIVA: VivaItem[] = [
 ];
 
 export const KATERS_REPORT: LabReportContent = {
+  objective:
+    "কেটারের বিপরীতমুখী দোলক (Kater's Reversible Pendulum) ব্যবহার করে কোনো স্থানের অভিকর্ষজ ত্বরণ (g) নির্ণয় করা। (To determine the acceleration due to gravity g using Kater's reversible pendulum.)",
   theory: [
     "Kater's Pendulum is a reversible compound pendulum consisting of a rigid metal bar fitted with two sharp knife edges facing each other and adjustable masses. Because it behaves as a reversible pendulum, when the time period T1 about knife edge 1 equals the time period T2 about knife edge 2 (with unequal distances from the center of mass), the separation L between the two knife edges equals the length of the equivalent simple pendulum.",
     'Using the equivalence relation T1 = T2 = T, the acceleration due to gravity g is determined without having to locate the exact center of gravity of the bar.',
@@ -265,6 +270,8 @@ export const SONOMETER_VIVA: VivaItem[] = [
 ];
 
 export const SONOMETER_REPORT: LabReportContent = {
+  objective:
+    'সোনোমিটারের সাহায্যে টানা তারের আড় কম্পনের সূত্রসমূহ যাচাই করা এবং সুরশলাকার কম্পাঙ্ক নির্ণয় করা। (To verify the laws of transverse vibration of a stretched string and determine tuning fork frequency using a sonometer.)',
   theory: [
     'A sonometer consists of a hollow wooden sound box over which a uniform metallic wire is stretched across two movable bridges using a pulley and hanging weights. When excited by a vibrating tuning fork, standing transverse waves form along the wire segment of length ℓ between the bridges.',
     'At resonance, the natural fundamental frequency of the wire equals the frequency of the tuning fork, producing maximum vibration amplitude and throwing off the light paper rider placed at the midpoint (antinode).',
@@ -347,6 +354,8 @@ export const SEARLES_VIVA: VivaItem[] = [
 ];
 
 export const SEARLES_REPORT: LabReportContent = {
+  objective:
+    "সার্লের যন্ত্র (Searle's Apparatus) ব্যবহার করে একটি ধাতব তারের ইয়ং-এর গুণাঙ্ক (Y), দৃঢ়তার গুণাঙ্ক (η) ও পয়সন অনুপাত (σ) নির্ণয় করা। (To determine the elastic constants Y, η, and σ of a metallic wire using Searle's apparatus.)",
   theory: [
     "Searle's apparatus measures the elastic constants of a metallic wire: Young's modulus Y (by tensile extension), Rigidity modulus η (by torsional oscillation), and Poisson's ratio σ = Y/(2η) − 1.",
     'Two identical wires—the experimental (test) wire and the reference wire—are suspended side by side from the same rigid support, each carrying a constant 1.0 kg dead load to remove kinks before zeroing the micrometer. When added weights M (0.5–5.0 kg above the 1.0 kg dead load) are placed on and removed from the test wire hanger, the mean extension e determines Y = (M·g·L)/(πr²e). Measuring the torsional period T of a brass inertia cylinder (I) suspended from the same wire gives η = 8πIL_t/(r⁴T²), and hence σ = Y/(2η) − 1.',
@@ -426,6 +435,8 @@ export const LEES_VIVA: VivaItem[] = [
 ];
 
 export const LEES_REPORT: LabReportContent = {
+  objective:
+    "লি-এর ডিস্ক পদ্ধতিতে (Lee's Disc Method) একটি তাপ-কুপরিবাহী পদার্থের তাপ পরিবাহিতা গুণাঙ্ক (K) নির্ণয় করা। (To determine the thermal conductivity K of a poor conductor by Lee's disc method.)",
   theory: [
     "Lee's Disc method determines the thermal conductivity K of a poor conductor (such as ebonite or cardboard). A thin disc of the specimen (thickness d, area A) is sandwiched between a steam chamber and a heavy brass disc of mass m and specific heat s.",
     "At steady state, the rate of heat conducted through the poor conductor equals the rate of heat lost by the lower metal disc through radiation and convection, which is determined from the slope (dT/dt) of the cooling curve at temperature T2.",
@@ -506,6 +517,8 @@ export const FLYWHEEL_VIVA: VivaItem[] = [
 ];
 
 export const FLYWHEEL_REPORT: LabReportContent = {
+  objective:
+    'ঝুলন্ত ভর ও ঘূর্ণন সংখ্যা পরিমাপের মাধ্যমে একটি ফ্লাইহুইলের নিজ অক্ষের সাপেক্ষে জড়তার ভ্রামক (I) নির্ণয় করা। (To determine the moment of inertia I of a flywheel about its horizontal axis of rotation.)',
   theory: [
     'A flywheel is a heavy uniform metal wheel mounted on a horizontal axle supported by low-friction bearings. A thread wound around the axle carries a hanging mass m at height h above the floor.',
     'When released from rest, the falling mass loses potential energy m·g·h which converts into translational kinetic energy (½mv²), rotational kinetic energy of the flywheel (½Iω²), and work done against bearing friction during n₁ revolutions. After the thread detaches, the wheel coasts for n₂ more revolutions until friction brings it to rest.',
@@ -612,6 +625,8 @@ export const COMPOUND_VIVA: VivaItem[] = [
 ];
 
 export const COMPOUND_REPORT: LabReportContent = {
+  objective:
+    'যৌগিক দোলক (Compound Pendulum) ব্যবহার করে অভিকর্ষজ ত্বরণ (g) এবং ভারকেন্দ্রের সাপেক্ষে দণ্ডের চক্রগতির ব্যাসার্ধ (k) নির্ণয় করা। (To determine the acceleration due to gravity g and radius of gyration k of a bar using a compound pendulum.)',
   theory: [
     'A compound (physical) pendulum is a rigid uniform metal bar of length 100 cm free to oscillate in a vertical plane about a horizontal knife-edge axis passing through any hole at distance ℓ from its centre of gravity (CG).',
     'For small angular amplitude (< 5°), its time period is T = 2π√((k² + ℓ²) / (g·ℓ)), where k = L_bar / √12 ≈ 28.9 cm is the radius of gyration about the CG. Comparing with a simple pendulum of equivalent length L = (k² + ℓ²)/ℓ, a horizontal line at period T on the T vs ℓ curve cuts the curve at conjugate distances ℓ₁ and ℓ₂ satisfying L = ℓ₁ + ℓ₂ and k = √(ℓ₁·ℓ₂). Hence g = 4π²L / T².',

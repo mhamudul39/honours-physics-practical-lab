@@ -214,6 +214,36 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
             r.complementL.toFixed(1),
             r.calculatedX.toFixed(2),
           ])}
+          graph={{
+            title: 'Known Resistance S (Ω) vs Balance Length ℓ (cm)',
+            xLabel: 'Balance Length ℓ (cm)',
+            yLabel: 'Known Resistance S (Ω)',
+            xDomain: [0, 100],
+            yDomain: [0, 55],
+            emptyNote: 'রিডিং যোগ করলে এখানে S বনাম ℓ লেখচিত্র প্রদর্শিত হবে।',
+            series: [
+              {
+                name: 'Recorded Readings',
+                kind: 'scatter',
+                color: '#0f172a',
+                points: readings.map((r) => ({ x: r.balanceL, y: r.knownS })),
+              },
+              ...(resultUnlocked && summary.averageX !== null
+                ? [
+                    {
+                      name: `Fitted Curve (X̄ = ${summary.averageX.toFixed(2)} Ω)`,
+                      kind: 'dashed' as const,
+                      color: '#0369a1',
+                      points: Array.from({ length: 36 }, (_, idx) => {
+                        const l = 15 + idx * 2;
+                        const sVal = (summary.averageX! * (100 - l)) / l;
+                        return { x: l, y: sVal };
+                      }).filter((p) => p.y >= 0 && p.y <= 55),
+                    },
+                  ]
+                : []),
+            ],
+          }}
           calculationSteps={calculationSteps}
           calculationSummary={calculationSummary}
           resultItems={[

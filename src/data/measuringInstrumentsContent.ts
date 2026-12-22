@@ -517,6 +517,8 @@ export const MEASURING_VIVA: VivaItem[] = [
 ];
 
 export const MEASURING_REPORT: LabReportContent = {
+  objective:
+    'স্লাইড ক্যালিপার্স, স্ক্রু গেজ, স্ফেরোমিটার ও অ্যানালগ AVO মিটারের গঠন, লঘিষ্ঠ গণন, শূন্য ত্রুটি সংশোধন ও নির্ভুল পরিমাপ কৌশল অনুশীলন করা। (To practice precision measurements, least count, and zero-error correction using Slide Calipers, Screw Gauge, Spherometer, and AVO Meter.)',
   theory: [
     'পদার্থবিজ্ঞান ল্যাবে নির্ভুল পরিমাপের জন্য Slide Calipers (VC = 0.01 cm), Screw Gauge (LC = 0.01 mm), Spherometer (LC = 0.01 mm) এবং Analog AVO Meter অপরিহার্য চারটি মৌলিক যন্ত্র।',
     'Slide Calipers-এ Total = MSR + (VC × VSR) − Zero Error এবং Screw Gauge-এ Total = Sleeve + (LC × Thimble) − Zero Error সূত্র প্রযোজ্য।',
