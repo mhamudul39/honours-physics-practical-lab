@@ -2,13 +2,57 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
+import {
+  SITEMAP_CANONICAL_ORIGIN,
+  extractReadySlugsFromRegistrySource,
+  generateSitemapXml,
+} from './src/utils/sitemap';
+
+function buildSitemapFromRegistry(rootDir: string): string {
+  const registryPath = path.resolve(rootDir, 'src/data/experimentsRegistry.ts');
+  const source = fs.existsSync(registryPath)
+    ? fs.readFileSync(registryPath, 'utf-8')
+    : '';
+  const readySlugs = extractReadySlugsFromRegistrySource(source);
+  const lastmod = new Date().toISOString().slice(0, 10);
+  return generateSitemapXml(SITEMAP_CANONICAL_ORIGIN, readySlugs, lastmod);
+}
+
+function registrySitemapPlugin(): Plugin {
+  return {
+    name: 'registry-sitemap-generator',
+    configureServer(server) {
+      server.middlewares.use('/sitemap.xml', (_req, res) => {
+        const xml = buildSitemapFromRegistry(__dirname);
+        res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+        res.statusCode = 200;
+        res.end(xml);
+      });
+    },
+    buildStart() {
+      const publicDir = path.resolve(__dirname, 'public');
+      fs.mkdirSync(publicDir, {recursive: true});
+      const xml = buildSitemapFromRegistry(__dirname);
+      fs.writeFileSync(path.resolve(publicDir, 'sitemap.xml'), xml, 'utf-8');
+    },
+    closeBundle(error?: Error) {
+      if (error) return;
+      const distDir = path.resolve(__dirname, 'dist');
+      if (fs.existsSync(distDir)) {
+        const xml = buildSitemapFromRegistry(__dirname);
+        fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), xml, 'utf-8');
+      }
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      registrySitemapPlugin(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

@@ -88,7 +88,7 @@ test('every registry entry has unique slug, unique English title within course, 
     assert.doesNotMatch(entry.banglaName, /বর্ষ|সেমিস্টার/i);
 
     if (entry.status === 'ready') {
-      assert.equal(entry.route, `/#/${entry.id}`);
+      assert.equal(entry.route, `/${entry.id}`);
       assert.ok(entry.component !== undefined && entry.component !== null);
     } else {
       assert.equal(entry.status, 'coming-soon');
@@ -98,7 +98,7 @@ test('every registry entry has unique slug, unique English title within course, 
   }
 });
 
-test('ready route helpers return only the 8 ready experiments with unchanged routes', () => {
+test('ready route helpers return only the 8 ready experiments with real URL paths', () => {
   const slugs = getExperimentSlugs();
   assert.deepEqual(
     slugs.sort(),
@@ -114,13 +114,16 @@ test('ready route helpers return only the 8 ready experiments with unchanged rou
     ]
   );
 
-  assert.equal(buildDocumentTitle('home'), SITE_TITLE);
+  assert.equal(
+    buildDocumentTitle('home'),
+    `Honours Physics Practical Lab | ${SITE_TITLE}`
+  );
   assert.equal(getExperimentById('youngs-modulus-bending'), undefined);
 
   for (const slug of slugs) {
     const entry = getExperimentById(slug);
     assert.ok(entry);
-    assert.equal(getExperimentRoute(slug), `/#/${slug}`);
+    assert.equal(getExperimentRoute(slug), `/${slug}`);
     assert.equal(buildDocumentTitle(slug), `${entry.englishName} | ${SITE_TITLE}`);
   }
 });

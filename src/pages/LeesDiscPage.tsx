@@ -29,7 +29,12 @@ import {
   hasEnoughReadings,
   validateLeesDiscReading,
 } from '../utils/readingValidation';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import { getNextReadingSeq } from '../utils/experimentStorage';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import { ExperimentShell, HighlightGroup } from '../components/ExperimentShell';
 import { MobileStickyBar } from '../components/MobileStickyBar';
 import { CalculationSection, CalculationStep } from '../components/CalculationSection';
@@ -38,6 +43,7 @@ import { PrecautionsSection } from '../components/PrecautionsSection';
 import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
 import { ConfirmClearButton } from '../components/ConfirmClearButton';
+import { LocalSaveNote } from '../components/LocalSaveNote';
 import { NoiseNotice } from '../components/NoiseNotice';
 
 interface LeesDiscPageProps {
@@ -47,6 +53,10 @@ interface LeesDiscPageProps {
 type SimMode = 'idle' | 'heating' | 'cooling';
 
 export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
+  const initialSettings = useMemo(
+    () => loadInitialSettings('lees-disc', { hasReachedSteady: false }),
+    []
+  );
   const [mode, setMode] = useState<SimMode>('idle');
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [t1, setT1] = useState<number>(ROOM_TEMP_C);
@@ -58,8 +68,16 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
   const [readingWarning, setReadingWarning] = useState<string | null>(null);
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
-  const [hasReachedSteady, setHasReachedSteady] = useState<boolean>(false);
-  const nextSeqRef = useRef<number>(1);
+  const [hasReachedSteady, setHasReachedSteady] = useState<boolean>(
+    initialSettings.hasReachedSteady
+  );
+  const skipNextSettingsSaveRef = useRef<boolean>(false);
+  usePersistExperimentSettings(
+    'lees-disc',
+    { hasReachedSteady },
+    skipNextSettingsSaveRef
+  );
+  const nextSeqRef = useRef<number>(getNextReadingSeq(readings));
   const lastRecordedStepRef = useRef<number>(-1);
 
   const steadyReached = t1 >= STEADY_T1_C - 0.5 && t2 >= STEADY_T2_C - 0.5;
@@ -748,7 +766,10 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
       <section id="data-table" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
-            <h2 className="text-base md:text-lg font-semibold text-slate-100">{LEES_TEXTS.tableHeading}</h2>
+            <div className="space-y-0.5">
+              <h2 className="text-base md:text-lg font-semibold text-slate-100">{LEES_TEXTS.tableHeading}</h2>
+              <LocalSaveNote />
+            </div>
             {readings.length > 0 && (
               <ConfirmClearButton onConfirmClear={handleClearReadings} />
             )}

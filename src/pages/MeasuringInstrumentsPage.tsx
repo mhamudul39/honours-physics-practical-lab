@@ -56,7 +56,13 @@ import { PrecautionsSection } from '../components/PrecautionsSection';
 import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
 import { ConfirmClearButton } from '../components/ConfirmClearButton';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import { LocalSaveNote } from '../components/LocalSaveNote';
+import { getNextReadingSeq } from '../utils/experimentStorage';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import {
   DUPLICATE_SETTING_WARNING,
   MIN_READINGS_FOR_RESULT,
@@ -84,16 +90,32 @@ const ZERO_ERROR_OPTIONS: { id: ZeroErrorMode; label: string }[] = [
 export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> = ({
   onBackHome,
 }) => {
-  const [activeTab, setActiveTab] = useState<InstrumentTabId>('slide-calipers');
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings('measuring-instruments', {
+        activeTab: 'slide-calipers' as InstrumentTabId,
+        calObjId: 'coin' as CalipersObjectId,
+        calZeroErr: 'none' as ZeroErrorMode,
+        sgObjId: 'copper-wire' as ScrewObjectId,
+        sgZeroErr: 'none' as ZeroErrorMode,
+        spSurfaceId: 'convex-lens' as SpherometerSurfaceId,
+        spLegD: 4.0,
+        avoMode: 'DCV' as AvoMode,
+        avoRangeId: '10V',
+        avoCircuitId: 'battery-dc' as AvoCircuitId,
+      }),
+    []
+  );
+  const [activeTab, setActiveTab] = useState<InstrumentTabId>(initialSettings.activeTab);
   const [reportOpen, setReportOpen] = useState(false);
   const [readings, setReadings, clearReadings] =
     useExperimentReadings<MeasuringPracticeReading>('measuring-instruments');
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
-  const nextSeqRef = useRef(1);
+  const nextSeqRef = useRef(getNextReadingSeq(readings));
 
   // Tab 1: Slide Calipers state
-  const [calObjId, setCalObjId] = useState<CalipersObjectId>('coin');
-  const [calZeroErr, setCalZeroErr] = useState<ZeroErrorMode>('none');
+  const [calObjId, setCalObjId] = useState<CalipersObjectId>(initialSettings.calObjId);
+  const [calZeroErr, setCalZeroErr] = useState<ZeroErrorMode>(initialSettings.calZeroErr);
   const [calJawCm, setCalJawCm] = useState<number>(2.46);
   const [calPractice, setCalPractice] = useState(false);
   const [calPracticeTarget, setCalPracticeTarget] = useState<{
@@ -105,8 +127,8 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   const [calValErr, setCalValErr] = useState<string | null>(null);
 
   // Tab 2: Screw Gauge state
-  const [sgObjId, setSgObjId] = useState<ScrewObjectId>('copper-wire');
-  const [sgZeroErr, setSgZeroErr] = useState<ZeroErrorMode>('none');
+  const [sgObjId, setSgObjId] = useState<ScrewObjectId>(initialSettings.sgObjId);
+  const [sgZeroErr, setSgZeroErr] = useState<ZeroErrorMode>(initialSettings.sgZeroErr);
   const [sgPosMm, setSgPosMm] = useState<number>(1.28);
   const [sgPractice, setSgPractice] = useState(false);
   const [sgPracticeTarget, setSgPracticeTarget] = useState<{
@@ -118,10 +140,12 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   const [sgValErr, setSgValErr] = useState<string | null>(null);
 
   // Tab 3: Spherometer state
-  const [spSurfaceId, setSpSurfaceId] = useState<SpherometerSurfaceId>('convex-lens');
-  const [spLegD, setSpLegD] = useState<number>(4.0);
+  const [spSurfaceId, setSpSurfaceId] = useState<SpherometerSurfaceId>(
+    initialSettings.spSurfaceId
+  );
+  const [spLegD, setSpLegD] = useState<number>(initialSettings.spLegD);
   const [spHMm, setSpHMm] = useState<number>(() =>
-    roundTo(calculateSagittaCm(20.0, 4.0) * 10, 2)
+    roundTo(calculateSagittaCm(20.0, initialSettings.spLegD) * 10, 2)
   );
   const [spPractice, setSpPractice] = useState(false);
   const [spPracticeTarget, setSpPracticeTarget] = useState<{
@@ -140,9 +164,11 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   const [spValErr, setSpValErr] = useState<string | null>(null);
 
   // Tab 4: AVO Meter state + Practice Mode
-  const [avoMode, setAvoMode] = useState<AvoMode>('DCV');
-  const [avoRangeId, setAvoRangeId] = useState<string>('10V');
-  const [avoCircuitId, setAvoCircuitId] = useState<AvoCircuitId>('battery-dc');
+  const [avoMode, setAvoMode] = useState<AvoMode>(initialSettings.avoMode);
+  const [avoRangeId, setAvoRangeId] = useState<string>(initialSettings.avoRangeId);
+  const [avoCircuitId, setAvoCircuitId] = useState<AvoCircuitId>(
+    initialSettings.avoCircuitId
+  );
   const [avoLiveOhm, setAvoLiveOhm] = useState<boolean>(false);
   const [avoZeroAdj, setAvoZeroAdj] = useState<boolean>(true);
   const [avoPractice, setAvoPractice] = useState<boolean>(false);
@@ -152,6 +178,19 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   const [avoAnswer, setAvoAnswer] = useState('');
   const [avoCheck, setAvoCheck] = useState<PracticeCheckResult | null>(null);
   const [avoValErr, setAvoValErr] = useState<string | null>(null);
+
+  usePersistExperimentSettings('measuring-instruments', {
+    activeTab,
+    calObjId,
+    calZeroErr,
+    sgObjId,
+    sgZeroErr,
+    spSurfaceId,
+    spLegD,
+    avoMode,
+    avoRangeId,
+    avoCircuitId,
+  });
 
   const tabMeta = MEASURING_TABS[activeTab];
 
@@ -1384,9 +1423,12 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
       <section id="data-table" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
-            <h2 className="text-base md:text-lg font-semibold text-slate-100">
-              {STANDING_TEXTS.tableHeading}
-            </h2>
+            <div className="space-y-0.5">
+              <h2 className="text-base md:text-lg font-semibold text-slate-100">
+                {STANDING_TEXTS.tableHeading}
+              </h2>
+              <LocalSaveNote />
+            </div>
             <ConfirmClearButton count={readings.length} onConfirm={handleClearReadings} />
           </div>
           <div className="overflow-x-auto md:overflow-visible">

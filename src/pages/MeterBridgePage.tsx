@@ -28,7 +28,12 @@ import {
   hasEnoughReadings,
   validateMeterBridgeReading,
 } from '../utils/readingValidation';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import { getNextReadingSeq } from '../utils/experimentStorage';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import { ExperimentShell } from '../components/ExperimentShell';
 import { MobileStickyBar } from '../components/MobileStickyBar';
 import { MeterBridgeApparatus } from '../components/MeterBridgeApparatus';
@@ -48,13 +53,23 @@ interface MeterBridgePageProps {
 export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
   onBackHome,
 }) => {
-  const [knownS, setKnownS] = useState<number>(10);
-  const [jockeyL, setJockeyL] = useState<number>(35.0);
-  const [keyClosed, setKeyClosed] = useState<boolean>(true);
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings('meter-bridge', {
+        knownS: 10,
+        jockeyL: 35.0,
+        keyClosed: true,
+      }),
+    []
+  );
+  const [knownS, setKnownS] = useState<number>(initialSettings.knownS);
+  const [jockeyL, setJockeyL] = useState<number>(initialSettings.jockeyL);
+  const [keyClosed, setKeyClosed] = useState<boolean>(initialSettings.keyClosed);
   const [readings, setReadings, clearStoredReadings] =
     useExperimentReadings<BridgeReading>('meter-bridge');
+  usePersistExperimentSettings('meter-bridge', { knownS, jockeyL, keyClosed });
   const [reportOpen, setReportOpen] = useState<boolean>(false);
-  const nextSeqRef = useRef<number>(1);
+  const nextSeqRef = useRef<number>(getNextReadingSeq(readings));
   const [lastAddedHint, setLastAddedHint] = useState<string | null>(null);
   const [readingWarning, setReadingWarning] = useState<string | null>(null);
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);

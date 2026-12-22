@@ -30,8 +30,14 @@ import { PrecautionsSection } from '../components/PrecautionsSection';
 import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
 import { ConfirmClearButton } from '../components/ConfirmClearButton';
+import { LocalSaveNote } from '../components/LocalSaveNote';
 import { NoiseNotice } from '../components/NoiseNotice';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import { getNextReadingSeq } from '../utils/experimentStorage';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import {
   DUPLICATE_SETTING_WARNING,
   MIN_READINGS_FOR_RESULT,
@@ -46,8 +52,16 @@ interface KatersPendulumPageProps {
 export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
   onBackHome,
 }) => {
-  const [massPosCm, setMassPosCm] = useState<number>(50);
-  const [activeEdge, setActiveEdge] = useState<1 | 2>(1);
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings('katers-pendulum', {
+        massPosCm: 50,
+        activeEdge: 1 as 1 | 2,
+      }),
+    []
+  );
+  const [massPosCm, setMassPosCm] = useState<number>(initialSettings.massPosCm);
+  const [activeEdge, setActiveEdge] = useState<1 | 2>(initialSettings.activeEdge);
   const [isSwinging, setIsSwinging] = useState<boolean>(true);
   const [stopwatchRunning, setStopwatchRunning] = useState<boolean>(false);
   const [stopwatchSec, setStopwatchSec] = useState<number>(0);
@@ -56,9 +70,10 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
   const [capturedT2, setCapturedT2] = useState<number | null>(null);
   const [readings, setReadings, clearReadings] =
     useExperimentReadings<KatersReading>('katers-pendulum');
+  usePersistExperimentSettings('katers-pendulum', { massPosCm, activeEdge });
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
-  const nextSeqRef = useRef<number>(1);
+  const nextSeqRef = useRef<number>(getNextReadingSeq(readings));
   const pendulumGroupRef = useRef<SVGGElement | null>(null);
 
   const periodData = useMemo(
@@ -817,7 +832,10 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
       <section id="data-table" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
-            <h2 className="text-base md:text-lg font-semibold text-slate-100">{KATERS_TEXTS.tableHeading}</h2>
+            <div className="space-y-0.5">
+              <h2 className="text-base md:text-lg font-semibold text-slate-100">{KATERS_TEXTS.tableHeading}</h2>
+              <LocalSaveNote />
+            </div>
             <ConfirmClearButton count={readings.length} onConfirm={handleClearReadings} />
           </div>
           <div className="overflow-x-auto md:overflow-visible">

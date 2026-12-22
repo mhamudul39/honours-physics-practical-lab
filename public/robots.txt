@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://honours-physics-practical-lab.physicslabbd.workers.dev/sitemap.xml

@@ -36,7 +36,12 @@ import {
   hasEnoughReadings,
   validateSonometerReading,
 } from '../utils/readingValidation';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import { getNextReadingSeq } from '../utils/experimentStorage';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import { ExperimentShell, HighlightGroup } from '../components/ExperimentShell';
 import { MobileStickyBar } from '../components/MobileStickyBar';
 import { CalculationSection, CalculationStep } from '../components/CalculationSection';
@@ -45,6 +50,7 @@ import { PrecautionsSection } from '../components/PrecautionsSection';
 import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
 import { ConfirmClearButton } from '../components/ConfirmClearButton';
+import { LocalSaveNote } from '../components/LocalSaveNote';
 import { NoiseNotice } from '../components/NoiseNotice';
 
 interface SonometerPageProps {
@@ -64,22 +70,44 @@ const MIN_BRIDGE_POS_CM = 2;
 export const SonometerPage: React.FC<SonometerPageProps> = ({
   onBackHome,
 }) => {
-  const [massKg, setMassKg] = useState<number>(2);
-  const [forkHz, setForkHz] = useState<number>(256);
-  const [diameterMm, setDiameterMm] = useState<number>(DEFAULT_WIRE_DIAMETER_MM);
-  const [materialId, setMaterialId] = useState<SonometerMaterialId>(DEFAULT_WIRE_MATERIAL_ID);
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings('sonometer', {
+        massKg: 2,
+        forkHz: 256,
+        diameterMm: DEFAULT_WIRE_DIAMETER_MM,
+        materialId: DEFAULT_WIRE_MATERIAL_ID as SonometerMaterialId,
+        leftBridgeCm: 10,
+        rightBridgeCm: 52,
+      }),
+    []
+  );
+  const [massKg, setMassKg] = useState<number>(initialSettings.massKg);
+  const [forkHz, setForkHz] = useState<number>(initialSettings.forkHz);
+  const [diameterMm, setDiameterMm] = useState<number>(initialSettings.diameterMm);
+  const [materialId, setMaterialId] = useState<SonometerMaterialId>(
+    initialSettings.materialId
+  );
   // Left bridge starts fixed at 10 cm; length slider moves ONLY the right bridge (right = left + ℓ)
-  const [leftBridgeCm, setLeftBridgeCm] = useState<number>(10);
-  const [rightBridgeCm, setRightBridgeCm] = useState<number>(52);
+  const [leftBridgeCm, setLeftBridgeCm] = useState<number>(initialSettings.leftBridgeCm);
+  const [rightBridgeCm, setRightBridgeCm] = useState<number>(initialSettings.rightBridgeCm);
   const [draggingBridge, setDraggingBridge] = useState<'left' | 'right' | null>(null);
   const [riderFallen, setRiderFallen] = useState<boolean>(false);
   const [showHint, setShowHint] = useState<boolean>(false);
   const [readings, setReadings, clearStoredReadings] =
     useExperimentReadings<SonometerReading>('sonometer');
+  usePersistExperimentSettings('sonometer', {
+    massKg,
+    forkHz,
+    diameterMm,
+    materialId,
+    leftBridgeCm,
+    rightBridgeCm,
+  });
   const [readingWarning, setReadingWarning] = useState<string | null>(null);
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
-  const nextSeqRef = useRef<number>(1);
+  const nextSeqRef = useRef<number>(getNextReadingSeq(readings));
   const svgRef = useRef<SVGSVGElement | null>(null);
   const liveWaveRef = useRef<SVGPathElement | null>(null);
   const riderRef = useRef<SVGGElement | null>(null);
@@ -1051,7 +1079,10 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
       <section id="data-table" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
-            <h2 className="text-base md:text-lg font-semibold text-slate-100">{SONOMETER_TEXTS.tableHeading}</h2>
+            <div className="space-y-0.5">
+              <h2 className="text-base md:text-lg font-semibold text-slate-100">{SONOMETER_TEXTS.tableHeading}</h2>
+              <LocalSaveNote />
+            </div>
             {readings.length > 0 && (
               <ConfirmClearButton onConfirmClear={handleClearAll} />
             )}

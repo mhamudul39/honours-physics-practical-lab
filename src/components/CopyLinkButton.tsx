@@ -29,11 +29,7 @@ export const CopyLinkButton: React.FC<CopyLinkButtonProps> = ({
   }, []);
 
   const handleCopy = async () => {
-    const url = buildExperimentShareUrl(
-      window.location.origin,
-      window.location.pathname,
-      experimentId
-    );
+    const url = buildExperimentShareUrl(window.location.origin, experimentId);
     await copyTextToClipboard(url);
     setCopied(true);
     if (timerRef.current !== null) {

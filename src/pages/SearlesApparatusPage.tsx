@@ -40,8 +40,14 @@ import { PrecautionsSection } from '../components/PrecautionsSection';
 import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
 import { ConfirmClearButton } from '../components/ConfirmClearButton';
+import { LocalSaveNote } from '../components/LocalSaveNote';
 import { NoiseNotice } from '../components/NoiseNotice';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import { getNextReadingSeq } from '../utils/experimentStorage';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import {
   DUPLICATE_SETTING_WARNING,
   MIN_READINGS_FOR_RESULT,
@@ -56,18 +62,34 @@ interface SearlesApparatusPageProps {
 export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
   onBackHome,
 }) => {
-  const [loadKg, setLoadKg] = useState<number>(1.5);
-  const [loadCycle, setLoadCycle] = useState<LoadCycle>('loading');
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings('searles-apparatus', {
+        loadKg: 1.5,
+        loadCycle: 'loading' as LoadCycle,
+        torsionLengthCm: 50,
+      }),
+    []
+  );
+  const [loadKg, setLoadKg] = useState<number>(initialSettings.loadKg);
+  const [loadCycle, setLoadCycle] = useState<LoadCycle>(initialSettings.loadCycle);
   const [readings, setReadings, clearReadings] =
     useExperimentReadings<SearlesReading>('searles-apparatus');
-  const [torsionLengthCm, setTorsionLengthCm] = useState<number>(50);
+  const [torsionLengthCm, setTorsionLengthCm] = useState<number>(
+    initialSettings.torsionLengthCm
+  );
   const [torsionReadings, setTorsionReadings, clearTorsionReadings] =
-    useExperimentReadings<TorsionReading>('searles-torsion');
+    useExperimentReadings<TorsionReading>('searles-apparatus', { subKey: 'torsion' });
+  usePersistExperimentSettings('searles-apparatus', {
+    loadKg,
+    loadCycle,
+    torsionLengthCm,
+  });
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
   const [torsionWarning, setTorsionWarning] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
-  const nextSeqRef = useRef<number>(1);
-  const nextTorsionSeqRef = useRef<number>(1);
+  const nextSeqRef = useRef<number>(getNextReadingSeq(readings));
+  const nextTorsionSeqRef = useRef<number>(getNextReadingSeq(torsionReadings));
 
   const extensionMm = useMemo(
     () => calculateExtensionMm(loadKg, TRUE_Y_PA),
@@ -737,7 +759,10 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
       <section id="data-table" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-slate-800">
-            <h2 className="text-base md:text-lg font-semibold text-slate-100">{SEARLES_TEXTS.tableHeading}</h2>
+            <div className="space-y-0.5">
+              <h2 className="text-base md:text-lg font-semibold text-slate-100">{SEARLES_TEXTS.tableHeading}</h2>
+              <LocalSaveNote />
+            </div>
             <ConfirmClearButton count={readings.length} onConfirm={handleClearReadings} />
           </div>
           <div className="overflow-x-auto md:overflow-visible">

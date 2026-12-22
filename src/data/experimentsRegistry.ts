@@ -138,13 +138,13 @@ export interface ExperimentPageProps {
 }
 
 export interface ExperimentRegistryEntry {
-  /** Unique identifier / URL slug (e.g. "flywheel" -> /#/flywheel) */
+  /** Unique identifier / URL slug (e.g. "flywheel" -> /flywheel) */
   id: string;
   /** Course ID matching an entry in COURSES */
   course: CourseId;
   /** Whether the interactive experiment page is built and ready */
   status: ExperimentStatus;
-  /** Canonical hash route (present for ready experiments) */
+  /** Canonical real URL path (present for ready experiments, e.g. "/flywheel") */
   route?: string;
   /** Primary English title */
   englishName: string;
@@ -172,7 +172,7 @@ function readyEntry(entry: {
   return {
     ...entry,
     status: 'ready',
-    route: `/#/${entry.id}`,
+    route: `/${entry.id}`,
     title: entry.englishName,
   };
 }
@@ -997,7 +997,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
   }),
 ];
 
-export type AppRoute = 'home' | string;
+export type AppRoute = 'home' | 'not-found' | string;
 
 export interface CourseSection<
   T extends Pick<
@@ -1032,6 +1032,10 @@ export function getExperimentSlugs(): string[] {
 
 export function getExperimentById(id: string): ExperimentRegistryEntry | undefined {
   return EXPERIMENTS_REGISTRY.find((entry) => entry.id === id && entry.status === 'ready');
+}
+
+export function getAnyExperimentById(id: string): ExperimentRegistryEntry | undefined {
+  return EXPERIMENTS_REGISTRY.find((entry) => entry.id === id);
 }
 
 export function getCourseSectionId(courseId: CourseId): string {
@@ -1095,13 +1099,18 @@ export function buildCourseSections<
 
 export function getExperimentRoute(id: string): string {
   const entry = getExperimentById(id);
-  return entry?.route ?? '/#/';
+  return entry?.route ?? '/';
 }
 
 export function buildDocumentTitle(route: AppRoute): string {
   if (route === 'home') {
-    return SITE_TITLE;
+    return `Honours Physics Practical Lab | ${SITE_TITLE}`;
+  }
+  if (route === 'not-found') {
+    return `পৃষ্ঠাটি পাওয়া যায়নি (404) | ${SITE_TITLE}`;
   }
   const entry = getExperimentById(route);
-  return entry ? `${entry.englishName} | ${SITE_TITLE}` : SITE_TITLE;
+  return entry
+    ? `${entry.englishName} | ${SITE_TITLE}`
+    : `পৃষ্ঠাটি পাওয়া যায়নি (404) | ${SITE_TITLE}`;
 }

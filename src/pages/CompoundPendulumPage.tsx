@@ -41,8 +41,14 @@ import { PrecautionsSection } from '../components/PrecautionsSection';
 import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
 import { ConfirmClearButton } from '../components/ConfirmClearButton';
+import { LocalSaveNote } from '../components/LocalSaveNote';
 import { NoiseNotice } from '../components/NoiseNotice';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import { getNextReadingSeq } from '../utils/experimentStorage';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import {
   DUPLICATE_SETTING_WARNING,
   MIN_READINGS_FOR_RESULT,
@@ -60,8 +66,17 @@ const STANDARD_BAR_HOLES_CM = [10, 15, 20, 25, 30, 35, 40, 45] as const;
 export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   onBackHome,
 }) => {
-  const [pivotLCm, setPivotLCm] = useState<number>(25);
-  const [pivotSide, setPivotSide] = useState<PivotSide>('above');
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings('compound-pendulum', {
+        pivotLCm: 25,
+        pivotSide: 'above' as PivotSide,
+        refPeriodOverride: undefined as number | undefined,
+      }),
+    []
+  );
+  const [pivotLCm, setPivotLCm] = useState<number>(initialSettings.pivotLCm);
+  const [pivotSide, setPivotSide] = useState<PivotSide>(initialSettings.pivotSide);
   const [isSwinging, setIsSwinging] = useState<boolean>(true);
 
   // Stopwatch state
@@ -70,15 +85,23 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   const [oscillationCount, setOscillationCount] = useState<number>(0);
   const [captured20Sec, setCaptured20Sec] = useState<number | null>(null);
 
-  // Recorded table & interactive conjugate line T (persisted across in-site navigation)
+  // Recorded table & interactive conjugate line T (persisted in localStorage)
   const [readings, setReadings, clearReadings] =
     useExperimentReadings<CompoundReading>('compound-pendulum');
-  const [refPeriodOverride, setRefPeriodOverride] = useState<number | undefined>(undefined);
+  const [refPeriodOverride, setRefPeriodOverride] = useState<number | undefined>(
+    initialSettings.refPeriodOverride
+  );
+  const skipNextSettingsSaveRef = useRef<boolean>(false);
+  usePersistExperimentSettings(
+    'compound-pendulum',
+    { pivotLCm, pivotSide, refPeriodOverride },
+    skipNextSettingsSaveRef
+  );
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
   const [confirmAutoReplace, setConfirmAutoReplace] = useState<boolean>(false);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
 
-  const nextSeqRef = useRef<number>(1);
+  const nextSeqRef = useRef<number>(getNextReadingSeq(readings));
   const pendulumGroupRef = useRef<SVGGElement | null>(null);
 
   const exactPeriodS = useMemo(
@@ -223,6 +246,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   };
 
   const handleClearReadings = () => {
+    skipNextSettingsSaveRef.current = true;
     clearReadings();
     nextSeqRef.current = 1;
     setRefPeriodOverride(undefined);
@@ -1056,9 +1080,12 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
       {/* Data Table */}
       <section id="data-table" className="scroll-mt-20 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-slate-100">
-            {COMPOUND_TEXTS.tableHeading}
-          </h2>
+          <div className="space-y-0.5">
+            <h2 className="text-lg font-semibold text-slate-100">
+              {COMPOUND_TEXTS.tableHeading}
+            </h2>
+            <LocalSaveNote />
+          </div>
           <ConfirmClearButton count={readings.length} onConfirm={handleClearReadings} />
         </div>
 

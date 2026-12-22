@@ -182,6 +182,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
       );
     }
 
+    const experimentPath = `/${entry.id}`;
+    const handleOpenLink = (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      onSelectExperiment(entry.id);
+    };
+
     return (
       <article
         key={entry.id}
@@ -196,7 +206,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
           </div>
           <div className="space-y-1">
             <h3 className="text-[15px] sm:text-base font-bold text-slate-50 leading-snug">
-              {entry.englishName}
+              <a
+                href={experimentPath}
+                onClick={handleOpenLink}
+                className="hover:text-amber-300 transition-colors focus:outline-none focus:underline"
+              >
+                {entry.englishName}
+              </a>
             </h3>
             <p className="text-sm text-slate-300 leading-snug">
               {entry.banglaName}
@@ -217,18 +233,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
             <div onClick={(e) => e.stopPropagation()}>
               <CopyLinkButton experimentId={entry.id} variant="card" />
             </div>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelectExperiment(entry.id);
-              }}
+            <a
+              href={experimentPath}
+              onClick={handleOpenLink}
               data-testid={`open-${entry.id}`}
               className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>{HOME_TEXTS.startButton}</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            </button>
+            </a>
           </div>
         </div>
       </article>
@@ -240,8 +253,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
       <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0b1120]/95 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
           <a
-            href="#/"
+            href="/"
             onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                return;
+              }
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -258,10 +274,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
               <span className="text-slate-600" aria-hidden="true">·</span>
               <span className="text-emerald-400 font-semibold tabular-nums">{counts.ready} Ready</span>
             </span>
-            <nav className="hidden sm:flex items-center gap-4 text-sm">
+            <nav aria-label="প্রধান নেভিগেশন" className="hidden sm:flex items-center gap-4 text-sm">
               <a
-                href="#/"
+                href="/"
                 onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                    return;
+                  }
                   e.preventDefault();
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}

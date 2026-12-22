@@ -95,8 +95,11 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
             <div className="max-w-6xl mx-auto px-3 sm:px-6 min-h-14 md:min-h-16 py-2 flex items-center justify-between gap-2 sm:gap-4">
               <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                 <a
-                  href="#/"
+                  href="/"
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                      return;
+                    }
                     e.preventDefault();
                     onBackHome();
                   }}
@@ -114,7 +117,10 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
                 </span>
               </div>
 
-              <nav className="hidden lg:flex items-center gap-5 text-sm text-slate-400">
+              <nav
+                aria-label="এক্সপেরিমেন্ট সেকশন নেভিগেশন"
+                className="hidden lg:flex items-center gap-5 text-sm text-slate-400"
+              >
                 {resolvedGuide && (
                   <button
                     type="button"

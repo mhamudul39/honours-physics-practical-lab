@@ -6,6 +6,7 @@ import {
   ExperimentSummary,
 } from '../utils/meterBridge';
 import { ConfirmClearButton } from './ConfirmClearButton';
+import { LocalSaveNote } from './LocalSaveNote';
 
 interface DataTableAndResultProps {
   readings: BridgeReading[];
@@ -78,9 +79,12 @@ export const DataTableAndResult: React.FC<DataTableAndResultProps> = ({
       {/* Data Table Card */}
       <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-800">
-          <h2 className="text-base sm:text-lg font-semibold text-slate-100">
-            {EXACT_BANGLA_TEXTS.tableHeading}
-          </h2>
+          <div className="space-y-0.5">
+            <h2 className="text-base sm:text-lg font-semibold text-slate-100">
+              {EXACT_BANGLA_TEXTS.tableHeading}
+            </h2>
+            <LocalSaveNote />
+          </div>
           {readings.length > 0 && (
             <ConfirmClearButton onConfirmClear={onClearAll} />
           )}

@@ -72,9 +72,9 @@ export const StepByStepGuideSection: React.FC<StepByStepGuideSectionProps> = ({
         <div className="rounded-xl border border-slate-800 bg-[#111827] px-3.5 py-2 md:px-5 md:py-4 flex items-center justify-between gap-2.5 md:gap-4">
           <div className="flex items-center gap-2 min-w-0">
             <ListChecks className="md:hidden w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
-            <h2 className="md:hidden text-[15px] font-semibold text-slate-100 whitespace-nowrap">
+            <span className="md:hidden text-[15px] font-semibold text-slate-100 whitespace-nowrap">
               {GUIDE_TEXTS.stepGuideHeading}
-            </h2>
+            </span>
             <p className="hidden md:block text-sm text-slate-300 leading-relaxed">
               {GUIDE_TEXTS.stepGuideHeading} ({toBanglaDigits(steps.length)})
             </p>

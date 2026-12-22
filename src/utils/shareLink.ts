@@ -1,4 +1,4 @@
-import { getExperimentSlugs } from '../data/experimentsRegistry';
+import { AppRoute, getExperimentSlugs } from '../data/experimentsRegistry';
 
 const IN_PAGE_SECTION_ANCHORS = new Set([
   'top',
@@ -14,30 +14,112 @@ const IN_PAGE_SECTION_ANCHORS = new Set([
   'viva',
 ]);
 
-/**
- * Resolves a window.location.hash string to 'home' or a registered experiment slug.
- * Returns null for in-page section anchors so scrolling to #section never navigates
- * away from the current experiment.
- */
-export function resolveRouteFromHash(hash: string): string | null {
-  const cleaned = hash
-    .replace(/^#\/?/, '')
+function normalizeSlug(raw: string): string {
+  let decoded = raw;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {
+    decoded = raw;
+  }
+  return decoded
     .split('?')[0]
+    .replace(/^\/+/, '')
     .replace(/\/+$/, '')
     .trim();
+}
 
-  if (!cleaned || cleaned === 'home') {
+/**
+ * Resolves a real URL pathname (e.g. "/", "/flywheel", "/unknown") into
+ * 'home', a ready experiment slug, or 'not-found'.
+ */
+export function resolveRouteFromPathname(pathname: string): AppRoute {
+  const cleaned = normalizeSlug(pathname);
+  if (!cleaned || cleaned === 'index.html') {
     return 'home';
-  }
-  if (IN_PAGE_SECTION_ANCHORS.has(cleaned) || cleaned.startsWith('course-')) {
-    return null;
   }
 
   const validSlugs = getExperimentSlugs();
   if (validSlugs.includes(cleaned)) {
     return cleaned;
   }
-  return 'home';
+
+  return 'not-found';
+}
+
+/**
+ * Checks if a legacy hash route (e.g. "#/flywheel", "#/", "#/home", or "#flywheel")
+ * is present and returns the canonical real URL path to redirect/replace to.
+ * Returns null for in-page section anchors (#apparatus, #viva, #course-...) or empty hash.
+ */
+export function resolveLegacyHashRedirect(hash: string): string | null {
+  if (!hash || hash === '#') {
+    return null;
+  }
+
+  // Standard legacy hash routes: #/, #/flywheel, #/home, #/anything
+  if (hash.startsWith('#/')) {
+    const cleaned = normalizeSlug(hash.slice(2));
+    if (!cleaned || cleaned === 'home') {
+      return '/';
+    }
+    return `/${cleaned}`;
+  }
+
+  // Bare hash like #flywheel (only redirect if it matches a known ready slug,
+  // never touch in-page section anchors like #apparatus or #course-*)
+  const bare = normalizeSlug(hash.replace(/^#/, ''));
+  if (!bare || IN_PAGE_SECTION_ANCHORS.has(bare) || bare.startsWith('course-')) {
+    return null;
+  }
+
+  if (getExperimentSlugs().includes(bare)) {
+    return `/${bare}`;
+  }
+
+  return null;
+}
+
+/**
+ * Resolves the active route from window.location.pathname and window.location.hash,
+ * returning an optional `redirectTo` real path when a legacy hash URL was visited.
+ */
+export function resolveLocationRoute(
+  pathname: string,
+  hash: string
+): { route: AppRoute; redirectTo: string | null } {
+  const legacyTarget = resolveLegacyHashRedirect(hash);
+  if (legacyTarget !== null) {
+    return {
+      route: resolveRouteFromPathname(legacyTarget),
+      redirectTo: legacyTarget,
+    };
+  }
+
+  return {
+    route: resolveRouteFromPathname(pathname),
+    redirectTo: null,
+  };
+}
+
+/**
+ * Legacy helper: resolves a window.location.hash string to 'home', a ready experiment slug,
+ * 'not-found' for unknown #/ paths, or null for in-page section anchors.
+ */
+export function resolveRouteFromHash(hash: string): AppRoute | null {
+  if (!hash || hash === '#' || hash === '#/') {
+    return 'home';
+  }
+  const cleaned = normalizeSlug(hash.replace(/^#\/?/, ''));
+  if (!cleaned || cleaned === 'home') {
+    return 'home';
+  }
+  if (IN_PAGE_SECTION_ANCHORS.has(cleaned) || cleaned.startsWith('course-')) {
+    return null;
+  }
+  if (getExperimentSlugs().includes(cleaned)) {
+    return cleaned;
+  }
+  return 'not-found';
 }
 
 /**
@@ -50,16 +132,16 @@ export function normalizeShareOrigin(origin: string): string {
 }
 
 /**
- * Builds a clean absolute shareable hash URL for a specific experiment slug.
+ * Builds a clean absolute shareable real-path URL for a specific experiment slug
+ * (e.g. "https://honours-physics-practical-lab.physicslabbd.workers.dev/flywheel").
  */
 export function buildExperimentShareUrl(
   origin: string,
-  pathname: string,
   experimentId: string
 ): string {
   const cleanOrigin = normalizeShareOrigin(origin);
-  const cleanPath = pathname && pathname !== '/' ? pathname.replace(/\/+$/, '') : '';
-  return `${cleanOrigin}${cleanPath}/#/${experimentId}`;
+  const cleanSlug = normalizeSlug(experimentId);
+  return cleanSlug ? `${cleanOrigin}/${cleanSlug}` : `${cleanOrigin}/`;
 }
 
 /**

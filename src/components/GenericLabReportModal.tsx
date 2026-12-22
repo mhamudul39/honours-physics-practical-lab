@@ -83,9 +83,9 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
         <article className="p-6 sm:p-10 space-y-6 text-slate-900">
           <header className="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
             <div>
-              <h1 id="generic-lab-report-title" className="text-2xl font-bold text-slate-950">
+              <h2 id="generic-lab-report-title" className="text-2xl font-bold text-slate-950">
                 {title}
-              </h1>
+              </h2>
               <p className="text-sm text-slate-700 mt-1">{subtitle}</p>
             </div>
             <div className="text-xs font-mono text-slate-600 sm:text-right">
@@ -96,9 +96,9 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
 
           {/* 1. তত্ত্ব (Theory) */}
           <section className="print-page-break space-y-2">
-            <h2 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
+            <h3 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
               {sec.theory}
-            </h2>
+            </h3>
             {content.theory.map((para, i) => (
               <p key={i} className="text-sm leading-relaxed text-slate-800">
                 {para}
@@ -111,9 +111,9 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
 
           {/* 2. যন্ত্রপাতি (Apparatus) */}
           <section className="print-page-break space-y-2">
-            <h2 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
+            <h3 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
               {sec.apparatus}
-            </h2>
+            </h3>
             <ul className="list-disc list-inside space-y-1 text-sm text-slate-800">
               {content.apparatus.map((item, i) => (
                 <li key={i}>{item}</li>
@@ -123,9 +123,9 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
 
           {/* 3. কার্যপদ্ধতি (Procedure) */}
           <section className="print-page-break space-y-2">
-            <h2 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
+            <h3 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
               {sec.procedure}
-            </h2>
+            </h3>
             <ol className="list-decimal list-inside space-y-1.5 text-sm text-slate-800">
               {content.procedure.map((step, i) => (
                 <li key={i}>{step}</li>
@@ -135,9 +135,9 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
 
           {/* 4. ডেটা টেবিল */}
           <section className="print-page-break space-y-2">
-            <h2 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
+            <h3 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
               {sec.dataTable}
-            </h2>
+            </h3>
             <p className="sr-only">{tableHeading}</p>
             <table className="w-full border-collapse border border-slate-400 text-sm font-mono tabular-nums">
               <thead>
@@ -176,9 +176,9 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
 
           {/* 5. হিসাব (Calculation) */}
           <section className="print-page-break space-y-2">
-            <h2 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
+            <h3 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
               {sec.calculation}
-            </h2>
+            </h3>
             <div className="py-2 px-3 bg-slate-100 border border-slate-300 rounded font-mono text-xs text-slate-900">
               {content.formula}
             </div>
@@ -214,9 +214,9 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
 
           {/* 6. ফলাফল (Result) */}
           <section className="print-page-break space-y-2">
-            <h2 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
+            <h3 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
               {sec.result}
-            </h2>
+            </h3>
             <div className="p-4 border border-slate-400 rounded bg-slate-50 flex flex-wrap items-center justify-between gap-4 font-mono text-sm">
               {resultItems.map((item) => (
                 <div key={item.label}>
@@ -231,9 +231,9 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
 
           {/* 7. আলোচনা (Discussion) */}
           <section className="print-page-break space-y-2">
-            <h2 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
+            <h3 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
               {sec.discussion}
-            </h2>
+            </h3>
             <ul className="list-disc list-inside space-y-1.5 text-sm text-slate-800">
               {content.discussion.map((item, i) => (
                 <li key={i}>{item}</li>
@@ -243,9 +243,9 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
 
           {/* 8. পূর্ব সতর্কতা (Precautions) */}
           <section className="print-page-break space-y-2">
-            <h2 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
+            <h3 className="text-base font-bold text-slate-950 border-b border-slate-300 pb-1">
               {sec.precautions}
-            </h2>
+            </h3>
             <ol className="list-decimal list-inside space-y-1.5 text-sm text-slate-800">
               {content.precautions.map((item, i) => (
                 <li key={i}>{item}</li>
