@@ -274,34 +274,55 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'surface-tension-water-capillary',
     course: 'mechanics-properties-of-matter',
     englishName: 'Surface Tension of Water by Capillary Rise',
     descriptionEn: 'Measure the rise of water inside a fine capillary tube to determine surface tension.',
-    formula: 'T = r(h + r/3)ρg / 2',
+    formula: 'T = (r h ρ g) / (2 cos θ)',
+    component: React.lazy(() =>
+      import('../pages/CapillaryRisePage').then((m) => ({
+        default: m.CapillaryRisePage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'surface-tension-mercury-quincke',
     course: 'mechanics-properties-of-matter',
     englishName: "Surface Tension of Mercury by Quincke's Method",
     descriptionEn: 'Measure the profile height of a large mercury drop to find surface tension and contact angle.',
+    formula: 'T = ρgh² / [4 sin²(θ/2)]',
+    component: React.lazy(() =>
+      import('../pages/QuinckeMercuryPage').then((m) => ({
+        default: m.QuinckeMercuryPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'coefficient-of-viscosity-capillary',
     course: 'mechanics-properties-of-matter',
-    englishName: 'Viscosity by Capillary Tube',
-    descriptionEn: "Apply Poiseuille's flow formula to measure the coefficient of viscosity of a liquid.",
-    formula: 'η = πPr⁴ / (8Qℓ)',
+    englishName: "Viscosity of Water by Capillary Tube (Poiseuille's Method)",
+    descriptionEn: "Measure steady water flow rate under a constant pressure head to find water's coefficient of viscosity.",
+    formula: 'η = πr⁴ρght / (8Vℓ)',
+    component: React.lazy(() =>
+      import('../pages/PoiseuilleViscosityPage').then((m) => ({
+        default: m.PoiseuilleViscosityPage,
+      }))
+    ),
   }),
 
   // 2. Thermal Physics Lab (7)
-  comingSoonEntry({
+  readyEntry({
     id: 'thermal-conductivity-copper-searle',
     course: 'thermal-physics',
-    englishName: "Thermal Conductivity of Copper by Searle's Apparatus",
-    descriptionEn: 'Measure steady-state heat flow along a copper bar to determine its thermal conductivity.',
-    formula: 'K = m·s·(θ₄−θ₃)·d / [A·t·(θ₁−θ₂)]',
+    englishName: "Thermal Conductivity of Copper by Searle's Method",
+    descriptionEn: 'Heat a lagged copper bar with steam and collect cooling water to measure thermal conductivity K.',
+    formula: 'K = m·s·(θ₂ − θ₁)·L / [A·(T₁ − T₂)·t]',
+    component: React.lazy(() =>
+      import('../pages/SearleCopperPage').then((m) => ({
+        default: m.SearleCopperPage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'lees-disc',
@@ -315,38 +336,67 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'platinum-resistance-thermometer',
     course: 'thermal-physics',
     englishName: 'Platinum Resistance Thermometer',
-    descriptionEn: 'Measure resistance at known temperatures to find the temperature coefficient of resistance.',
-    formula: 'α = (R₂ − R₁) / (R₁t₂ − R₂t₁)',
+    descriptionEn: 'Balance a Callendar-Griffiths bridge across ice, steam, and unknown baths to find temperature and α.',
+    formula: 't = 100(Rₜ − R₀)/(R₁₀₀ − R₀) | α = slope / R₀',
+    component: React.lazy(() =>
+      import('../pages/PlatinumThermometerPage').then((m) => ({
+        default: m.PlatinumThermometerPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'thermo-emf-thermocouple',
     course: 'thermal-physics',
-    englishName: 'Thermo-emf of Thermocouple',
-    descriptionEn: 'Study how thermo-emf varies with temperature difference between hot and cold junctions.',
-    formula: 'E = aT + bT²',
+    englishName: 'Thermo-emf of a Thermocouple',
+    descriptionEn: 'Heat a Copper-Constantan junction against an ice bath to fit E = a·t + b·t² and find Seebeck slope.',
+    formula: 'E = a·t + b·t² | S = dE/dt = a + 2b·t',
+    component: React.lazy(() =>
+      import('../pages/ThermoEmfPage').then((m) => ({
+        default: m.ThermoEmfPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'calibration-thermocouple-neutral-temp',
     course: 'thermal-physics',
     englishName: 'Thermocouple Calibration and Neutral Temperature',
     descriptionEn: 'Plot thermo-emf against temperature to calibrate a thermocouple and find neutral temperature.',
+    formula: 'E = a·t − b·t² | tₙ = a / (2b) | tᵢ = 2tₙ',
+    component: React.lazy(() =>
+      import('../pages/ThermocoupleNeutralPage').then((m) => ({
+        default: m.ThermocoupleNeutralPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'coefficient-of-linear-expansion',
     course: 'thermal-physics',
-    englishName: 'Linear Expansion',
-    descriptionEn: 'Measure the thermal expansion of a metal rod to find its coefficient of linear expansion.',
-    formula: 'α = ΔL / (L₀ΔT)',
+    englishName: 'Coefficient of Linear Expansion',
+    descriptionEn:
+      'Heat a metal rod in a steam jacket and measure its expansion with a micrometer or spherometer to find α.',
+    formula: 'α = ΔL / (L₀·ΔT)',
+    component: React.lazy(() =>
+      import('../pages/LinearExpansionPage').then((m) => ({
+        default: m.LinearExpansionPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'specific-heat-calorimeter',
     course: 'thermal-physics',
-    englishName: 'Specific Heat by Calorimeter',
-    descriptionEn: 'Determine the specific heat capacity of a solid or liquid by the method of mixtures.',
+    englishName: 'Specific Heat of a Solid by Method of Mixtures',
+    descriptionEn:
+      'Drop heated metal pieces into calorimeter water to measure equilibrium temperature and find specific heat s.',
+    formula: 's = (m_w + W)(θ − θ₁) / [m_m(θ₂ − θ)]',
+    component: React.lazy(() =>
+      import('../pages/SpecificHeatCalorimeterPage').then((m) => ({
+        default: m.SpecificHeatCalorimeterPage,
+      }))
+    ),
   }),
 
   // 3. Electricity and Magnetism Lab (6)

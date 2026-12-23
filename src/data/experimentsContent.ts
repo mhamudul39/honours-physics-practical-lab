@@ -811,3 +811,962 @@ export const BENDING_REPORT: LabReportContent = {
   ],
 };
 
+// =========================================================================
+// Surface Tension of Water by Capillary Rise (English Only)
+// =========================================================================
+
+export const CAPILLARY_TEXTS = {
+  title: 'Surface Tension of Water by Capillary Rise',
+  subtitle: 'Capillary Tube Method with Travelling Microscope',
+  objective:
+    'Determine the surface tension (T) of pure water by measuring its capillary rise height (h) in clean glass tubes of different inner radii (r) using a travelling microscope.',
+  apparatusHeading: 'Apparatus Setup (Capillary Tube, Beaker & Travelling Microscope)',
+  addReadingButton: 'Add Reading',
+  tableHeading: 'Observation Table (Capillary Rise Readings)',
+  vivaHeading: 'Viva Questions & Answers (Surface Tension by Capillary Rise)',
+  printReportButton: 'Download PDF',
+};
+
+export const CAPILLARY_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'What is surface tension, and what is its SI unit?',
+    answer:
+      'Surface tension (T) is the tangential force per unit length acting along the free surface of a liquid, trying to minimize its surface area. Its SI unit is newton per metre (N/m) or joule per square metre (J/m²).',
+  },
+  {
+    id: 2,
+    question: 'Why does water rise inside a clean glass capillary tube?',
+    answer:
+      'Adhesive force between water molecules and clean glass is stronger than cohesive force between water molecules. Water wets glass, forms a concave meniscus, and the lower pressure beneath the curved meniscus pulls the water column upward until balanced by hydrostatic pressure.',
+  },
+  {
+    id: 3,
+    question: 'What is the angle of contact θ for pure water and clean glass?',
+    answer:
+      'For pure water in contact with thoroughly clean glass, the angle of contact θ is nearly 0°, so cos θ ≈ 1 and T = (r·h·ρ·g) / (2·cos θ) simplifies to T = r·h·ρ·g / 2.',
+  },
+  {
+    id: 4,
+    question: 'Why does water rise higher in a narrower capillary tube?',
+    answer:
+      'From Jurin’s law, h = (2·T·cos θ) / (r·ρ·g). Capillary rise height h is inversely proportional to the inner radius r (h ∝ 1/r), so halving the tube radius doubles the height of the water column.',
+  },
+  {
+    id: 5,
+    question: 'How does temperature affect the surface tension of water?',
+    answer:
+      'Surface tension decreases steadily as temperature increases because higher thermal agitation weakens intermolecular cohesive forces. For pure water, T falls from about 0.0742 N/m at 10°C to 0.0728 N/m at 20°C and 0.0696 N/m at 40°C.',
+  },
+  {
+    id: 6,
+    question: 'Why is the capillary tube cleaned carefully with chromic acid or soap and rinsed with distilled water?',
+    answer:
+      'Even a tiny trace of grease, oil, or dust increases the angle of contact θ above 0° and lowers the capillary rise h, leading to a large underestimate of surface tension.',
+  },
+  {
+    id: 7,
+    question: 'Why do we use a bent pointer needle touching the water surface in the beaker?',
+    answer:
+      'Because the beaker rim and water edges create optical distortion, a sharp bent pointer tip set to just touch its own reflection on the water surface gives a crisp, accurate lower reference reading (R₀) for the travelling microscope.',
+  },
+  {
+    id: 8,
+    question: 'What is the meniscus correction (r/3) in the capillary rise formula?',
+    answer:
+      'The formula T = r·h·ρ·g / 2 neglects the small volume of liquid sitting above the bottom of the hemispherical concave meniscus. Including that liquid volume adds r/3 to h, giving the corrected formula T = r·(h + r/3)·ρ·g / 2. For very fine bores (r ≪ h), r/3 is less than 1% of h.',
+  },
+];
+
+export const CAPILLARY_REPORT: LabReportContent = {
+  objective:
+    'To determine the surface tension (T) of water at a chosen temperature by measuring the capillary rise height (h) in fine glass tubes of different radii (r) using a travelling microscope.',
+  theory: [
+    'When a clean glass capillary tube of narrow uniform inner radius r is dipped vertically into pure water, adhesive attraction between water and glass pulls the liquid upward along the inner wall, creating a concave meniscus with contact angle θ ≈ 0° (cos θ ≈ 1).',
+    'At equilibrium, the upward vertical component of surface tension force around the inner circumference (2πr · T cos θ) balances the weight of the raised water column of height h (πr²h · ρg). Equating the two yields T = (r · h · ρ · g) / (2 · cos θ). Rewriting as h = [2T cos θ / (ρg)] · (1/r) shows that plotting h against 1/r gives a straight line through the origin whose slope m = dh / d(1/r) yields T = (m · ρ · g) / (2 · cos θ).',
+  ],
+  formula: 'T = (r · h · ρ · g) / (2 · cos θ)  |  h = [2T cos θ / (ρg)] · (1/r)',
+  apparatus: [
+    'Set of clean glass capillary tubes of uniform fine bores (radius r = 0.20–0.65 mm)',
+    'Glass beaker filled with clean distilled water',
+    'Travelling microscope with vertical vernier scale (least count 0.001 cm = 0.01 mm)',
+    'Retort stand with rubber-lined clamp and bent brass pointer needle',
+    'Laboratory thermometer (0°C–50°C) to measure water temperature',
+    'Beaker support stand and cleaning solution (distilled water / dilute soap)',
+  ],
+  procedure: [
+    'Clean each glass capillary tube thoroughly with soap solution and rinse several times with distilled water so no grease remains inside the bore.',
+    'Fill a clean beaker with distilled water, measure its temperature with a thermometer, and note the corresponding water density ρ.',
+    'Clamp a capillary tube vertically on the stand so its lower end dips cleanly below the water surface without touching the beaker bottom, and adjust the bent pointer needle so its tip just touches the free water surface.',
+    'Focus the travelling microscope horizontally onto the lowest point (vertex) of the inverted concave meniscus inside the tube and record the vertical scale reading R₁.',
+    'Lower the beaker carefully without disturbing the pointer, focus the travelling microscope onto the pointer tip, and record the lower reference reading R₀. Compute capillary rise height h = R₁ − R₀.',
+    'Repeat the measurement for at least three capillary tubes of different known inner radii r at the same water temperature.',
+    'Plot h (cm) on the y-axis against 1/r (mm⁻¹) on the x-axis, find the best-fit straight-line slope m = dh / d(1/r), and calculate T = (m · ρ · g) / (2 · cos θ) and percentage error.',
+  ],
+  discussion: [
+    'The linear graph of h versus 1/r confirms Jurin’s law that capillary rise is inversely proportional to inner tube radius at constant temperature.',
+    'Because pure water surface tension decreases noticeably as temperature rises (for example, ≈ 0.0728 N/m at 20°C versus ≈ 0.0712 N/m at 30°C), keeping water temperature constant throughout a run is essential.',
+    'The travelling microscope eliminates parallax error and resolves meniscus height to 0.01 mm, though small visual focusing uncertainties and bore non-uniformity account for residual percentage error.',
+    'For very fine tubes (r ≈ 0.20–0.60 mm), the meniscus volume correction r/3 is small (~0.5%) compared to h, while grease contamination or tilted tubes introduce much larger systematic errors.',
+  ],
+  precautions: [
+    'Clean the capillary tubes and beaker thoroughly with distilled water so the glass is completely grease-free and contact angle θ stays near 0°.',
+    'Clamp the capillary tube strictly vertical; a tilted tube alters the vertical height measurement.',
+    'Adjust the bent pointer tip so it just kisses the free water surface (meeting its own image) without dipping deep below the surface.',
+    'Wait a few moments after dipping the tube so the meniscus settles and air bubbles are absent from the water column.',
+    'Focus the travelling microscope cross-wire tangentially on the lowest point of the concave meniscus and turn the fine screw in one direction only to avoid backlash.',
+    'Keep the water temperature steady during a complete set of readings and record the temperature for every run.',
+  ],
+};
+
+// =========================================================================
+// Surface Tension of Mercury by Quincke's Method (English Only)
+// =========================================================================
+
+export const QUINCKE_TEXTS = {
+  title: "Surface Tension of Mercury by Quincke's Method",
+  subtitle: 'Large Sessile Mercury Drop with Travelling Microscope',
+  objective:
+    'Determine the surface tension (T) of pure mercury by measuring the flat-top height (h) of a large sessile mercury drop on a clean horizontal glass plate using a travelling microscope.',
+  apparatusHeading: 'Apparatus Setup (Flat Mercury Drop on Glass Plate & Travelling Microscope)',
+  addReadingButton: 'Add Reading',
+  tableHeading: 'Observation Table (Quincke Mercury Drop Readings)',
+  vivaHeading: "Viva Questions & Answers (Quincke's Method for Mercury)",
+  printReportButton: 'Download PDF',
+};
+
+export const QUINCKE_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: "What is the principle of Quincke's method for finding the surface tension of mercury?",
+    answer:
+      'A large mercury drop on a clean horizontal glass plate flattens at the top under gravity while surface tension holds its curved sides together. Equating the horizontal hydrostatic pressure force across a vertical section of the drop to the surface tension forces at the flat top and glass contact yields T = (ρ·g·h²) / [2·(1 − cos θ)] = (ρ·g·h²) / [4·sin²(θ/2)].',
+  },
+  {
+    id: 2,
+    question: 'Why must the mercury drop be large (diameter at least 1.5–2 cm) in this experiment?',
+    answer:
+      'Quincke’s formula assumes the upper surface of the drop is completely flat so curvature pressure at the top is zero. A small drop stays dome-shaped with a curved top, giving a smaller height h and underestimating surface tension.',
+  },
+  {
+    id: 3,
+    question: 'Why does mercury form a flat-topped non-wetting drop on glass with contact angle θ ≈ 140°?',
+    answer:
+      'Cohesive forces between mercury atoms are much stronger than adhesive forces between mercury and glass. Because mercury does not wet glass, its contact angle is obtuse (θ ≈ 140°), so the drop curls inward underneath.',
+  },
+  {
+    id: 4,
+    question: 'How does the exact Quincke angle-corrected formula differ from T = ρ·g·h² / 4?',
+    answer:
+      'The simplified formula T = ρ·g·h² / 4 assumes θ = 180° (sin² 90° = 1). For mercury on clean glass, θ ≈ 140°, so sin²(70°) ≈ 0.883 and 2(1 − cos 140°) = 4·sin²(70°) ≈ 3.532. Using the exact angle correction T = ρ·g·h² / [4·sin²(θ/2)] avoids an ~11.7% underestimate.',
+  },
+  {
+    id: 5,
+    question: 'How do you measure the exact height h of the mercury drop with a travelling microscope?',
+    answer:
+      'First focus the travelling microscope on a tiny chalk or lycopodium speck on the clean glass plate beside the drop to record base reading R₀. Then raise the microscope until the horizontal cross-wire touches the flat upper surface of the mercury drop (reading R₁). The drop height is h = R₁ − R₀.',
+  },
+  {
+    id: 6,
+    question: 'What does a graph of h² versus drop diameter D show?',
+    answer:
+      'For small drops, h² rises with diameter D because the top is curved. Once the drop is large enough to have a flat top (D ≥ 2 cm), h² levels off to a constant horizontal plateau equal to 4·T·sin²(θ/2) / (ρ·g), confirming that flat-drop height is independent of drop size.',
+  },
+  {
+    id: 7,
+    question: 'Why must the glass plate be perfectly clean, dry, and strictly horizontal?',
+    answer:
+      'Any tilt makes the heavy mercury drop roll or become thicker on one side, ruining the height measurement h. Dust, grease, or moisture changes the contact angle θ and contaminates the mercury surface, lowering its surface tension.',
+  },
+  {
+    id: 8,
+    question: 'What safety precautions are essential when handling liquid mercury in the laboratory?',
+    answer:
+      'Mercury vapour is highly toxic and cumulative. Always handle mercury over a rimmed spill tray in a well-ventilated room, never touch mercury with bare hands (wear nitrile gloves and use a clean glass dropper), keep jewellery away, and store mercury in a tightly sealed bottle immediately after the experiment.',
+  },
+];
+
+export const QUINCKE_REPORT: LabReportContent = {
+  objective:
+    'To determine the surface tension (T) of pure mercury by measuring the height (h) of a large flat-topped mercury drop resting on a clean horizontal glass plate using Quincke’s method.',
+  theory: [
+    'When a large drop of pure mercury (density ρ ≈ 13,595 kg/m³) rests on a clean, dry, horizontal glass plate, strong cohesive forces prevent it from wetting the glass (contact angle θ ≈ 140°), while gravity flattens its upper surface.',
+    'Balancing the horizontal hydrostatic thrust across a unit-width vertical slice of height h against the net horizontal surface tension force at the top (T) and glass base (−T cos θ) yields (1/2)ρgh² = T(1 − cos θ) = 2T sin²(θ/2). Solving for surface tension gives the exact angle-corrected Quincke formula: T = (ρ·g·h²) / [2·(1 − cos θ)] = (ρ·g·h²) / [4·sin²(θ/2)]. For θ = 180°, this reduces to the simplified form T = ρgh² / 4.',
+  ],
+  formula: 'T = (ρ · g · h²) / [2 · (1 − cos θ)] = (ρ · g · h²) / [4 · sin²(θ/2)]  (θ ≈ 140°)',
+  apparatus: [
+    'Pure, clean liquid mercury in a sealed dropper bottle (handled strictly with gloves over a spill tray)',
+    'Optically flat, thoroughly cleaned and dried glass plate resting on a levelling table',
+    'Spirit level to verify the glass plate is strictly horizontal',
+    'Travelling microscope with vertical vernier scale (least count 0.01 mm)',
+    'Fine chalk or lycopodium dust speck (for focusing on the clear glass surface) and bright side lamp',
+    'Rimmed mercury containment tray, nitrile gloves, and millimetre scale to check drop diameter D',
+  ],
+  procedure: [
+    'Wear nitrile gloves and place the clean, dry glass plate inside a rimmed spill tray on a rigid bench. Use a spirit level and levelling screws to make the glass plate strictly horizontal.',
+    'Place a clean mercury drop of large diameter (D ≥ 2.0 cm) gently onto the centre of the glass plate using a clean glass pipette so its upper surface is visibly flat.',
+    'Dust a tiny speck of chalk or focus on a fine reference mark on the glass plate beside the drop. Align the travelling microscope horizontal cross-wire on the glass surface and record the base reading R₀.',
+    'Raise the travelling microscope vertically using the fine screw until the horizontal cross-wire is strictly tangent to the flat top of the mercury drop, and record the upper scale reading R₁.',
+    'Compute the drop height h = R₁ − R₀ (in mm) and its square h² (in mm²).',
+    'Repeat the measurement for at least three large flat-topped drops of different diameters (for example D = 2.0, 3.5, 4.5, and 6.0 cm) to confirm that h² stays constant on the flat-drop plateau.',
+    'Plot h² (mm²) against drop diameter D (cm), find the mean h² for the large flat drops, compute T = (ρ·g·h²) / [4·sin²(θ/2)] with θ = 140°, and calculate the percentage error against standard mercury surface tension (≈ 0.465 N/m).',
+  ],
+  discussion: [
+    'Plotting h² versus drop diameter D shows that once a mercury drop exceeds ~2 cm in diameter, its upper surface is flat and h² plateaus cleanly near 12.3 mm².',
+    'Applying the exact Quincke angle correction 4·sin²(70°) ≈ 3.532 (for θ = 140°) instead of the simplified divisor 4 is essential; ignoring the contact angle underestimates surface tension by nearly 12%.',
+    'Because T varies with h², a small error in measuring h produces twice the percentage error in T, making careful travelling microscope focusing on both the glass plate (R₀) and flat drop top (R₁) vital.',
+    'Surface contamination, vibration, or a slightly tilted glass plate can slightly alter the measured drop height and account for small percentage deviations from 0.465 N/m.',
+  ],
+  precautions: [
+    'SAFETY: Mercury vapour is toxic — handle with extreme care in a well-ventilated lab, use a spill tray, and never touch mercury with bare hands (always wear protective gloves).',
+    'Clean and dry the glass plate thoroughly before placing the mercury so dust or grease does not alter the contact angle θ.',
+    'Level the glass plate accurately with a spirit level so the mercury drop does not roll or become asymmetrical.',
+    'Use a sufficiently large mercury drop (diameter at least 1.5–2.0 cm) so the upper surface is genuinely flat.',
+    'Place the apparatus on a vibration-free table and turn the microscope vertical screw in one direction only to avoid backlash error.',
+    'Collect and return all mercury safely to a tightly stoppered bottle immediately after completing the readings.',
+  ],
+};
+
+// =========================================================================
+// Viscosity of Water by Capillary Tube (Poiseuille's Method) (English Only)
+// =========================================================================
+
+export const POISEUILLE_TEXTS = {
+  title: "Viscosity of Water by Capillary Tube (Poiseuille's Method)",
+  subtitle: 'Constant-Head Apparatus, Capillary Tube, Stopwatch & Measuring Cylinder',
+  objective:
+    'Determine the coefficient of viscosity (η) of water at a chosen temperature by measuring the steady laminar volume flow rate (V/t) through a uniform horizontal capillary tube under different constant pressure heads (h).',
+  apparatusHeading: 'Apparatus Setup (Constant-Head Tank, Horizontal Capillary Tube & Measuring Cylinder)',
+  addReadingButton: 'Add Reading',
+  tableHeading: "Observation Table (Poiseuille's Capillary Flow Readings)",
+  vivaHeading: "Viva Questions & Answers (Poiseuille's Viscosity Method)",
+  printReportButton: 'Download PDF',
+};
+
+export const POISEUILLE_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: "State Poiseuille's formula for the steady flow of a liquid through a narrow capillary tube.",
+    answer:
+      'For steady, streamlined (laminar) flow of an incompressible liquid through a horizontal cylindrical tube of uniform inner radius r and length ℓ under pressure difference P = ρgh, the volume V collected in time t is V/t = (π·r⁴·ρ·g·h) / (8·η·ℓ). Solving for viscosity gives η = (π·r⁴·ρ·g·h·t) / (8·V·ℓ).',
+  },
+  {
+    id: 2,
+    question: 'What is the laminar flow condition, and why must it hold in this experiment?',
+    answer:
+      "Poiseuille's law applies only when water moves in smooth parallel layers without eddies (laminar flow), which requires the Reynolds number Re = 2·ρ·Q / (π·r·η) to stay well below 2000. If the pressure head h is too large or the tube is too wide, flow becomes turbulent and the pressure drop is no longer proportional to flow rate.",
+  },
+  {
+    id: 3,
+    question: 'Why must the inner radius r of the capillary tube be measured with extreme care?',
+    answer:
+      'The inner radius appears to the fourth power (r⁴) in Poiseuille’s formula. A tiny 1% error in measuring r causes a 4% error in the calculated viscosity η, so r is usually measured accurately with a travelling microscope or mercury-thread weighing.',
+  },
+  {
+    id: 4,
+    question: 'What is the role of the constant-head water tank?',
+    answer:
+      'The constant-head apparatus has a continuous water inlet and an overflow side tube that keeps the free water surface at a fixed height h above the capillary axis. This ensures the driving pressure P = ρgh stays strictly constant while water is collected in the measuring cylinder.',
+  },
+  {
+    id: 5,
+    question: 'How does the viscosity of water change with temperature?',
+    answer:
+      'The viscosity of water decreases noticeably as temperature rises because higher thermal energy weakens intermolecular cohesion between water molecules. For example, pure water has η ≈ 0.00100 Pa·s at 20°C, dropping to about 0.00080 Pa·s at 30°C and 0.00065 Pa·s at 40°C.',
+  },
+  {
+    id: 6,
+    question: 'Why must the capillary tube be clamped strictly horizontal?',
+    answer:
+      'If the capillary tube slopes downward or upward, gravity adds or opposes the pressure gradient along the bore, changing the effective pressure head h. Keeping the tube strictly horizontal ensures the driving pressure difference equals exactly ρgh.',
+  },
+  {
+    id: 7,
+    question: 'Why is it better to find η from the slope of a V/t versus h graph than from a single reading?',
+    answer:
+      'Plotting flow rate Q = V/t against pressure head h gives a straight line through the origin with slope m = d(V/t)/dh = πr⁴ρg / (8ηℓ). Using the best-fit slope averages random timing and cylinder errors across multiple heads and immediately shows whether any high-head point departs from laminar flow.',
+  },
+  {
+    id: 8,
+    question: 'Why should air bubbles be removed from the capillary tube before taking readings?',
+    answer:
+      'An air bubble trapped inside the fine bore partially blocks the water stream and adds extra surface-tension back pressure, reducing the flow rate V/t and producing an artificially high viscosity value.',
+  },
+];
+
+export const POISEUILLE_REPORT: LabReportContent = {
+  objective:
+    "To determine the coefficient of viscosity (η) of water at a chosen temperature by measuring the steady laminar volume flow rate (V/t) through a uniform horizontal capillary tube under different constant pressure heads (h) using Poiseuille's method.",
+  theory: [
+    'When an incompressible viscous liquid flows steadily in smooth parallel layers (laminar flow, Reynolds number Re < 2000) through a narrow, uniform horizontal capillary tube of inner radius r and length ℓ under a constant hydrostatic pressure difference P = ρgh, the volumetric flow rate Q = V/t is governed by Poiseuille’s equation: Q = V/t = (π·r⁴·ρ·g·h) / (8·η·ℓ).',
+    'Rearranging gives η = (π·r⁴·ρ·g·h·t) / (8·V·ℓ). Since Q = [π·r⁴·ρ·g / (8·η·ℓ)] · h, plotting flow rate V/t against pressure head h produces a straight line through the origin whose slope m = d(V/t)/dh yields η = (π·r⁴·ρ·g) / (8·ℓ·m). Standard viscosity of pure water at 20°C is η₀ ≈ 0.001002 Pa·s (1.002 mPa·s).',
+  ],
+  formula: 'η = (π · r⁴ · ρ · g · h · t) / (8 · V · ℓ)  |  Q = V/t = [πr⁴ρg / (8ηℓ)] · h',
+  apparatus: [
+    'Constant-head water tank with inlet supply and side overflow spout',
+    'Uniform-bore glass capillary tube of known inner radius r (0.40–0.85 mm) and length ℓ (15–35 cm)',
+    'Graduated measuring cylinder (50 mL or 100 mL) to collect and measure water volume V',
+    'Laboratory stopwatch (least count 0.1 s) to time the collection interval t',
+    'Laboratory thermometer (0°C–50°C) to record steady water temperature',
+    'Vertical metre scale, clamp stand, spirit level, and rubber connecting tubing',
+  ],
+  procedure: [
+    'Clean the capillary tube thoroughly with distilled water so no grease or air bubbles obstruct the bore, and verify its inner radius r and length ℓ.',
+    'Connect the capillary tube horizontally to the lower outlet of the constant-head tank and check with a spirit level that the tube is strictly horizontal.',
+    'Open the water supply gently until a steady trickle leaves the tank overflow spout, keeping the free water surface level constant.',
+    'Measure the water temperature with the thermometer and note the corresponding water density ρ.',
+    'Adjust the tank height to set a moderate pressure head h (measured vertically from the capillary axis to the tank overflow level) so water drips/flows smoothly in the laminar regime (Re < 2000).',
+    'Place a dry graduated measuring cylinder under the capillary outlet while simultaneously starting the stopwatch. Collect water for at least 15–30 s, then remove the cylinder as you stop the stopwatch and record time t and collected volume V.',
+    'Repeat the collection for at least three to four different constant pressure heads h (keeping r, ℓ, and temperature fixed), ensuring flow stays steady and laminar at every head.',
+    'Plot V/t (mL/s) against pressure head h (cm), find the best-fit straight-line slope m = d(V/t)/dh, convert to SI units (m²/s), and calculate η = (π·r⁴·ρ·g) / (8·ℓ·m) and percentage error.',
+  ],
+  discussion: [
+    'The straight-line plot of flow rate V/t versus pressure head h confirms Poiseuille’s law that volumetric flow rate is directly proportional to driving pressure head within the steady laminar regime.',
+    'Because water viscosity varies strongly with temperature (dropping from ≈ 0.00100 Pa·s at 20°C to ≈ 0.00065 Pa·s at 40°C), keeping the supply water at a steady temperature throughout all trials is essential.',
+    'Since the inner radius appears as r⁴, even small uncertainties in tube radius or bore uniformity dominate the error budget, while minor cylinder meniscus reading noise (±0.15 mL) accounts for small trial-to-trial scatter.',
+    'Keeping the pressure head moderate ensures the Reynolds number remains safely below 2000 so kinetic-energy end effects and turbulence do not distort the measured slope.',
+  ],
+  precautions: [
+    'LAMINAR FLOW CONDITION: Keep the pressure head h small enough that water flows smoothly in the laminar regime (Reynolds number Re < 2000); turbulent flow invalidates Poiseuille’s equation.',
+    'Keep the capillary tube strictly horizontal using a spirit level so gravity does not alter the effective pressure head along the tube.',
+    'Maintain a gentle, continuous trickle from the constant-head overflow spout throughout each trial so head height h never drops.',
+    'Flush all air bubbles out of the capillary bore and connecting tube before starting the stopwatch.',
+    'Collect water for a sufficient interval (at least 15–30 seconds) and read the lower water meniscus in the measuring cylinder at eye level to avoid parallax error.',
+    'Keep the water temperature constant during a complete set of trials and record the temperature clearly because viscosity changes rapidly with temperature.',
+  ],
+};
+
+// =========================================================================
+// Thermal Conductivity of Copper by Searle's Method (English Only)
+// =========================================================================
+
+export const SEARLE_COPPER_TEXTS = {
+  title: "Thermal Conductivity of Copper by Searle's Method",
+  subtitle: 'Steam Chamber, Lagged Copper Bar, Cooling Water Coil & Thermometers',
+  objective:
+    'Determine the coefficient of thermal conductivity (K) of a good conductor (copper bar) at steady state by measuring axial temperature drop (T₁ − T₂) along a thermally lagged bar and heat carried away by cooling water.',
+  apparatusHeading: "Apparatus Setup (Searle's Lagged Copper Bar, Steam Chamber & Cooling Coil)",
+  addReadingButton: 'Add Reading',
+  tableHeading: "Observation Table (Searle's Copper Thermal Conductivity Readings)",
+  vivaHeading: "Viva Questions & Answers (Thermal Conductivity by Searle's Method)",
+  printReportButton: 'Download PDF',
+};
+
+export const SEARLE_COPPER_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: "State the working formula for thermal conductivity K in Searle's method and define each symbol.",
+    answer:
+      'At thermal steady state, heat conducted along the copper bar equals heat absorbed by the cooling water: K·A·(T₁ − T₂)/L = (m/t)·s·(θ₂ − θ₁). Solving for K gives K = [m·s·(θ₂ − θ₁)·L] / [A·(T₁ − T₂)·t], where m is water mass collected in time t, s = 4186 J/(kg·K) is specific heat of water, θ₁ and θ₂ are inlet and outlet water temperatures, T₁ and T₂ are bar temperatures at distance L apart, and A = πd²/4 is bar cross-sectional area.',
+  },
+  {
+    id: 2,
+    question: 'Why must steam heating continue until thermal steady state is reached before collecting water?',
+    answer:
+      'Before steady state, part of the heat entering from the steam chest goes into raising the internal temperature of the copper bar itself rather than reaching the cooling coil. Only when T₁, T₂, θ₁, and θ₂ become strictly constant does the heat flowing past every cross-section equal the heat carried away by the water.',
+  },
+  {
+    id: 3,
+    question: 'Why is the copper bar surrounded by thick felt or wool lagging inside a wooden box?',
+    answer:
+      'Searle’s formula assumes one-dimensional axial heat conduction with zero radial heat loss from the sides of the bar. Thick insulating lagging (felt, glass wool, or cotton inside a wooden enclosure) minimizes radiation and convection losses from the cylindrical surface.',
+  },
+  {
+    id: 4,
+    question: "Why is Searle's method suitable for copper but not for poor conductors like glass or ebonite?",
+    answer:
+      'Copper has a very high thermal conductivity (K ≈ 400 W/(m·K)), so a thick bar conducts a large, easily measurable heat flux (~80–150 W) that raises flowing cooling water by several degrees while maintaining a clear drop T₁ − T₂. A poor conductor conducts too little heat along a bar, so radial side losses would exceed the axial heat flow; poor conductors require Lee’s disc method instead.',
+  },
+  {
+    id: 5,
+    question: 'Why are a few drops of mercury or glycerin placed inside the thermometer wells T₁ and T₂?',
+    answer:
+      'Air is a poor thermal conductor. Putting a few drops of mercury or glycerin into the drilled cavities ensures intimate thermal contact between the copper bar and each thermometer bulb so T₁ and T₂ read accurately without air-gap lag.',
+  },
+  {
+    id: 6,
+    question: 'How does increasing the cooling water flow rate affect the water temperature rise (θ₂ − θ₁)?',
+    answer:
+      'Since the heat rate Q̇ carried by the bar changes only slightly, Q̇ = (m/t)·s·(θ₂ − θ₁) means that increasing the water flow rate (m/t) inversely reduces the temperature rise (θ₂ − θ₁). A plot of Δθ = θ₂ − θ₁ against flow rate m/t therefore forms a smooth inverse hyperbola.',
+  },
+  {
+    id: 7,
+    question: 'Why is cooling water supplied from a constant-head tank rather than directly from a lab tap?',
+    answer:
+      'Mains tap pressure fluctuates, causing the flow rate m/t and outlet temperature θ₂ to drift continuously. A constant-head water supply maintains a strictly steady flow rate so thermal steady state can be achieved cleanly.',
+  },
+  {
+    id: 8,
+    question: 'How does choosing a thicker copper bar (larger diameter d) affect heat flow and K?',
+    answer:
+      'Because cross-sectional area A = πd²/4 grows with d², a thicker copper bar conducts significantly more heat Q̇ per second, increasing the water temperature rise for a given flow rate. However, thermal conductivity K is an intrinsic material property of copper and stays near 400 W/(m·K).',
+  },
+];
+
+export const SEARLE_COPPER_REPORT: LabReportContent = {
+  objective:
+    "To determine the coefficient of thermal conductivity (K) of a copper bar at thermal steady state using Searle's apparatus with steam heating, insulating lagging, and a water cooling coil.",
+  theory: [
+    'By Fourier’s law of heat conduction, when one end of a thermally lagged uniform cylindrical copper bar (cross-sectional area A = πd²/4) is heated continuously by steam at 100°C and the other end is cooled by a steady stream of water, a constant axial temperature gradient (T₁ − T₂)/L develops once steady state is reached.',
+    'Because thick insulating lagging minimizes radial heat loss, the rate of heat conducted through the bar equals the rate of heat absorbed by the cooling water: Q̇ = K·A·(T₁ − T₂)/L = (m/t)·s·(θ₂ − θ₁). Solving for K yields K = [m·s·(θ₂ − θ₁)·L] / [A·(T₁ − T₂)·t]. Standard thermal conductivity of pure copper is K₀ ≈ 400 W/(m·K).',
+  ],
+  formula: 'K = [m · s · (θ₂ − θ₁) · L] / [A · (T₁ − T₂) · t]  |  A = πd² / 4',
+  apparatus: [
+    "Searle's apparatus: uniform cylindrical copper bar with two drilled thermometer wells distance L = 10 cm apart",
+    'Steam generator (boiler) and attached copper steam chamber at the hot end of the bar',
+    'Thick felt/wool thermal lagging and wooden insulating enclosure surrounding the copper bar',
+    'Spiral copper cooling coil soldered to the cold end with constant-head cold water supply',
+    'Four matched precision thermometers (0.1°C least count) for T₁, T₂ (bar) and θ₁, θ₂ (water)',
+    'Measuring beaker, digital/chemical balance (for water mass m), stopwatch (for time t), and slide calipers (for diameter d)',
+  ],
+  procedure: [
+    'Measure the diameter d of the copper bar at several places with slide calipers to calculate cross-sectional area A = πd²/4, and verify the separation L between thermometer wells T₁ and T₂.',
+    'Pack thick felt or wool lagging snugly around the copper bar inside the wooden box so radial heat loss is minimized, and place a drop of glycerin or mercury into wells T₁ and T₂ before inserting the bar thermometers.',
+    'Connect the constant-head cold water supply to the cooling coil and adjust the pinch cock to set a steady water flow rate (e.g., 1.5–2.5 g/s).',
+    'Pass steady steam from the boiler through the steam chamber at the hot end of the copper bar and monitor all four thermometers (T₁, T₂, θ₁, θ₂) every few minutes.',
+    'Wait patiently until thermal steady state is reached — confirmed when T₁, T₂, θ₁, and θ₂ remain completely constant for at least 5 minutes.',
+    'Record the steady temperatures T₁, T₂, θ₁, and θ₂. Place a pre-weighed dry beaker under the water outlet while starting the stopwatch, collect cooling water for a known time t (such as 60 s), stop the watch, and weigh the collected water mass m.',
+    'Change the cooling water flow rate, allow the apparatus to settle at the new steady state, and repeat for at least three to four distinct flow rates.',
+    'Plot water temperature rise (θ₂ − θ₁) against water flow rate (m/t), compute K for each trial using K = [m·s·(θ₂ − θ₁)·L] / [A·(T₁ − T₂)·t], find mean K, and determine the percentage error against standard copper K₀ ≈ 400 W/(m·K).',
+  ],
+  discussion: [
+    'The smooth inverse curve of water temperature rise (θ₂ − θ₁) versus flow rate (m/t) confirms that heat flow Q̇ = (m/t)·s·(θ₂ − θ₁) remains nearly constant along the bar while faster flow reduces the temperature rise of the cooling stream.',
+    'Waiting until all four thermometers become completely steady is essential; early readings underestimate the heat reaching the cold end and give an erroneously low value of K.',
+    'Small thermometer reading uncertainties (±0.08°C), balance scatter (±0.2 g), and tiny residual radial heat losses through the lagging explain small percentage deviations from pure copper’s textbook conductivity of ~400 W/(m·K).',
+  ],
+  precautions: [
+    'HEAT LOSS & LAGGING: Pack thick felt or wool insulating lagging tightly around the copper bar inside its wooden box to minimize radial heat loss by radiation and convection.',
+    'Wait patiently for true thermal steady state (constant T₁, T₂, θ₁, and θ₂) before collecting cooling water; never record readings while temperatures are still rising.',
+    'Maintain a strictly steady cooling water flow rate using a constant-head tank so outlet temperature θ₂ does not fluctuate during collection.',
+    'Add a small drop of mercury or glycerin inside the drilled copper bar wells to guarantee good thermal contact with thermometers T₁ and T₂.',
+    'Choose a moderate water flow rate so the temperature rise (θ₂ − θ₁) is large enough (at least ~5–20°C) to keep percentage thermometer error small.',
+    'Use matched high-resolution thermometers (0.1°C divisions), read all scales at eye level, and collect water for at least 30–60 s for accurate mass and timing.',
+  ],
+};
+
+export const PLATINUM_THERMOMETER_TEXTS = {
+  title: 'Platinum Resistance Thermometer',
+  subtitle: 'Callendar & Griffiths Bridge · Ice Point, Steam Point & α',
+  objective:
+    'Measure the electrical resistance of a platinum wire coil at the ice point (R₀), steam point (R₁₀₀), known bath temperatures, and an unknown bath (Rₜ) using a Callendar–Griffiths bridge to find the unknown temperature t and temperature coefficient α.',
+  apparatusHeading: 'Apparatus Setup (Callendar & Griffiths Bridge & Platinum Tube)',
+  tableHeading: 'Observation Table (Callendar–Griffiths Bridge Readings)',
+  vivaHeading: 'Viva Questions & Answers (Platinum Resistance Thermometer)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const PLATINUM_THERMOMETER_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'What is the working principle of a Platinum Resistance Thermometer?',
+    answer:
+      'The electrical resistance of pure platinum increases smoothly and reproducibly with temperature: Rₜ = R₀(1 + αt). By measuring R₀ at 0°C, R₁₀₀ at 100°C, and Rₜ at an unknown bath, we determine the temperature t = 100(Rₜ − R₀) / (R₁₀₀ − R₀).',
+  },
+  {
+    id: 2,
+    question: 'Why are compensating (dummy) leads used in a Callendar and Griffiths bridge?',
+    answer:
+      'The long copper leads connecting the platinum coil inside the hot bath change resistance with temperature. Identical dummy leads placed in the opposite arm of the bridge inside the same stem cancel out the lead resistance at every temperature.',
+  },
+  {
+    id: 3,
+    question: 'Why must only a very small current be passed through the platinum coil?',
+    answer:
+      'A large current causes Joule heating (I²R) inside the fine platinum wire, raising its temperature above the surrounding bath. Keeping the bridge current very small (only a few milliamperes) prevents self-heating error.',
+  },
+  {
+    id: 4,
+    question: 'Why is platinum preferred over copper or iron for resistance thermometry?',
+    answer:
+      'Pure platinum has a high melting point (~1768°C), does not oxidize or corrode easily, can be drawn into uniform fine wire, and shows a highly stable, nearly linear resistance–temperature relation over a wide range (−200°C to 1200°C).',
+  },
+  {
+    id: 5,
+    question: 'What is the role of the two equal ratio arms P and Q in the Callendar–Griffiths bridge?',
+    answer:
+      'Because P = Q, at null balance the total resistance on the left side of the jockey equals the total resistance on the right side. This directly cancels the dummy and coil lead resistances and simplifies the bridge equation to Rₜ = R_box + 2ρ(l − 50).',
+  },
+  {
+    id: 6,
+    question: 'How is the temperature coefficient of resistance α found from the R vs t graph?',
+    answer:
+      'Since R(t) = R₀ + (R₀α)t, plotting resistance R against temperature t produces a straight line with slope m = dR/dt = R₀α and y-intercept R₀. Dividing the slope by R₀ gives α = slope / R₀, which is about 0.00385 °C⁻¹ for pure platinum.',
+  },
+  {
+    id: 7,
+    question: 'Why is the platinum wire wound doubly (non-inductively) on a mica cross?',
+    answer:
+      'Winding the wire back on itself (non-inductive bifilar winding) cancels magnetic self-inductance so the galvanometer does not kick when the battery key is pressed. Mica provides rigid heat-resistant electrical insulation without straining the wire.',
+  },
+  {
+    id: 8,
+    question: 'Why should the null balance point be kept near the centre of the bridge wire?',
+    answer:
+      'Choosing the resistance box value R_box so the jockey balances near the middle (around 30–70 cm) minimizes fractional end-correction and scale reading errors, giving the highest bridge sensitivity.',
+  },
+];
+
+export const PLATINUM_THERMOMETER_REPORT: LabReportContent = {
+  objective:
+    'To determine the unknown bath temperature (t) and the temperature coefficient of resistance (α) of pure platinum using a Platinum Resistance Thermometer and a Callendar–Griffiths bridge.',
+  theory: [
+    'The electrical resistance of a pure platinum coil varies almost linearly with temperature t (°C) according to Rₜ = R₀(1 + αt), where R₀ is the resistance at the ice point (0°C) and α is the temperature coefficient of resistance (standard pure platinum α₀ ≈ 0.00385 °C⁻¹).',
+    'In a Callendar–Griffiths equal-arm Wheatstone bridge (P = Q), identical compensating dummy leads in the resistance-box arm cancel the resistance of the thermometer leads at all bath depths and temperatures. At null balance (zero galvanometer deflection), Rₜ = R_box + 2ρ(l − 50), where ρ is the bridge wire resistance per cm and l is the jockey position on the 100 cm wire.',
+    'From measured ice-point resistance R₀, steam-point resistance R₁₀₀, and unknown-bath resistance Rₜ, the platinum-scale temperature is t = 100 · (Rₜ − R₀) / (R₁₀₀ − R₀). Plotting R versus t for known baths yields a straight line whose slope m = dR/dt gives α = slope / R₀.',
+  ],
+  formula: 'Rₜ = R_box + 2ρ(l − 50)  |  t = 100·(Rₜ − R₀)/(R₁₀₀ − R₀)  |  α = slope / R₀',
+  apparatus: [
+    'Platinum Resistance Thermometer (fine pure platinum wire wound non-inductively on a mica frame inside a porcelain/glass stem with platinum and compensating leads)',
+    'Callendar and Griffiths bridge with equal ratio arms (P = Q = 10 Ω), calibrated 100 cm slide wire (ρ = 0.02 Ω/cm), and sliding jockey J',
+    'Fractional / decade resistance box (R_box), sensitive centre-zero galvanometer (G), low-voltage DC cell with series limiting resistor (~5 mA), and tapping key',
+    'Crushed pure ice bath (0°C), steam hypsometer (100°C), constant-temperature water/oil baths, and an unknown-temperature bath',
+  ],
+  procedure: [
+    'Connect the platinum thermometer leads (P, P) to the right arm and the compensating dummy leads (C, C) in series with the resistance box R_box in the left arm of the Callendar–Griffiths bridge.',
+    'Include a protective resistor with the DC cell so only a very small current (~5 mA) flows through the platinum coil, avoiding self-heating. Check all bridge connections tightly.',
+    'Immerse the platinum thermometer stem into a melting pure ice bath (0°C) and wait until thermal equilibrium is reached.',
+    'Select a suitable resistance box value R_box (such as 10 Ω), tap the jockey gently along the 100 cm slide wire until the centre-zero galvanometer reads exact zero deflection, and note l and R₀ = R_box + 2ρ(l − 50).',
+    'Transfer the thermometer to known constant-temperature baths (e.g., 25°C, 50°C, 75°C) and the steam hypsometer (100°C). At each bath, wait for steady temperature, adjust R_box so null stays near the centre of the wire, balance the galvanometer to zero, and record Rₜ.',
+    'Place the thermometer into the unknown-temperature bath, allow it to reach thermal equilibrium, balance the Callendar–Griffiths bridge carefully, and record R_unknown.',
+    'Plot resistance R (Ω) on the y-axis against known temperature t (°C) on the x-axis. Draw the best-fit straight line, calculate its slope m = dR/dt, and compute α = slope / R₀.',
+    'Calculate the unknown bath temperature using t = 100 · (Rₜ − R₀) / (R₁₀₀ − R₀) and find the percentage error of your measured α against the standard value of pure platinum (0.00385 °C⁻¹).',
+  ],
+  discussion: [
+    'The straight-line plot of platinum resistance R versus temperature t confirms the linear relation Rₜ = R₀(1 + αt) over the 0–100°C range, allowing accurate extraction of the temperature coefficient α = slope / R₀.',
+    'Equal ratio arms and compensating dummy leads automatically eliminate variable lead resistance as the thermometer moves between ice, warm baths, and steam.',
+    'Maintaining a small excitation current (~5 mA), waiting for full thermal equilibrium in each bath, and balancing near the centre of the calibrated bridge wire keep errors against standard α₀ ≈ 0.00385 °C⁻¹ very small.',
+  ],
+  precautions: [
+    'SMALL CURRENT (NO SELF-HEATING): Keep the bridge current very small (~5 mA) and close the tapping key only briefly while testing null so Joule heating (I²R) does not warm the platinum wire above the bath temperature.',
+    'Allow the platinum thermometer tube enough time in each bath (ice, water, steam, or unknown) so the coil reaches true thermal equilibrium before recording the balance point.',
+    'Always connect the compensating (dummy) leads in series with the resistance box arm so copper lead resistance cancels automatically at every bath temperature.',
+    'Choose the resistance box value R_box so the null point lies near the middle of the 100 cm bridge wire (roughly 30–70 cm) to reduce end-error and scale uncertainty.',
+    'Tap the sliding jockey gently onto the wire instead of scraping it along the surface, which would wear the wire and make its resistance per unit length ρ non-uniform.',
+    'Keep all binding screws clean and tight, and use clean crushed ice made from distilled water for the 0°C ice point and steady atmospheric steam for the 100°C steam point.',
+  ],
+};
+
+export const THERMO_EMF_TEXTS = {
+  title: 'Thermo-emf of a Thermocouple',
+  subtitle: 'Copper–Constantan · Ice Reference (0°C) · Seebeck Coefficient',
+  objective:
+    'Measure the thermo-emf (E) generated by a Copper–Constantan thermocouple as the hot junction is heated from 0°C to 300°C while keeping the cold junction at 0°C in melting ice, fit E = a·t + b·t², and find the Seebeck coefficient S = dE/dt.',
+  apparatusHeading: 'Apparatus Setup (Copper–Constantan Thermocouple & Meter / Potentiometer)',
+  tableHeading: 'Observation Table (Thermo-emf E vs Hot Junction Temperature t)',
+  vivaHeading: 'Viva Questions & Answers (Thermo-emf of a Thermocouple)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const THERMO_EMF_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'What is the Seebeck effect in a thermocouple?',
+    answer:
+      'When two dissimilar metals such as Copper and Constantan are joined at two junctions kept at different temperatures, an electromotive force (thermo-emf) develops around the loop. This conversion of a temperature difference into a voltage is called the Seebeck effect.',
+  },
+  {
+    id: 2,
+    question: 'Why must the cold junction be kept strictly at 0°C in melting crushed ice?',
+    answer:
+      'Thermo-emf depends on both junction temperatures: E_net = E(t_hot) − E(t_cold). Fixing the cold junction in pure melting crushed ice locks t_cold = 0°C so the formula E = a·t + b·t² has a stable zero reference and does not drift with room temperature.',
+  },
+  {
+    id: 3,
+    question: 'What is the Seebeck coefficient (thermoelectric power) S and how is it found from the E vs t graph?',
+    answer:
+      'The Seebeck coefficient is the rate of change of thermo-emf with temperature: S = dE/dt = a + 2bt (expressed in μV/°C). On the E versus t graph, S at any temperature t is simply the slope of the tangent drawn to the curve at that temperature.',
+  },
+  {
+    id: 4,
+    question: 'What is neutral temperature (t_n) of a thermocouple, and how is it related to inversion temperature?',
+    answer:
+      'For thermocouples whose E vs t curve bends downward (negative b, such as Copper–Iron), thermo-emf rises to a maximum at the neutral temperature t_n = −a / (2b), where the slope S = dE/dt becomes zero. Heating further reduces E until it drops back to zero and reverses polarity at the inversion temperature t_i = 2t_n (for cold junction at 0°C).',
+  },
+  {
+    id: 5,
+    question: 'Does a Copper–Constantan thermocouple show a neutral temperature between 0°C and 300°C?',
+    answer:
+      'No. For Copper–Constantan (Type T), both a (> 0) and b (> 0) are positive in the 0–300°C working range, so E = a·t + b·t² rises smoothly with upward curvature and never reaches a peak or reversal before the wires oxidize. In contrast, a Copper–Iron thermocouple has a clear neutral temperature near 270°C.',
+  },
+  {
+    id: 6,
+    question: 'Why is a potentiometer more accurate than a moving-coil millivoltmeter for measuring thermo-emf?',
+    answer:
+      'A potentiometer is a null-deflection instrument: at balance, zero current flows through the thermocouple loop, so wire and junction resistance cause zero voltage drop (I·r = 0). A regular millivoltmeter draws a small current, which slightly lowers the terminal voltage read across the circuit.',
+  },
+  {
+    id: 7,
+    question: 'Why is Constantan paired with Copper instead of another pure metal?',
+    answer:
+      'Constantan (a 55% Cu – 45% Ni alloy) produces a strong, steady thermo-emf against pure Copper (~40–55 μV/°C across 0–300°C), resists oxidation well up to 300°C, and gives a smooth reproducible curve suitable for lab and industrial temperature measurement.',
+  },
+  {
+    id: 8,
+    question: 'Does the thermo-emf depend on the thickness of the wires or intermediate metals in the circuit?',
+    answer:
+      'No. By the Law of Homogeneous Metals and Law of Intermediate Metals, thermo-emf depends only on the pair of metals and the temperatures of the two junctions—provided any third metal (like solder or brass binding posts) has both its ends at the same uniform temperature.',
+  },
+];
+
+export const THERMO_EMF_REPORT: LabReportContent = {
+  objective:
+    'To study the variation of thermo-emf (E) of a Copper–Constantan thermocouple with hot junction temperature (t) up to 300°C while maintaining the cold junction at 0°C, fit E = a·t + b·t², and determine the Seebeck coefficient S = dE/dt.',
+  theory: [
+    'When two dissimilar conductors—Copper and Constantan—are joined to form a closed loop with their two junctions at different temperatures, a Seebeck thermo-emf E is generated. With the cold junction held fixed at 0°C in melting ice and the hot junction at temperature t (°C), the thermo-emf follows the parabolic Seebeck relation E(t) = a·t + b·t².',
+    'Differentiating with respect to temperature yields the Seebeck coefficient (thermoelectric power) S(t) = dE/dt = a + 2b·t, equal to the tangent slope of the E versus t curve. For a standard Copper–Constantan (Type T) thermocouple, a ≈ 38.8 μV/°C and b ≈ 0.038 μV/°C², giving S(100°C) ≈ 46.4 μV/°C.',
+    'Thermo-emf can be read directly on a high-impedance digital millivoltmeter or measured with zero-current accuracy using a calibrated low-range slide-wire potentiometer where E = k·l at galvanometer null balance.',
+  ],
+  formula: 'E = a·t + b·t²  |  S(t) = dE/dt = a + 2b·t  |  E_pot = k·l',
+  apparatus: [
+    'Copper–Constantan (Type T) thermocouple with twisted/soldered hot and cold junctions insulated in thin glass sleeves',
+    'Cold junction reference beaker packed with clean melting crushed ice and distilled water (0°C)',
+    'Heated oil/sand bath with electric heater and stirrer capable of reaching 300°C, plus a 0–360°C high-range laboratory thermometer',
+    'High-impedance digital millivoltmeter (0–20 mV, 0.01 mV resolution) OR calibrated 100 cm low-range slide-wire potentiometer (k = 0.16 mV/cm) with centre-zero galvanometer and sliding jockey',
+  ],
+  procedure: [
+    'Clean the free copper leads and connect the Copper–Constantan thermocouple to the millivoltmeter (or to the calibrated potentiometer circuit via a sensitive centre-zero galvanometer).',
+    'Fill a vacuum flask or beaker with finely crushed clean ice and a little distilled water, and immerse the cold junction deeply inside a thin closed glass tube so it stays fixed at 0°C.',
+    'Place the hot junction and the bulb of a 0–360°C thermometer side by side inside the oil or sand bath without letting either touch the hot vessel floor.',
+    'Check that when both junctions are at 0°C, the meter reads 0.00 mV (zero offset check).',
+    'Switch on the bath heater and raise the hot junction temperature slowly in clean steps (such as 50°C, 100°C, 150°C, 200°C, 250°C, and 300°C), stirring gently before every observation.',
+    'At each steady hot junction temperature t, record the thermo-emf E (mV) from the millivoltmeter—or slide the potentiometer jockey until the galvanometer shows zero deflection and compute E = k·l.',
+    'Verify periodically that plenty of melting crushed ice surrounds the cold junction so t_cold remains strictly 0°C throughout the run.',
+    'Plot thermo-emf E (mV) on the vertical axis against hot junction temperature t (°C) on the horizontal axis, fit E = a·t + b·t², compute the Seebeck coefficient S = dE/dt = a + 2bt at t = 100°C, and find the percentage error against standard Copper–Constantan (~46.4 μV/°C).',
+  ],
+  discussion: [
+    'The smooth upward-curving E versus t plot confirms that Copper–Constantan thermo-emf follows E = a·t + b·t² with both a and b positive across 0–300°C, meaning the Seebeck slope S = dE/dt increases steadily with temperature.',
+    'Maintaining the cold junction firmly in melting crushed ice at 0°C prevents room-temperature drift; removing the ice immediately shifts all E readings downward by E(25°C) ≈ 1.0 mV.',
+    'Measuring with a null-deflection potentiometer eliminates lead-resistance voltage drop, while minor reading scatter (±0.04 mV) and bath temperature lag explain small percentage deviations from the standard Copper–Constantan value of 46.4 μV/°C at 100°C.',
+  ],
+  precautions: [
+    'COLD JUNCTION AT 0°C IN MELTING ICE: Keep the cold junction immersed continuously in clean, finely crushed melting ice (with a little water) so the reference temperature stays strictly fixed at 0°C throughout the entire experiment.',
+    'Place the hot junction and thermometer bulb close together at the same depth in the oil/sand bath and stir gently so both share the exact same temperature.',
+    'Heat the oil or sand bath slowly and pause briefly at each temperature step before reading E so thermal lag between the junction and thermometer is avoided.',
+    'Do not let the thermocouple wires or thermometer bulb touch the hot bottom or metal walls of the heating vessel.',
+    'When using the potentiometer, verify the potential gradient k and adjust the sliding jockey cleanly to exact zero galvanometer deflection without scraping the wire.',
+    'Ensure all connecting terminals and binding posts are clean, tight, and kept at uniform room temperature so unwanted parasitic thermo-emfs are not introduced.',
+  ],
+};
+
+export const THERMOCOUPLE_NEUTRAL_TEXTS = {
+  title: 'Thermocouple Calibration and Neutral Temperature',
+  subtitle: 'Copper–Constantan · Cold Ice (0°C) · E = a·t − b·t² · Peak tₙ & Inversion tᵢ',
+  objective:
+    'Calibrate a Copper–Constantan thermocouple by measuring its thermo-emf (E) from 0°C up to 400°C with the cold junction kept in melting ice (0°C), plot the parabolic E vs t curve, and find the neutral temperature (tₙ) and inversion temperature (tᵢ).',
+  apparatusHeading: 'Apparatus Setup (Copper–Constantan Calibration Furnace & Ice Reference)',
+  tableHeading: 'Observation Table (Thermocouple Calibration Readings up to 400°C)',
+  vivaHeading: 'Viva Questions & Answers (Thermocouple Calibration & Neutral Temperature)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const THERMOCOUPLE_NEUTRAL_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'What is the neutral temperature (tₙ) of a thermocouple?',
+    answer:
+      'The neutral temperature tₙ is the hot-junction temperature at which the thermo-emf E reaches its maximum value and the rate of change dE/dt becomes zero. For the parabolic relation E = a·t − b·t², differentiating gives tₙ = a / (2b).',
+  },
+  {
+    id: 2,
+    question: 'What is the inversion temperature (tᵢ), and how is it related to neutral temperature?',
+    answer:
+      'The inversion temperature tᵢ is the higher hot-junction temperature at which the thermo-emf drops back to zero and reverses sign. Because the E vs t curve is a symmetric parabola, the neutral temperature sits exactly midway between the cold junction temperature t_c and inversion temperature: tₙ = (t_c + tᵢ) / 2, so when t_c = 0°C, tᵢ = 2tₙ.',
+  },
+  {
+    id: 3,
+    question: 'Does the neutral temperature depend on the cold junction temperature?',
+    answer:
+      'No. The neutral temperature tₙ is a fixed property of the pair of metals alone and does NOT change when the cold junction temperature t_c changes. However, the inversion temperature tᵢ = 2tₙ − t_c DOES depend on t_c.',
+  },
+  {
+    id: 4,
+    question: 'Why must the cold junction be kept in melting crushed ice at 0°C throughout the experiment?',
+    answer:
+      'Keeping the cold junction strictly at 0°C fixes the zero point of the calibration curve so E = a·t − b·t² passes cleanly through (0, 0), prevents room-temperature drift in E, and ensures the simple inversion relation tᵢ = 2tₙ holds accurately.',
+  },
+  {
+    id: 5,
+    question: 'Why must you record readings beyond the maximum thermo-emf before finding tₙ?',
+    answer:
+      'Near the peak the parabola flattens out (dE/dt ≈ 0). Taking measurements only on the rising branch gives poor curvature accuracy, whereas recording points on both sides of the peak (rising and falling up to 400°C) locks in the exact vertex tₙ = a / (2b).',
+  },
+  {
+    id: 6,
+    question: 'What happens to the thermoelectric power (Seebeck coefficient S = dE/dt) as t crosses tₙ?',
+    answer:
+      'From E = a·t − b·t², thermoelectric power is S = dE/dt = a − 2bt. Below tₙ, S is positive (E rises); at t = tₙ, S equals zero (horizontal tangent at the maximum); above tₙ, S becomes negative (E decreases toward zero at tᵢ).',
+  },
+  {
+    id: 7,
+    question: 'How is a calibration curve used to measure an unknown temperature, and what is its practical limit?',
+    answer:
+      'To calibrate an unknown temperature, measure the thermocouple emf E and read the matching temperature from the E vs t curve. Because a parabola gives the same E at two temperatures—one below tₙ and one above tₙ—a thermocouple thermometer is normally used only on the rising branch well below tₙ.',
+  },
+  {
+    id: 8,
+    question: 'Why is a sand bath or controlled electric furnace preferred over an open water bath for this experiment?',
+    answer:
+      'Water boils at 100°C, far below the neutral temperature (~270°C). A dry sand bath or electric tube furnace reaches 400°C safely and smoothly so you can record steady readings well past the maximum.',
+  },
+];
+
+export const THERMOCOUPLE_NEUTRAL_REPORT: LabReportContent = {
+  objective:
+    'To calibrate a Copper–Constantan thermocouple over 0°C–400°C with the cold junction kept in melting ice (0°C), plot the parabolic thermo-emf E versus temperature t curve, and determine the neutral temperature (tₙ) and inversion temperature (tᵢ).',
+  theory: [
+    'When two dissimilar metals (Copper and Constantan) form a closed loop with the cold junction fixed at 0°C in melting ice and the hot junction heated to temperature t (°C), the thermo-emf follows a downward-opening parabola: E(t) = a·t − b·t².',
+    'As the hot junction temperature increases from 0°C, E rises steadily to a peak value E_max at the neutral temperature tₙ where the slope dE/dt = a − 2bt = 0, giving tₙ = a / (2b). For this standard Copper–Constantan calibration pair with cold junction at 0°C, tₙ ≈ 270°C.',
+    'Heating beyond tₙ causes E to decrease symmetrically until it falls back to zero and reverses polarity at the inversion temperature tᵢ = a / b = 2tₙ (about 540°C when t_c = 0°C). Recording at least 5 observations spanning both the rising branch and the falling branch beyond the maximum allows an accurate parabolic fit of a, b, tₙ, and tᵢ.',
+  ],
+  formula: 'E = a·t − b·t²  |  tₙ = a / (2b)  |  tᵢ = 2tₙ  |  E_max = a² / (4b)',
+  apparatus: [
+    'Copper–Constantan thermocouple with insulated high-temperature hot junction and glass-sleeved cold junction',
+    'Vacuum flask or beaker filled with clean melting crushed ice and distilled water to hold the cold junction at 0°C',
+    'High-temperature sand bath / electric heating furnace (0–400°C) with 0–450°C high-range thermometer',
+    'Precision millivoltmeter (0–8 mV) OR calibrated 100 cm low-range slide-wire potentiometer (k = 0.08 mV/cm) with centre-zero galvanometer and sliding jockey',
+  ],
+  procedure: [
+    'Connect the Copper–Constantan thermocouple to the millivoltmeter (or to the calibrated potentiometer circuit via a sensitive centre-zero galvanometer) and verify all binding posts are tight.',
+    'Pack finely crushed pure ice with a small amount of distilled water into the cold-junction flask and immerse the cold junction deeply so its temperature stays fixed at 0°C throughout the experiment.',
+    'Place the hot junction and the bulb of the 0–450°C high-range thermometer side by side at the centre of the sand bath / electric furnace.',
+    'Check that at 0°C (both junctions in ice), the meter reads 0.000 mV.',
+    'Heat the hot junction gradually in clean steps (for example 50°C, 100°C, 150°C, 200°C, 250°C, 270°C, 300°C, 350°C, and 400°C), pausing at each step until the temperature stabilizes.',
+    'At each steady temperature t, record thermo-emf E (mV) from the millivoltmeter—or balance the potentiometer jockey to zero galvanometer deflection and compute E = k·l.',
+    'Continue heating well past the peak so that at least two readings clearly fall on the downward branch (such as 300°C, 350°C, and 400°C), while verifying that melting ice remains around the cold junction.',
+    'Plot E (mV) against t (°C) to obtain the calibration parabola, fit E = a·t − b·t², determine the neutral temperature tₙ = a / (2b) at the maximum, compute the inversion temperature tᵢ = 2tₙ, and calculate the percentage error against standard tₙ ≈ 270°C.',
+  ],
+  discussion: [
+    'The measured observations form a smooth downward-opening parabola E = a·t − b·t²: thermo-emf rises from 0 mV at 0°C to a maximum E_max near the neutral temperature (~270°C) and then clearly falls across 300°C–400°C.',
+    'Recording readings beyond the maximum is essential for accurate calibration because points on both sides of the vertex tightly constrain the quadratic curvature b and neutral temperature tₙ = a / (2b).',
+    'Keeping the cold junction packed in melting ice at 0°C throughout the run avoids room-temperature baseline drift (~1 mV), keeping the measured neutral temperature close to the standard 270°C value.',
+  ],
+  precautions: [
+    'COLD JUNCTION IN ICE THROUGHOUT: Keep the cold junction immersed continuously in clean, finely crushed melting ice at 0°C from start to finish; replenish ice as it melts so the reference temperature never drifts toward room air.',
+    'Take at least 5 steady readings spanning both below and well beyond the maximum thermo-emf (up to 350°C–400°C) so the parabolic vertex tₙ is determined accurately.',
+    'Use a high-temperature sand bath or electric furnace and a 0–450°C thermometer—never use a 0–110°C mercury thermometer when heating toward 400°C.',
+    'Place the hot junction and thermometer bulb close together at the same depth in the heating bath and avoid touching the hot furnace wall or bottom.',
+    'Heat gradually and pause briefly before recording each E value so thermal lag between the thermocouple bead and thermometer is minimized.',
+    'In potentiometer mode, balance the centre-zero galvanometer strictly to 0.00 div without scraping the jockey along the calibrated wire, and keep all room terminals at uniform temperature.',
+  ],
+};
+
+export const LINEAR_EXPANSION_TEXTS = {
+  title: 'Coefficient of Linear Expansion',
+  subtitle: 'Steam Jacket · Micrometer / Spherometer · α = ΔL / (L₀·ΔT)',
+  objective:
+    'Measure the linear thermal expansion (ΔL) of a metal rod (Copper, Brass, Iron, or Aluminium) heated inside a steam jacket using a micrometer screw or spherometer, plot ΔL against temperature rise ΔT, and determine the coefficient of linear expansion (α) from the graph slope.',
+  apparatusHeading: 'Apparatus Setup (Steam Jacket, Metal Rod & Micrometer / Spherometer)',
+  tableHeading: 'Observation Table (Thermal Expansion Readings)',
+  vivaHeading: 'Viva Questions & Answers (Coefficient of Linear Expansion)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const LINEAR_EXPANSION_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'What is the coefficient of linear expansion (α) of a solid?',
+    answer:
+      'The coefficient of linear expansion α is the fractional increase in length of a solid rod per degree Celsius (or kelvin) rise in temperature: α = ΔL / (L₀ · ΔT). Its SI unit is K⁻¹ or °C⁻¹.',
+  },
+  {
+    id: 2,
+    question: 'Why must we wait for a steady temperature before measuring the expansion ΔL?',
+    answer:
+      'While steam or hot water is still warming the jacket, the rod has not yet reached thermal equilibrium with the thermometer. Recording ΔL early underestimates the true expansion and bends the ΔL vs ΔT line downward.',
+  },
+  {
+    id: 3,
+    question: 'Why is a micrometer screw or spherometer used instead of an ordinary metre scale to measure ΔL?',
+    answer:
+      'For a 1 metre metal rod heated by 75°C, the total expansion is only about 0.9 to 1.7 mm. An ordinary scale (least count 1 mm) cannot measure this accurately, whereas a micrometer screw or spherometer (least count 0.01 mm) resolves tiny length changes cleanly.',
+  },
+  {
+    id: 4,
+    question: 'Why should we back off the micrometer screw before heating the metal rod?',
+    answer:
+      'If the screw tip remains pressed tightly against the rod while it heats up, the expanding metal will push against the rigid frame, bend the rod, or damage the fine micrometer threads. Always back off the screw first, then bring it gently into light contact after steady temperature is reached.',
+  },
+  {
+    id: 5,
+    question: 'How does an electrical contact indicator (lamp or bell) improve accuracy in Pullinger’s apparatus?',
+    answer:
+      'By wiring a low-voltage cell and indicator lamp across the rod and micrometer tip, the lamp lights at the exact instant of gentle metallic touch without compressing the rod or introducing hand-pressure errors.',
+  },
+  {
+    id: 6,
+    question: 'How is α obtained from the ΔL versus ΔT graph, and why is the slope method better than a single reading?',
+    answer:
+      'Since ΔL = (α · L₀) · ΔT, plotting ΔL on the vertical axis against ΔT on the horizontal axis yields a straight line of slope m = d(ΔL)/d(ΔT) = α · L₀, so α = m / L₀. Using the best-fit slope across multiple temperatures averages out random errors and cancels any fixed zero-offset error in the screw.',
+  },
+  {
+    id: 7,
+    question: 'How are linear (α), superficial (β), and cubical (γ) expansion coefficients related for an isotropic solid?',
+    answer:
+      'For a uniform isotropic metal, area expands at twice the linear rate and volume expands at three times the linear rate: β ≈ 2α and γ ≈ 3α, or α : β : γ = 1 : 2 : 3.',
+  },
+  {
+    id: 8,
+    question: 'What is backlash error in a micrometer screw or spherometer, and how do you avoid it?',
+    answer:
+      'Backlash error is the slight play between worn screw threads when rotation direction is reversed. To avoid it, always approach the rod contact point by turning the screw smoothly in the same direction (inward) without oscillating back and forth.',
+  },
+];
+
+export const LINEAR_EXPANSION_REPORT: LabReportContent = {
+  objective:
+    'To determine the coefficient of linear expansion (α) of a metal rod (Copper, Brass, Iron, or Aluminium) by measuring its expansion ΔL at steady temperature rises ΔT inside a steam jacket using a micrometer screw or spherometer.',
+  theory: [
+    'When a solid metal rod of initial length L₀ at room temperature T₁ is heated uniformly to a higher steady temperature T₂ (temperature rise ΔT = T₂ − T₁), the increased thermal vibration of atoms increases the mean interatomic spacing, causing the rod to lengthen by ΔL.',
+    'Over ordinary laboratory temperature ranges, the linear expansion ΔL is directly proportional to both the original length L₀ and the temperature rise ΔT: ΔL = α · L₀ · ΔT, where α is the coefficient of linear expansion of the metal (in °C⁻¹ or K⁻¹).',
+    'Rearranging gives α = ΔL / (L₀ · ΔT). Plotting measured expansion ΔL against temperature rise ΔT gives a straight line through the origin with slope m = d(ΔL)/d(ΔT) = α · L₀. Dividing the graph slope by the original rod length L₀ yields α cleanly and eliminates constant zero-offset errors.',
+  ],
+  formula: 'α = ΔL / (L₀ · ΔT)  |  Slope m = d(ΔL)/d(ΔT)  |  α = m / L₀',
+  apparatus: [
+    'Pullinger’s steam jacket apparatus enclosing a uniform metal test rod (Copper, Brass, Iron, or Aluminium) with one fixed end and one free expanding end',
+    'Precision micrometer screw head or spherometer (least count 0.01 mm) mounted rigidly on the frame at the free end of the rod',
+    'Low-voltage electrical contact indicator circuit (lamp/buzzer) to detect gentle metallic touch cleanly',
+    'Steam generator / controlled hot-water circulator with rubber inlet and condensate outlet tubes',
+    'Two calibrated 0–110°C laboratory thermometers inserted into the steam jacket ports and a metre scale for measuring initial rod length L₀',
+  ],
+  procedure: [
+    'Measure the initial length L₀ of the clean, dry metal rod at room temperature using a metre scale (repeat 3 times and take the mean).',
+    'Mount the rod inside the cylindrical steam jacket with one end seated firmly against the fixed stop and the other end free to expand.',
+    'Record the initial steady room temperature T₁ from the jacket thermometer and note the least count (0.01 mm) of the micrometer screw or spherometer.',
+    'Turn the micrometer or spherometer screw gently until the contact indicator just lights up at room temperature T₁, record the zero reference reading, and then back the screw out safely so the rod can expand freely.',
+    'Pass controlled hot water or continuous steam through the jacket and watch the thermometer rise. Wait until the thermometer holds a completely steady temperature T₂ for at least 2–3 minutes.',
+    'Advance the micrometer or spherometer screw smoothly in one direction until the contact indicator lights up cleanly without forcing the screw; record the expansion ΔL (mm) and temperature rise ΔT = T₂ − T₁.',
+    'Repeat for at least 3 to 5 different steady temperatures up to the steam point (100°C), backing off the screw before each heating step.',
+    'Plot expansion ΔL (mm) against temperature rise ΔT (°C), find the best-fit straight-line slope m = d(ΔL)/d(ΔT), calculate α = m / L₀, and determine the percentage error against the standard coefficient for the chosen metal.',
+  ],
+  discussion: [
+    'The measured observations lie tightly along a straight line passing through the origin on the ΔL versus ΔT graph, directly confirming Hooke-like linear thermal expansion ΔL = α·L₀·ΔT.',
+    'Computing α from the best-fit slope m = d(ΔL)/d(ΔT) averages out small reading scatter (±0.01 mm micrometer least count and thermometer parallax) and removes any constant zero-offset error at room temperature.',
+    'Waiting for thermal equilibrium before advancing the screw—and using gentle electrical contact detection—prevents both thermal lag under-readings and mechanical compression of the rod end.',
+  ],
+  precautions: [
+    'WAIT FOR STEADY TEMPERATURE: Never measure ΔL while the jacket temperature is still climbing; wait until the thermometer stays completely steady so the entire metal rod reaches uniform temperature.',
+    'DO NOT TOUCH THE HOT ROD OR STEAM JACKET: Steam at 100°C and the heated metal rod can cause severe burns. Always handle hot fittings with heat-proof cloth or tongs and keep hands away from the steam exhaust.',
+    'Back off the micrometer or spherometer screw well before increasing the temperature so the expanding rod is never jammed against the screw tip.',
+    'Turn the micrometer or spherometer screw gently in a single direction up to light electrical contact only—avoid reversing back and forth (backlash error) and never over-tighten.',
+    'Ensure the fixed end of the rod rests squarely against the solid stop and does not slip during heating.',
+    'Keep the steam jacket condensate drain clear so water does not pool unevenly around the rod, and read all thermometers and circular scales at eye level.',
+  ],
+};
+
+export const SPECIFIC_HEAT_TEXTS = {
+  title: 'Specific Heat of a Solid by Method of Mixtures',
+  subtitle: 'Calorimeter & Steam Heater · s = (m_w + W)·s_w·(θ − θ₁) / [m_m·(θ₂ − θ)]',
+  objective:
+    'Determine the specific heat capacity (s) of a solid metal (Copper, Brass, Iron, or Aluminium) by dropping heated metal pieces into cold water inside a copper calorimeter, recording the steady equilibrium temperature (θ), plotting θ against metal mass (m_m), and computing s with percentage error.',
+  apparatusHeading: 'Apparatus Setup (Steam Heater, Insulated Calorimeter, Stirrer & Thermometer)',
+  tableHeading: 'Observation Table (Method of Mixtures Calorimetry Readings)',
+  vivaHeading: 'Viva Questions & Answers (Specific Heat by Method of Mixtures)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const SPECIFIC_HEAT_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'What is the principle of calorimetry (Method of Mixtures)?',
+    answer:
+      'When a hot body is mixed with a colder body inside a well-insulated calorimeter with no heat lost to the surroundings, Heat lost by the hot solid equals Heat gained by the cold water plus calorimeter and stirrer: m_m · s · (θ₂ − θ) = (m_w + W) · s_w · (θ − θ₁).',
+  },
+  {
+    id: 2,
+    question: 'What is the water equivalent (W) of a calorimeter?',
+    answer:
+      'The water equivalent W is the mass of pure water that absorbs or releases the same quantity of heat for a 1°C temperature change as the calorimeter vessel and stirrer together: W = (m_c · s_c) / s_w (expressed in grams or kilograms).',
+  },
+  {
+    id: 3,
+    question: 'Why must the hot metal pieces be transferred into the calorimeter as quickly as possible?',
+    answer:
+      'During transfer through room air, the hot solid rapidly loses heat by radiation and convection. A quick, smooth transfer prevents its temperature from dropping below θ₂ before it enters the water, avoiding an underestimated specific heat s.',
+  },
+  {
+    id: 4,
+    question: 'Why must we stir the water gently and continuously after dropping the hot metal?',
+    answer:
+      'Gentle stirring spreads heat uniformly through the water and calorimeter so the thermometer reads the true equilibrium temperature θ quickly without splashing water out or generating extra frictional heat.',
+  },
+  {
+    id: 5,
+    question: 'What is radiation correction in calorimetry, and why is it needed?',
+    answer:
+      'While the calorimeter warms up from θ₁ to θ, it radiates some heat to the cooler room air, making the observed peak temperature θ slightly lower than the ideal insulated value. Radiation correction (using Newton’s law of cooling on the cooling curve after mixing, or by starting with water cooled slightly below room temperature by half the expected rise) adds back this tiny heat loss Δθ_rad.',
+  },
+  {
+    id: 6,
+    question: 'Why is the calorimeter vessel made of thin polished copper and placed inside a wooden jacket with cotton?',
+    answer:
+      'Thin copper has low heat capacity and high thermal conductivity so it reaches water temperature quickly, while the polished outer surface reduces heat loss by radiation and the cotton-lined wooden jacket blocks conduction and air currents.',
+  },
+  {
+    id: 7,
+    question: 'Why do we use several small dry metal pieces instead of one large wet solid block?',
+    answer:
+      'Small metal pieces have a larger surface-area-to-volume ratio so they heat evenly in the steam heater and share their heat quickly with the water. Keeping them dry in a Regnault steam chamber ensures no hot condensed water (which has huge specific heat) drips into the calorimeter.',
+  },
+  {
+    id: 8,
+    question: 'Why does the graph of final temperature θ against metal mass m_m rise steeply at first and curve gently afterward?',
+    answer:
+      'From θ = [(m_w + W)s_w θ₁ + m_m s θ₂] / [(m_w + W)s_w + m_m s], increasing m_m pushes θ upward toward θ₂, but each additional gram of metal has a smaller temperature drop (θ₂ − θ) available, producing a smooth upward curve approaching θ₂ asymptotically.',
+  },
+];
+
+export const SPECIFIC_HEAT_REPORT: LabReportContent = {
+  objective:
+    'To determine the specific heat capacity (s) of a given metal solid (Copper, Brass, Iron, or Aluminium) using the Method of Mixtures in a copper calorimeter.',
+  theory: [
+    'When a known mass m_m of hot metal pieces at steady temperature θ₂ is transferred quickly into a copper calorimeter of water equivalent W containing mass m_w of cold water at initial temperature θ₁, heat flows from the hot solid to the water and calorimeter until the mixture settles at a common steady equilibrium temperature θ.',
+    'Assuming negligible heat exchange with the surroundings: Heat lost by the hot solid = Heat gained by water and calorimeter, giving m_m · s · (θ₂ − θ) = (m_w + W) · s_w · (θ − θ₁).',
+    'Solving for specific heat gives s = [(m_w + W) · s_w · (θ − θ₁)] / [m_m · (θ₂ − θ)], where s_w = 4186 J/(kg·K) in SI units (or s_w = 1 cal/(g·°C) in CGS units, where s_cal = (m_w + W)(θ − θ₁) / [m_m(θ₂ − θ)]). Plotting equilibrium temperature θ against metal mass m_m verifies smooth thermal mixing across multiple trials.',
+  ],
+  formula: 's = (m_w + W)·s_w·(θ − θ₁) / [m_m·(θ₂ − θ)]  |  s_w = 4186 J/(kg·K)',
+  apparatus: [
+    'Polished copper calorimeter with matching copper stirrer, insulated wooden outer jacket, and slotted lid',
+    'Regnault steam heater (hypsometer) with boiler to heat dry solid pieces uniformly to steady temperature θ₂',
+    'Clean dry metal pieces (Copper, Brass, Iron, or Aluminium) weighed on a digital or physical balance',
+    'Two calibrated 0–110°C thermometers (least count 0.1°C for calorimeter water, 0.5°C for steam heater)',
+    'Distilled water and heat-proof tongs/thread for rapid, splash-free transfer',
+  ],
+  procedure: [
+    'Weigh the clean, dry copper calorimeter with stirrer (mass m_c) to determine its water equivalent W = m_c · s_c / s_w.',
+    'Fill the calorimeter roughly two-thirds full with cool distilled water, weigh again to find water mass m_w, and seat it inside the cotton-lined wooden insulating jacket.',
+    'Weigh a chosen mass m_m of dry metal pieces (such as 40 g, 80 g, 120 g, or 160 g) and suspend them inside the dry inner chamber of the steam heater.',
+    'Pass steam steadily through the outer heater jacket until the heater thermometer reads a steady hot temperature θ₂ (such as 100°C) for several minutes.',
+    'Stir the cold calorimeter water gently and record its steady initial temperature θ₁ to the nearest 0.1°C.',
+    'Transfer the hot metal pieces as quickly and smoothly as possible into the calorimeter without splashing water out, then immediately close the slotted lid.',
+    'Stir the mixture gently and continuously while watching the calorimeter thermometer; record the highest steady equilibrium temperature θ.',
+    'Repeat with at least 3 different masses m_m of the same metal (keeping fresh water at θ₁), calculate s for each trial, plot final temperature θ against metal mass m_m, and compute the mean specific heat s and percentage error.',
+  ],
+  discussion: [
+    'Across increasing metal masses m_m, the measured equilibrium temperature θ rises smoothly along the predicted calorimetry curve, confirming conservation of thermal energy in the mixture.',
+    'Averaging specific heat s over at least three distinct metal masses reduces random 0.1°C thermometer reading scatter and yields close agreement with the standard metal value.',
+    'In real laboratory runs, transferring the hot metal swiftly, stirring gently with the lid closed, and applying a small radiation correction (or starting slightly below room temperature) keeps heat losses to the room minimal.',
+  ],
+  precautions: [
+    'TRANSFER METAL QUICKLY: Move the hot solid from the steam heater into the calorimeter in one swift, smooth motion without splashing so minimal heat escapes to the air.',
+    'STIR GENTLY AND CONTINUOUSLY: Stir the water softly after dropping the solid so heat spreads evenly without splashing droplets or creating frictional heat.',
+    'Keep the solid completely dry inside the steam chamber so no hot condensed steam droplets fall into the calorimeter water.',
+    'Keep the calorimeter inside its cotton-lined wooden insulating box with the lid closed throughout mixing to minimize radiation and convection losses.',
+    'Do not let the thermometer bulb touch the hot metal pieces at the bottom or the copper walls of the calorimeter; read both thermometers at eye level.',
+    'Avoid touching the steam heater or hot metal pieces with bare fingers; always use tongs or an insulated handle.',
+  ],
+};
+
+
+
+
+
+
+
+
+
+

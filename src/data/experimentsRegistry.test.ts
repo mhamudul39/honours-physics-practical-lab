@@ -20,10 +20,10 @@ test('SITE_TITLE is set to Honours Physics Practical Lab', () => {
   assert.equal(SITE_TITLE, 'Honours Physics Practical Lab');
 });
 
-test('all 15 courses exist in exact progression order with 98 total cards and 9 ready experiments', () => {
+test('all 15 courses exist in exact progression order with 98 total cards and 18 ready experiments', () => {
   const expected = [
-    { id: 'mechanics-properties-of-matter', headline: 'Mechanics and Properties of Matter Lab', total: 9, ready: 6 },
-    { id: 'thermal-physics', headline: 'Thermal Physics Lab', total: 7, ready: 1 },
+    { id: 'mechanics-properties-of-matter', headline: 'Mechanics and Properties of Matter Lab', total: 9, ready: 9 },
+    { id: 'thermal-physics', headline: 'Thermal Physics Lab', total: 7, ready: 7 },
     { id: 'electricity-magnetism', headline: 'Electricity and Magnetism Lab', total: 6, ready: 1 },
     { id: 'basic-electronics', headline: 'Basic Electronics Lab', total: 7, ready: 0 },
     { id: 'optics-i', headline: 'Optics Lab I', total: 7, ready: 0 },
@@ -56,9 +56,9 @@ test('all 15 courses exist in exact progression order with 98 total cards and 9 
 
   const counts = getExperimentCounts();
   assert.equal(counts.total, 98);
-  assert.equal(counts.ready, 9);
-  assert.equal(counts.comingSoon, 89);
-  assert.equal(getReadyExperiments().length, 9);
+  assert.equal(counts.ready, 18);
+  assert.equal(counts.comingSoon, 80);
+  assert.equal(getReadyExperiments().length, 18);
 });
 
 test('every registry entry has unique slug, unique English title, English description, no Bangla characters, and no course codes/year labels', () => {
@@ -101,19 +101,28 @@ test('every registry entry has unique slug, unique English title, English descri
   }
 });
 
-test('ready route helpers return only the 9 ready experiments with real URL paths', () => {
+test('ready route helpers return only the 18 ready experiments with real URL paths', () => {
   const slugs = getExperimentSlugs();
   assert.deepEqual(
     slugs.sort(),
     [
+      'calibration-thermocouple-neutral-temp',
+      'coefficient-of-linear-expansion',
+      'coefficient-of-viscosity-capillary',
       'compound-pendulum',
       'flywheel',
       'katers-pendulum',
       'lees-disc',
       'measuring-instruments',
       'meter-bridge',
+      'platinum-resistance-thermometer',
       'searles-apparatus',
       'sonometer',
+      'specific-heat-calorimeter',
+      'surface-tension-mercury-quincke',
+      'surface-tension-water-capillary',
+      'thermal-conductivity-copper-searle',
+      'thermo-emf-thermocouple',
       'youngs-modulus-bending',
     ]
   );
@@ -122,7 +131,7 @@ test('ready route helpers return only the 9 ready experiments with real URL path
     buildDocumentTitle('home'),
     `${SITE_TITLE} | Physics Lab BD`
   );
-  assert.equal(getExperimentById('surface-tension-water-capillary'), undefined);
+  assert.equal(getExperimentById('ohms-law'), undefined);
 
   for (const slug of slugs) {
     const entry = getExperimentById(slug);

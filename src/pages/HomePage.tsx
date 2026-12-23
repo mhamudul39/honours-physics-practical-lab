@@ -145,6 +145,208 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <circle cx="90" cy="14" r="3.5" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.4" />
         </svg>
       );
+    case 'surface-tension-water-capillary':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Beaker + water body */}
+          <rect x="52" y="42" width="76" height="26" rx="2" fill="#0c4a6e" fillOpacity="0.6" />
+          <path d="M 52 34 L 52 68 L 128 68 L 128 34" fill="none" stroke="#94a3b8" strokeWidth="2" />
+          <line x1="52" y1="42" x2="128" y2="42" stroke="#38bdf8" strokeWidth="1.5" />
+          {/* Vertical capillary tube rising above water */}
+          <rect x="85" y="8" width="10" height="52" fill="#0f172a" stroke="#cbd5e1" strokeWidth="1.3" />
+          {/* Raised water column + concave meniscus */}
+          <path d="M 86.2 20 Q 90 24.5 93.8 20 L 93.8 60 L 86.2 60 Z" fill="#38bdf8" fillOpacity="0.8" />
+          <path d="M 86.2 20 Q 90 24.5 93.8 20" fill="none" stroke="#e0f2fe" strokeWidth="1.3" />
+          {/* Bent pointer pin touching free surface */}
+          <polyline points="68,14 68,42" fill="none" stroke="#fbbf24" strokeWidth="1.5" />
+          <polygon points="66,39 70,39 68,43" fill="#fbbf24" />
+          {/* Height h bracket */}
+          <line x1="106" y1="22" x2="106" y2="42" stroke="#fbbf24" strokeWidth="1.4" />
+          <line x1="102" y1="22" x2="110" y2="22" stroke="#fbbf24" strokeWidth="1.2" />
+          <line x1="102" y1="42" x2="110" y2="42" stroke="#fbbf24" strokeWidth="1.2" />
+        </svg>
+      );
+    case 'surface-tension-mercury-quincke':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Horizontal glass plate */}
+          <rect x="20" y="54" width="140" height="8" rx="1.5" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.2" />
+          {/* Flat-topped large mercury drop with obtuse 140 deg contact angle */}
+          <path
+            d="M 52 54 C 42 54 40 44 43 37 C 46 31 54 28 66 28 L 114 28 C 126 28 134 31 137 37 C 140 44 138 54 128 54 Z"
+            fill="#94a3b8"
+            stroke="#e2e8f0"
+            strokeWidth="1.5"
+          />
+          {/* Specular highlight on flat mercury top */}
+          <line x1="64" y1="31.5" x2="116" y2="31.5" stroke="#f8fafc" strokeWidth="1.8" strokeLinecap="round" strokeOpacity="0.85" />
+          {/* Height h dimension bracket */}
+          <line x1="149" y1="28" x2="149" y2="54" stroke="#fbbf24" strokeWidth="1.5" />
+          <line x1="145" y1="28" x2="153" y2="28" stroke="#fbbf24" strokeWidth="1.2" />
+          <line x1="145" y1="54" x2="153" y2="54" stroke="#fbbf24" strokeWidth="1.2" />
+          {/* Microscope sighting line */}
+          <line x1="116" y1="28" x2="144" y2="28" stroke="#38bdf8" strokeWidth="1.2" strokeDasharray="3 2" />
+        </svg>
+      );
+    case 'coefficient-of-viscosity-capillary':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Constant-head water tank */}
+          <rect x="20" y="16" width="34" height="36" rx="2" fill="#0c4a6e" fillOpacity="0.65" stroke="#94a3b8" strokeWidth="1.6" />
+          <line x1="20" y1="24" x2="54" y2="24" stroke="#38bdf8" strokeWidth="1.6" />
+          {/* Overflow pipe on left */}
+          <path d="M 20 24 L 12 24 L 12 36" fill="none" stroke="#64748b" strokeWidth="1.5" />
+          {/* Horizontal capillary tube */}
+          <rect x="54" y="42" width="68" height="6" rx="1" fill="#0f172a" stroke="#cbd5e1" strokeWidth="1.3" />
+          <line x1="55" y1="45" x2="122" y2="45" stroke="#38bdf8" strokeWidth="2" />
+          {/* Flowing water stream into measuring cylinder */}
+          <path d="M 122 45 Q 134 46 135 60" fill="none" stroke="#38bdf8" strokeWidth="1.8" strokeDasharray="3 2" />
+          {/* Graduated measuring cylinder */}
+          <rect x="123" y="48" width="24" height="22" rx="1.5" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.4" />
+          <rect x="124.5" y="58" width="21" height="10.5" fill="#38bdf8" fillOpacity="0.65" />
+          <line x1="126" y1="54" x2="132" y2="54" stroke="#64748b" strokeWidth="1" />
+          <line x1="126" y1="60" x2="132" y2="60" stroke="#e0f2fe" strokeWidth="1" />
+          {/* Head height h bracket */}
+          <line x1="66" y1="24" x2="66" y2="45" stroke="#fbbf24" strokeWidth="1.5" />
+          <line x1="62" y1="24" x2="70" y2="24" stroke="#fbbf24" strokeWidth="1.2" />
+          <line x1="62" y1="45" x2="70" y2="45" stroke="#fbbf24" strokeWidth="1.2" />
+        </svg>
+      );
+    case 'thermal-conductivity-copper-searle':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Insulating wooden lagging box */}
+          <rect x="44" y="18" width="84" height="36" rx="3" fill="#1e293b" stroke="#64748b" strokeWidth="1.3" strokeDasharray="4 2" />
+          {/* Steam chamber on left */}
+          <rect x="16" y="18" width="28" height="36" rx="2.5" fill="#7f1d1d" fillOpacity="0.65" stroke="#f87171" strokeWidth="1.4" />
+          {/* Steam wisps */}
+          <path d="M 24 14 Q 26 9 24 6 M 34 14 Q 36 9 34 6" fill="none" stroke="#fca5a5" strokeWidth="1.3" strokeLinecap="round" />
+          {/* Cylindrical copper bar */}
+          <rect x="38" y="30" width="100" height="12" rx="2" fill="#d97706" stroke="#fde68a" strokeWidth="1.1" />
+          {/* Two vertical bar thermometers T1 & T2 */}
+          <line x1="66" y1="8" x2="66" y2="35" stroke="#e2e8f0" strokeWidth="2.2" />
+          <line x1="66" y1="16" x2="66" y2="35" stroke="#ef4444" strokeWidth="1.2" />
+          <line x1="106" y1="8" x2="106" y2="35" stroke="#e2e8f0" strokeWidth="2.2" />
+          <line x1="106" y1="22" x2="106" y2="35" stroke="#f59e0b" strokeWidth="1.2" />
+          {/* Cooling water spiral coil on right */}
+          <path d="M 134 26 Q 140 26 140 31 Q 140 36 134 36 Q 140 36 140 41 Q 140 46 134 46" fill="none" stroke="#38bdf8" strokeWidth="2.2" />
+          <line x1="140" y1="45" x2="152" y2="54" stroke="#38bdf8" strokeWidth="1.6" strokeDasharray="3 2" />
+          {/* Collection beaker */}
+          <rect x="142" y="54" width="22" height="16" rx="1.5" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.3" />
+          <rect x="143.5" y="61" width="19" height="7.5" fill="#38bdf8" fillOpacity="0.65" />
+        </svg>
+      );
+    case 'platinum-resistance-thermometer':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Callendar-Griffiths bridge wire & jockey */}
+          <line x1="16" y1="60" x2="112" y2="60" stroke="#e2e8f0" strokeWidth="2" />
+          <polygon points="64,60 60,51 68,51" fill="#fbbf24" />
+          {/* Ratio arms P & Q + Resistance box */}
+          <rect x="20" y="18" width="26" height="14" rx="2" fill="#1e293b" stroke="#64748b" strokeWidth="1.3" />
+          <circle cx="64" cy="25" r="11" fill="#0f172a" stroke="#10b981" strokeWidth="1.8" />
+          <line x1="64" y1="25" x2="64" y2="17" stroke="#34d399" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="64" y1="36" x2="64" y2="51" stroke="#34d399" strokeWidth="1.2" strokeDasharray="2 2" />
+          {/* Connecting leads to platinum tube */}
+          <path d="M 46 25 L 53 25 M 75 25 L 132 25" fill="none" stroke="#94a3b8" strokeWidth="1.3" />
+          {/* Constant-temperature bath + Platinum Resistance Thermometer tube */}
+          <rect x="118" y="34" width="44" height="34" rx="3" fill="#0c4a6e" fillOpacity="0.65" stroke="#38bdf8" strokeWidth="1.4" />
+          <rect x="134" y="14" width="12" height="46" rx="5" fill="#0f172a" stroke="#cbd5e1" strokeWidth="1.3" />
+          <path d="M 137 42 Q 143 44 137 47 Q 143 50 137 53" fill="none" stroke="#fbbf24" strokeWidth="1.6" />
+        </svg>
+      );
+    case 'thermo-emf-thermocouple':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Cold junction ice bath (left) */}
+          <rect x="16" y="32" width="38" height="34" rx="3" fill="#0c4a6e" fillOpacity="0.7" stroke="#38bdf8" strokeWidth="1.4" />
+          <rect x="21" y="42" width="10" height="8" rx="1.5" fill="#bae6fd" fillOpacity="0.4" stroke="#7dd3fc" strokeWidth="0.9" />
+          <rect x="38" y="48" width="10" height="8" rx="1.5" fill="#bae6fd" fillOpacity="0.4" stroke="#7dd3fc" strokeWidth="0.9" />
+          {/* Hot junction heated bath (right) */}
+          <rect x="126" y="32" width="38" height="34" rx="3" fill="#7c2d12" fillOpacity="0.72" stroke="#f97316" strokeWidth="1.4" />
+          <line x1="130" y1="69" x2="160" y2="69" stroke="#ef4444" strokeWidth="2.4" strokeLinecap="round" />
+          {/* Constantan alloy bridge wire connecting junctions */}
+          <path d="M 35 50 L 35 20 L 145 20 L 145 50" fill="none" stroke="#94a3b8" strokeWidth="2" strokeDasharray="4 2" />
+          {/* Copper leads via centre millivoltmeter */}
+          <path d="M 35 50 L 35 11 L 78 11 M 102 11 L 145 11 L 145 50" fill="none" stroke="#f59e0b" strokeWidth="2" />
+          {/* Junction beads */}
+          <circle cx="35" cy="50" r="3.4" fill="#38bdf8" stroke="#0f172a" strokeWidth="1" />
+          <circle cx="145" cy="50" r="3.4" fill="#fb923c" stroke="#0f172a" strokeWidth="1" />
+          {/* Centre Millivoltmeter dial */}
+          <circle cx="90" cy="36" r="13" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.6" />
+          <line x1="90" y1="36" x2="97" y2="29" stroke="#38bdf8" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="78" y1="11" x2="78" y2="30" stroke="#f59e0b" strokeWidth="1.6" />
+          <line x1="102" y1="11" x2="102" y2="30" stroke="#f59e0b" strokeWidth="1.6" />
+        </svg>
+      );
+    case 'calibration-thermocouple-neutral-temp':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Calibration axes */}
+          <line x1="22" y1="12" x2="22" y2="62" stroke="#64748b" strokeWidth="1.3" />
+          <line x1="22" y1="62" x2="162" y2="62" stroke="#64748b" strokeWidth="1.3" />
+          {/* Parabolic E vs t curve rising to neutral peak and falling to inversion */}
+          <path d="M 22 62 Q 90 -18 158 62" fill="none" stroke="#f59e0b" strokeWidth="2.2" />
+          {/* Dashed vertical drop line from neutral peak t_n */}
+          <line x1="90" y1="22" x2="90" y2="62" stroke="#10b981" strokeWidth="1.3" strokeDasharray="3 2" />
+          {/* Neutral peak marker & inversion zero marker */}
+          <circle cx="90" cy="22" r="4" fill="#10b981" stroke="#0f172a" strokeWidth="1.2" />
+          <circle cx="158" cy="62" r="3.5" fill="#38bdf8" stroke="#0f172a" strokeWidth="1.1" />
+          {/* Sample calibration dots */}
+          <circle cx="48" cy="39" r="2.6" fill="#fbbf24" />
+          <circle cx="68" cy="26" r="2.6" fill="#fbbf24" />
+          <circle cx="114" cy="27" r="2.6" fill="#fbbf24" />
+          <circle cx="132" cy="39" r="2.6" fill="#fbbf24" />
+        </svg>
+      );
+    case 'coefficient-of-linear-expansion':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Fixed left anchor block */}
+          <rect x="14" y="24" width="12" height="32" rx="1.5" fill="#334155" stroke="#94a3b8" strokeWidth="1.3" />
+          {/* Steam jacket outer cylinder */}
+          <rect x="34" y="24" width="84" height="30" rx="3" fill="#7f1d1d" fillOpacity="0.35" stroke="#f87171" strokeWidth="1.4" strokeDasharray="4 2" />
+          {/* Steam inlet & wisps */}
+          <path d="M 48 16 Q 51 11 48 7 M 58 16 Q 61 11 58 7" fill="none" stroke="#fca5a5" strokeWidth="1.3" strokeLinecap="round" />
+          {/* Thermometer in jacket */}
+          <line x1="76" y1="8" x2="76" y2="32" stroke="#e2e8f0" strokeWidth="2.2" />
+          <line x1="76" y1="15" x2="76" y2="32" stroke="#ef4444" strokeWidth="1.2" />
+          {/* Expanding metal rod */}
+          <rect x="26" y="34" width="104" height="10" rx="1.5" fill="#d97706" stroke="#fde68a" strokeWidth="1.1" />
+          {/* Expansion delta-L highlight arrow */}
+          <line x1="124" y1="54" x2="136" y2="54" stroke="#38bdf8" strokeWidth="1.5" />
+          {/* Micrometer screw head on right */}
+          <rect x="134" y="35" width="14" height="8" rx="1" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.2" />
+          <rect x="148" y="30" width="16" height="18" rx="2" fill="#1e293b" stroke="#34d399" strokeWidth="1.4" />
+          {/* Contact lamp */}
+          <circle cx="156" cy="18" r="4" fill="#10b981" stroke="#0f172a" strokeWidth="1" />
+        </svg>
+      );
+    case 'specific-heat-calorimeter':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Outer wooden insulating jacket */}
+          <rect x="46" y="20" width="88" height="48" rx="4" fill="#1e293b" stroke="#64748b" strokeWidth="1.5" />
+          {/* Inner copper calorimeter vessel */}
+          <rect x="58" y="26" width="64" height="36" rx="2.5" fill="#0f172a" stroke="#d97706" strokeWidth="1.6" />
+          {/* Calorimeter water */}
+          <rect x="60" y="37" width="60" height="23.5" rx="1.5" fill="#0284c7" fillOpacity="0.48" />
+          <line x1="60" y1="37" x2="120" y2="37" stroke="#38bdf8" strokeWidth="1.4" />
+          {/* Submerged hot metal pieces */}
+          <circle cx="78" cy="54" r="4" fill="#f59e0b" stroke="#fde68a" strokeWidth="0.9" />
+          <circle cx="90" cy="55" r="4" fill="#f59e0b" stroke="#fde68a" strokeWidth="0.9" />
+          <circle cx="102" cy="54" r="4" fill="#f59e0b" stroke="#fde68a" strokeWidth="0.9" />
+          {/* Thermometer */}
+          <line x1="76" y1="7" x2="76" y2="48" stroke="#e2e8f0" strokeWidth="2.4" />
+          <line x1="76" y1="18" x2="76" y2="48" stroke="#ef4444" strokeWidth="1.3" />
+          <circle cx="76" cy="49" r="2.6" fill="#ef4444" />
+          {/* Copper stirrer loop */}
+          <path d="M 104 9 L 104 46 M 98 46 L 110 46" fill="none" stroke="#fbbf24" strokeWidth="1.6" strokeLinecap="round" />
+          {/* Heat flow arrow from hot metal */}
+          <path d="M 24 22 Q 36 22 44 30" fill="none" stroke="#f97316" strokeWidth="1.6" strokeDasharray="3 2" />
+          <circle cx="22" cy="22" r="4.5" fill="#ea580c" stroke="#fed7aa" strokeWidth="1" />
+        </svg>
+      );
     default:
       return null;
   }
