@@ -51,3 +51,32 @@ test('Searle loading/unloading paired mean, rigidity modulus η, and Poisson rat
   assert.ok(Math.abs(sigma - TRUE_POISSON_SIGMA) < 1e-4);
   assert.ok(sigma > 0.2 && sigma < 0.35);
 });
+
+test('Searle Y and η means group by distinct settings and never double-count duplicates', async () => {
+  const { computeElasticConstantsSummary, createTorsionReading } = await import('./searlesApparatus');
+
+  // 3 copies of load 1.0 kg (same extension) + 1 copy of load 2.0 kg (different extension)
+  const rA1 = createSearlesReading('a1', 1, 1.0, () => 0.5, 'loading');
+  const rA2 = { ...rA1, id: 'a2', index: 2 };
+  const rA3 = { ...rA1, id: 'a3', index: 3 };
+  const rB = createSearlesReading('b1', 4, 2.0, () => 0.9, 'loading');
+
+  const summaryWithDups = computeSearlesSummary([rA1, rA2, rA3, rB], TRUE_Y_PA);
+  const summaryDistinct = computeSearlesSummary([rA1, rB], TRUE_Y_PA);
+  assert.equal(summaryWithDups.pairedRows.length, 2);
+  assert.ok(
+    Math.abs((summaryWithDups.averageYPa ?? 0) - (summaryDistinct.averageYPa ?? 0)) < 1e3,
+    'Duplicate loads must not bias mean Y'
+  );
+
+  const t1 = createTorsionReading('t1', 1, 40, () => 0.1);
+  const t1Dup = { ...t1, id: 't1d', index: 2 };
+  const t2 = createTorsionReading('t2', 3, 60, () => 0.9);
+  const eDups = computeElasticConstantsSummary(summaryDistinct.averageYPa, [t1, t1Dup, t2]);
+  const eDistinct = computeElasticConstantsSummary(summaryDistinct.averageYPa, [t1, t2]);
+  assert.ok(
+    Math.abs((eDups.averageEtaPa ?? 0) - (eDistinct.averageEtaPa ?? 0)) < 1e3,
+    'Duplicate torsion lengths must not bias mean η'
+  );
+});
+

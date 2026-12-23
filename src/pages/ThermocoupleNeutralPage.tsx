@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -24,6 +24,8 @@ import {
   NeutralTempReading,
   POT_GRADIENT_MV_PER_CM,
   POT_WIRE_LENGTH_CM,
+  THERMOCOUPLE_MODEL_VERSION,
+  areStoredNeutralReadingsCompatible,
   calculateParabolicEmfMv,
   clamp,
   computeNeutralTempSummary,
@@ -47,7 +49,10 @@ import { GenericLabReportModal } from '../components/GenericLabReportModal';
 import { ConfirmClearButton } from '../components/ConfirmClearButton';
 import { LocalSaveNote } from '../components/LocalSaveNote';
 import { NoiseNotice } from '../components/NoiseNotice';
-import { getNextReadingSeq } from '../utils/experimentStorage';
+import {
+  getNextReadingSeq,
+  readExperimentEnvelope,
+} from '../utils/experimentStorage';
 import {
   loadInitialSettings,
   useExperimentReadings,
@@ -70,6 +75,7 @@ export const ThermocoupleNeutralPage: React.FC<ThermocoupleNeutralPageProps> = (
         coldJunctionInIce: true,
         instrumentMode: 'millivoltmeter' as CalibrationInstrumentMode,
         jockeyPosCm: 25.0,
+        modelVersion: '' as string,
       }),
     []
   );
@@ -86,12 +92,32 @@ export const ThermocoupleNeutralPage: React.FC<ThermocoupleNeutralPageProps> = (
 
   const [readings, setReadings, clearReadings] =
     useExperimentReadings<NeutralTempReading>(SLUG);
+  const [modelResetNotice, setModelResetNotice] = useState<string | null>(null);
+
+  // Version-check saved readings on load: invalidate & clear incompatible legacy readings
+  useEffect(() => {
+    const env = readExperimentEnvelope<NeutralTempReading>(SLUG);
+    const savedVersion = initialSettings.modelVersion || env?.settings?.modelVersion;
+    if (
+      readings.length > 0 &&
+      !areStoredNeutralReadingsCompatible(readings, savedVersion)
+    ) {
+      clearReadings();
+      nextSeqRef.current = 1;
+      setModelResetNotice(
+        'Previously saved readings were cleared because they did not match the current Copper–Iron thermocouple model. Please record fresh readings.'
+      );
+    }
+    // Run once on initial load to validate restored localStorage readings
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   usePersistExperimentSettings(SLUG, {
     hotTempC,
     coldJunctionInIce,
     instrumentMode,
     jockeyPosCm,
+    modelVersion: THERMOCOUPLE_MODEL_VERSION,
   });
 
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
@@ -511,6 +537,26 @@ export const ThermocoupleNeutralPage: React.FC<ThermocoupleNeutralPageProps> = (
         </MobileStickyBar>
       }
     >
+      {modelResetNotice && (
+        <div
+          role="status"
+          data-testid="cnt-model-version-notice"
+          className="flex items-start justify-between gap-3 rounded-xl border border-amber-500/45 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-200 leading-relaxed"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{modelResetNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setModelResetNotice(null)}
+            className="shrink-0 text-xs font-medium text-amber-300 hover:text-amber-100 underline cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Section 1: Labelled Apparatus Setup */}
       <section id="apparatus" className="scroll-mt-20 space-y-2 md:space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

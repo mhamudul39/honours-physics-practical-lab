@@ -9,6 +9,8 @@ export interface ResultMetric {
   tone?: 'amber' | 'emerald' | 'sky' | 'slate';
   testId?: string;
   subValue?: string;
+  /** Keep counter metrics (e.g. Distinct Readings) live even while final result values are locked. */
+  alwaysShowValue?: boolean;
 }
 
 interface ResultSectionProps {
@@ -17,6 +19,12 @@ interface ResultSectionProps {
   /** When provided, gates final results until at least minReadings (default 3) are recorded. */
   readingsCount?: number;
   minReadings?: number;
+  /** Additional gate (e.g. Lee's Disc bracketing T₂) even when readingsCount >= minReadings. */
+  locked?: boolean;
+  /** Custom notice shown when locked is true and readingsCount >= minReadings. */
+  lockReason?: string;
+  /** Optional custom unit label for readings notice (e.g. "matched readings"). */
+  requirementLabel?: string;
   /** Optional post-result discussion/comparison (rendered only when enough readings exist). */
   discussion?: React.ReactNode;
 }
@@ -33,10 +41,14 @@ export const ResultSection: React.FC<ResultSectionProps> = ({
   heading = STANDING_TEXTS.resultHeading,
   readingsCount,
   minReadings = MIN_READINGS_FOR_RESULT,
+  locked = false,
+  lockReason,
+  requirementLabel = 'distinct readings',
   discussion,
 }) => {
   const needsMoreReadings =
     readingsCount !== undefined && readingsCount < minReadings;
+  const isLocked = needsMoreReadings || locked;
 
   return (
     <section id="result" className="scroll-mt-20 space-y-3">
@@ -45,22 +57,24 @@ export const ResultSection: React.FC<ResultSectionProps> = ({
         className="rounded-xl border border-slate-800 bg-[#111827] p-5 space-y-4"
         data-testid="result-section"
       >
-        {needsMoreReadings && (
+        {isLocked && (
           <div
             data-testid="more-readings-notice"
             className="flex items-start gap-2.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-amber-200"
           >
             <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              Take more readings — at least {minReadings} distinct readings are required for a final result
-              (current: {readingsCount}/{minReadings}).
+              {needsMoreReadings
+                ? `Take more readings — at least ${minReadings} ${requirementLabel} are required for a final result (current: ${readingsCount}/${minReadings}).`
+                : lockReason ??
+                  `Complete the required measurement range to unlock the final result (current: ${readingsCount ?? 0}/${minReadings}).`}
             </span>
           </div>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {items.map((item, idx) => {
-            const displayValue = needsMoreReadings ? '—' : item.value;
+            const displayValue = isLocked && !item.alwaysShowValue ? '—' : item.value;
             return (
               <div
                 key={item.label}
@@ -80,7 +94,7 @@ export const ResultSection: React.FC<ResultSectionProps> = ({
                   data-testid={item.testId}
                 >
                   {displayValue}
-                  {!needsMoreReadings && item.subValue && (
+                  {(!isLocked || item.alwaysShowValue) && item.subValue && (
                     <span className="text-xs font-normal text-slate-400 ml-2">
                       {item.subValue}
                     </span>
@@ -91,7 +105,7 @@ export const ResultSection: React.FC<ResultSectionProps> = ({
           })}
         </div>
 
-        {!needsMoreReadings && discussion && (
+        {!isLocked && discussion && (
           <div
             data-testid="result-discussion"
             className="border-t border-slate-800 pt-3 text-xs sm:text-sm text-slate-300 leading-relaxed"

@@ -34,6 +34,7 @@ import { ConfirmClearButton } from '../components/ConfirmClearButton';
 import { LocalSaveNote } from '../components/LocalSaveNote';
 import { NoiseNotice } from '../components/NoiseNotice';
 import { getNextReadingSeq } from '../utils/experimentStorage';
+import { buildAlignedAxis } from '../utils/graphAxis';
 import {
   loadInitialSettings,
   useExperimentReadings,
@@ -93,11 +94,17 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
     () => computeKatersSummary(readings, TRUE_G_MS2),
     [readings]
   );
-  const distinctCount = useMemo(
-    () => new Set(readings.map((r) => r.massPosCm.toFixed(1))).size,
+  const distinctMatchedCount = useMemo(
+    () =>
+      new Set(
+        readings
+          .filter((r) => r.isMatched && r.calculatedG !== null)
+          .map((r) => r.massPosCm.toFixed(1))
+      ).size,
     [readings]
   );
-  const resultUnlocked = hasEnoughReadings(distinctCount);
+  // Final result unlocks ONLY after at least 3 distinct matched readings (|T1 - T2| <= 0.015 s)
+  const resultUnlocked = hasEnoughReadings(distinctMatchedCount);
   const crossings = useMemo(() => findKatersCrossings(readings), [readings]);
 
   const calculationSteps = useMemo<CalculationStep[]>(
@@ -365,19 +372,13 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
       }
     }
     if (vals.length === 0) {
-      return { yMin: 1.85, yMax: 2.05, yTicks: [1.85, 1.9, 1.95, 2.0, 2.05] };
+      const axis = buildAlignedAxis(1.85, 2.05, 4, { fixedStep: 0.05 });
+      return { yMin: axis.min, yMax: axis.max, yTicks: axis.ticks };
     }
     const lo = Math.min(...vals);
     const hi = Math.max(...vals);
-    const niceMin = roundTo(Math.floor((lo - 0.02) * 20) / 20, 2);
-    const niceMax = roundTo(Math.max(niceMin + 0.15, Math.ceil((hi + 0.02) * 20) / 20), 2);
-    const span = niceMax - niceMin;
-    const step = span > 0.3 ? 0.1 : 0.05;
-    const ticks: number[] = [];
-    for (let t = niceMin; t <= niceMax + 0.0001; t += step) {
-      ticks.push(roundTo(t, 2));
-    }
-    return { yMin: niceMin, yMax: niceMax, yTicks: ticks };
+    const axis = buildAlignedAxis(lo - 0.02, hi + 0.02, 5, { minSpan: 0.15 });
+    return { yMin: axis.min, yMax: axis.max, yTicks: axis.ticks };
   }, [readings, resultUnlocked, graphCurves]);
 
   const xToPx = (x: number) => padL + ((x - MIN_MASS_POS_CM) / (MAX_MASS_POS_CM - MIN_MASS_POS_CM)) * plotW;
@@ -1063,31 +1064,35 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
         summaryLines={calculationSummary}
       />
 
-      {/* Section 6: Result */}
+      {/* Section 6: Result — unlocks ONLY after >= 3 distinct matched readings */}
       <ResultSection
-        readingsCount={distinctCount}
+        readingsCount={distinctMatchedCount}
         minReadings={MIN_READINGS_FOR_RESULT}
+        requirementLabel={`matched readings (|T₁ − T₂| ≤ ${KATERS_MATCH_TOLERANCE_S} s)`}
         items={[
           {
             label: 'Average g',
-            value: summary.averageG !== null ? `${summary.averageG.toFixed(3)} m/s²` : '—',
+            value: resultUnlocked && summary.averageG !== null ? `${summary.averageG.toFixed(3)} m/s²` : '—',
             tone: 'amber',
+            testId: 'kp-result-g',
           },
           {
             label: 'Error (%)',
-            value: summary.percentError !== null ? `${summary.percentError.toFixed(2)}%` : '—',
+            value: resultUnlocked && summary.percentError !== null ? `${summary.percentError.toFixed(2)}%` : '—',
             tone: 'emerald',
           },
-          { label: 'Count', value: `${summary.count}`, tone: 'slate' },
+          {
+            label: 'Matched Readings',
+            value: `${distinctMatchedCount}/${MIN_READINGS_FOR_RESULT}`,
+            tone: 'slate',
+            testId: 'kp-matched-count',
+            alwaysShowValue: true,
+          },
         ]}
         discussion={
-          summary.averageG !== null ? (
+          resultUnlocked && summary.averageG !== null ? (
             <p>
-              Discussion: Standard gravitational acceleration is g₀ = {TRUE_G_MS2.toFixed(2)} m/s². Using Bessel&apos;s formula and the T₁ = T₂ intersection from your readings, g = {summary.averageG.toFixed(3)} m/s² (error {summary.percentError?.toFixed(2)}%).
-            </p>
-          ) : resultUnlocked ? (
-            <p className="text-amber-300">
-              Take readings on both sides of the T₁ = T₂ intersection (or match |T₁ − T₂| ≤ {KATERS_MATCH_TOLERANCE_S} s) to determine g without bias.
+              Discussion: Standard gravitational acceleration is g₀ = {TRUE_G_MS2.toFixed(2)} m/s². Using Bessel&apos;s formula across {distinctMatchedCount} matched readings (|T₁ − T₂| ≤ {KATERS_MATCH_TOLERANCE_S} s), g = {summary.averageG.toFixed(3)} m/s² (error {summary.percentError?.toFixed(2)}%).
             </p>
           ) : undefined
         }

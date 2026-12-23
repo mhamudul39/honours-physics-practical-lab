@@ -30,6 +30,7 @@ import {
   validateLeesDiscReading,
 } from '../utils/readingValidation';
 import { getNextReadingSeq } from '../utils/experimentStorage';
+import { buildAlignedAxis } from '../utils/graphAxis';
 import { useExperimentReadings } from '../utils/useExperimentReadings';
 import { ExperimentShell, HighlightGroup } from '../components/ExperimentShell';
 import { MobileStickyBar } from '../components/MobileStickyBar';
@@ -308,7 +309,15 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
     uniqueCurvePoints.length > 0
       ? uniqueCurvePoints[uniqueCurvePoints.length - 1].timeSec
       : 0;
-  const tMaxSec = Math.max(240, Math.ceil((maxDataSec + 45) / 60) * 60);
+  const rawMaxSec = Math.max(240, maxDataSec + 45);
+  const timeStep = rawMaxSec > 480 ? 120 : 60;
+  const timeAxis = buildAlignedAxis(0, rawMaxSec, 5, {
+    clampMinZero: true,
+    fixedStep: timeStep,
+  });
+  const tMaxSec = timeAxis.max;
+  const timeTicks = timeAxis.ticks;
+
   const minDataTemp =
     uniqueCurvePoints.length > 0
       ? Math.min(...uniqueCurvePoints.map((r) => r.temperatureC))
@@ -317,25 +326,18 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
     uniqueCurvePoints.length > 0
       ? Math.max(...uniqueCurvePoints.map((r) => r.temperatureC))
       : 85;
-  const tempMin =
-    uniqueCurvePoints.length > 0
-      ? Math.max(20, Math.floor((minDataTemp - 4) / 5) * 5)
-      : 55;
-  const tempMax =
-    uniqueCurvePoints.length > 0
-      ? Math.min(100, Math.ceil((maxDataTemp + 4) / 5) * 5)
-      : 85;
-
-  const tempStep = tempMax - tempMin > 30 ? 10 : 5;
-  const tempTicks: number[] = [];
-  for (let tv = tempMin; tv <= tempMax + 0.001; tv += tempStep) {
-    tempTicks.push(tv);
-  }
-  const timeStep = tMaxSec > 480 ? 120 : 60;
-  const timeTicks: number[] = [];
-  for (let ts = 0; ts <= tMaxSec + 0.001; ts += timeStep) {
-    timeTicks.push(ts);
-  }
+  const rawTempMin =
+    uniqueCurvePoints.length > 0 ? Math.max(20, minDataTemp - 4) : 55;
+  const rawTempMax =
+    uniqueCurvePoints.length > 0 ? Math.min(100, maxDataTemp + 4) : 85;
+  const tempStep = rawTempMax - rawTempMin > 30 ? 10 : 5;
+  const tempAxis = buildAlignedAxis(rawTempMin, rawTempMax, 5, {
+    fixedStep: tempStep,
+    minSpan: 15,
+  });
+  const tempMin = tempAxis.min;
+  const tempMax = tempAxis.max;
+  const tempTicks = tempAxis.ticks;
 
   const xToPx = (sec: number) =>
     padL + (clamp(sec, 0, tMaxSec) / Math.max(1, tMaxSec)) * plotW;
@@ -616,11 +618,11 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
               ) : (
                 /* Cooling Phase: Disc Alone Banner + Cooling Radiation Waves */
                 <g data-testid="lees-cooling-alone-banner">
-                  <rect x="234" y="64" width="292" height="44" rx="8" fill="#0b1120" stroke="#38bdf8" strokeOpacity="0.7" strokeWidth="1.3" />
-                  <text x="380" y="83" textAnchor="middle" fill="#bae6fd" fontSize="12" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                  <rect x="184" y="64" width="392" height="44" rx="8" fill="#0b1120" stroke="#38bdf8" strokeOpacity="0.7" strokeWidth="1.3" />
+                  <text x="380" y="83" textAnchor="middle" fill="#bae6fd" fontSize="11.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
                     COOLING PHASE — DISC ALONE
                   </text>
-                  <text x="380" y="100" textAnchor="middle" fill="#94a3b8" fontSize="10.2" fontFamily="IBM Plex Mono, monospace">
+                  <text x="380" y="100" textAnchor="middle" fill="#94a3b8" fontSize="9.8" fontFamily="IBM Plex Mono, monospace">
                     Steam chamber &amp; specimen removed (T₁ steady = {STEADY_T1_C.toFixed(0)}°C)
                   </text>
                   {/* Gentle heat dissipation waves above and below brass disc */}
@@ -860,20 +862,34 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleManualAddReading}
-            aria-disabled={!canAddReading}
-            data-testid="ld-add-reading"
-            className={`w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg border transition-colors cursor-pointer ${
-              !canAddReading
-                ? 'border-slate-700 bg-slate-800/40 text-slate-400'
-                : 'border-amber-500/50 text-amber-300 hover:bg-amber-500/10'
-            }`}
-          >
-            <Plus className="w-4 h-4" />
-            {LEES_TEXTS.addReadingButton}
-          </button>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleManualAddReading}
+              aria-disabled={!canAddReading}
+              data-testid="ld-add-reading"
+              className={`sm:shrink-0 inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg border transition-colors cursor-pointer ${
+                !canAddReading
+                  ? 'border-slate-700 bg-slate-800/40 text-slate-400'
+                  : 'border-amber-500/50 text-amber-300 hover:bg-amber-500/10'
+              }`}
+            >
+              <Plus className="w-4 h-4" />
+              {LEES_TEXTS.addReadingButton}
+            </button>
+            {!canAddReading && (
+              <span
+                data-testid="ld-add-disabled-reason"
+                className="text-xs text-amber-300/90 leading-snug"
+              >
+                {mode === 'idle'
+                  ? 'Start Steam Heating first and reach steady state, then enter Cooling Mode to add cooling readings.'
+                  : mode === 'heating' && !canStartCooling
+                  ? `Unavailable during heating — wait for steady state (T₁ ≈ ${STEADY_T1_C.toFixed(0)}°C, T₂ ≈ ${STEADY_T2_C.toFixed(0)}°C) and switch to Cooling Mode.`
+                  : 'Steady state reached — switch to Cooling Mode (remove steam chamber) before adding cooling readings.'}
+              </span>
+            )}
+          </div>
 
           {readingWarning && (
             <div
@@ -1116,8 +1132,10 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
         </div>
       )}
       <ResultSection
-        readingsCount={resultUnlocked ? readings.length : Math.min(readings.length, MIN_READINGS_FOR_RESULT - 1)}
+        readingsCount={summary.uniqueTimeCount}
         minReadings={MIN_READINGS_FOR_RESULT}
+        locked={!resultUnlocked}
+        lockReason={`Your cooling readings must bracket T₂ = ${STEADY_T2_C.toFixed(0)}°C (at least one above ${STEADY_T2_C.toFixed(0)}°C and one below ${STEADY_T2_C.toFixed(0)}°C) to unlock K (recorded: ${summary.uniqueTimeCount}).`}
         items={[
           {
             label: 'Thermal Conductivity K',
@@ -1129,7 +1147,13 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
             value: resultUnlocked && summary.percentError !== null ? `${summary.percentError.toFixed(2)}%` : '—',
             tone: 'emerald',
           },
-          { label: 'Distinct Readings', value: `${summary.uniqueTimeCount}`, tone: 'slate' },
+          {
+            label: 'Distinct Readings',
+            value: `${summary.uniqueTimeCount}`,
+            tone: 'slate',
+            testId: 'ld-result-count',
+            alwaysShowValue: true,
+          },
         ]}
         discussion={
           resultUnlocked && summary.calculatedK !== null ? (

@@ -42,6 +42,7 @@ import { ConfirmClearButton } from '../components/ConfirmClearButton';
 import { LocalSaveNote } from '../components/LocalSaveNote';
 import { NoiseNotice } from '../components/NoiseNotice';
 import { getNextReadingSeq } from '../utils/experimentStorage';
+import { buildAlignedAxis } from '../utils/graphAxis';
 import {
   loadInitialSettings,
   useExperimentReadings,
@@ -133,7 +134,6 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   const stopwatchRunningRef = useRef<boolean>(stopwatchRunning);
   stopwatchRunningRef.current = stopwatchRunning;
   const timeScaleRef = useRef<number>(1);
-  const autoRecordAfterTimingRef = useRef<boolean>(false);
   const phaseRadRef = useRef<number>(0);
   const swElapsedRef = useRef<number>(0);
 
@@ -144,7 +144,6 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
     setStopwatchRunning(false);
     stopwatchRunningRef.current = false;
     timeScaleRef.current = 1;
-    autoRecordAfterTimingRef.current = false;
     swElapsedRef.current = 0;
     setStopwatchSec(0);
     setOscillationCount(0);
@@ -179,36 +178,10 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             swElapsedRef.current = measured;
             stopwatchRunningRef.current = false;
             timeScaleRef.current = 1;
-            const shouldAutoRecord = autoRecordAfterTimingRef.current;
-            autoRecordAfterTimingRef.current = false;
             setStopwatchSec(measured);
             setOscillationCount(OSCILLATIONS_COUNT);
             setCaptured20Sec(measured);
             setStopwatchRunning(false);
-
-            if (shouldAutoRecord) {
-              const curL = pivotLCmRef.current;
-              const curSide = pivotSideRef.current;
-              const isDup = hasDuplicateSetting(
-                readingsRef.current,
-                (r) => r.side === curSide && Math.abs(r.lCm - curL) < 0.05
-              );
-              if (isDup) {
-                setWarningMsg(DUPLICATE_SETTING_WARNING);
-              } else {
-                const seq = nextSeqRef.current++;
-                const id = `cp-${Date.now()}-${seq}`;
-                const reading = createCompoundReading(
-                  id,
-                  readingsRef.current.length + 1,
-                  curL,
-                  curSide,
-                  { measuredTime20s: measured }
-                );
-                setReadings((prev) => [...prev, { ...reading, index: prev.length + 1 }]);
-                setWarningMsg(null);
-              }
-            }
           } else {
             setStopwatchSec(swElapsedRef.current);
             setOscillationCount(completed);
@@ -221,7 +194,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [setReadings]);
+  }, []);
 
   const handleTime20Helper = () => {
     const isDup = hasDuplicateSetting(
@@ -238,9 +211,8 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
     phaseRadRef.current = 0;
     setStopwatchSec(0);
     setOscillationCount(0);
-    // Run live accelerated swing & stopwatch so 20 oscillations visibly count 1..20 (~3.5-4.5 s real time), then record
+    // Run live accelerated swing & stopwatch so 20 oscillations visibly count 1..20 (~3.5-4.5 s real time); user then presses Add Reading
     timeScaleRef.current = 9;
-    autoRecordAfterTimingRef.current = true;
     setIsSwinging(true);
     isSwingingRef.current = true;
     setStopwatchRunning(true);
@@ -251,7 +223,6 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
     setStopwatchRunning(false);
     stopwatchRunningRef.current = false;
     timeScaleRef.current = 1;
-    autoRecordAfterTimingRef.current = false;
     swElapsedRef.current = 0;
     setStopwatchSec(0);
     setOscillationCount(0);
@@ -404,35 +375,33 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   const barTopLocalY = cgLocalY - halfBarPx;
   const barBottomLocalY = cgLocalY + halfBarPx;
 
-  // Graph SVG geometry — auto-scaled so NO student point is ever clipped
+  // Graph SVG geometry — auto-scaled with equal-step ticks covering full axis range and clear y-axis label margin
   const GW = 640;
   const GH = 290;
-  const padL = 54;
+  const padL = 68;
   const padR = 22;
   const padT = 22;
   const padB = 44;
   const plotW = GW - padL - padR;
   const plotH = GH - padT - padB;
-  const xMin = -48;
-  const xMax = 48;
+  const xMin = -50;
+  const xMax = 50;
+  const xTicks = [-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50];
 
-  const { yMin, yMax, yStep } = useMemo(() => {
+  const { yMin, yMax, yTicks } = useMemo(() => {
     const vals = readings.map((r) => r.periodS);
     if (activeConjugate) vals.push(activeConjugate.refPeriodS);
     if (resultUnlocked) vals.push(theoreticalTMinS);
     if (vals.length === 0) {
-      return { yMin: 1.45, yMax: 1.95, yStep: 0.1 };
+      const axis = buildAlignedAxis(1.4, 2.0, 6, { fixedStep: 0.1 });
+      return { yMin: axis.min, yMax: axis.max, yTicks: axis.ticks };
     }
     const lo = Math.min(...vals);
     const hi = Math.max(...vals);
-    // Always cover at least up to 1.95 s (so l = 10 cm ≈ 1.94 s is never clipped)
-    const minBound = Math.min(1.45, Math.max(1.0, Math.floor((lo - 0.05) * 20) / 20));
-    const maxBound = Math.max(1.95, Math.ceil((hi + 0.05) * 20) / 20);
-    const span = Math.max(0.45, maxBound - minBound);
-    const step = span > 0.6 ? 0.1 : 0.05;
-    const niceMin = roundTo(Math.floor(minBound / step) * step, 2);
-    const niceMax = roundTo(Math.max(1.95, Math.ceil(maxBound / step) * step), 2);
-    return { yMin: niceMin, yMax: niceMax, yStep: step };
+    const minBound = Math.min(1.45, Math.max(1.0, lo - 0.05));
+    const maxBound = Math.max(1.95, hi + 0.05);
+    const axis = buildAlignedAxis(minBound, maxBound, 5, { minSpan: 0.4 });
+    return { yMin: axis.min, yMax: axis.max, yTicks: axis.ticks };
   }, [readings, activeConjugate, resultUnlocked, theoreticalTMinS]);
 
   const xToPx = (signedL: number) => padL + ((signedL - xMin) / (xMax - xMin)) * plotW;
@@ -451,14 +420,6 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
       .map((p, i) => `${i === 0 ? 'M' : 'L'} ${xToPx(p.signedLCm).toFixed(1)} ${yToPx(p.periodS).toFixed(1)}`)
       .join(' ');
   }, [curveBranches.negative, yMin, yMax]);
-
-  const yTicks = useMemo(() => {
-    const ticks: number[] = [];
-    for (let t = yMin; t <= yMax + 0.0001; t += yStep) {
-      ticks.push(roundTo(t, 2));
-    }
-    return ticks;
-  }, [yMin, yMax, yStep]);
 
   return (
     <ExperimentShell
@@ -1081,7 +1042,6 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               data-testid="stopwatch-toggle-btn"
               onClick={() => {
                 timeScaleRef.current = 1;
-                autoRecordAfterTimingRef.current = false;
                 if (!stopwatchRunning && oscillationCount >= OSCILLATIONS_COUNT) {
                   swElapsedRef.current = 0;
                   setStopwatchSec(0);
@@ -1135,6 +1095,16 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             </div>
           )}
 
+          {captured20Sec !== null && !stopwatchRunning && (
+            <div
+              role="status"
+              data-testid="cp-timing-ready"
+              className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs sm:text-sm text-emerald-200"
+            >
+              Timing complete (t₂₀ = {captured20Sec.toFixed(2)} s, T = {(captured20Sec / OSCILLATIONS_COUNT).toFixed(3)} s). Click &quot;{COMPOUND_TEXTS.addReadingButton}&quot; below to record this row.
+            </div>
+          )}
+
           <button
             type="button"
             data-testid="cp-add-reading"
@@ -1177,7 +1147,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               {readings.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-6 px-4 text-center font-sans text-sm text-slate-400">
-                    No readings added yet. Choose a pivot distance ℓ and click &quot;Time 20 Oscillations&quot; to swing, count 1–20 live, and record.
+                    No readings added yet. Choose a pivot distance ℓ, click &quot;Time 20 Oscillations&quot;, and then click &quot;Add Reading&quot; to record.
                   </td>
                 </tr>
               ) : (
@@ -1262,7 +1232,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             })}
 
             {/* Vertical grid lines & X axis labels */}
-            {[-40, -30, -20, -10, 0, 10, 20, 30, 40].map((l) => {
+            {xTicks.map((l) => {
               const x = xToPx(l);
               return (
                 <g key={l}>
@@ -1436,13 +1406,14 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               Distance from CG, ℓ (cm)  [← Below CG (−ℓ) | Above CG (+ℓ) →]
             </text>
             <text
-              x="16"
+              x="18"
               y={padT + plotH / 2}
               textAnchor="middle"
               fill="#cbd5e1"
               fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
-              transform={`rotate(-90 16 ${padT + plotH / 2})`}
+              transform={`rotate(-90 18 ${padT + plotH / 2})`}
+              data-testid="cp-y-axis-label"
             >
               Period T (s)
             </text>

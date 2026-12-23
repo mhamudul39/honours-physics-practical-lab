@@ -26,20 +26,7 @@ import {
   computeXAxisDomain,
 } from '../utils/meterBridgeChart';
 
-function buildUniformTicks(min: number, max: number, segments: number = 5): number[] {
-  const safeSpan = Math.max(1e-6, max - min);
-  const rawStep = safeSpan / segments;
-  const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
-  const norm = rawStep / mag;
-  const niceStep =
-    norm <= 1 ? 1 * mag : norm <= 2 ? 2 * mag : norm <= 2.5 ? 2.5 * mag : norm <= 5 ? 5 * mag : 10 * mag;
-  const start = Math.ceil(min / niceStep - 1e-9) * niceStep;
-  const ticks: number[] = [];
-  for (let v = start; v <= max + niceStep * 1e-6; v += niceStep) {
-    ticks.push(Number(v.toFixed(4)));
-  }
-  return ticks.length >= 2 ? ticks : [min, max];
-}
+import { buildAlignedAxis } from '../utils/graphAxis';
 
 interface ReadingsGraphProps {
   readings: BridgeReading[];
@@ -195,11 +182,11 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
     [readings, refXForScale, visibleAverageX]
   );
 
-  const slDomains = useMemo(() => {
+  const slAxes = useMemo(() => {
     if (readings.length === 0) {
       return {
-        xDomain: { min: 0, max: 100 },
-        yDomain: { min: 0, max: 55 },
+        xAxis: buildAlignedAxis(0, 100, 5, { clampMinZero: true, fixedStep: 20 }),
+        yAxis: buildAlignedAxis(0, 60, 6, { clampMinZero: true, fixedStep: 10 }),
       };
     }
     const base = computeResistanceLengthDomains(readings, zoomed, refXForScale);
@@ -207,17 +194,23 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
     const maxL = Math.max(...readings.map((r) => r.balanceL));
     const minS = Math.min(...readings.map((r) => r.knownS));
     const maxS = Math.max(...readings.map((r) => r.knownS));
+    const rawXMin = Math.min(base.xDomain.min, Math.max(0, minL - 5));
+    const rawXMax = Math.max(base.xDomain.max, Math.min(100, maxL + 5));
+    const rawYMin = Math.min(base.yDomain.min, Math.max(0, minS - 2));
+    const rawYMax = Math.max(base.yDomain.max, maxS + 4);
     return {
-      xDomain: {
-        min: Math.min(base.xDomain.min, Math.max(0, Math.floor(minL - 5))),
-        max: Math.max(base.xDomain.max, Math.min(100, Math.ceil(maxL + 5))),
-      },
-      yDomain: {
-        min: Math.min(base.yDomain.min, Math.max(0, Math.floor(minS - 2))),
-        max: Math.max(base.yDomain.max, Math.ceil(maxS + 4)),
-      },
+      xAxis: buildAlignedAxis(rawXMin, rawXMax, 5, { clampMinZero: true, minSpan: 10 }),
+      yAxis: buildAlignedAxis(rawYMin, rawYMax, 5, { clampMinZero: true, minSpan: 5 }),
     };
   }, [readings, zoomed, refXForScale]);
+
+  const slDomains = useMemo(
+    () => ({
+      xDomain: { min: slAxes.xAxis.min, max: slAxes.xAxis.max },
+      yDomain: { min: slAxes.yAxis.min, max: slAxes.yAxis.max },
+    }),
+    [slAxes]
+  );
 
   const slMergedData = useMemo(() => {
     if (readings.length === 0) {
@@ -247,56 +240,53 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
     );
   }, [slDomains, byLength, visibleAverageX, showFitCurve, refXForScale, revealTrueX, readings.length]);
 
-  const xYDomain = useMemo(() => {
+  const xYAxis = useMemo(() => {
     if (readings.length === 0) {
-      return { min: 0, max: 25 };
+      return buildAlignedAxis(0, 25, 5, { clampMinZero: true, fixedStep: 5 });
     }
     if (!revealTrueX) {
       const xs = readings.map((r) => r.calculatedX);
       const lo = Math.min(...xs);
       const hi = Math.max(...xs);
       const pad = Math.max(1.0, (hi - lo) * 0.45);
-      return {
-        min: Math.max(0, Math.floor((lo - pad) * 2) / 2),
-        max: Math.ceil((hi + pad) * 2) / 2,
-      };
+      return buildAlignedAxis(Math.max(0, lo - pad), hi + pad, 5, {
+        clampMinZero: true,
+        minSpan: 2,
+      });
     }
     const base = computeXAxisDomain(readings, refXForScale, visibleAverageX, zoomed);
     const minX = Math.min(...readings.map((r) => r.calculatedX));
     const maxX = Math.max(...readings.map((r) => r.calculatedX));
-    return {
-      min: Math.min(base.min, Math.max(0, Math.floor(minX - 1))),
-      max: Math.max(base.max, Math.ceil(maxX + 1)),
-    };
+    return buildAlignedAxis(
+      Math.min(base.min, Math.max(0, minX - 1)),
+      Math.max(base.max, maxX + 1),
+      5,
+      { clampMinZero: true, minSpan: 2 }
+    );
   }, [readings, refXForScale, visibleAverageX, zoomed, revealTrueX]);
 
-  const xLengthDomain = useMemo(() => {
+  const xLengthAxis = useMemo(() => {
     const base = computeLengthDomainForX(readings, zoomed);
-    if (readings.length === 0) return base;
+    if (readings.length === 0) {
+      return buildAlignedAxis(base.min, base.max, 5, { clampMinZero: true });
+    }
     const minL = Math.min(...readings.map((r) => r.balanceL));
     const maxL = Math.max(...readings.map((r) => r.balanceL));
-    return {
-      min: Math.min(base.min, Math.max(0, Math.floor(minL - 5))),
-      max: Math.max(base.max, Math.min(100, Math.ceil(maxL + 5))),
-    };
+    return buildAlignedAxis(
+      Math.min(base.min, Math.max(0, minL - 5)),
+      Math.max(base.max, Math.min(100, maxL + 5)),
+      5,
+      { clampMinZero: true, minSpan: 10 }
+    );
   }, [readings, zoomed]);
 
-  const slXTicks = useMemo(
-    () => buildUniformTicks(slDomains.xDomain.min, slDomains.xDomain.max, 5),
-    [slDomains.xDomain.min, slDomains.xDomain.max]
-  );
-  const slYTicks = useMemo(
-    () => buildUniformTicks(slDomains.yDomain.min, slDomains.yDomain.max, 5),
-    [slDomains.yDomain.min, slDomains.yDomain.max]
-  );
-  const xlXTicks = useMemo(
-    () => buildUniformTicks(xLengthDomain.min, xLengthDomain.max, 5),
-    [xLengthDomain.min, xLengthDomain.max]
-  );
-  const xYTicks = useMemo(
-    () => buildUniformTicks(xYDomain.min, xYDomain.max, 5),
-    [xYDomain.min, xYDomain.max]
-  );
+  const xYDomain = useMemo(() => ({ min: xYAxis.min, max: xYAxis.max }), [xYAxis]);
+  const xLengthDomain = useMemo(() => ({ min: xLengthAxis.min, max: xLengthAxis.max }), [xLengthAxis]);
+
+  const slXTicks = slAxes.xAxis.ticks;
+  const slYTicks = slAxes.yAxis.ticks;
+  const xlXTicks = xLengthAxis.ticks;
+  const xYTicks = xYAxis.ticks;
 
   const liveMarkerInSLBounds =
     mode === 'SL' &&

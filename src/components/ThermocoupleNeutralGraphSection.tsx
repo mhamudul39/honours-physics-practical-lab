@@ -460,8 +460,11 @@ export const ThermocoupleNeutralGraphSection: React.FC<
               Neutral Temp Max (tₙ = {neutralMarker.tN.toFixed(1)}°C)
             </span>
           )}
-          {resultUnlocked && (
-            <span className="inline-flex items-center gap-1.5 text-sky-300">
+          {readings.length >= MIN_READINGS_FOR_NEUTRAL && resultUnlocked && (
+            <span
+              data-testid="cnt-standard-curve-legend"
+              className="inline-flex items-center gap-1.5 text-sky-300"
+            >
               <span className="w-4 h-0 border-t-2 border-dashed border-sky-400" aria-hidden="true" />
               Standard Curve (tₙ₀ = {STANDARD_NEUTRAL_TEMP_C}°C, tᵢ₀ = {STANDARD_INVERSION_TEMP_C}°C)
             </span>

@@ -1,3 +1,5 @@
+
+
 export interface PrintGraphPoint {
   x: number;
   y: number;
@@ -26,18 +28,7 @@ export interface ComputedAxisBounds {
   ticks: number[];
 }
 
-function niceStep(range: number, targetTicks: number): number {
-  if (!Number.isFinite(range) || range <= 0) return 1;
-  const rough = range / Math.max(2, targetTicks);
-  const exponent = Math.floor(Math.log10(rough));
-  const fraction = rough / Math.pow(10, exponent);
-  let niceFraction: number;
-  if (fraction <= 1.2) niceFraction = 1;
-  else if (fraction <= 2.5) niceFraction = 2;
-  else if (fraction <= 5.5) niceFraction = 5;
-  else niceFraction = 10;
-  return niceFraction * Math.pow(10, exponent);
-}
+import { buildAlignedAxis } from './graphAxis';
 
 /**
  * Computes clean axis min/max bounds and evenly spaced tick values for a numeric array,
@@ -73,32 +64,12 @@ export function computeAxisBounds(
     }
   }
 
-  const step = niceStep(rawMax - rawMin, targetTicks);
-  const min = override ? rawMin : Math.floor(rawMin / step) * step;
-  const max = override ? rawMax : Math.ceil(rawMax / step) * step;
+  const aligned = buildAlignedAxis(rawMin, rawMax, targetTicks, {
+    clampMinZero: !override && rawMin >= 0,
+    maxTicks: 10,
+  });
 
-  const ticks: number[] = [];
-  if (override) {
-    const firstTick = Math.ceil(min / step) * step;
-    for (let v = firstTick; v <= max + step * 1e-6; v += step) {
-      const rounded = Math.abs(v) < step * 1e-9 ? 0 : Number(v.toPrecision(6));
-      if (rounded >= min - step * 1e-6 && rounded <= max + step * 1e-6) {
-        ticks.push(rounded);
-      }
-      if (ticks.length > 12) break;
-    }
-    if (ticks.length < 2) {
-      return { min, max, ticks: [min, (min + max) / 2, max] };
-    }
-  } else {
-    for (let v = min; v <= max + step * 1e-6; v += step) {
-      const rounded = Math.abs(v) < step * 1e-9 ? 0 : Number(v.toPrecision(6));
-      ticks.push(rounded);
-      if (ticks.length > 12) break;
-    }
-  }
-
-  return { min, max, ticks };
+  return { min: aligned.min, max: aligned.max, ticks: aligned.ticks };
 }
 
 export function mapValueToCoord(

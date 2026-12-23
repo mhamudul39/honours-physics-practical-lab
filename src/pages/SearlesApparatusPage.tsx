@@ -1,5 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Minus, Plus, RotateCw, Trash2 } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, Minus, Plus, RotateCw, Timer, Trash2 } from 'lucide-react';
 import {
   SEARLES_REPORT,
   SEARLES_TEXTS,
@@ -87,6 +87,10 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
   });
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
   const [torsionWarning, setTorsionWarning] = useState<string | null>(null);
+  const [torsionTiming, setTorsionTiming] = useState<boolean>(false);
+  const [torsionOscCount, setTorsionOscCount] = useState<number>(0);
+  const [torsionElapsedS, setTorsionElapsedS] = useState<number>(0);
+  const [capturedTorsion10s, setCapturedTorsion10s] = useState<number | null>(null);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
   const nextSeqRef = useRef<number>(getNextReadingSeq(readings));
   const nextTorsionSeqRef = useRef<number>(getNextReadingSeq(torsionReadings));
@@ -101,6 +105,45 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
     () => calculateTorsionPeriodS(torsionLengthCm, TRUE_ETA_PA),
     [torsionLengthCm]
   );
+
+  // Reset timed torsion period whenever the torsion wire length changes
+  useEffect(() => {
+    setTorsionTiming(false);
+    setTorsionOscCount(0);
+    setTorsionElapsedS(0);
+    setCapturedTorsion10s(null);
+  }, [torsionLengthCm]);
+
+  // Smooth live torsion stopwatch for 10 oscillations (~1.5 s real time)
+  useEffect(() => {
+    if (!torsionTiming) return;
+    let rafId = 0;
+    const totalSimTimeS = torsionPeriodExactS * TORSION_OSC_COUNT;
+    const realDurationMs = 1500;
+    const startMs = performance.now();
+
+    const step = (now: number) => {
+      const frac = Math.min(1, (now - startMs) / realDurationMs);
+      const simElapsed = frac * totalSimTimeS;
+      const oscDone = Math.min(TORSION_OSC_COUNT, Math.floor(frac * TORSION_OSC_COUNT));
+      if (frac >= 1) {
+        const sign = Math.random() < 0.5 ? -1 : 1;
+        const err10s = sign * roundTo(0.02 + Math.random() * 0.06, 2);
+        const measured10s = roundTo(Math.max(1, totalSimTimeS + err10s), 2);
+        setTorsionOscCount(TORSION_OSC_COUNT);
+        setTorsionElapsedS(measured10s);
+        setCapturedTorsion10s(measured10s);
+        setTorsionTiming(false);
+        return;
+      }
+      setTorsionOscCount(oscDone);
+      setTorsionElapsedS(simElapsed);
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [torsionTiming, torsionPeriodExactS]);
 
   const summary = useMemo(
     () => computeSearlesSummary(readings, TRUE_Y_PA),
@@ -125,27 +168,18 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
   );
 
   const calculationSteps = useMemo<CalculationStep[]>(() => {
-    const steps: CalculationStep[] = summary.hasUnloadingReadings
-      ? summary.pairedRows.map((row, idx) => {
-          const eM = row.meanExtensionMm / 1000;
-          const pairText =
-            row.loadingMm !== null && row.unloadingMm !== null
-              ? `e_mean = (${row.loadingMm.toFixed(3)} + ${row.unloadingMm.toFixed(3)}) / 2 = ${row.meanExtensionMm.toFixed(3)} mm`
-              : `e = ${row.meanExtensionMm.toFixed(3)} mm`;
-          return {
-            title: `Load M = ${row.loadKg.toFixed(1)} kg (#${idx + 1}, Added Load above ${DEAD_LOAD_KG.toFixed(1)} kg Dead Load)`,
-            expression: `${pairText} → Y = (${row.loadKg.toFixed(1)} × 9.81 × 2.00) / (π × (2.5×10⁻⁴)² × ${eM.toExponential(3)})`,
-            result: `Y = ${formatSciPa(row.calculatedYPa)}`,
-          };
-        })
-      : readings.map((r) => {
-          const eM = r.extensionMm / 1000;
-          return {
-            title: `Reading #${r.index} (Added M = ${r.loadKg.toFixed(1)} kg, ${r.cycle === 'unloading' ? 'Unloading' : 'Loading'})`,
-            expression: `Y = (${r.loadKg.toFixed(1)} × 9.81 × 2.00) / (π × (2.5×10⁻⁴)² × ${eM.toExponential(3)})`,
-            result: `Y = ${formatSciPa(r.calculatedYPa)}`,
-          };
-        });
+    const steps: CalculationStep[] = summary.pairedRows.map((row, idx) => {
+      const eM = row.meanExtensionMm / 1000;
+      const pairText =
+        row.loadingMm !== null && row.unloadingMm !== null
+          ? `e_mean = (${row.loadingMm.toFixed(3)} + ${row.unloadingMm.toFixed(3)}) / 2 = ${row.meanExtensionMm.toFixed(3)} mm`
+          : `e = ${row.meanExtensionMm.toFixed(3)} mm`;
+      return {
+        title: `Load M = ${row.loadKg.toFixed(1)} kg (#${idx + 1}, Added Load above ${DEAD_LOAD_KG.toFixed(1)} kg Dead Load)`,
+        expression: `${pairText} → Y = (${row.loadKg.toFixed(1)} × 9.81 × 2.00) / (π × (2.5×10⁻⁴)² × ${eM.toExponential(3)})`,
+        result: `Y = ${formatSciPa(row.calculatedYPa)}`,
+      };
+    });
 
     if (torsionUnlocked && elasticSummary.averageEtaPa !== null) {
       const sample = torsionReadings[torsionReadings.length - 1];
@@ -227,7 +261,27 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
     ]);
   };
 
+  const handleTimeTorsion = () => {
+    setTorsionWarning(null);
+    setCapturedTorsion10s(null);
+    setTorsionOscCount(0);
+    setTorsionElapsedS(0);
+    setTorsionTiming(true);
+  };
+
   const handleAddTorsionReading = () => {
+    if (torsionTiming) {
+      setTorsionWarning(
+        `Timing in progress (${torsionOscCount}/${TORSION_OSC_COUNT} oscillations). Wait for all ${TORSION_OSC_COUNT} torsional oscillations to complete before adding.`
+      );
+      return;
+    }
+    if (capturedTorsion10s === null) {
+      setTorsionWarning(
+        `Time ${TORSION_OSC_COUNT} torsional oscillations first using "Time ${TORSION_OSC_COUNT} Oscillations" before adding a torsion reading.`
+      );
+      return;
+    }
     const isDup = hasDuplicateSetting(
       torsionReadings,
       (r) => Math.abs(r.lengthCm - torsionLengthCm) < 0.5
@@ -241,9 +295,10 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
     setTorsionWarning(null);
     const seq = nextTorsionSeqRef.current++;
     const id = `sr-tor-${Date.now()}-${seq}`;
+    const measured10s = capturedTorsion10s;
     setTorsionReadings((prev) => [
       ...prev,
-      createTorsionReading(id, prev.length + 1, torsionLengthCm),
+      createTorsionReading(id, prev.length + 1, torsionLengthCm, Math.random, measured10s),
     ]);
   };
 
@@ -275,13 +330,13 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
   const dropPx = extensionMm * 9.5;
   const numWeights = Math.round(loadKg / 0.5);
 
-  // Student-fitted straight line through origin (e = slope * M) — unlocked only after >= 3 distinct loads
+  // Student-fitted straight line through origin (e = slope * M) — computed from distinct load settings only
   const studentSlopeMmPerKg = useMemo(() => {
-    if (!resultUnlocked || readings.length < MIN_READINGS_FOR_RESULT) return null;
-    const sumM2 = readings.reduce((acc, r) => acc + r.loadKg * r.loadKg, 0);
-    const sumMe = readings.reduce((acc, r) => acc + r.loadKg * r.extensionMm, 0);
+    if (!resultUnlocked || summary.pairedRows.length < MIN_READINGS_FOR_RESULT) return null;
+    const sumM2 = summary.pairedRows.reduce((acc, r) => acc + r.loadKg * r.loadKg, 0);
+    const sumMe = summary.pairedRows.reduce((acc, r) => acc + r.loadKg * r.meanExtensionMm, 0);
     return sumM2 > 0 ? sumMe / sumM2 : null;
-  }, [readings, resultUnlocked]);
+  }, [summary.pairedRows, resultUnlocked]);
 
   // Graph: Added Load M (kg) vs Extension e (mm) — auto-scaled tightly with uniform ticks
   const GW = 540;
@@ -1074,34 +1129,67 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             <div className="grid grid-cols-2 gap-2 text-center">
               <div className="rounded-lg border border-slate-800 bg-[#0b1120] p-2.5">
                 <div className="text-[11px] font-mono text-slate-400">Period T (s)</div>
-                <div className="text-sm font-mono font-semibold text-sky-300 tabular-nums mt-0.5">
-                  {torsionPeriodExactS.toFixed(3)} s
+                <div
+                  data-testid="sr-torsion-period-value"
+                  className="text-sm font-mono font-semibold text-sky-300 tabular-nums mt-0.5"
+                >
+                  {capturedTorsion10s !== null
+                    ? `${(capturedTorsion10s / TORSION_OSC_COUNT).toFixed(3)} s`
+                    : torsionTiming
+                    ? `${torsionOscCount}/${TORSION_OSC_COUNT} osc`
+                    : '—'}
                 </div>
               </div>
               <div className="rounded-lg border border-slate-800 bg-[#0b1120] p-2.5">
                 <div className="text-[11px] font-mono text-slate-400">{TORSION_OSC_COUNT} Osc (t₁₀)</div>
-                <div className="text-sm font-mono font-semibold text-amber-300 tabular-nums mt-0.5">
-                  {(torsionPeriodExactS * TORSION_OSC_COUNT).toFixed(2)} s
+                <div
+                  data-testid="sr-torsion-time10-value"
+                  className="text-sm font-mono font-semibold text-amber-300 tabular-nums mt-0.5"
+                >
+                  {capturedTorsion10s !== null
+                    ? `${capturedTorsion10s.toFixed(2)} s`
+                    : torsionTiming
+                    ? `${torsionElapsedS.toFixed(2)} s`
+                    : '—'}
                 </div>
               </div>
             </div>
           </div>
 
           {torsionWarning && (
-            <div role="alert" className="rounded-lg border border-amber-500/45 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+            <div
+              role="alert"
+              data-testid="sr-torsion-warning"
+              className="rounded-lg border border-amber-500/45 bg-amber-500/10 px-3 py-2 text-xs text-amber-200"
+            >
               {torsionWarning}
             </div>
           )}
 
-          <button
-            type="button"
-            data-testid="sr-add-torsion-reading"
-            onClick={handleAddTorsionReading}
-            className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-sky-500/50 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25 cursor-pointer"
-          >
-            <RotateCw className="w-4 h-4" aria-hidden="true" />
-            Add Torsion Reading (for η)
-          </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              data-testid="sr-time-torsion"
+              onClick={handleTimeTorsion}
+              disabled={torsionTiming}
+              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-amber-500/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25 disabled:opacity-60 cursor-pointer"
+            >
+              <Timer className="w-4 h-4" aria-hidden="true" />
+              {torsionTiming
+                ? `Timing ${torsionOscCount}/${TORSION_OSC_COUNT}...`
+                : `Time ${TORSION_OSC_COUNT} Oscillations`}
+            </button>
+
+            <button
+              type="button"
+              data-testid="sr-add-torsion-reading"
+              onClick={handleAddTorsionReading}
+              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-sky-500/50 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25 cursor-pointer"
+            >
+              <RotateCw className="w-4 h-4" aria-hidden="true" />
+              Add Torsion Reading (for η)
+            </button>
+          </div>
 
           {torsionReadings.length > 0 && (
             <div className="overflow-x-auto rounded-lg border border-slate-800 bg-[#0b1120]">

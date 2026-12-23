@@ -37,6 +37,7 @@ import {
   validateSonometerReading,
 } from '../utils/readingValidation';
 import { getNextReadingSeq } from '../utils/experimentStorage';
+import { buildAlignedAxis } from '../utils/graphAxis';
 import {
   loadInitialSettings,
   useExperimentReadings,
@@ -442,14 +443,19 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
   const plotH = GH - padT - padB;
   const invVals = readings.map((r) => r.invLengthM);
   const nVals = readings.map((r) => r.frequencyHz);
-  const invMin =
+  const invAxis =
     invVals.length > 0
-      ? Math.max(0.5, Math.floor((Math.min(...invVals) - 0.35) * 2) / 2)
-      : 0.8;
-  const invMax =
-    invVals.length > 0
-      ? Math.ceil((Math.max(...invVals) + 0.35) * 2) / 2
-      : 5.0;
+      ? buildAlignedAxis(
+          Math.max(0.5, Math.min(...invVals) - 0.35),
+          Math.max(...invVals) + 0.35,
+          5,
+          { clampMinZero: true, minSpan: 1.0 }
+        )
+      : buildAlignedAxis(1.0, 5.0, 4, { fixedStep: 1.0 });
+  const invMin = invAxis.min;
+  const invMax = invAxis.max;
+  const invTicks = invAxis.ticks;
+
   const lineStartInv = invMin;
   const lineEndInv = invMax;
   const lineStartN = calculateWireFrequencyHz(100 / lineStartInv, massKg, wireMu);
@@ -466,12 +472,17 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
         ? Math.max(...nVals, lineEndN)
         : Math.max(...nVals)
       : 650;
-  const nMin =
-    nVals.length > 0 ? Math.max(0, Math.floor((minAllN - 30) / 25) * 25) : 100;
-  const nMax =
-    nVals.length > 0 ? Math.ceil((maxAllN + 30) / 25) * 25 : 650;
-  const nTicks = Array.from({ length: 6 }, (_, i) => nMin + ((nMax - nMin) * i) / 5);
-  const invTicks = Array.from({ length: 5 }, (_, i) => invMin + ((invMax - invMin) * i) / 4);
+  const nAxis =
+    nVals.length > 0
+      ? buildAlignedAxis(Math.max(0, minAllN - 30), maxAllN + 30, 5, {
+          clampMinZero: true,
+          minSpan: 100,
+        })
+      : buildAlignedAxis(100, 700, 6, { fixedStep: 100 });
+  const nMin = nAxis.min;
+  const nMax = nAxis.max;
+  const nTicks = nAxis.ticks;
+
   const xToPx = (inv: number) =>
     padL + ((inv - invMin) / Math.max(0.1, invMax - invMin)) * plotW;
   const yToPx = (n: number) =>

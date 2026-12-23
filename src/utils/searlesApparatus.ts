@@ -192,10 +192,9 @@ export function computeSearlesSummary(
       };
     });
 
-  // When both loading and unloading exist, average paired Y values; otherwise average readings directly
-  const avgY = hasUnloadingReadings
-    ? pairedRows.reduce((acc, row) => acc + row.calculatedYPa, 0) / pairedRows.length
-    : readings.reduce((acc, r) => acc + r.calculatedYPa, 0) / readings.length;
+  // Always average across distinct load settings (pairedRows) so duplicate loads can never double-count
+  const avgY =
+    pairedRows.reduce((acc, row) => acc + row.calculatedYPa, 0) / pairedRows.length;
   const percentError = (Math.abs(avgY - trueY) / trueY) * 100;
   return {
     count: readings.length,
@@ -246,12 +245,16 @@ export function createTorsionReading(
   id: string,
   index: number,
   lengthCm: number,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  capturedTime10s?: number | null
 ): TorsionReading {
   const trueT = calculateTorsionPeriodS(lengthCm, TRUE_ETA_PA);
   const sign = rng() < 0.5 ? -1 : 1;
   const err10s = sign * roundTo(0.02 + rng() * 0.06, 2);
-  const time10s = roundTo(Math.max(1, trueT * TORSION_OSC_COUNT + err10s), 2);
+  const time10s =
+    capturedTime10s && capturedTime10s > 0
+      ? roundTo(capturedTime10s, 2)
+      : roundTo(Math.max(1, trueT * TORSION_OSC_COUNT + err10s), 2);
   const periodS = roundTo(time10s / TORSION_OSC_COUNT, 4);
   const calculatedEtaPa = calculateRigidityModulusPa(lengthCm, periodS);
   return {
@@ -276,9 +279,20 @@ export function computeElasticConstantsSummary(
       sigmaPercentError: null,
     };
   }
+  // Group by distinct wire length L_t first so duplicates at the same length never double-count
+  const byLength = new Map<number, number[]>();
+  for (const r of torsionReadings) {
+    const key = Math.round(r.lengthCm);
+    const list = byLength.get(key) ?? [];
+    list.push(r.calculatedEtaPa);
+    byLength.set(key, list);
+  }
+  const distinctLengthEtas = Array.from(byLength.values()).map(
+    (vals) => vals.reduce((a, b) => a + b, 0) / vals.length
+  );
   const averageEtaPa =
-    torsionReadings.reduce((acc, r) => acc + r.calculatedEtaPa, 0) /
-    torsionReadings.length;
+    distinctLengthEtas.reduce((acc, eta) => acc + eta, 0) /
+    distinctLengthEtas.length;
   const etaPercentError = roundTo(
     (Math.abs(averageEtaPa - TRUE_ETA_PA) / TRUE_ETA_PA) * 100,
     2

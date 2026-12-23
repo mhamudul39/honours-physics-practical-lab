@@ -6,6 +6,9 @@
  *   E(t_i) = 0          (Inversion Temperature t_i = a / b = 2·t_n = 540.0°C for t_c = 0°C)
  */
 
+/** Storage schema/model version for authentic Copper–Iron (Cu–Fe) thermocouple physics. */
+export const THERMOCOUPLE_MODEL_VERSION = 'cu-fe-v2';
+
 /** Standard Copper–Iron linear coefficient a₀ in mV/°C (14.04 μV/°C). */
 export const STANDARD_PARABOLA_A_MV_PER_C = 0.01404;
 
@@ -78,6 +81,7 @@ export interface NeutralTempReading {
   instrumentMode: CalibrationInstrumentMode;
   balanceLengthCm: number | null;
   measuredEmfMv: number;
+  modelVersion?: string;
 }
 
 export interface NeutralValidationResult {
@@ -263,7 +267,56 @@ export function createNeutralReading(
     instrumentMode,
     balanceLengthCm,
     measuredEmfMv,
+    modelVersion: THERMOCOUPLE_MODEL_VERSION,
   };
+}
+
+/**
+ * Checks whether a single saved reading is physically compatible with the
+ * authentic Copper–Iron thermocouple model (E(t) = 0.01404t − 0.000026t² mV).
+ * Rejects unversioned/old-model readings or values outside ±0.25 mV of the Cu–Fe curve.
+ */
+export function isReadingCompatibleWithCuFeModel(
+  reading: Partial<NeutralTempReading> | null | undefined
+): boolean {
+  if (!reading || typeof reading !== 'object') return false;
+  if (reading.modelVersion !== THERMOCOUPLE_MODEL_VERSION) return false;
+  if (
+    typeof reading.hotTempC !== 'number' ||
+    !Number.isFinite(reading.hotTempC) ||
+    reading.hotTempC < 0 ||
+    reading.hotTempC > HOT_BATH_LIMITS_C.max
+  ) {
+    return false;
+  }
+  if (
+    typeof reading.measuredEmfMv !== 'number' ||
+    !Number.isFinite(reading.measuredEmfMv) ||
+    reading.measuredEmfMv < 0
+  ) {
+    return false;
+  }
+  const coldT =
+    typeof reading.coldTempC === 'number' && Number.isFinite(reading.coldTempC)
+      ? reading.coldTempC
+      : ICE_REF_TEMP_C;
+  const expectedMv = Math.max(
+    0,
+    calculateParabolicEmfMv(reading.hotTempC) - calculateParabolicEmfMv(coldT)
+  );
+  return Math.abs(reading.measuredEmfMv - expectedMv) <= 0.25;
+}
+
+/**
+ * Returns true if stored readings & stored envelope version match the current Copper–Iron model.
+ */
+export function areStoredNeutralReadingsCompatible(
+  readings: NeutralTempReading[],
+  storedModelVersion?: unknown
+): boolean {
+  if (readings.length === 0) return true;
+  if (storedModelVersion !== THERMOCOUPLE_MODEL_VERSION) return false;
+  return readings.every((r) => isReadingCompatibleWithCuFeModel(r));
 }
 
 /**

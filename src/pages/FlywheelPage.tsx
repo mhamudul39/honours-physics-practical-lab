@@ -31,6 +31,7 @@ import {
   validateFlywheelReading,
 } from '../utils/readingValidation';
 import { getNextReadingSeq } from '../utils/experimentStorage';
+import { buildAlignedAxis } from '../utils/graphAxis';
 import {
   loadInitialSettings,
   useExperimentReadings,
@@ -493,18 +494,18 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         ? [...readings.map((r) => r.calculatedI), TRUE_I_KGM2]
         : readings.map((r) => r.calculatedI)
       : [];
-  const iMin =
+  const yAxis =
     allPlotI.length > 0
-      ? Math.max(0, Math.floor((Math.min(...allPlotI) - 0.004) * 500) / 500)
-      : 0.02;
-  const iMax =
-    allPlotI.length > 0
-      ? Math.ceil((Math.max(...allPlotI) + 0.004) * 500) / 500
-      : 0.08;
-  const yTicks: number[] = [];
-  for (let i = 0; i <= 5; i++) {
-    yTicks.push(iMin + ((iMax - iMin) * i) / 5);
-  }
+      ? buildAlignedAxis(
+          Math.max(0, Math.min(...allPlotI) - 0.004),
+          Math.max(...allPlotI) + 0.004,
+          5,
+          { clampMinZero: true, minSpan: 0.008 }
+        )
+      : buildAlignedAxis(0.02, 0.08, 6, { fixedStep: 0.01 });
+  const iMin = yAxis.min;
+  const iMax = yAxis.max;
+  const yTicks = yAxis.ticks;
   const maxIdx = Math.max(5, readings.length);
   const xToPx = (idx: number) =>
     padL + (maxIdx === 1 ? plotW / 2 : ((idx - 0.5) / maxIdx) * plotW);
@@ -843,6 +844,27 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                   >
                     {formattedMass} kg
                   </text>
+                  {/* Weight label directly attached to the hanging weight */}
+                  <line
+                    x1={THREAD_X - 42}
+                    y1={WEIGHT_TOP_Y + weightHeightPx / 2}
+                    x2={THREAD_X - 28}
+                    y2={WEIGHT_TOP_Y + weightHeightPx / 2}
+                    stroke="#fde68a"
+                    strokeWidth="1.2"
+                    strokeDasharray="2 2"
+                  />
+                  <text
+                    x={THREAD_X - 46}
+                    y={WEIGHT_TOP_Y + weightHeightPx / 2 + 4}
+                    textAnchor="end"
+                    fill="#fde68a"
+                    fontSize="13"
+                    fontWeight="600"
+                    data-testid="fw-weight-label"
+                  >
+                    {FLYWHEEL_TEXTS.labels.weight}
+                  </text>
                 </g>
               </HighlightGroup>
 
@@ -902,11 +924,6 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 {/* Thread label beside exposed taut vertical thread */}
                 <text x={THREAD_X - 14} y={248} textAnchor="end" fill="#fef08a" fontSize="13">
                   {FLYWHEEL_TEXTS.labels.thread}
-                </text>
-
-                {/* Weight label cleanly below floor datum */}
-                <text x={THREAD_X} y="452" textAnchor="middle" fill="#fde68a">
-                  {FLYWHEEL_TEXTS.labels.weight}
                 </text>
               </g>
             </svg>

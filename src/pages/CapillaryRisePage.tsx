@@ -129,14 +129,31 @@ export const CapillaryRisePage: React.FC<CapillaryRisePageProps> = ({
   const resultUnlocked =
     hasEnoughReadings(readings.length) && hasEnoughDistinctRadii;
 
-  const handleAlignMicroscope = () => {
+  const syncMicroscopeToEquilibrium = (nextRadiusMm: number, nextTempC: number) => {
+    const nextH = calculateCapillaryRiseCm(nextRadiusMm, nextTempC);
     setMicroscopeHeightCm(
       clamp(
-        roundTo(trueHeightCm, 2),
+        roundTo(nextH, 2),
         MICROSCOPE_HEIGHT_LIMITS_CM.min,
         MICROSCOPE_HEIGHT_LIMITS_CM.max
       )
     );
+  };
+
+  const handleSelectRadius = (nextRadiusMm: number) => {
+    setRadiusMm(nextRadiusMm);
+    syncMicroscopeToEquilibrium(nextRadiusMm, temperatureC);
+    setWarningMsg(null);
+  };
+
+  const handleSelectTemperature = (nextTempC: number) => {
+    setTemperatureC(nextTempC);
+    syncMicroscopeToEquilibrium(radiusMm, nextTempC);
+    setWarningMsg(null);
+  };
+
+  const handleAlignMicroscope = () => {
+    syncMicroscopeToEquilibrium(radiusMm, temperatureC);
     setWarningMsg(null);
   };
 
@@ -461,10 +478,7 @@ export const CapillaryRisePage: React.FC<CapillaryRisePageProps> = ({
                     key={tube.id}
                     type="button"
                     data-testid={`cap-tube-${tube.radiusMm.toFixed(2)}`}
-                    onClick={() => {
-                      setRadiusMm(tube.radiusMm);
-                      setWarningMsg(null);
-                    }}
+                    onClick={() => handleSelectRadius(tube.radiusMm)}
                     className={`min-h-[42px] px-2 py-1.5 rounded-lg border text-center transition-colors cursor-pointer ${
                       active
                         ? 'border-sky-400 bg-sky-500 text-slate-950 font-semibold'
@@ -493,10 +507,7 @@ export const CapillaryRisePage: React.FC<CapillaryRisePageProps> = ({
                 max={RADIUS_LIMITS_MM.max}
                 step={RADIUS_LIMITS_MM.step}
                 value={radiusMm}
-                onChange={(e) => {
-                  setRadiusMm(parseFloat(e.target.value));
-                  setWarningMsg(null);
-                }}
+                onChange={(e) => handleSelectRadius(parseFloat(e.target.value))}
                 className="lab-slider w-full cursor-pointer"
               />
             </label>
@@ -525,10 +536,7 @@ export const CapillaryRisePage: React.FC<CapillaryRisePageProps> = ({
                     key={t}
                     type="button"
                     data-testid={`cap-temp-${t}`}
-                    onClick={() => {
-                      setTemperatureC(t);
-                      setWarningMsg(null);
-                    }}
+                    onClick={() => handleSelectTemperature(t)}
                     className={`min-h-[36px] px-1.5 py-1 text-xs font-mono font-semibold rounded-lg border transition-colors cursor-pointer tabular-nums ${
                       active
                         ? 'border-amber-400 bg-amber-500 text-slate-950'
@@ -549,10 +557,7 @@ export const CapillaryRisePage: React.FC<CapillaryRisePageProps> = ({
               max={TEMPERATURE_LIMITS.max}
               step={TEMPERATURE_LIMITS.step}
               value={temperatureC}
-              onChange={(e) => {
-                setTemperatureC(parseInt(e.target.value, 10));
-                setWarningMsg(null);
-              }}
+              onChange={(e) => handleSelectTemperature(parseInt(e.target.value, 10))}
               className="lab-slider w-full cursor-pointer"
             />
           </div>

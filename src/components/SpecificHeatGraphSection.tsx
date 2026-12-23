@@ -7,6 +7,7 @@ import {
   calculateEquilibriumTempC,
   formatSpecificHeatSI,
 } from '../utils/specificHeatCalorimeter';
+import { buildAlignedAxis } from '../utils/graphAxis';
 
 interface SpecificHeatGraphSectionProps {
   readings: SpecificHeatReading[];
@@ -23,10 +24,14 @@ export const SpecificHeatGraphSection: React.FC<
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
-  // Auto-scale X axis (metal mass m_m in g)
+  // Auto-scale X axis (metal mass m_m in g) with equal-step ticks covering [0, xMax]
   const maxDataX = readings.reduce((m, r) => Math.max(m, r.metalMassG), 0);
-  const xMax = Math.max(200, Math.ceil((maxDataX + 20) / 40) * 40);
-  const xTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * xMax));
+  const xAxis = buildAlignedAxis(0, Math.max(200, maxDataX + 20), 5, {
+    clampMinZero: true,
+    minSpan: 100,
+  });
+  const xMax = xAxis.max;
+  const xTicks = xAxis.ticks;
 
   // Auto-scale Y axis (final equilibrium temperature θ in °C)
   const baseT1 = summary.initialWaterTempC ?? 25;
@@ -60,15 +65,13 @@ export const SpecificHeatGraphSection: React.FC<
     yCandidateMax = Math.max(yCandidateMax, stdEnd + 1.5);
   }
 
-  const yMin = Math.max(0, Math.floor((minObsT - 1) / 2) * 2);
-  const ySpanRaw = Math.max(8, yCandidateMax - yMin);
-  const yStep = ySpanRaw <= 10 ? 2 : ySpanRaw <= 20 ? 4 : 5;
-  const yMax = yMin + Math.ceil(ySpanRaw / yStep) * yStep;
-  const yTickCount = 5;
-  const yTicks = Array.from(
-    { length: yTickCount + 1 },
-    (_, i) => yMin + (i / yTickCount) * (yMax - yMin)
-  );
+  const yAxis = buildAlignedAxis(Math.max(0, minObsT - 1), yCandidateMax, 5, {
+    clampMinZero: true,
+    minSpan: 8,
+  });
+  const yMin = yAxis.min;
+  const yMax = yAxis.max;
+  const yTicks = yAxis.ticks;
 
   const toSvgX = (massG: number) => pad.left + (massG / xMax) * plotW;
   const toSvgY = (tempC: number) =>
