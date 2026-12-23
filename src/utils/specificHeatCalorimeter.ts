@@ -362,8 +362,8 @@ export function validateCalorimeterReading(
 
   if (duplicate) {
     return {
-      allowed: true,
-      warning: `Duplicate reading for m_m = ${state.metalMassG.toFixed(0)} g recorded. Vary metal mass m_m across at least ${MIN_READINGS_FOR_SPECIFIC_HEAT} different values to plot a clean θ vs m_m curve.`,
+      allowed: false,
+      warning: `Duplicate reading refused: A trial at m_m = ${state.metalMassG.toFixed(0)} g (θ₂ = ${state.hotMetalTempC.toFixed(0)}°C, m_w = ${state.waterMassG.toFixed(0)} g) is already recorded. Change the metal mass m_m to a different value before adding another trial.`,
       isDuplicate: true,
     };
   }

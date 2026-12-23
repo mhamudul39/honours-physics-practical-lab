@@ -75,11 +75,11 @@ test('validation rejects small drops, rejects misaligned microscope, and warns o
   assert.equal(r1.plateReadingMm, GLASS_PLATE_REF_MM);
   assert.ok(Math.abs(r1.topReadingMm - (GLASS_PLATE_REF_MM + r1.heightMm)) < 1e-4);
 
-  // Duplicate diameter warns
+  // Duplicate diameter refused
   const dupCheck = validateQuinckeReading(3.5, h35, [r1]);
-  assert.equal(dupCheck.allowed, true);
+  assert.equal(dupCheck.allowed, false);
   assert.equal(dupCheck.isDuplicate, true);
-  assert.match(dupCheck.warning ?? '', /already in the table/i);
+  assert.match(dupCheck.warning ?? '', /already|duplicate/i);
 });
 
 test('computeQuinckeSummary recovers standard mercury T ≈ 0.465 N/m from large flat drops', () => {

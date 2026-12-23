@@ -271,12 +271,18 @@ export function validateCapillaryReading(
     (r) => Math.abs(r.radiusMm - radiusMm) < 0.005
   );
 
+  if (isDuplicate) {
+    return {
+      allowed: false,
+      warning: `Duplicate reading refused: tube radius r = ${radiusMm.toFixed(2)} mm is already recorded in the table. Select a different capillary tube radius.`,
+      isDuplicate: true,
+    };
+  }
+
   return {
     allowed: true,
-    warning: isDuplicate
-      ? `Warning: A reading for tube radius r = ${radiusMm.toFixed(2)} mm is already in the table. Select different capillary tube radii for an accurate h vs 1/r graph slope.`
-      : null,
-    isDuplicate,
+    warning: null,
+    isDuplicate: false,
   };
 }
 

@@ -52,7 +52,7 @@ export const ResultSection: React.FC<ResultSectionProps> = ({
           >
             <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              Take more readings — at least {minReadings} readings are required for a final result
+              Take more readings — at least {minReadings} distinct readings are required for a final result
               (current: {readingsCount}/{minReadings}).
             </span>
           </div>

@@ -19,6 +19,7 @@ import {
   calculateKatersPeriods,
   computeKatersSummary,
   createKatersReading,
+  findKatersCrossings,
   roundTo,
   samplePeriodErrorS,
 } from '../utils/katersPendulum';
@@ -81,29 +82,37 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
     [massPosCm]
   );
   const activePeriod = activeEdge === 1 ? periodData.t1 : periodData.t2;
-  const periodDiff = Math.abs(periodData.t1 - periodData.t2);
-  const isMatched = periodDiff <= KATERS_MATCH_TOLERANCE_S;
+  const measuredDiff =
+    capturedT1 !== null && capturedT2 !== null
+      ? Math.abs(capturedT1 - capturedT2)
+      : null;
+  const isMatched =
+    measuredDiff !== null && measuredDiff <= KATERS_MATCH_TOLERANCE_S;
 
   const summary = useMemo(
     () => computeKatersSummary(readings, TRUE_G_MS2),
     [readings]
   );
-  const resultUnlocked = hasEnoughReadings(readings.length);
+  const distinctCount = useMemo(
+    () => new Set(readings.map((r) => r.massPosCm.toFixed(1))).size,
+    [readings]
+  );
+  const resultUnlocked = hasEnoughReadings(distinctCount);
+  const crossings = useMemo(() => findKatersCrossings(readings), [readings]);
 
   const calculationSteps = useMemo<CalculationStep[]>(
     () =>
       readings.map((r) => {
-        const avgT = (r.t1 + r.t2) / 2;
         if (!r.isMatched || r.calculatedG === null) {
           return {
             title: `Reading #${r.index} (x = ${r.massPosCm.toFixed(1)} cm)`,
-            expression: `|T₁ − T₂| = |${r.t1.toFixed(3)} − ${r.t2.toFixed(3)}| = ${Math.abs(r.t1 - r.t2).toFixed(3)} s (> ${KATERS_MATCH_TOLERANCE_S} s)`,
-            result: 'Match T1 = T2 first',
+            expression: `|T₁ − T₂| = |${r.t1.toFixed(3)} − ${r.t2.toFixed(3)}| = ${Math.abs(r.t1 - r.t2).toFixed(3)} s (> ${KATERS_MATCH_TOLERANCE_S} s) — plotted to locate T₁ = T₂ crossing`,
+            result: 'Unmatched (plot point)',
           };
         }
         return {
-          title: `Reading #${r.index} (x = ${r.massPosCm.toFixed(1)} cm)`,
-          expression: `T = (${r.t1.toFixed(3)} + ${r.t2.toFixed(3)}) / 2 = ${avgT.toFixed(3)} s → g = 4π² × 1.00 / (${avgT.toFixed(3)})²`,
+          title: `Reading #${r.index} (x = ${r.massPosCm.toFixed(1)} cm, matched)`,
+          expression: `Bessel formula: 4π²/g = (T₁² + T₂²)/(2L) + (T₁² − T₂²)/(2(h₁ − h₂)) with T₁ = ${r.t1.toFixed(3)} s, T₂ = ${r.t2.toFixed(3)} s`,
           result: `g = ${r.calculatedG.toFixed(3)} m/s²`,
         };
       }),
@@ -116,17 +125,24 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
       (r): r is KatersReading & { calculatedG: number } =>
         r.isMatched && r.calculatedG !== null
     );
-    if (matched.length === 0 || summary.averageG === null || summary.percentError === null) {
+    if (matched.length > 0 && summary.averageG !== null && summary.percentError !== null) {
+      const vals = matched.map((r) => r.calculatedG.toFixed(3)).join(' + ');
       return [
-        'Match T1 = T2 first — take at least one reading where |T₁ − T₂| ≤ 0.015 s to calculate g accurately.',
+        `Average g (Bessel-corrected matched ${matched.length}/${readings.length}) = (${vals}) / ${matched.length} = ${summary.averageG.toFixed(3)} m/s²`,
+        `Error (%) = |${summary.averageG.toFixed(3)} − ${TRUE_G_MS2.toFixed(2)}| / ${TRUE_G_MS2.toFixed(2)} × 100 = ${summary.percentError.toFixed(2)}%`,
       ];
     }
-    const vals = matched.map((r) => r.calculatedG.toFixed(3)).join(' + ');
+    if (crossings.length > 0 && summary.averageG !== null && summary.percentError !== null) {
+      const c = crossings[0];
+      return [
+        `Interpolated T₁ = T₂ crossing at x ≈ ${c.xCrossCm.toFixed(1)} cm, T_cross = ${c.tCrossS.toFixed(4)} s → g = 4π²L / T_cross² = ${summary.averageG.toFixed(3)} m/s²`,
+        `Error (%) = |${summary.averageG.toFixed(3)} − ${TRUE_G_MS2.toFixed(2)}| / ${TRUE_G_MS2.toFixed(2)} × 100 = ${summary.percentError.toFixed(2)}%`,
+      ];
+    }
     return [
-      `Average g (matched ${matched.length}/${readings.length}) = (${vals}) / ${matched.length} = ${summary.averageG.toFixed(3)} m/s²`,
-      `Error (%) = |${summary.averageG.toFixed(3)} − ${TRUE_G_MS2.toFixed(2)}| / ${TRUE_G_MS2.toFixed(2)} × 100 = ${summary.percentError.toFixed(2)}%`,
+      'Take readings on both sides of the T₁ = T₂ intersection (or match |T₁ − T₂| ≤ 0.015 s) to calculate g accurately without bias.',
     ];
-  }, [resultUnlocked, readings, summary]);
+  }, [resultUnlocked, readings, summary, crossings]);
 
   // Unified simulation clock keeping swing, stopwatch, and oscillation count strictly in sync
   const periodRef = useRef<number>(activePeriod);
@@ -139,6 +155,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
   stopwatchRunningRef.current = stopwatchRunning;
   const phaseRadRef = useRef<number>(0);
   const swElapsedRef = useRef<number>(0);
+  const timeScaleRef = useRef<number>(1);
 
   // Reset captured edge periods when mass position changes
   useEffect(() => {
@@ -146,15 +163,18 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
     setCapturedT2(null);
     setStopwatchRunning(false);
     stopwatchRunningRef.current = false;
+    timeScaleRef.current = 1;
     swElapsedRef.current = 0;
     setStopwatchSec(0);
     setOscillationCount(0);
+    setWarningMsg(null);
   }, [massPosCm]);
 
   // Reset stopwatch when switching knife edge (keep other edge's captured reading)
   useEffect(() => {
     setStopwatchRunning(false);
     stopwatchRunningRef.current = false;
+    timeScaleRef.current = 1;
     swElapsedRef.current = 0;
     setStopwatchSec(0);
     setOscillationCount(0);
@@ -170,20 +190,22 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
 
       if (isSwingingRef.current) {
         const T = periodRef.current;
-        phaseRadRef.current += ((2 * Math.PI) / T) * dt;
+        const simDt = dt * (stopwatchRunningRef.current ? timeScaleRef.current : 1);
+        phaseRadRef.current += ((2 * Math.PI) / T) * simDt;
         const deg = 10 * Math.sin(phaseRadRef.current);
         if (pendulumGroupRef.current) {
           pendulumGroupRef.current.style.transform = `rotate(${deg.toFixed(2)}deg)`;
         }
 
         if (stopwatchRunningRef.current) {
-          swElapsedRef.current += dt;
+          swElapsedRef.current += simDt;
           const completed = Math.floor(swElapsedRef.current / T);
           if (completed >= KATERS_OSC_COUNT) {
             const measuredT = roundTo(T + samplePeriodErrorS(), 3);
             const totalS = roundTo(measuredT * KATERS_OSC_COUNT, 2);
             swElapsedRef.current = totalS;
             stopwatchRunningRef.current = false;
+            timeScaleRef.current = 1;
             setStopwatchSec(totalS);
             setOscillationCount(KATERS_OSC_COUNT);
             setStopwatchRunning(false);
@@ -207,34 +229,48 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
   }, []);
 
   const handleTime20Edge = () => {
+    setWarningMsg(null);
     setIsSwinging(true);
-    setStopwatchRunning(false);
-    stopwatchRunningRef.current = false;
-    const measuredT = roundTo(activePeriod + samplePeriodErrorS(), 3);
-    const totalS = roundTo(measuredT * KATERS_OSC_COUNT, 2);
-    swElapsedRef.current = totalS;
-    setStopwatchSec(totalS);
-    setOscillationCount(KATERS_OSC_COUNT);
-    if (activeEdge === 1) {
-      setCapturedT1(measuredT);
-    } else {
-      setCapturedT2(measuredT);
-    }
+    swElapsedRef.current = 0;
+    phaseRadRef.current = 0;
+    timeScaleRef.current = 16; // Smooth live 1..20 count (~2.4s real time)
+    setStopwatchSec(0);
+    setOscillationCount(0);
+    stopwatchRunningRef.current = true;
+    setStopwatchRunning(true);
   };
 
   const handleResetStopwatch = () => {
     setStopwatchRunning(false);
     stopwatchRunningRef.current = false;
+    timeScaleRef.current = 1;
     swElapsedRef.current = 0;
     setStopwatchSec(0);
     setOscillationCount(0);
   };
 
   const handleAddReading = () => {
+    if (capturedT1 === null || capturedT2 === null) {
+      const missing =
+        capturedT1 === null && capturedT2 === null
+          ? 'Edge 1 and Edge 2'
+          : capturedT1 === null
+          ? 'Edge 1'
+          : 'Edge 2';
+      setWarningMsg(
+        `Time 20 oscillations on ${missing} first so both T₁ and T₂ are measured before adding a reading.`
+      );
+      return;
+    }
+
     const isDup = hasDuplicateSetting(
       readings,
       (r) => Math.abs(r.massPosCm - massPosCm) < 0.05
     );
+    if (isDup) {
+      setWarningMsg(DUPLICATE_SETTING_WARNING);
+      return;
+    }
 
     const seq = nextSeqRef.current++;
     const id = `kp-${Date.now()}-${seq}`;
@@ -245,13 +281,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
     });
 
     if (!newReading.isMatched) {
-      setWarningMsg(
-        isDup
-          ? `${KATERS_UNMATCHED_WARNING} (${DUPLICATE_SETTING_WARNING})`
-          : KATERS_UNMATCHED_WARNING
-      );
-    } else if (isDup) {
-      setWarningMsg(DUPLICATE_SETTING_WARNING);
+      setWarningMsg(KATERS_UNMATCHED_WARNING);
     } else {
       setWarningMsg(null);
     }
@@ -362,6 +392,11 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
       onBackHome={onBackHome}
       onOpenReport={() => setReportOpen(true)}
       footerFormula="T₁ = T₂ = T  ·  g = 4π²L / T²  ·  L = 100 cm"
+      topSlot={
+        <div className="rounded-xl border border-slate-800 bg-[#111827] px-4 py-3 text-sm text-slate-300 leading-relaxed">
+          <strong className="text-slate-100">Objective:</strong> {KATERS_REPORT.objective}
+        </div>
+      }
       reportModal={
         <GenericLabReportModal
           open={reportOpen}
@@ -417,8 +452,8 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
         <MobileStickyBar>
           <div className="flex items-center gap-2.5">
             <div className="flex items-center gap-1.5 text-[11px] font-mono tabular-nums shrink-0">
-              <span className="text-amber-400">T1:{periodData.t1.toFixed(2)}</span>
-              <span className="text-sky-300">T2:{periodData.t2.toFixed(2)}</span>
+              <span className="text-amber-400">T1:{capturedT1 !== null ? capturedT1.toFixed(2) : '—'}</span>
+              <span className="text-sky-300">T2:{capturedT2 !== null ? capturedT2.toFixed(2) : '—'}</span>
             </div>
             <input
               type="range"
@@ -468,9 +503,9 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
             {KATERS_TEXTS.apparatusHeading}
           </h2>
           <div className="flex items-center gap-2 md:gap-3 text-xs font-mono text-slate-400 tabular-nums">
-            <span>T1: <strong className="text-amber-400">{periodData.t1.toFixed(3)} s</strong></span>
+            <span>T1: <strong className="text-amber-400">{capturedT1 !== null ? `${capturedT1.toFixed(3)} s` : '—'}</strong></span>
             <span aria-hidden="true">·</span>
-            <span>T2: <strong className="text-sky-300">{periodData.t2.toFixed(3)} s</strong></span>
+            <span>T2: <strong className="text-sky-300">{capturedT2 !== null ? `${capturedT2.toFixed(3)} s` : '—'}</strong></span>
             {isMatched && (
               <>
                 <span aria-hidden="true">·</span>
@@ -688,7 +723,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
                   fontSize="12"
                   fontFamily="IBM Plex Mono, monospace"
                 >
-                  T{activeEdge} = {activePeriod.toFixed(3)} s
+                  T{activeEdge} = {(activeEdge === 1 ? capturedT1 : capturedT2) !== null ? `${(activeEdge === 1 ? capturedT1 : capturedT2)!.toFixed(3)} s` : '—'}
                 </text>
                 <text
                   x="106"
@@ -740,21 +775,21 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
 
           <div className="grid grid-cols-3 gap-2 md:gap-3 py-2 md:py-3 border-y border-slate-800 text-center">
             <div>
-              <div className="text-[11px] font-mono text-slate-400">T1 (s)</div>
+              <div className="text-[11px] font-mono text-slate-400">Measured T1 (s)</div>
               <div className="text-base font-mono font-semibold text-amber-400 tabular-nums mt-0.5">
-                {periodData.t1.toFixed(3)}
+                {capturedT1 !== null ? capturedT1.toFixed(3) : '—'}
               </div>
             </div>
             <div className="border-x border-slate-800">
-              <div className="text-[11px] font-mono text-slate-400">T2 (s)</div>
+              <div className="text-[11px] font-mono text-slate-400">Measured T2 (s)</div>
               <div className="text-base font-mono font-semibold text-sky-300 tabular-nums mt-0.5">
-                {periodData.t2.toFixed(3)}
+                {capturedT2 !== null ? capturedT2.toFixed(3) : '—'}
               </div>
             </div>
             <div>
               <div className="text-[11px] font-mono text-slate-400">|T1 − T2|</div>
               <div className={`text-base font-mono font-semibold tabular-nums mt-0.5 ${isMatched ? 'text-emerald-400' : 'text-slate-200'}`}>
-                {periodDiff.toFixed(3)}
+                {measuredDiff !== null ? measuredDiff.toFixed(3) : '—'}
               </div>
             </div>
           </div>
@@ -1030,7 +1065,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
 
       {/* Section 6: Result */}
       <ResultSection
-        readingsCount={readings.length}
+        readingsCount={distinctCount}
         minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {
@@ -1048,11 +1083,11 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
         discussion={
           summary.averageG !== null ? (
             <p>
-              Discussion: Standard gravitational acceleration is g₀ = {TRUE_G_MS2.toFixed(2)} m/s². From your {summary.matchedCount} matched reading(s) (T₁ ≈ T₂), the average is g = {summary.averageG.toFixed(3)} m/s² (error {summary.percentError?.toFixed(2)}%). The intersection point of the T₁ and T₂ curves gives the most accurate value of g.
+              Discussion: Standard gravitational acceleration is g₀ = {TRUE_G_MS2.toFixed(2)} m/s². Using Bessel&apos;s formula and the T₁ = T₂ intersection from your readings, g = {summary.averageG.toFixed(3)} m/s² (error {summary.percentError?.toFixed(2)}%).
             </p>
           ) : resultUnlocked ? (
             <p className="text-amber-300">
-              Match T1 = T2 first — no recorded reading yet has |T₁ − T₂| ≤ {KATERS_MATCH_TOLERANCE_S} s. Check the graph intersection, move the mass to where T₁ ≈ T₂, and add a reading.
+              Take readings on both sides of the T₁ = T₂ intersection (or match |T₁ − T₂| ≤ {KATERS_MATCH_TOLERANCE_S} s) to determine g without bias.
             </p>
           ) : undefined
         }

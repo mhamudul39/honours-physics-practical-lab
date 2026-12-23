@@ -118,6 +118,65 @@ export function calculateGFromPeriod(
 }
 
 /**
+ * Exact Bessel formula for Kater's pendulum when T1 and T2 are nearly equal (h1 != h2):
+ *   4π² / g = (T1² + T2²) / (2 * L) + (T1² - T2²) / (2 * (h1 - h2))
+ * Eliminates the first-order bias of using simple (T1+T2)/2 when T1 != T2.
+ */
+export function calculateGFromKaterBessel(
+  t1: number,
+  t2: number,
+  h1: number,
+  h2: number,
+  lengthM: number = KATERS_LENGTH_M
+): number {
+  const safeL = Math.max(0.1, lengthM);
+  const diffH = h1 - h2;
+  if (Math.abs(diffH) < 0.04 || Math.abs(t1 - t2) < 1e-4) {
+    return calculateGFromPeriod((t1 + t2) / 2, safeL);
+  }
+  const denom = (t1 * t1 + t2 * t2) / (2 * safeL) + (t1 * t1 - t2 * t2) / (2 * diffH);
+  if (!Number.isFinite(denom) || denom <= 0.1) {
+    return calculateGFromPeriod((t1 + t2) / 2, safeL);
+  }
+  return (4 * Math.PI * Math.PI) / denom;
+}
+
+/**
+ * Finds crossing point(s) where measured T1(x) and T2(x) intersect via linear interpolation.
+ * At the exact intersection T1 = T2 = T_cross, g = 4π²L / T_cross² is completely unbiased.
+ */
+export function findKatersCrossings(
+  readings: KatersReading[],
+  lengthM: number = KATERS_LENGTH_M
+): Array<{ xCrossCm: number; tCrossS: number; gMs2: number }> {
+  if (readings.length < 2) return [];
+  const sorted = [...readings].sort((a, b) => a.massPosCm - b.massPosCm);
+  const crossings: Array<{ xCrossCm: number; tCrossS: number; gMs2: number }> = [];
+
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const a = sorted[i];
+    const b = sorted[i + 1];
+    if (Math.abs(b.massPosCm - a.massPosCm) < 1e-4) continue;
+    const da = a.t1 - a.t2;
+    const db = b.t1 - b.t2;
+    if (da === 0) {
+      crossings.push({
+        xCrossCm: a.massPosCm,
+        tCrossS: a.t1,
+        gMs2: calculateGFromPeriod(a.t1, lengthM),
+      });
+    } else if (da * db < 0) {
+      const frac = Math.abs(da) / (Math.abs(da) + Math.abs(db));
+      const xCrossCm = roundTo(a.massPosCm + frac * (b.massPosCm - a.massPosCm), 2);
+      const tCrossS = roundTo(a.t1 + frac * (b.t1 - a.t1), 4);
+      const gMs2 = roundTo(calculateGFromPeriod(tCrossS, lengthM), 3);
+      crossings.push({ xCrossCm, tCrossS, gMs2 });
+    }
+  }
+  return crossings;
+}
+
+/**
  * Samples realistic per-period timing jitter from 20 oscillations (±0.001 to ±0.004 s).
  */
 export function samplePeriodErrorS(rng: () => number = Math.random): number {
@@ -133,7 +192,7 @@ export function createKatersReading(
   rng: () => number = Math.random,
   captured?: { t1?: number | null; t2?: number | null }
 ): KatersReading {
-  const { t1, t2 } = calculateKatersPeriods(massPosCm, TRUE_G_MS2);
+  const { t1, t2, h1, h2 } = calculateKatersPeriods(massPosCm, TRUE_G_MS2);
   const recT1 =
     captured?.t1 && captured.t1 > 0
       ? roundTo(captured.t1, 3)
@@ -147,7 +206,7 @@ export function createKatersReading(
   const avgT = roundTo((recT1 + recT2) / 2, 3);
   const isMatched = Math.abs(recT1 - recT2) <= KATERS_MATCH_TOLERANCE_S;
   const calculatedG = isMatched
-    ? roundTo(calculateGFromPeriod(avgT, KATERS_LENGTH_M), 3)
+    ? roundTo(calculateGFromKaterBessel(recT1, recT2, h1, h2, KATERS_LENGTH_M), 3)
     : null;
 
   return {
@@ -175,16 +234,32 @@ export function computeKatersSummary(
     (r): r is KatersReading & { calculatedG: number } =>
       r.isMatched && r.calculatedG !== null
   );
-  if (matched.length === 0) {
-    return { count: readings.length, matchedCount: 0, averageG: null, percentError: null };
+  const crossings = findKatersCrossings(readings, KATERS_LENGTH_M);
+
+  // Prefer matched Bessel readings when available; otherwise use interpolated T1=T2 crossing(s)
+  if (matched.length > 0) {
+    const sum = matched.reduce((acc, r) => acc + r.calculatedG, 0);
+    const averageG = sum / matched.length;
+    const percentError = (Math.abs(averageG - trueG) / trueG) * 100;
+    return {
+      count: readings.length,
+      matchedCount: matched.length,
+      averageG: roundTo(averageG, 3),
+      percentError: roundTo(percentError, 2),
+    };
   }
-  const sum = matched.reduce((acc, r) => acc + r.calculatedG, 0);
-  const averageG = sum / matched.length;
-  const percentError = (Math.abs(averageG - trueG) / trueG) * 100;
-  return {
-    count: readings.length,
-    matchedCount: matched.length,
-    averageG: roundTo(averageG, 3),
-    percentError: roundTo(percentError, 2),
-  };
+
+  if (crossings.length > 0) {
+    const sum = crossings.reduce((acc, c) => acc + c.gMs2, 0);
+    const averageG = sum / crossings.length;
+    const percentError = (Math.abs(averageG - trueG) / trueG) * 100;
+    return {
+      count: readings.length,
+      matchedCount: crossings.length,
+      averageG: roundTo(averageG, 3),
+      percentError: roundTo(percentError, 2),
+    };
+  }
+
+  return { count: readings.length, matchedCount: 0, averageG: null, percentError: null };
 }

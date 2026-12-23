@@ -138,9 +138,10 @@ export const PoiseuilleViscosityPage: React.FC<PoiseuilleViscosityPageProps> = (
   const hasConfigMismatch =
     readings.length > 0 && !isSamePoiseuilleConfig(readings[0], config);
 
-  const hasEnoughDistinctHeads = summary.distinctHeadCount >= 2;
+  const hasEnoughDistinctHeads =
+    summary.distinctHeadCount >= MIN_READINGS_FOR_RESULT;
   const resultUnlocked =
-    hasEnoughReadings(readings.length) && hasEnoughDistinctHeads;
+    hasEnoughReadings(summary.distinctHeadCount) && hasEnoughDistinctHeads;
 
   // Reset stopwatch & cylinder cleanly whenever any apparatus parameter changes
   const resetCollection = useCallback(() => {
@@ -198,6 +199,10 @@ export const PoiseuilleViscosityPage: React.FC<PoiseuilleViscosityPageProps> = (
   }, [isRunning, speedMultiplier, trueFlowRateMlPerS]);
 
   const handleToggleStopwatch = () => {
+    if (!isRunning && flowRegime.level === 'turbulent') {
+      setWarningMsg(flowRegime.message);
+      return;
+    }
     setWarningMsg(null);
     if (!isRunning && timeS >= MAX_STOPWATCH_S) {
       setTimeS(0);
@@ -282,6 +287,7 @@ export const PoiseuilleViscosityPage: React.FC<PoiseuilleViscosityPageProps> = (
     });
 
     if (
+      resultUnlocked &&
       summary.slopeMlPerSCm !== null &&
       summary.slopeM2PerS !== null &&
       summary.slopeEtaPaS !== null
@@ -310,13 +316,14 @@ export const PoiseuilleViscosityPage: React.FC<PoiseuilleViscosityPageProps> = (
   }, [readings, summary, resultUnlocked]);
 
   const calculationSummary = useMemo(() => {
+    if (!resultUnlocked) return [];
     const lines: string[] = [];
     if (summary.averageEtaPaS !== null) {
       lines.push(
-        `Mean viscosity from ${readings.length} reading${readings.length === 1 ? '' : 's'}: η_mean = ${formatViscosityPaS(summary.averageEtaPaS)} (${formatViscosityMPaS(summary.averageEtaPaS)})`
+        `Mean viscosity from ${readings.length} distinct readings: η_mean = ${formatViscosityPaS(summary.averageEtaPaS)} (${formatViscosityMPaS(summary.averageEtaPaS)})`
       );
     }
-    if (resultUnlocked && summary.slopeEtaPaS !== null && summary.slopeMlPerSCm !== null) {
+    if (summary.slopeEtaPaS !== null && summary.slopeMlPerSCm !== null) {
       lines.push(
         `Slope-derived viscosity (m = ${summary.slopeMlPerSCm.toFixed(4)} mL/(s·cm)): η = ${formatViscosityPaS(summary.slopeEtaPaS)}`
       );
@@ -347,6 +354,7 @@ export const PoiseuilleViscosityPage: React.FC<PoiseuilleViscosityPageProps> = (
     }
 
     if (
+      resultUnlocked &&
       summary.slopeMlPerSCm !== null &&
       summary.interceptMlPerS !== null &&
       readings.length > 0
@@ -367,7 +375,7 @@ export const PoiseuilleViscosityPage: React.FC<PoiseuilleViscosityPageProps> = (
     }
 
     return series;
-  }, [readings, summary.slopeMlPerSCm, summary.interceptMlPerS, summary.config.temperatureC]);
+  }, [readings, resultUnlocked, summary.slopeMlPerSCm, summary.interceptMlPerS, summary.config.temperatureC]);
 
   return (
     <ExperimentShell
@@ -1015,15 +1023,11 @@ export const PoiseuilleViscosityPage: React.FC<PoiseuilleViscosityPageProps> = (
           data-testid="pv-distinct-heads-warning"
           className="rounded-lg border border-amber-500/45 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-200"
         >
-          All recorded readings use the same pressure head h. Record readings at least at two different laminar head heights h to compute the V/t vs h graph slope and final viscosity η.
+          Record readings at least at {MIN_READINGS_FOR_RESULT} different laminar head heights h to compute the V/t vs h graph slope and final viscosity η.
         </div>
       )}
       <ResultSection
-        readingsCount={
-          hasEnoughDistinctHeads
-            ? readings.length
-            : Math.min(readings.length, MIN_READINGS_FOR_RESULT - 1)
-        }
+        readingsCount={summary.distinctHeadCount}
         minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {

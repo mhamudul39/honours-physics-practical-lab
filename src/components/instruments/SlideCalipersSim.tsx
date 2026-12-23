@@ -31,8 +31,9 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
   zeroErrorMode,
 }) => {
   const hideAnswers = practiceMode && !revealPractice;
-  // Position of vernier zero line on main scale (exact pixel math)
-  const jawOffsetPx = jawPositionCm * 10 * PX_PER_MM;
+  // Position of vernier zero line on main scale (exact pixel math matching reading.observedCm = MSR + VC*VSR)
+  const exactObservedCm = reading.observedCm;
+  const jawOffsetPx = exactObservedCm * 10 * PX_PER_MM;
   const vernierZeroX = SCALE_X0 + jawOffsetPx;
   const vsdStepPx = 0.9 * PX_PER_MM; // 10 VSD = 9 MSD exact physics
 
@@ -48,6 +49,7 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
 
   const activeObj = CALIPERS_OBJECTS.find((o) => o.id === objectId) ?? CALIPERS_OBJECTS[0];
   const coincX = vernierZeroX + reading.vsrDiv * vsdStepPx;
+  const msrMarkX = SCALE_X0 + reading.msrCm * 10 * PX_PER_MM;
 
   return (
     <div className="rounded-xl border border-slate-800 bg-[#0d1424] overflow-hidden">
@@ -259,9 +261,17 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
             );
           })}
 
-          {/* Coincidence vertical highlight guide line (hidden in Practice Mode until checked) */}
+          {/* MSR & Coincidence vertical highlight guide lines (hidden in Practice Mode until checked) */}
           {!hideAnswers && (
             <>
+              <line
+                x1={msrMarkX}
+                y1={SCALE_Y + 18}
+                x2={msrMarkX}
+                y2={SCALE_Y + 38}
+                stroke="#fbbf24"
+                strokeWidth="2.2"
+              />
               <line
                 x1={coincX}
                 y1={SCALE_Y + 18}

@@ -131,7 +131,7 @@ test('validation rejects mixed beam configurations and warns on duplicate load+c
   const r1 = createBendingReading('r1', 1, 1.0, cfg1, 'microscope', 'loading', () => 0.5);
 
   const dup = validateBendingReading(1.0, 'loading', cfg1, [r1]);
-  assert.equal(dup.allowed, true);
+  assert.equal(dup.allowed, false);
   assert.equal(dup.isDuplicate, true);
   assert.ok(dup.warning !== null);
 

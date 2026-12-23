@@ -37,7 +37,7 @@ export const PlatinumThermometerGraphSection: React.FC<
 
   const { xMax, xTicks, yMin, yMax, yTicks } = useMemo(() => {
     const maxDataT = knownReadings.reduce((acc, r) => Math.max(acc, r.knownTempC), 0);
-    const maxUnkT = summary.unknownTempC !== null ? summary.unknownTempC : 0;
+    const maxUnkT = resultUnlocked && summary.unknownTempC !== null ? summary.unknownTempC : 0;
     const rawXMax = Math.max(100, maxDataT, maxUnkT);
     const niceXMax = rawXMax > 100 ? Math.ceil(rawXMax / 20) * 20 : 100;
     const nextXTicks: number[] = [];
@@ -81,7 +81,9 @@ export const PlatinumThermometerGraphSection: React.FC<
     padT + plotH - ((rOhm - yMin) / Math.max(0.1, yMax - yMin)) * plotH;
 
   const fitLine = useMemo(() => {
-    if (summary.slopeOhmPerC === null || summary.interceptR0 === null) return null;
+    if (!resultUnlocked || summary.slopeOhmPerC === null || summary.interceptR0 === null) {
+      return null;
+    }
     const rStart = summary.interceptR0;
     const rEnd = summary.interceptR0 + summary.slopeOhmPerC * xMax;
     return {
@@ -90,7 +92,7 @@ export const PlatinumThermometerGraphSection: React.FC<
       x2: xToPx(xMax),
       y2: yToPx(rEnd),
     };
-  }, [summary.slopeOhmPerC, summary.interceptR0, xMax, yMin, yMax]);
+  }, [resultUnlocked, summary.slopeOhmPerC, summary.interceptR0, xMax, yMin, yMax]);
 
   // Theoretical reference line — revealed ONLY when resultUnlocked (zero leakage before)
   const theoryLine = useMemo(() => {
@@ -114,7 +116,9 @@ export const PlatinumThermometerGraphSection: React.FC<
   }, [resultUnlocked, summary.effectiveR0, xMax, yMin, yMax]);
 
   const unknownPoint = useMemo(() => {
-    if (summary.measuredUnknownR === null || summary.unknownTempC === null) return null;
+    if (!resultUnlocked || summary.measuredUnknownR === null || summary.unknownTempC === null) {
+      return null;
+    }
     if (summary.unknownTempC < 0 || summary.unknownTempC > xMax) return null;
     return {
       tC: summary.unknownTempC,
@@ -122,7 +126,7 @@ export const PlatinumThermometerGraphSection: React.FC<
       px: xToPx(summary.unknownTempC),
       py: yToPx(summary.measuredUnknownR),
     };
-  }, [summary.measuredUnknownR, summary.unknownTempC, xMax, yMin, yMax]);
+  }, [resultUnlocked, summary.measuredUnknownR, summary.unknownTempC, xMax, yMin, yMax]);
 
   return (
     <section id="graph" className="scroll-mt-20">
@@ -131,7 +135,7 @@ export const PlatinumThermometerGraphSection: React.FC<
           <h2 className="text-base md:text-lg font-semibold text-slate-100">
             Graph: Platinum Resistance (R) vs Temperature (t)
           </h2>
-          {summary.slopeOhmPerC !== null ? (
+          {resultUnlocked && summary.slopeOhmPerC !== null ? (
             <span
               data-testid="prt-graph-slope"
               className="text-xs font-mono text-amber-300 tabular-nums"
@@ -140,7 +144,7 @@ export const PlatinumThermometerGraphSection: React.FC<
             </span>
           ) : (
             <span className="text-xs font-mono text-slate-400">
-              Record at least {MIN_READINGS_FOR_RESULT} readings (≥ 2 known bath temperatures) to unlock theory line
+              Record at least {MIN_READINGS_FOR_RESULT} distinct bath readings (≥ 2 known temperatures) to unlock slope &amp; theory line
             </span>
           )}
         </div>

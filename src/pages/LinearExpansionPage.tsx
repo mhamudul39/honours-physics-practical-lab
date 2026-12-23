@@ -952,11 +952,7 @@ export const LinearExpansionPage: React.FC<LinearExpansionPageProps> = ({
         </div>
       )}
       <ResultSection
-        readingsCount={
-          resultUnlocked
-            ? readings.length
-            : Math.min(readings.length, MIN_READINGS_FOR_EXPANSION - 1)
-        }
+        readingsCount={summary.distinctDeltaTCount}
         minReadings={MIN_READINGS_FOR_EXPANSION}
         items={[
           {

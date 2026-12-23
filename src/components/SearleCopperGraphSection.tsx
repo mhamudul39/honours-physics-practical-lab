@@ -31,19 +31,12 @@ export const SearleCopperGraphSection: React.FC<SearleCopperGraphSectionProps> =
 
   const { xMax, xTicks, yMax, yTicks } = useMemo(() => {
     const maxDataX = readings.reduce((acc, r) => Math.max(acc, r.flowRateGs), 0);
-    const rawXMax = Math.max(4.5, maxDataX > 0 ? maxDataX * 1.12 : 4.5);
-    const niceXMax = Math.ceil(rawXMax * 2) / 2;
+    const rawXMax = readings.length > 0 ? Math.max(2, maxDataX * 1.15) : 5;
+    const xStep = rawXMax > 6 ? 2 : 1;
+    const niceXMax = Math.ceil(rawXMax / xStep) * xStep;
     const nextXTicks: number[] = [];
-    for (let x = 0; x <= niceXMax + 0.001; x += 0.5) {
-      if (Math.abs(x * 2 - Math.round(x * 2)) < 0.01 && (niceXMax <= 5 ? Math.round(x * 10) % 10 === 0 : true)) {
-        nextXTicks.push(roundTo(x, 1));
-      }
-    }
-    if (nextXTicks.length < 4) {
-      nextXTicks.length = 0;
-      for (let x = 0; x <= niceXMax + 0.001; x += 1) {
-        nextXTicks.push(roundTo(x, 1));
-      }
+    for (let x = 0; x <= niceXMax + 0.001; x += xStep) {
+      nextXTicks.push(roundTo(x, 1));
     }
 
     const maxDataY = readings.reduce((acc, r) => Math.max(acc, r.waterDeltaThetaC), 0);
@@ -51,12 +44,15 @@ export const SearleCopperGraphSection: React.FC<SearleCopperGraphSectionProps> =
       ? calculateSteadyState(summary.diameterCm, FLOW_RATE_LIMITS_GS.min).waterDeltaThetaC
       : 0;
     const fitAtMin =
-      summary.fittedHeatRateW !== null
+      resultUnlocked && summary.fittedHeatRateW !== null
         ? summary.fittedHeatRateW / ((FLOW_RATE_LIMITS_GS.min / 1000) * WATER_SPECIFIC_HEAT)
         : 0;
 
-    const rawYMax = Math.max(25, maxDataY * 1.18, theoryAtMin * 1.1, fitAtMin * 1.1);
-    const yStep = rawYMax > 36 ? 10 : 5;
+    const rawYMax =
+      readings.length > 0
+        ? Math.max(10, maxDataY * 1.2, theoryAtMin * 1.08, fitAtMin * 1.08)
+        : 25;
+    const yStep = rawYMax > 36 ? 10 : rawYMax > 15 ? 5 : 2;
     const niceYMax = Math.ceil(rawYMax / yStep) * yStep;
     const nextYTicks: number[] = [];
     for (let y = 0; y <= niceYMax + 0.001; y += yStep) {
@@ -71,7 +67,7 @@ export const SearleCopperGraphSection: React.FC<SearleCopperGraphSectionProps> =
 
   // Student inverse-proportionality fit curve: Δθ = Q_fit / ((m/t)_kg · s)
   const studentFitPath = useMemo(() => {
-    if (summary.fittedHeatRateW === null) return null;
+    if (!resultUnlocked || summary.fittedHeatRateW === null) return null;
     const pts: string[] = [];
     const steps = 40;
     const fMin = 0.85;
@@ -83,7 +79,7 @@ export const SearleCopperGraphSection: React.FC<SearleCopperGraphSectionProps> =
       pts.push(`${pts.length === 0 ? 'M' : 'L'} ${xToPx(flow).toFixed(1)} ${yToPx(dT).toFixed(1)}`);
     }
     return pts.length >= 2 ? pts.join(' ') : null;
-  }, [summary.fittedHeatRateW, xMax, yMax]);
+  }, [resultUnlocked, summary.fittedHeatRateW, xMax, yMax]);
 
   // Theoretical reference curve — revealed ONLY when resultUnlocked
   const theoryPath = useMemo(() => {
@@ -108,7 +104,7 @@ export const SearleCopperGraphSection: React.FC<SearleCopperGraphSectionProps> =
           <h2 className="text-base md:text-lg font-semibold text-slate-100">
             Graph: Water Temperature Rise (θ₂ − θ₁) vs Flow Rate (m/t)
           </h2>
-          {summary.meanHeatRateW !== null ? (
+          {resultUnlocked && summary.meanHeatRateW !== null ? (
             <span
               data-testid="searle-graph-heatrate"
               className="text-xs font-mono text-amber-300 tabular-nums"

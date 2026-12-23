@@ -215,12 +215,18 @@ export function validateThermoEmfReading(
     (r) => Math.abs(r.hotTempC - state.hotTempC) < 5
   );
 
+  if (isDuplicate) {
+    return {
+      allowed: false,
+      warning: `Duplicate reading refused: A reading near ${state.hotTempC.toFixed(0)}°C is already recorded. Change the hot junction temperature to a different value (50°C–300°C) before adding another reading.`,
+      isDuplicate: true,
+    };
+  }
+
   return {
     allowed: true,
-    warning: isDuplicate
-      ? `Warning: A reading near ${state.hotTempC.toFixed(0)}°C is already in the table. Vary the hot junction temperature across 50°C–300°C to fit the E vs t curve cleanly.`
-      : null,
-    isDuplicate,
+    warning: null,
+    isDuplicate: false,
   };
 }
 

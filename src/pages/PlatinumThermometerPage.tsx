@@ -109,9 +109,11 @@ export const PlatinumThermometerPage: React.FC<PlatinumThermometerPageProps> = (
 
   const summary = useMemo(() => computePlatinumSummary(readings), [readings]);
 
+  const distinctBathCount =
+    summary.distinctKnownTempCount + (summary.unknownReadingsCount > 0 ? 1 : 0);
   const hasEnoughDistinctKnown = summary.distinctKnownTempCount >= 2;
   const resultUnlocked =
-    hasEnoughReadings(readings.length) && hasEnoughDistinctKnown;
+    hasEnoughReadings(distinctBathCount) && hasEnoughDistinctKnown;
 
   // Select bath temperature — intentionally keep jockey off-null if switching bath so student balances bridge
   const handleSelectKnownBath = (tempC: number) => {
@@ -205,7 +207,7 @@ export const PlatinumThermometerPage: React.FC<PlatinumThermometerPageProps> = (
       });
     });
 
-    if (summary.slopeOhmPerC !== null && summary.interceptR0 !== null) {
+    if (resultUnlocked && summary.slopeOhmPerC !== null && summary.interceptR0 !== null) {
       steps.push({
         title: `Straight-Line Fit of R vs t (${summary.knownReadingsCount} known-bath readings across ${summary.distinctKnownTempCount} temperatures)`,
         expression: `R(t) = R₀_fit + m·t  ⇒  slope m = dR/dt = ${summary.slopeOhmPerC.toFixed(5)} Ω/°C,  intercept R₀_fit = ${summary.interceptR0.toFixed(3)} Ω`,
@@ -213,7 +215,12 @@ export const PlatinumThermometerPage: React.FC<PlatinumThermometerPageProps> = (
       });
     }
 
-    if (summary.alphaPerC !== null && summary.effectiveR0 !== null && summary.slopeOhmPerC !== null) {
+    if (
+      resultUnlocked &&
+      summary.alphaPerC !== null &&
+      summary.effectiveR0 !== null &&
+      summary.slopeOhmPerC !== null
+    ) {
       const r0Label = summary.measuredR0 !== null ? 'R₀ (measured at 0°C)' : 'R₀ (graph intercept)';
       steps.push({
         title: `Temperature Coefficient of Resistance α (using graph slope & ${r0Label})`,
@@ -222,7 +229,7 @@ export const PlatinumThermometerPage: React.FC<PlatinumThermometerPageProps> = (
       });
     }
 
-    if (summary.measuredUnknownR !== null && summary.unknownTempC !== null) {
+    if (resultUnlocked && summary.measuredUnknownR !== null && summary.unknownTempC !== null) {
       if (summary.usedDirectFixedPoints && summary.measuredR0 !== null && summary.measuredR100 !== null) {
         steps.push({
           title: 'Unknown Bath Temperature (from Ice Point R₀ and Steam Point R₁₀₀)',
@@ -236,7 +243,7 @@ export const PlatinumThermometerPage: React.FC<PlatinumThermometerPageProps> = (
           result: `t = ${summary.unknownTempC.toFixed(2)}°C`,
         });
       }
-    } else if (summary.measuredR0 !== null && summary.measuredR100 !== null) {
+    } else if (resultUnlocked && summary.measuredR0 !== null && summary.measuredR100 !== null) {
       // Demonstrate platinum scale check on an intermediate known bath reading if present
       const mid = readings.find(
         (r) => r.bathMode === 'known' && r.knownTempC !== null && r.knownTempC > 5 && r.knownTempC < 95
@@ -273,6 +280,7 @@ export const PlatinumThermometerPage: React.FC<PlatinumThermometerPageProps> = (
   }, [readings, summary, resultUnlocked]);
 
   const calculationSummary = useMemo(() => {
+    if (!resultUnlocked) return [];
     const lines: string[] = [];
     if (summary.slopeOhmPerC !== null && summary.alphaPerC !== null) {
       lines.push(
@@ -284,7 +292,7 @@ export const PlatinumThermometerPage: React.FC<PlatinumThermometerPageProps> = (
         `Unknown bath resistance Rₜ = ${formatResistance(summary.measuredUnknownR)}  ⇒  Unknown temperature t = ${summary.unknownTempC.toFixed(2)}°C`
       );
     }
-    if (resultUnlocked && summary.percentErrorAlpha !== null) {
+    if (summary.percentErrorAlpha !== null) {
       lines.push(
         `Standard platinum α₀ = ${summary.standardAlpha} °C⁻¹  ·  Percentage Error = ${summary.percentErrorAlpha.toFixed(2)}%`
       );
@@ -314,7 +322,7 @@ export const PlatinumThermometerPage: React.FC<PlatinumThermometerPageProps> = (
       });
     }
 
-    if (summary.slopeOhmPerC !== null && summary.interceptR0 !== null) {
+    if (resultUnlocked && summary.slopeOhmPerC !== null && summary.interceptR0 !== null) {
       const maxT = Math.max(
         100,
         ...known.map((r) => r.knownTempC),
@@ -331,7 +339,7 @@ export const PlatinumThermometerPage: React.FC<PlatinumThermometerPageProps> = (
       });
     }
 
-    if (summary.unknownTempC !== null && summary.measuredUnknownR !== null) {
+    if (resultUnlocked && summary.unknownTempC !== null && summary.measuredUnknownR !== null) {
       series.push({
         name: `Unknown Bath (t = ${summary.unknownTempC.toFixed(1)}°C)`,
         kind: 'scatter',
@@ -341,7 +349,7 @@ export const PlatinumThermometerPage: React.FC<PlatinumThermometerPageProps> = (
     }
 
     return series;
-  }, [readings, summary]);
+  }, [readings, resultUnlocked, summary]);
 
   return (
     <ExperimentShell
@@ -916,8 +924,8 @@ export const PlatinumThermometerPage: React.FC<PlatinumThermometerPageProps> = (
       <ResultSection
         readingsCount={
           hasEnoughDistinctKnown
-            ? readings.length
-            : Math.min(readings.length, MIN_READINGS_FOR_RESULT - 1)
+            ? distinctBathCount
+            : Math.min(distinctBathCount, MIN_READINGS_FOR_RESULT - 1)
         }
         minReadings={MIN_READINGS_FOR_RESULT}
         items={[

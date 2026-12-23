@@ -95,9 +95,9 @@ test('validation rejects unsteady state, short/running collection, diameter mism
   assert.match(mismatch.warning ?? '', /diameter changed/i);
 
   const dup = validateSearleCopperReading(3.0, 2.0, true, false, 60, 120, [r1]);
-  assert.equal(dup.allowed, true);
+  assert.equal(dup.allowed, false);
   assert.equal(dup.isDuplicate, true);
-  assert.match(dup.warning ?? '', /already in the table/i);
+  assert.match(dup.warning ?? '', /already|duplicate/i);
 });
 
 test('computeSearleCopperSummary recovers K ≈ 400 W/(m·K) with low error across varied flow rates', () => {

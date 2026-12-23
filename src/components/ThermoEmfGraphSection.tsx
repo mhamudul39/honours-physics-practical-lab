@@ -33,14 +33,18 @@ export const ThermoEmfGraphSection: React.FC<ThermoEmfGraphSectionProps> = ({
 
   const { xMax, xTicks, yMax, yTicks } = useMemo(() => {
     const maxDataT = readings.reduce((acc, r) => Math.max(acc, r.hotTempC), 0);
-    const niceXMax = Math.max(300, Math.ceil(maxDataT / 50) * 50);
+    const niceXMax =
+      readings.length > 0
+        ? Math.max(150, Math.ceil((maxDataT * 1.15) / 50) * 50)
+        : 300;
+    const xStep = niceXMax > 250 ? 50 : 25;
     const nextXTicks: number[] = [];
-    for (let x = 0; x <= niceXMax + 0.001; x += 50) {
+    for (let x = 0; x <= niceXMax + 0.001; x += xStep) {
       nextXTicks.push(roundTo(x, 0));
     }
 
     const eVals = readings.map((r) => r.measuredEmfMv);
-    if (summary.fittedAMvPerC !== null && summary.fittedBMvPerC2 !== null) {
+    if (resultUnlocked && summary.fittedAMvPerC !== null && summary.fittedBMvPerC2 !== null) {
       eVals.push(
         calculateThermoEmfMv(niceXMax, summary.fittedAMvPerC, summary.fittedBMvPerC2)
       );
@@ -55,9 +59,9 @@ export const ThermoEmfGraphSection: React.FC<ThermoEmfGraphSectionProps> = ({
       );
     }
 
-    const rawYMax = eVals.length > 0 ? Math.max(...eVals, 4) : 16;
+    const rawYMax = eVals.length > 0 ? Math.max(...eVals, 2) : 16;
     const step = rawYMax > 12 ? 4 : rawYMax > 6 ? 2 : 1;
-    const niceYMax = Math.max(step * 4, Math.ceil((rawYMax * 1.1) / step) * step);
+    const niceYMax = Math.max(step * 3, Math.ceil((rawYMax * 1.12) / step) * step);
     const nextYTicks: number[] = [];
     for (let y = 0; y <= niceYMax + 0.001; y += step) {
       nextYTicks.push(roundTo(y, 1));
@@ -75,9 +79,9 @@ export const ThermoEmfGraphSection: React.FC<ThermoEmfGraphSectionProps> = ({
   const yToPx = (eMv: number) =>
     padT + plotH - (Math.max(0, eMv) / Math.max(0.1, yMax)) * plotH;
 
-  // Student quadratic best-fit curve E = a·t + b·t²
+  // Student quadratic best-fit curve E = a·t + b·t² (revealed ONLY when unlocked)
   const fitCurvePath = useMemo(() => {
-    if (summary.fittedAMvPerC === null || summary.fittedBMvPerC2 === null) {
+    if (!resultUnlocked || summary.fittedAMvPerC === null || summary.fittedBMvPerC2 === null) {
       return null;
     }
     const pts: string[] = [];
@@ -94,11 +98,12 @@ export const ThermoEmfGraphSection: React.FC<ThermoEmfGraphSectionProps> = ({
       );
     }
     return pts.length > 1 ? pts.join(' ') : null;
-  }, [summary.fittedAMvPerC, summary.fittedBMvPerC2, xMax, yMax]);
+  }, [resultUnlocked, summary.fittedAMvPerC, summary.fittedBMvPerC2, xMax, yMax]);
 
-  // Tangent slope segment at t = 100°C showing Seebeck coefficient S = dE/dt
+  // Tangent slope segment at t = 100°C showing Seebeck coefficient S = dE/dt (revealed ONLY when unlocked)
   const tangentSegment = useMemo(() => {
     if (
+      !resultUnlocked ||
       summary.fittedAMvPerC === null ||
       summary.fittedBMvPerC2 === null ||
       summary.seebeckAt100UvPerC === null
@@ -127,6 +132,7 @@ export const ThermoEmfGraphSection: React.FC<ThermoEmfGraphSectionProps> = ({
       seebeckUvPerC: summary.seebeckAt100UvPerC,
     };
   }, [
+    resultUnlocked,
     summary.fittedAMvPerC,
     summary.fittedBMvPerC2,
     summary.seebeckAt100UvPerC,
@@ -161,7 +167,7 @@ export const ThermoEmfGraphSection: React.FC<ThermoEmfGraphSectionProps> = ({
           <h2 className="text-base md:text-lg font-semibold text-slate-100">
             Graph: Thermo-emf (E) vs Hot Junction Temperature (t)
           </h2>
-          {summary.seebeckAt100UvPerC !== null ? (
+          {resultUnlocked && summary.seebeckAt100UvPerC !== null ? (
             <span
               data-testid="te-graph-slope"
               className="text-xs font-mono text-amber-300 tabular-nums"
@@ -170,7 +176,7 @@ export const ThermoEmfGraphSection: React.FC<ThermoEmfGraphSectionProps> = ({
             </span>
           ) : (
             <span className="text-xs font-mono text-slate-400">
-              Record at least {MIN_READINGS_FOR_RESULT} readings at different temperatures to unlock standard curve
+              Record at least {MIN_READINGS_FOR_RESULT} readings at different temperatures to unlock fit &amp; standard curve
             </span>
           )}
         </div>

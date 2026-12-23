@@ -83,7 +83,7 @@ export const QuinckeGraphSection: React.FC<QuinckeGraphSectionProps> = ({
           <h2 className="text-base md:text-lg font-semibold text-slate-100">
             Graph: Squared Height (h²) vs Drop Size (Diameter D)
           </h2>
-          {summary.meanHeightSqMm2 !== null ? (
+          {resultUnlocked && summary.meanHeightSqMm2 !== null ? (
             <span
               data-testid="quincke-graph-mean-h2"
               className="text-xs font-mono text-amber-300 tabular-nums"
@@ -92,7 +92,7 @@ export const QuinckeGraphSection: React.FC<QuinckeGraphSectionProps> = ({
             </span>
           ) : (
             <span className="text-xs font-mono text-slate-400">
-              Take at least {MIN_READINGS_FOR_RESULT} readings with different drop sizes to unlock theoretical plateau
+              Take at least {MIN_READINGS_FOR_RESULT} readings with different drop sizes to unlock mean &amp; plateau
             </span>
           )}
         </div>
@@ -194,8 +194,8 @@ export const QuinckeGraphSection: React.FC<QuinckeGraphSectionProps> = ({
               Squared Height h² (mm²)
             </text>
 
-            {/* Student Mean h² Horizontal Level */}
-            {summary.meanHeightSqMm2 !== null && readings.length >= 2 && (
+            {/* Student Mean h² Horizontal Level — revealed ONLY when resultUnlocked */}
+            {resultUnlocked && summary.meanHeightSqMm2 !== null && (
               <line
                 data-testid="quincke-student-mean-line"
                 x1={padL}
@@ -268,7 +268,7 @@ export const QuinckeGraphSection: React.FC<QuinckeGraphSectionProps> = ({
             <span className="w-2.5 h-2.5 rounded-full bg-amber-400" aria-hidden="true" />
             Measured Points (D, h²)
           </span>
-          {summary.meanHeightSqMm2 !== null && readings.length >= 2 && (
+          {resultUnlocked && summary.meanHeightSqMm2 !== null && (
             <span className="inline-flex items-center gap-1.5 text-amber-300">
               <span className="w-4 h-0 border-t-2 border-dashed border-amber-400" aria-hidden="true" />
               Student Mean h²

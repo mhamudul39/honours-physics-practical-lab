@@ -1042,11 +1042,7 @@ export const SpecificHeatCalorimeterPage: React.FC<
         </div>
       )}
       <ResultSection
-        readingsCount={
-          resultUnlocked
-            ? readings.length
-            : Math.min(readings.length, MIN_READINGS_FOR_SPECIFIC_HEAT - 1)
-        }
+        readingsCount={summary.distinctMassCount}
         minReadings={MIN_READINGS_FOR_SPECIFIC_HEAT}
         items={[
           {

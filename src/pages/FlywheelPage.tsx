@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Play, Plus, RotateCcw, Square, Trash2 } from 'lucide-react';
 import {
   FLYWHEEL_REPORT,
@@ -89,20 +89,18 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
   const [reportOpen, setReportOpen] = useState<boolean>(false);
   const nextSeqRef = useRef<number>(getNextReadingSeq(readings));
 
-  // Direct DOM refs for silky 60fps animation without React re-render overhead
+  const [liveTimeText, setLiveTimeText] = useState<string>('0.00 s');
+  const [liveTimeLocked, setLiveTimeLocked] = useState<boolean>(false);
+  const [liveN1, setLiveN1] = useState<number>(0);
+  const [liveN2Text, setLiveN2Text] = useState<string>('0.0');
+  const [livePhaseLabel, setLivePhaseLabel] = useState<string>('READY');
+
+  // Direct DOM refs for silky 60fps SVG transform animation
   const wheelRef = useRef<SVGGElement | null>(null);
   const rimDotRef = useRef<SVGCircleElement | null>(null);
   const threadLineRef = useRef<SVGLineElement | null>(null);
   const weightGroupRef = useRef<SVGGElement | null>(null);
   const coilGroupRef = useRef<SVGGElement | null>(null);
-  const stopwatchTextRef = useRef<SVGTextElement | null>(null);
-  const phaseLabelRef = useRef<SVGTextElement | null>(null);
-  const liveTimeRef = useRef<HTMLDivElement | null>(null);
-  const liveN1Ref = useRef<HTMLDivElement | null>(null);
-  const liveN2Ref = useRef<HTMLDivElement | null>(null);
-  const mobileTimeRef = useRef<HTMLSpanElement | null>(null);
-  const mobileN1Ref = useRef<HTMLSpanElement | null>(null);
-  const mobileN2Ref = useRef<HTMLSpanElement | null>(null);
 
   const rafRef = useRef<number | null>(null);
   const animStateRef = useRef({
@@ -113,6 +111,13 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     run: simulateFlywheelRun(initialSettings.massKg),
     pendingErrorS: 0,
     pendingN2Err: 0,
+    wheelDeg: 0,
+    dropPx: 0,
+    coilOpacity: 1,
+    threadOpacity: 1,
+    weightOpacity: 1,
+    lastUiSyncMs: 0,
+    lastN1: 0,
   });
 
   const summary = useMemo(
@@ -120,7 +125,11 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     [readings]
   );
 
-  const resultUnlocked = hasEnoughReadings(readings.length);
+  const distinctCount = useMemo(
+    () => new Set(readings.map((r) => r.massKg.toFixed(3))).size,
+    [readings]
+  );
+  const resultUnlocked = hasEnoughReadings(distinctCount);
 
   const calculationSteps = useMemo<CalculationStep[]>(
     () =>
@@ -143,53 +152,56 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     ];
   }, [readings, summary, resultUnlocked]);
 
-  const resetVisuals = () => {
+  const applySvgVisualsFromRef = () => {
+    const st = animStateRef.current;
     if (wheelRef.current) {
-      wheelRef.current.setAttribute('transform', `rotate(0 ${WHEEL_CX} ${WHEEL_CY})`);
+      wheelRef.current.setAttribute(
+        'transform',
+        `rotate(${st.wheelDeg.toFixed(1)} ${WHEEL_CX} ${WHEEL_CY})`
+      );
     }
+    if (threadLineRef.current) {
+      threadLineRef.current.setAttribute('x1', String(THREAD_X));
+      threadLineRef.current.setAttribute('x2', String(THREAD_X));
+      threadLineRef.current.setAttribute('y1', String(WHEEL_CY + 14));
+      threadLineRef.current.setAttribute('y2', (WEIGHT_TOP_Y + st.dropPx).toFixed(1));
+      threadLineRef.current.setAttribute('stroke-opacity', String(st.threadOpacity));
+    }
+    if (weightGroupRef.current) {
+      weightGroupRef.current.setAttribute(
+        'transform',
+        `translate(0, ${st.dropPx.toFixed(1)})`
+      );
+      weightGroupRef.current.setAttribute('opacity', String(st.weightOpacity));
+    }
+    if (coilGroupRef.current) {
+      coilGroupRef.current.setAttribute('opacity', st.coilOpacity.toFixed(2));
+    }
+  };
+
+  // Re-apply imperative SVG transforms after any React re-render so weight & thread never snap back up
+  useLayoutEffect(() => {
+    applySvgVisualsFromRef();
+  });
+
+  const resetVisuals = () => {
+    const st = animStateRef.current;
+    st.wheelDeg = 0;
+    st.dropPx = 0;
+    st.coilOpacity = 1;
+    st.threadOpacity = 1;
+    st.weightOpacity = 1;
+    st.lastUiSyncMs = 0;
+    st.lastN1 = 0;
     if (rimDotRef.current) {
       rimDotRef.current.setAttribute('opacity', '1');
     }
-    if (threadLineRef.current) {
-      threadLineRef.current.setAttribute('y1', String(WHEEL_CY + 14));
-      threadLineRef.current.setAttribute('y2', String(WEIGHT_TOP_Y));
-      threadLineRef.current.setAttribute('stroke-opacity', '1');
-    }
-    if (weightGroupRef.current) {
-      weightGroupRef.current.setAttribute('transform', `translate(0, 0)`);
-      weightGroupRef.current.setAttribute('opacity', '1');
-    }
-    if (coilGroupRef.current) {
-      coilGroupRef.current.setAttribute('opacity', '1');
-    }
-    if (stopwatchTextRef.current) {
-      stopwatchTextRef.current.textContent = '0.00 s';
-      stopwatchTextRef.current.setAttribute('fill', '#fbbf24');
-    }
-    if (phaseLabelRef.current) {
-      phaseLabelRef.current.textContent = 'READY';
-      phaseLabelRef.current.setAttribute('fill', '#38bdf8');
-    }
-    if (liveTimeRef.current) {
-      liveTimeRef.current.textContent = '0.00 s';
-      liveTimeRef.current.style.color = '';
-    }
-    if (liveN1Ref.current) {
-      liveN1Ref.current.textContent = '0';
-    }
-    if (liveN2Ref.current) {
-      liveN2Ref.current.textContent = '0.0';
-    }
-    if (mobileTimeRef.current) {
-      mobileTimeRef.current.textContent = '0.00s';
-      mobileTimeRef.current.style.color = '';
-    }
-    if (mobileN1Ref.current) {
-      mobileN1Ref.current.textContent = '0';
-    }
-    if (mobileN2Ref.current) {
-      mobileN2Ref.current.textContent = '0.0';
-    }
+    applySvgVisualsFromRef();
+    setLiveTimeText('0.00 s');
+    setLiveTimeLocked(false);
+    setLiveN1(0);
+    setLiveN2Text('0.0');
+    setLivePhaseLabel('READY');
   };
 
   const stopRaf = () => {
@@ -274,9 +286,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     stopRaf();
     if (phase === 'falling' || phase === 'coasting') {
       setPhase('idle');
-      if (phaseLabelRef.current) {
-        phaseLabelRef.current.textContent = 'STOPPED';
-      }
+      setLivePhaseLabel('STOPPED');
     }
   };
 
@@ -285,23 +295,33 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     const run = simulateFlywheelRun(massKg);
     const errS = sampleFallTimeErrorS(run.trueFallTimeS);
     const errN2 = sampleN2ErrorRevs(run.n2Revs);
+    const nowTs = performance.now();
     animStateRef.current = {
       running: true,
       phase: 'falling',
       phaseElapsedRealS: 0,
-      lastTs: performance.now(),
+      lastTs: nowTs,
       run,
       pendingErrorS: errS,
       pendingN2Err: errN2,
+      wheelDeg: 0,
+      dropPx: 0,
+      coilOpacity: 1,
+      threadOpacity: 1,
+      weightOpacity: 1,
+      lastUiSyncMs: nowTs,
+      lastN1: 0,
     };
     setMeasuredResult(null);
     setReadingWarning(null);
     setDuplicateWarning(null);
     setPhase('falling');
-    resetVisuals();
-    if (phaseLabelRef.current) {
-      phaseLabelRef.current.textContent = 'FALLING';
-    }
+    setLiveTimeText('0.00 s');
+    setLiveTimeLocked(false);
+    setLiveN1(0);
+    setLiveN2Text('0.0');
+    setLivePhaseLabel('FALLING');
+    applySvgVisualsFromRef();
 
     const tick = (now: number) => {
       const st = animStateRef.current;
@@ -327,38 +347,20 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         const n1WholeNow = Math.min(r.n1Revs, Math.floor(angleRad / (2 * Math.PI)));
         const dropPx = u * u * fallDistPx;
 
-        if (wheelRef.current) {
-          wheelRef.current.setAttribute(
-            'transform',
-            `rotate(${angleDeg.toFixed(1)} ${WHEEL_CX} ${WHEEL_CY})`
-          );
+        st.wheelDeg = angleDeg;
+        st.dropPx = dropPx;
+        st.coilOpacity = 1 - u;
+        st.threadOpacity = 1;
+        st.weightOpacity = 1;
+        applySvgVisualsFromRef();
+
+        if (n1WholeNow !== st.lastN1) {
+          st.lastN1 = n1WholeNow;
+          setLiveN1(n1WholeNow);
         }
-        if (threadLineRef.current) {
-          threadLineRef.current.setAttribute('y2', (WEIGHT_TOP_Y + dropPx).toFixed(1));
-        }
-        if (weightGroupRef.current) {
-          weightGroupRef.current.setAttribute(
-            'transform',
-            `translate(0, ${dropPx.toFixed(1)})`
-          );
-        }
-        if (coilGroupRef.current) {
-          coilGroupRef.current.setAttribute('opacity', (1 - u).toFixed(2));
-        }
-        if (stopwatchTextRef.current) {
-          stopwatchTextRef.current.textContent = `${displayT.toFixed(2)} s`;
-        }
-        if (liveTimeRef.current) {
-          liveTimeRef.current.textContent = `${displayT.toFixed(2)} s`;
-        }
-        if (mobileTimeRef.current) {
-          mobileTimeRef.current.textContent = `${displayT.toFixed(2)}s`;
-        }
-        if (liveN1Ref.current) {
-          liveN1Ref.current.textContent = String(n1WholeNow);
-        }
-        if (mobileN1Ref.current) {
-          mobileN1Ref.current.textContent = String(n1WholeNow);
+        if (now - st.lastUiSyncMs >= 50) {
+          st.lastUiSyncMs = now;
+          setLiveTimeText(`${displayT.toFixed(2)} s`);
         }
 
         // Exact moment thread finishes unwinding & weight hits the floor:
@@ -366,43 +368,18 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         if (u >= 1) {
           st.phase = 'coasting';
           st.phaseElapsedRealS = 0;
+          st.dropPx = fallDistPx;
+          st.coilOpacity = 0;
+          st.threadOpacity = 0.28;
+          st.weightOpacity = 0.82;
+          st.lastN1 = Math.round(r.n1Revs);
+          st.lastUiSyncMs = now;
+          applySvgVisualsFromRef();
           setPhase('coasting');
-          if (stopwatchTextRef.current) {
-            stopwatchTextRef.current.textContent = `${measuredT.toFixed(2)} s`;
-            stopwatchTextRef.current.setAttribute('fill', '#34d399');
-          }
-          if (liveTimeRef.current) {
-            liveTimeRef.current.textContent = `${measuredT.toFixed(2)} s`;
-            liveTimeRef.current.style.color = '#34d399';
-          }
-          if (mobileTimeRef.current) {
-            mobileTimeRef.current.textContent = `${measuredT.toFixed(2)}s`;
-            mobileTimeRef.current.style.color = '#34d399';
-          }
-          if (phaseLabelRef.current) {
-            phaseLabelRef.current.textContent = 'LOCKED · COASTING';
-            phaseLabelRef.current.setAttribute('fill', '#34d399');
-          }
-          if (liveN1Ref.current) {
-            liveN1Ref.current.textContent = String(r.n1Revs);
-          }
-          if (mobileN1Ref.current) {
-            mobileN1Ref.current.textContent = String(r.n1Revs);
-          }
-          if (coilGroupRef.current) {
-            coilGroupRef.current.setAttribute('opacity', '0');
-          }
-          if (threadLineRef.current) {
-            threadLineRef.current.setAttribute('y2', String(FLOOR_TOP_Y - wHeight));
-            threadLineRef.current.setAttribute('stroke-opacity', '0.28');
-          }
-          if (weightGroupRef.current) {
-            weightGroupRef.current.setAttribute(
-              'transform',
-              `translate(0, ${fallDistPx.toFixed(1)})`
-            );
-            weightGroupRef.current.setAttribute('opacity', '0.82');
-          }
+          setLiveTimeText(`${measuredT.toFixed(2)} s`);
+          setLiveTimeLocked(true);
+          setLiveN1(Math.round(r.n1Revs));
+          setLivePhaseLabel('LOCKED · COASTING');
         }
       } else if (st.phase === 'coasting') {
         const u = clamp(st.phaseElapsedRealS / coastDurationRealS, 0, 1);
@@ -414,18 +391,12 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         const measuredN2 = Math.max(0.5, roundTo(r.n2Revs + st.pendingN2Err, 1));
         const n2Now = (thetaCoast / (2 * Math.PI)) * (measuredN2 / r.n2Revs);
 
-        if (wheelRef.current) {
-          wheelRef.current.setAttribute(
-            'transform',
-            `rotate(${totalDeg.toFixed(1)} ${WHEEL_CX} ${WHEEL_CY})`
-          );
-        }
-        // Stopwatch intentionally untouched here — already auto-stopped & locked at touchdown
-        if (liveN2Ref.current) {
-          liveN2Ref.current.textContent = n2Now.toFixed(1);
-        }
-        if (mobileN2Ref.current) {
-          mobileN2Ref.current.textContent = n2Now.toFixed(1);
+        st.wheelDeg = totalDeg;
+        applySvgVisualsFromRef();
+
+        if (now - st.lastUiSyncMs >= 50) {
+          st.lastUiSyncMs = now;
+          setLiveN2Text(n2Now.toFixed(1));
         }
 
         if (u >= 1) {
@@ -435,15 +406,9 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           const n2Final = measuredN2;
           const calcI = calculateMomentOfInertia(r.massKg, measuredT, n1Final, n2Final);
           setPhase('stopped');
-          if (phaseLabelRef.current) {
-            phaseLabelRef.current.textContent = 'DONE';
-          }
-          if (liveN2Ref.current) {
-            liveN2Ref.current.textContent = n2Final.toFixed(1);
-          }
-          if (mobileN2Ref.current) {
-            mobileN2Ref.current.textContent = n2Final.toFixed(1);
-          }
+          setLivePhaseLabel('DONE');
+          setLiveN1(n1Final);
+          setLiveN2Text(n2Final.toFixed(1));
           setMeasuredResult({
             massKg: r.massKg,
             fallTimeS: measuredT,
@@ -485,7 +450,11 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
       readings,
       (r) => Math.abs(r.massKg - measuredResult.massKg) < 1e-4
     );
-    setDuplicateWarning(isDup ? DUPLICATE_SETTING_WARNING : null);
+    if (isDup) {
+      setDuplicateWarning(DUPLICATE_SETTING_WARNING);
+      return;
+    }
+    setDuplicateWarning(null);
 
     const seq = nextSeqRef.current++;
     const id = `fw-${Date.now()}-${seq}`;
@@ -555,6 +524,11 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
       onBackHome={onBackHome}
       onOpenReport={() => setReportOpen(true)}
       footerFormula="I = m · r² · (g·t² / 2h − 1) · [n₂ / (n₁ + n₂)]  ·  r = 1.5 cm  ·  h = 100 cm"
+      topSlot={
+        <div className="rounded-xl border border-slate-800 bg-[#111827] px-4 py-3 text-sm text-slate-300 leading-relaxed">
+          <strong className="text-slate-100">Objective:</strong> {FLYWHEEL_REPORT.objective}
+        </div>
+      }
       reportModal={
         <GenericLabReportModal
           open={reportOpen}
@@ -630,13 +604,13 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
               m:<strong className="text-amber-400">{formattedMass}kg</strong>
             </span>
             <span className="text-slate-300">
-              t:<strong ref={mobileTimeRef} className="text-amber-400">0.00s</strong>
+              t:<strong className={liveTimeLocked ? 'text-emerald-400' : 'text-amber-400'}>{liveTimeText.replace(' ', '')}</strong>
             </span>
             <span className="text-slate-300">
-              n₁:<strong ref={mobileN1Ref} className="text-sky-300">0</strong>
+              n₁:<strong className="text-sky-300">{liveN1}</strong>
             </span>
             <span className="text-slate-300">
-              n₂:<strong ref={mobileN2Ref} className="text-emerald-400">0.0</strong>
+              n₂:<strong className="text-emerald-400">{liveN2Text}</strong>
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -664,9 +638,12 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
             <button
               type="button"
               onClick={handleAddReading}
-              disabled={phase !== 'stopped' || measuredResult === null}
               data-testid="fw-mobile-add-reading"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 active:bg-amber-400 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 text-sm font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                phase === 'stopped' && measuredResult !== null
+                  ? 'bg-amber-500 text-slate-950 active:bg-amber-400'
+                  : 'bg-amber-500/60 text-slate-950/90 hover:bg-amber-500/75'
+              }`}
             >
               <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{FLYWHEEL_TEXTS.addReadingButton}</span>
@@ -806,14 +783,14 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
               </HighlightGroup>
 
               <HighlightGroup partKey="thread">
-                {/* Thread coils wrapped on the axle drum */}
+                {/* Thread coils wrapped vertically around the axle drum, terminating at THREAD_X */}
                 <g ref={coilGroupRef} opacity="1">
                   {[0, 1, 2, 3, 4, 5].map((i) => (
                     <line
                       key={i}
-                      x1={412 + i * 5}
+                      x1={THREAD_X - (5 - i) * 5}
                       y1={WHEEL_CY - 14}
-                      x2={414 + i * 5}
+                      x2={THREAD_X - (5 - i) * 5}
                       y2={WHEEL_CY + 14}
                       stroke="#fef08a"
                       strokeWidth="2.4"
@@ -876,28 +853,26 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                   <rect x="84" y="-12" width="50" height="12" rx="3" fill="#eab308" />
                   <rect x="20" y="24" width="178" height="60" rx="6" fill="#0b1120" stroke="#334155" strokeWidth="1.2" />
                   <text
-                    ref={stopwatchTextRef}
                     x="109"
                     y="64"
                     textAnchor="middle"
-                    fill="#fbbf24"
+                    fill={liveTimeLocked ? '#34d399' : '#fbbf24'}
                     fontSize="26"
                     fontFamily="IBM Plex Mono, monospace"
                     fontWeight="700"
                   >
-                    0.00 s
+                    {liveTimeText}
                   </text>
                   <text
-                    ref={phaseLabelRef}
                     x="109"
                     y="112"
                     textAnchor="middle"
-                    fill="#38bdf8"
+                    fill={liveTimeLocked ? '#34d399' : '#38bdf8'}
                     fontSize="12"
                     fontFamily="IBM Plex Mono, monospace"
                     fontWeight="600"
                   >
-                    READY
+                    {livePhaseLabel}
                   </text>
                   <text x="109" y="140" textAnchor="middle" fill="#f8fafc" fontSize="14" fontWeight="600">
                     {FLYWHEEL_TEXTS.labels.stopwatch}
@@ -1026,11 +1001,12 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 {FLYWHEEL_TEXTS.labels.time} (t)
               </div>
               <div
-                ref={liveTimeRef}
                 data-testid="fw-live-time"
-                className="text-base md:text-lg font-mono font-semibold text-amber-400 tabular-nums mt-0.5"
+                className={`text-base md:text-lg font-mono font-semibold tabular-nums mt-0.5 ${
+                  liveTimeLocked ? 'text-emerald-400' : 'text-amber-400'
+                }`}
               >
-                0.00 s
+                {liveTimeText}
               </div>
             </div>
             <div className="border-x border-slate-800">
@@ -1038,11 +1014,10 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 {FLYWHEEL_TEXTS.labels.revolutions} (n₁)
               </div>
               <div
-                ref={liveN1Ref}
                 data-testid="fw-live-n1"
                 className="text-base md:text-lg font-mono font-semibold text-sky-300 tabular-nums mt-0.5"
               >
-                0
+                {liveN1}
               </div>
             </div>
             <div>
@@ -1050,11 +1025,10 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 {FLYWHEEL_TEXTS.labels.revolutions} (n₂)
               </div>
               <div
-                ref={liveN2Ref}
                 data-testid="fw-live-n2"
                 className="text-base md:text-lg font-mono font-semibold text-emerald-400 tabular-nums mt-0.5"
               >
-                0.0
+                {liveN2Text}
               </div>
             </div>
           </div>
@@ -1107,16 +1081,19 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           <button
             type="button"
             onClick={handleAddReading}
-            disabled={phase !== 'stopped' || measuredResult === null}
             data-testid="fw-add-reading"
-            className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg border border-amber-500/50 text-amber-300 hover:bg-amber-500/10 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className={`w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg border transition-colors cursor-pointer ${
+              phase === 'stopped' && measuredResult !== null
+                ? 'border-amber-500/60 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25'
+                : 'border-amber-500/35 text-amber-300/80 hover:bg-amber-500/10'
+            }`}
           >
             <Plus className="w-4 h-4" />
             {FLYWHEEL_TEXTS.addReadingButton}
           </button>
           {(phase !== 'stopped' || measuredResult === null) && (
             <p className="text-[11px] text-slate-400 text-center">
-              The Add Reading button unlocks after the wheel comes to a complete stop.
+              Release the mass and let the wheel stop completely before adding a reading.
             </p>
           )}
 
@@ -1246,8 +1223,8 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 I (kg·m²)
               </text>
 
-              {/* Average I dashed line */}
-              {summary.averageI !== null && (
+              {/* Average I dashed line — revealed ONLY after >= 3 distinct readings */}
+              {resultUnlocked && summary.averageI !== null && (
                 <line
                   x1={padL}
                   y1={yToPx(summary.averageI)}
@@ -1259,7 +1236,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 />
               )}
 
-              {/* Reference I line — revealed ONLY after >= 3 readings */}
+              {/* Reference I line — revealed ONLY after >= 3 distinct readings */}
               {resultUnlocked && (
                 <line
                   x1={padL}
@@ -1303,10 +1280,12 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
               Recorded I
             </span>
-            <span className="inline-flex items-center gap-1.5 text-emerald-300">
-              <span className="w-4 h-0 border-t-2 border-dashed border-emerald-400" />
-              Mean I: {summary.averageI !== null ? summary.averageI.toFixed(5) : '—'} kg·m²
-            </span>
+            {resultUnlocked && summary.averageI !== null && (
+              <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                <span className="w-4 h-0 border-t-2 border-dashed border-emerald-400" />
+                Mean I: {summary.averageI.toFixed(5)} kg·m²
+              </span>
+            )}
             {resultUnlocked && (
               <span className="inline-flex items-center gap-1.5 text-sky-300">
                 <span className="w-4 h-0 border-t-2 border-dotted border-sky-400" />
@@ -1326,7 +1305,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
 
       {/* Section 6: Result */}
       <ResultSection
-        readingsCount={readings.length}
+        readingsCount={distinctCount}
         items={[
           {
             label: 'Average I',

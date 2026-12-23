@@ -107,16 +107,16 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
   const mvFillW = Math.min(barW, Math.max(0, (state.trueEmfMv / 16) * barW));
 
   const hintText = !coldJunctionInIce
-    ? 'Immerse cold junction in melting ice (0°C)'
+    ? 'Put cold junction in melting ice (0°C)'
     : hotTempC <= 0
-    ? 'Heat the hot junction above 0°C to generate E'
+    ? 'Heat hot junction above 0°C first'
     : isPotMode
     ? state.isPotBalanced
-      ? 'Null reached — click Add Reading below'
+      ? 'Null reached — click Add Reading'
       : state.galvanometerDiv > 0
-      ? 'Slide jockey left (smaller l) for null'
-      : 'Slide jockey right (larger l) for null'
-    : 'Steady millivoltmeter reading — click Add Reading';
+      ? 'Slide jockey left (smaller l) to null'
+      : 'Slide jockey right (larger l) to null'
+    : 'Steady reading — click Add Reading';
 
   return (
     <svg
@@ -1160,13 +1160,13 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
             strokeWidth="1"
           />
           <text x="654" y="358" fill="#94a3b8" fontSize="10.6">
-            Thermo-emf (E):
+            {isPotMode && !state.isPotBalanced ? 'Potentiometer (k·l):' : 'Thermo-emf (E):'}
           </text>
           <text
             x="870"
             y="358"
             textAnchor="end"
-            fill="#fbbf24"
+            fill={isPotMode && !state.isPotBalanced ? '#94a3b8' : '#fbbf24'}
             fontSize="12.2"
             fontWeight="700"
           >
@@ -1186,7 +1186,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
               ? '#6ee7b7'
               : '#94a3b8'
           }
-          fontSize="9.8"
+          fontSize="9.4"
           fontFamily="IBM Plex Mono, monospace"
         >
           {hintText}

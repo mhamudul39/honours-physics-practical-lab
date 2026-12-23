@@ -69,11 +69,11 @@ test('validation rejects misaligned microscope, rejects temperature mismatch, an
     Math.abs(firstReading.meniscusReadingCm - (POINTER_REF_CM + firstReading.heightCm)) < 1e-4
   );
 
-  // Duplicate radius warns while allowing repeat trial
+  // Duplicate radius refused
   const dup = validateCapillaryReading(0.3, 20, trueH, [firstReading]);
-  assert.equal(dup.allowed, true);
+  assert.equal(dup.allowed, false);
   assert.equal(dup.isDuplicate, true);
-  assert.match(dup.warning ?? '', /already in the table/i);
+  assert.match(dup.warning ?? '', /already|duplicate/i);
 
   // Temperature mismatch blocked
   const trueH30 = calculateCapillaryRiseCm(0.45, 30);

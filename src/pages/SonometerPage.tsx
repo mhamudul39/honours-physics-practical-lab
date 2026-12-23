@@ -141,9 +141,20 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
   );
 
   const summary = useMemo(() => computeSonometerSummary(readings), [readings]);
-  const resultUnlocked = hasEnoughReadings(readings.length);
+  const distinctCount = useMemo(
+    () =>
+      new Set(
+        readings.map(
+          (r) =>
+            `${r.forkHz}|${r.massKg.toFixed(2)}|${r.materialId ?? DEFAULT_WIRE_MATERIAL_ID}|${(r.diameterMm ?? DEFAULT_WIRE_DIAMETER_MM).toFixed(2)}`
+        )
+      ).size,
+    [readings]
+  );
+  const resultUnlocked = hasEnoughReadings(distinctCount);
 
   const calculationSteps = useMemo<CalculationStep[]>(() => {
+    if (readings.length === 0) return [];
     const muStep: CalculationStep = {
       title: `Active Wire Linear Mass Density μ (${activeMaterial.nameEn}, d = ${diameterMm.toFixed(2)} mm)`,
       expression: `μ = (π d² / 4) · ρ = (π × (${(diameterMm / 1000).toExponential(2)} m)² / 4) × ${activeMaterial.densityKgM3} kg/m³`,
@@ -161,7 +172,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
         result: `n = ${r.frequencyHz.toFixed(1)} Hz`,
       };
     });
-    return readings.length > 0 ? [muStep, ...rowSteps] : [muStep];
+    return [muStep, ...rowSteps];
   }, [readings, activeMaterial, diameterMm, wireMu]);
 
   const calculationSummary = useMemo<string[]>(() => {
@@ -370,7 +381,11 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
         Math.abs((r.diameterMm ?? DEFAULT_WIRE_DIAMETER_MM) - diameterMm) < 0.005 &&
         (r.materialId ?? DEFAULT_WIRE_MATERIAL_ID) === materialId
     );
-    setDuplicateWarning(isDup ? DUPLICATE_SETTING_WARNING : null);
+    if (isDup) {
+      setDuplicateWarning(DUPLICATE_SETTING_WARNING);
+      return;
+    }
+    setDuplicateWarning(null);
 
     const seq = nextSeqRef.current++;
     const id = `sn-${Date.now()}-${seq}`;
@@ -439,8 +454,18 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
   const lineEndInv = invMax;
   const lineStartN = calculateWireFrequencyHz(100 / lineStartInv, massKg, wireMu);
   const lineEndN = calculateWireFrequencyHz(100 / lineEndInv, massKg, wireMu);
-  const minAllN = nVals.length > 0 ? Math.min(...nVals, lineStartN) : 100;
-  const maxAllN = nVals.length > 0 ? Math.max(...nVals, lineEndN) : 650;
+  const minAllN =
+    nVals.length > 0
+      ? resultUnlocked
+        ? Math.min(...nVals, lineStartN)
+        : Math.min(...nVals)
+      : 100;
+  const maxAllN =
+    nVals.length > 0
+      ? resultUnlocked
+        ? Math.max(...nVals, lineEndN)
+        : Math.max(...nVals)
+      : 650;
   const nMin =
     nVals.length > 0 ? Math.max(0, Math.floor((minAllN - 30) / 25) * 25) : 100;
   const nMax =
@@ -461,6 +486,11 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
       onBackHome={onBackHome}
       onOpenReport={() => setReportOpen(true)}
       footerFormula="n = (1 / 2ℓ) · √(T / μ)  ·  T = M·g  ·  μ = (π d² / 4)·ρ"
+      topSlot={
+        <div className="rounded-xl border border-slate-800 bg-[#111827] px-4 py-3 text-sm text-slate-300 leading-relaxed">
+          <strong className="text-slate-100">Objective:</strong> {SONOMETER_REPORT.objective}
+        </div>
+      }
       reportModal={
         <GenericLabReportModal
           open={reportOpen}
@@ -795,9 +825,9 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
                 </g>
               </HighlightGroup>
 
-              {/* Wire specs badge inside SVG */}
+              {/* Wire specs badge inside SVG (material & diameter only; derived μ kept out of diagram header) */}
               <text x="530" y="54" textAnchor="middle" fill="#94a3b8" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
-                {activeMaterial.nameEn} (ρ={activeMaterial.densityKgM3} kg/m³) · d={diameterMm.toFixed(2)} mm · μ={wireMu.toExponential(3)} kg/m
+                {activeMaterial.nameEn} (ρ={activeMaterial.densityKgM3} kg/m³) · d={diameterMm.toFixed(2)} mm
               </text>
 
               {/* Exact Bangla Labels */}
@@ -1246,7 +1276,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
 
       {/* Section 6: Result (Grouped strictly by condition — never averages across differing conditions!) */}
       <ResultSection
-        readingsCount={readings.length}
+        readingsCount={distinctCount}
         items={[
           {
             label: summary.hasMixedConditions ? 'Condition Groups' : 'Average n (Same Condition)',

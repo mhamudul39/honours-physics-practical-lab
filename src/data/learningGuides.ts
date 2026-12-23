@@ -2264,10 +2264,10 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
       {
         id: 'cnt-thermocouple-pair',
         partKey: 'thermocouplePair',
-        banglaName: 'Copper–Constantan Thermocouple Wires',
-        englishName: 'Copper–Constantan Thermocouple Wires',
+        banglaName: 'Copper–Iron (Cu–Fe) Thermocouple Wires',
+        englishName: 'Copper–Iron (Cu–Fe) Thermocouple Wires',
         whatItDoes:
-          'Dissimilar Copper and Constantan wires joined at hot and cold junctions whose thermo-emf rises to a peak at neutral temperature tₙ and then falls according to E = a·t − b·t².',
+          'Dissimilar Copper and Iron wires joined at hot and cold junctions whose thermo-emf rises to a peak at neutral temperature tₙ (≈ 270°C) and then falls according to E = a·t − b·t².',
         howToUse:
           'Insulate the hot-end wires inside ceramic or glass beads for high-temperature safety and connect the clean free Copper leads to the meter or potentiometer.',
         commonMistakes:
@@ -2285,7 +2285,7 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
         howToUse:
           'Pack finely crushed ice firmly around the closed glass tube holding the cold junction and top up ice whenever water accumulates.',
         commonMistakes:
-          'Letting the ice melt away or leaving the cold junction in room air (~25°C), which shifts every E reading down by ~1 mV.',
+          'Letting the ice melt away or leaving the cold junction in room air (~25°C), which shifts every E reading downward.',
         beforeStarting:
           'Fill the beaker or thermos with fresh crushed pure ice and confirm the cold junction sits deep inside the slush.',
       },
@@ -2323,7 +2323,7 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
         banglaName: 'Millivoltmeter / Centre-Zero Galvanometer',
         englishName: 'Millivoltmeter / Centre-Zero Galvanometer',
         whatItDoes:
-          'Reads thermo-emf E directly in millivolts (0–8 mV scale) or indicates exact null balance (0.00 div) when paired with the slide-wire potentiometer.',
+          'Reads thermo-emf E directly in millivolts (0–2.5 mV scale) or indicates exact null balance (0.00 div) when paired with the slide-wire potentiometer.',
         howToUse:
           'Verify 0.000 mV when both junctions are at 0°C, watch E climb to a maximum and then fall as heating continues beyond tₙ.',
         commonMistakes:
@@ -2334,24 +2334,24 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
       {
         id: 'cnt-pot-wire',
         partKey: 'potWire',
-        banglaName: 'Low-Range Potentiometer (k = 0.08 mV/cm)',
-        englishName: 'Low-Range Potentiometer (k = 0.08 mV/cm)',
+        banglaName: 'Low-Range Potentiometer (k = 0.025 mV/cm)',
+        englishName: 'Low-Range Potentiometer (k = 0.025 mV/cm)',
         whatItDoes:
-          'Calibrated 100 cm resistance wire (0–8 mV full scale) enabling zero-current null measurements of E = k·l with zero lead-resistance drop.',
+          'Calibrated 100 cm resistance wire (0–2.5 mV full scale) enabling zero-current null measurements of E = k·l with zero lead-resistance drop.',
         howToUse:
           'Tap the sliding jockey gently along the calibrated wire until the galvanometer reads zero, then note balance length l (cm).',
         commonMistakes:
           'Scraping the jockey across the wire or ignoring the wire potential gradient k.',
         beforeStarting:
-          'Confirm the auxiliary driver battery is steady so gradient k remains fixed at 0.08 mV/cm.',
+          'Confirm the auxiliary driver battery is steady so gradient k remains fixed at 0.025 mV/cm.',
       },
     ],
     steps: [
       {
         stepNumber: 1,
-        title: 'Inspect and connect the Copper–Constantan thermocouple',
+        title: 'Inspect and connect the Copper–Iron (Cu–Fe) thermocouple',
         instruction:
-          'Check that the Copper and Constantan wires are cleanly joined at both ends with heat-resistant insulation near the hot junction. Connect the free Copper leads to the millivoltmeter or potentiometer.',
+          'Check that the Copper and Iron wires are cleanly joined at both ends with heat-resistant insulation near the hot junction. Connect the free Copper leads to the millivoltmeter or potentiometer.',
         highlightPartKey: 'thermocouplePair',
       },
       {
@@ -2379,7 +2379,7 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
         stepNumber: 5,
         title: 'Choose direct millivoltmeter or zero-current potentiometer mode',
         instruction:
-          'Measure E directly using the high-impedance millivoltmeter, or use the calibrated low-range slide-wire potentiometer (k = 0.08 mV/cm) for zero-current null measurements.',
+          'Measure E directly using the high-impedance millivoltmeter, or use the calibrated low-range slide-wire potentiometer (k = 0.025 mV/cm) for zero-current null measurements.',
         simulationNote: 'Select Millivoltmeter or Potentiometer mode below before taking readings.',
         highlightPartKey: 'potWire',
       },

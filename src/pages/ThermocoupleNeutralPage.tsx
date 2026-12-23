@@ -193,7 +193,7 @@ export const ThermocoupleNeutralPage: React.FC<ThermocoupleNeutralPageProps> = (
     readings.forEach((r) => {
       const expr =
         r.instrumentMode === 'potentiometer' && r.balanceLengthCm !== null
-          ? `E_${r.index} = k·l = ${POT_GRADIENT_MV_PER_CM.toFixed(2)} × ${r.balanceLengthCm.toFixed(2)} cm  (Hot = ${r.hotTempC.toFixed(0)}°C, Cold = 0.0°C)`
+          ? `E_${r.index} = k·l = ${POT_GRADIENT_MV_PER_CM.toFixed(3)} × ${r.balanceLengthCm.toFixed(2)} cm  (Hot = ${r.hotTempC.toFixed(0)}°C, Cold = 0.0°C)`
           : `Hot t = ${r.hotTempC.toFixed(0)}°C, Cold = 0.0°C  (Direct Millivoltmeter)`;
 
       steps.push({
@@ -206,6 +206,8 @@ export const ThermocoupleNeutralPage: React.FC<ThermocoupleNeutralPageProps> = (
     });
 
     if (
+      readings.length >= MIN_READINGS_FOR_NEUTRAL &&
+      summary.distinctTempCount >= MIN_READINGS_FOR_NEUTRAL &&
       summary.fittedAMvPerC !== null &&
       summary.fittedBMvPerC2 !== null &&
       summary.fittedAUvPerC !== null &&
@@ -240,7 +242,7 @@ export const ThermocoupleNeutralPage: React.FC<ThermocoupleNeutralPageProps> = (
 
       if (summary.percentErrorNeutral !== null) {
         steps.push({
-          title: `Percentage Error (Standard Copper–Constantan Neutral Temperature: tₙ₀ ≈ ${summary.standardNeutralTempC.toFixed(0)}°C)`,
+          title: `Percentage Error (Standard Copper–Iron Neutral Temperature: tₙ₀ ≈ ${summary.standardNeutralTempC.toFixed(0)}°C)`,
           expression: `% Error = |${summary.neutralTempC.toFixed(1)} − ${summary.standardNeutralTempC.toFixed(0)}| / ${summary.standardNeutralTempC.toFixed(0)} × 100`,
           result: `${summary.percentErrorNeutral.toFixed(2)}%`,
         });
@@ -252,7 +254,12 @@ export const ThermocoupleNeutralPage: React.FC<ThermocoupleNeutralPageProps> = (
 
   const calculationSummary = useMemo(() => {
     const lines: string[] = [];
-    if (summary.fittedAUvPerC !== null && summary.fittedBUvPerC2 !== null) {
+    if (
+      readings.length >= MIN_READINGS_FOR_NEUTRAL &&
+      summary.distinctTempCount >= MIN_READINGS_FOR_NEUTRAL &&
+      summary.fittedAUvPerC !== null &&
+      summary.fittedBUvPerC2 !== null
+    ) {
       lines.push(
         `Parabolic fit E = a·t − b·t²: a = ${summary.fittedAUvPerC.toFixed(2)} μV/°C · b = ${summary.fittedBUvPerC2.toFixed(4)} μV/°C²`
       );
@@ -525,7 +532,8 @@ export const ThermocoupleNeutralPage: React.FC<ThermocoupleNeutralPageProps> = (
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              E: <strong className="text-amber-300">{liveDisplayEmfMv.toFixed(3)} mV</strong>
+              {isPotMode && !state.isPotBalanced ? 'k·l:' : 'E:'}{' '}
+              <strong className="text-amber-300">{liveDisplayEmfMv.toFixed(3)} mV</strong>
             </span>
           </div>
         </div>
@@ -629,7 +637,11 @@ export const ThermocoupleNeutralPage: React.FC<ThermocoupleNeutralPageProps> = (
                 data-testid="cnt-live-temp-emf"
                 className="text-xs sm:text-sm font-mono font-semibold text-orange-300 tabular-nums"
               >
-                t = {hotTempC.toFixed(0)}°C · E = {state.trueEmfMv.toFixed(3)} mV
+                {isPotMode
+                  ? state.isPotBalanced
+                    ? `t = ${hotTempC.toFixed(0)}°C · E = k·l = ${state.potVoltageMv.toFixed(3)} mV`
+                    : `t = ${hotTempC.toFixed(0)}°C · Balance potentiometer to measure E`
+                  : `t = ${hotTempC.toFixed(0)}°C · E = ${state.trueEmfMv.toFixed(3)} mV`}
               </span>
             </div>
 
@@ -682,7 +694,7 @@ export const ThermocoupleNeutralPage: React.FC<ThermocoupleNeutralPageProps> = (
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="text-sm font-medium text-slate-200">
-                    Potentiometer Null Balance (k = {POT_GRADIENT_MV_PER_CM.toFixed(2)} mV/cm)
+                    Potentiometer Null Balance (k = {POT_GRADIENT_MV_PER_CM.toFixed(3)} mV/cm)
                   </span>
                   <p className="text-xs text-slate-400 mt-0.5">
                     Slide the jockey along the 100 cm wire until the galvanometer reads 0.00 div, then record E = k·l.
@@ -796,8 +808,9 @@ export const ThermocoupleNeutralPage: React.FC<ThermocoupleNeutralPageProps> = (
             className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
-            {THERMOCOUPLE_NEUTRAL_TEXTS.addReadingButton} (t = {hotTempC.toFixed(0)}°C, E ={' '}
-            {liveDisplayEmfMv.toFixed(3)} mV)
+            {isPotMode && !state.isPotBalanced
+              ? `${THERMOCOUPLE_NEUTRAL_TEXTS.addReadingButton} (t = ${hotTempC.toFixed(0)}°C — Balance Potentiometer First)`
+              : `${THERMOCOUPLE_NEUTRAL_TEXTS.addReadingButton} (t = ${hotTempC.toFixed(0)}°C, E = ${liveDisplayEmfMv.toFixed(3)} mV)`}
           </button>
 
           <NoiseNotice

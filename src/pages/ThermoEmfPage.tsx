@@ -113,9 +113,10 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
 
   const summary = useMemo(() => computeThermoEmfSummary(readings), [readings]);
 
-  const hasEnoughDistinctTemps = summary.distinctTempCount >= 2;
+  const hasEnoughDistinctTemps =
+    summary.distinctTempCount >= MIN_READINGS_FOR_RESULT;
   const resultUnlocked =
-    hasEnoughReadings(readings.length) && hasEnoughDistinctTemps;
+    hasEnoughReadings(summary.distinctTempCount) && hasEnoughDistinctTemps;
 
   const isPotMode = instrumentMode === 'potentiometer';
   const liveDisplayEmfMv = isPotMode ? state.potVoltageMv : state.trueEmfMv;
@@ -208,6 +209,7 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
     });
 
     if (
+      resultUnlocked &&
       summary.fittedAUvPerC !== null &&
       summary.fittedBUvPerC2 !== null &&
       summary.fittedAMvPerC !== null &&
@@ -222,6 +224,7 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
     }
 
     if (
+      resultUnlocked &&
       summary.seebeckAt100UvPerC !== null &&
       summary.fittedAUvPerC !== null &&
       summary.fittedBUvPerC2 !== null
@@ -250,6 +253,7 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
   }, [readings, summary, resultUnlocked]);
 
   const calculationSummary = useMemo(() => {
+    if (!resultUnlocked) return [];
     const lines: string[] = [];
     if (summary.fittedAUvPerC !== null && summary.fittedBUvPerC2 !== null) {
       lines.push(
@@ -261,7 +265,7 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
         `Seebeck slope S(100°C) = dE/dt = ${formatSeebeck(summary.seebeckAt100UvPerC)}`
       );
     }
-    if (resultUnlocked && summary.percentErrorSeebeck !== null) {
+    if (summary.percentErrorSeebeck !== null) {
       lines.push(
         `Standard Copper–Constantan S₀(100°C) = ${summary.standardSeebeck100UvPerC.toFixed(1)} μV/°C  ·  Percentage Error = ${summary.percentErrorSeebeck.toFixed(2)}%`
       );
@@ -286,7 +290,7 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
       });
     }
 
-    if (summary.fittedAMvPerC !== null && summary.fittedBMvPerC2 !== null) {
+    if (resultUnlocked && summary.fittedAMvPerC !== null && summary.fittedBMvPerC2 !== null) {
       const maxT = Math.max(300, ...readings.map((r) => r.hotTempC));
       const curvePts: Array<{ x: number; y: number }> = [];
       for (let t = 0; t <= maxT; t += 15) {
@@ -310,7 +314,7 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
     }
 
     return series;
-  }, [readings, summary]);
+  }, [readings, resultUnlocked, summary]);
 
   return (
     <ExperimentShell
@@ -494,7 +498,14 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              E: <strong className="text-amber-300">{liveDisplayEmfMv.toFixed(3)} mV</strong>
+              {isPotMode ? 'Pot k·l:' : 'Meter:'}{' '}
+              <strong className="text-amber-300">
+                {isPotMode
+                  ? state.isPotBalanced
+                    ? `${state.potVoltageMv.toFixed(3)} mV (Null)`
+                    : `${state.potVoltageMv.toFixed(3)} mV (Unbalanced)`
+                  : `${state.trueEmfMv.toFixed(3)} mV`}
+              </strong>
             </span>
           </div>
         </div>
@@ -600,7 +611,11 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
                 data-testid="te-live-temp-emf"
                 className="text-xs sm:text-sm font-mono font-semibold text-orange-300 tabular-nums"
               >
-                t = {hotTempC.toFixed(0)}°C · E = {state.trueEmfMv.toFixed(3)} mV
+                {isPotMode
+                  ? state.isPotBalanced
+                    ? `t = ${hotTempC.toFixed(0)}°C · Balanced: k·l = ${state.potVoltageMv.toFixed(3)} mV`
+                    : `t = ${hotTempC.toFixed(0)}°C · Balance potentiometer below`
+                  : `t = ${hotTempC.toFixed(0)}°C · Meter = ${state.trueEmfMv.toFixed(3)} mV`}
               </span>
             </div>
 
@@ -885,15 +900,11 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
           data-testid="te-distinct-temps-warning"
           className="rounded-lg border border-amber-500/45 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-200"
         >
-          Record thermo-emf at least at two different hot junction temperatures (for example 100°C, 200°C, and 300°C) to fit E = a·t + b·t² and compute the Seebeck coefficient.
+          Record thermo-emf at least at {MIN_READINGS_FOR_RESULT} different hot junction temperatures (for example 100°C, 200°C, and 300°C) to fit E = a·t + b·t² and compute the Seebeck coefficient.
         </div>
       )}
       <ResultSection
-        readingsCount={
-          hasEnoughDistinctTemps
-            ? readings.length
-            : Math.min(readings.length, MIN_READINGS_FOR_RESULT - 1)
-        }
+        readingsCount={summary.distinctTempCount}
         minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {

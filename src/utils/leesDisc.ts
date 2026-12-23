@@ -33,6 +33,8 @@ export interface LeesCoolingReading {
 export interface LeesSummary {
   count: number;
   uniqueTimeCount: number;
+  bracketsT2: boolean;
+  tangentTimeAtT2Sec: number | null;
   slopeCPerSec: number | null;
   calculatedK: number | null;
   percentError: number | null;
@@ -111,6 +113,47 @@ export function deduplicateCoolingReadings(
 }
 
 /**
+ * Finds the exact time t (in s) where the deduplicated cooling curve crosses targetTempC (T2).
+ * Returns null if the recorded readings do not bracket targetTempC (at least one point > T2 and one < T2).
+ */
+export function findCrossingTimeAtTemp(
+  uniquePoints: DeduplicatedCoolingPoint[],
+  targetTempC: number = STEADY_T2_C
+): number | null {
+  if (uniquePoints.length < 2) return null;
+  const hasAbove = uniquePoints.some((p) => p.temperatureC > targetTempC);
+  const hasBelow = uniquePoints.some((p) => p.temperatureC < targetTempC);
+  if (!hasAbove || !hasBelow) return null;
+
+  for (let i = 0; i < uniquePoints.length - 1; i += 1) {
+    const p1 = uniquePoints[i];
+    const p2 = uniquePoints[i + 1];
+    if (
+      (p1.temperatureC >= targetTempC && p2.temperatureC <= targetTempC) ||
+      (p1.temperatureC <= targetTempC && p2.temperatureC >= targetTempC)
+    ) {
+      const dT = p2.temperatureC - p1.temperatureC;
+      if (Math.abs(dT) < 1e-6) return p1.timeSec;
+      const frac = (targetTempC - p1.temperatureC) / dT;
+      return roundTo(p1.timeSec + frac * (p2.timeSec - p1.timeSec), 2);
+    }
+  }
+
+  // Fallback linear interpolation using nearest above and nearest below points
+  const above = uniquePoints
+    .filter((p) => p.temperatureC >= targetTempC)
+    .sort((a, b) => a.temperatureC - b.temperatureC)[0];
+  const below = uniquePoints
+    .filter((p) => p.temperatureC <= targetTempC)
+    .sort((a, b) => b.temperatureC - a.temperatureC)[0];
+  if (!above || !below) return null;
+  const dT = below.temperatureC - above.temperatureC;
+  if (Math.abs(dT) < 1e-6) return above.timeSec;
+  const frac = (targetTempC - above.temperatureC) / dT;
+  return roundTo(above.timeSec + frac * (below.timeSec - above.timeSec), 2);
+}
+
+/**
  * Estimates magnitude of cooling slope |dT/dt| near T2 from deduplicated recorded points
  * using least-squares linear fit over points closest to T2 (or all unique points if <= 4).
  */
@@ -168,11 +211,15 @@ export function computeLeesSummary(
   trueK: number = TRUE_K_WMK
 ): LeesSummary {
   const uniquePoints = deduplicateCoolingReadings(readings);
+  const tangentTimeAtT2Sec = findCrossingTimeAtTemp(uniquePoints, STEADY_T2_C);
+  const bracketsT2 = tangentTimeAtT2Sec !== null;
   const slope = estimateCoolingSlopeCPerSec(readings, STEADY_T2_C);
-  if (slope === null) {
+  if (slope === null || !bracketsT2 || uniquePoints.length < 3) {
     return {
       count: readings.length,
       uniqueTimeCount: uniquePoints.length,
+      bracketsT2,
+      tangentTimeAtT2Sec,
       slopeCPerSec: null,
       calculatedK: null,
       percentError: null,
@@ -183,6 +230,8 @@ export function computeLeesSummary(
   return {
     count: readings.length,
     uniqueTimeCount: uniquePoints.length,
+    bracketsT2,
+    tangentTimeAtT2Sec,
     slopeCPerSec: roundTo(slope, 5),
     calculatedK: roundTo(k, 4),
     percentError: roundTo(percentError, 2),

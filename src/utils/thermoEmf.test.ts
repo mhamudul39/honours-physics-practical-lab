@@ -65,9 +65,9 @@ test('validation rejects non-ice cold junction, zero hot temperature, unbalanced
 
   const r1 = createThermoEmfReading('t1', 1, 100, 'millivoltmeter', () => 0.5);
   const dup = validateThermoEmfReading(valid100, 'millivoltmeter', [r1]);
-  assert.equal(dup.allowed, true);
+  assert.equal(dup.allowed, false);
   assert.equal(dup.isDuplicate, true);
-  assert.match(dup.warning ?? '', /already in the table/i);
+  assert.match(dup.warning ?? '', /already|duplicate/i);
 });
 
 test('quadratic OLS fit accurately recovers a, b, and Seebeck coefficient S(100°C) from slope', () => {

@@ -5,7 +5,6 @@ import {
   Play,
   Plus,
   RotateCcw,
-  Sparkles,
   Timer,
   Trash2,
 } from 'lucide-react';
@@ -28,7 +27,6 @@ import {
   calculateCompoundPeriodS,
   computeCompoundSummary,
   createCompoundReading,
-  generateAutoCompoundReadings,
   getTheoreticalMinPeriodS,
   roundTo,
   sampleStopwatchNoiseS,
@@ -98,7 +96,6 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
     skipNextSettingsSaveRef
   );
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
-  const [confirmAutoReplace, setConfirmAutoReplace] = useState<boolean>(false);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
 
   const nextSeqRef = useRef<number>(getNextReadingSeq(readings));
@@ -111,19 +108,32 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   const theoreticalTMinS = useMemo(() => getTheoreticalMinPeriodS(), []);
   const signedLCm = pivotSide === 'above' ? pivotLCm : -pivotLCm;
 
+  const distinctSettingCount = useMemo(() => {
+    const keys = new Set(readings.map((r) => `${r.side}:${r.lCm.toFixed(1)}`));
+    return keys.size;
+  }, [readings]);
+
   const summary = useMemo(
     () => computeCompoundSummary(readings, refPeriodOverride, TRUE_G_MS2, TRUE_K_CM),
     [readings, refPeriodOverride]
   );
-  const resultUnlocked = hasEnoughReadings(readings.length);
+  const resultUnlocked = hasEnoughReadings(distinctSettingCount);
 
   // Refs for unified pendulum + stopwatch simulation clock
   const periodRef = useRef<number>(exactPeriodS);
   periodRef.current = exactPeriodS;
+  const pivotLCmRef = useRef<number>(pivotLCm);
+  pivotLCmRef.current = pivotLCm;
+  const pivotSideRef = useRef<PivotSide>(pivotSide);
+  pivotSideRef.current = pivotSide;
+  const readingsRef = useRef<CompoundReading[]>(readings);
+  readingsRef.current = readings;
   const isSwingingRef = useRef<boolean>(isSwinging);
   isSwingingRef.current = isSwinging;
   const stopwatchRunningRef = useRef<boolean>(stopwatchRunning);
   stopwatchRunningRef.current = stopwatchRunning;
+  const timeScaleRef = useRef<number>(1);
+  const autoRecordAfterTimingRef = useRef<boolean>(false);
   const phaseRadRef = useRef<number>(0);
   const swElapsedRef = useRef<number>(0);
 
@@ -133,6 +143,8 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
     setWarningMsg(null);
     setStopwatchRunning(false);
     stopwatchRunningRef.current = false;
+    timeScaleRef.current = 1;
+    autoRecordAfterTimingRef.current = false;
     swElapsedRef.current = 0;
     setStopwatchSec(0);
     setOscillationCount(0);
@@ -144,8 +156,9 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
     let lastNow = performance.now();
 
     const tick = (now: number) => {
-      const dt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000));
+      const realDt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000));
       lastNow = now;
+      const dt = realDt * timeScaleRef.current;
 
       if (isSwingingRef.current) {
         const T = periodRef.current;
@@ -165,10 +178,37 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             );
             swElapsedRef.current = measured;
             stopwatchRunningRef.current = false;
+            timeScaleRef.current = 1;
+            const shouldAutoRecord = autoRecordAfterTimingRef.current;
+            autoRecordAfterTimingRef.current = false;
             setStopwatchSec(measured);
             setOscillationCount(OSCILLATIONS_COUNT);
             setCaptured20Sec(measured);
             setStopwatchRunning(false);
+
+            if (shouldAutoRecord) {
+              const curL = pivotLCmRef.current;
+              const curSide = pivotSideRef.current;
+              const isDup = hasDuplicateSetting(
+                readingsRef.current,
+                (r) => r.side === curSide && Math.abs(r.lCm - curL) < 0.05
+              );
+              if (isDup) {
+                setWarningMsg(DUPLICATE_SETTING_WARNING);
+              } else {
+                const seq = nextSeqRef.current++;
+                const id = `cp-${Date.now()}-${seq}`;
+                const reading = createCompoundReading(
+                  id,
+                  readingsRef.current.length + 1,
+                  curL,
+                  curSide,
+                  { measuredTime20s: measured }
+                );
+                setReadings((prev) => [...prev, { ...reading, index: prev.length + 1 }]);
+                setWarningMsg(null);
+              }
+            }
           } else {
             setStopwatchSec(swElapsedRef.current);
             setOscillationCount(completed);
@@ -181,25 +221,37 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, []);
+  }, [setReadings]);
 
   const handleTime20Helper = () => {
-    setIsSwinging(true);
-    setStopwatchRunning(false);
-    stopwatchRunningRef.current = false;
-    const measured = roundTo(
-      OSCILLATIONS_COUNT * exactPeriodS + sampleStopwatchNoiseS(),
-      2
+    const isDup = hasDuplicateSetting(
+      readings,
+      (r) => r.side === pivotSide && Math.abs(r.lCm - pivotLCm) < 0.05
     );
-    swElapsedRef.current = measured;
-    setStopwatchSec(measured);
-    setOscillationCount(OSCILLATIONS_COUNT);
-    setCaptured20Sec(measured);
+    if (isDup) {
+      setWarningMsg(DUPLICATE_SETTING_WARNING);
+      return;
+    }
+    setWarningMsg(null);
+    setCaptured20Sec(null);
+    swElapsedRef.current = 0;
+    phaseRadRef.current = 0;
+    setStopwatchSec(0);
+    setOscillationCount(0);
+    // Run live accelerated swing & stopwatch so 20 oscillations visibly count 1..20 (~3.5-4.5 s real time), then record
+    timeScaleRef.current = 9;
+    autoRecordAfterTimingRef.current = true;
+    setIsSwinging(true);
+    isSwingingRef.current = true;
+    setStopwatchRunning(true);
+    stopwatchRunningRef.current = true;
   };
 
   const handleResetStopwatch = () => {
     setStopwatchRunning(false);
     stopwatchRunningRef.current = false;
+    timeScaleRef.current = 1;
+    autoRecordAfterTimingRef.current = false;
     swElapsedRef.current = 0;
     setStopwatchSec(0);
     setOscillationCount(0);
@@ -207,36 +259,35 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   };
 
   const handleAddReading = () => {
+    if (stopwatchRunning) {
+      setWarningMsg(
+        `Timing in progress (${oscillationCount}/${OSCILLATIONS_COUNT} oscillations). Wait for all ${OSCILLATIONS_COUNT} oscillations to finish before recording.`
+      );
+      return;
+    }
+    if (captured20Sec === null) {
+      setWarningMsg(
+        `Time ${OSCILLATIONS_COUNT} oscillations first using "Time 20 Oscillations" or the stopwatch before adding a reading.`
+      );
+      return;
+    }
     const isDup = hasDuplicateSetting(
       readings,
       (r) => r.side === pivotSide && Math.abs(r.lCm - pivotLCm) < 0.05
     );
-    setWarningMsg(isDup ? DUPLICATE_SETTING_WARNING : null);
-    setConfirmAutoReplace(false);
+    if (isDup) {
+      setWarningMsg(DUPLICATE_SETTING_WARNING);
+      return;
+    }
+    setWarningMsg(null);
 
     const seq = nextSeqRef.current++;
     const id = `cp-${Date.now()}-${seq}`;
     const reading = createCompoundReading(id, readings.length + 1, pivotLCm, pivotSide, {
-      measuredTime20s: captured20Sec ?? undefined,
+      measuredTime20s: captured20Sec,
     });
     setReadings((prev) => [...prev, { ...reading, index: prev.length + 1 }]);
     setCaptured20Sec(null);
-  };
-
-  const applyAutoReadings = () => {
-    const demo = generateAutoCompoundReadings();
-    setReadings(demo);
-    setRefPeriodOverride(undefined);
-    setWarningMsg(null);
-    setConfirmAutoReplace(false);
-  };
-
-  const handleAutoReadingsClick = () => {
-    if (readings.length > 0) {
-      setConfirmAutoReplace(true);
-      return;
-    }
-    applyAutoReadings();
   };
 
   const handleDeleteReading = (id: string) => {
@@ -251,15 +302,14 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
     nextSeqRef.current = 1;
     setRefPeriodOverride(undefined);
     setWarningMsg(null);
-    setConfirmAutoReplace(false);
     handleResetStopwatch();
   };
 
-  // Calculation steps from student readings
+  // Calculation steps from student readings (never leak g or k before >=3 distinct settings)
   const calculationSteps = useMemo<CalculationStep[]>(() => {
     if (readings.length === 0) return [];
 
-    if (summary.method === 'conjugate' && summary.conjugate) {
+    if (resultUnlocked && summary.method === 'conjugate' && summary.conjugate) {
       const c = summary.conjugate;
       const lMeters = (c.equivalentLengthCm / 100).toFixed(4);
       return [
@@ -286,7 +336,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
       ];
     }
 
-    // Direct single-reading calculation when conjugate graph method is not yet available
+    // Individual period steps only while collecting readings
     return readings.map((r) => {
       return {
         title: `Reading #${r.index} (ℓ = ${r.side === 'above' ? '+' : '−'}${r.lCm.toFixed(1)} cm)`,
@@ -294,7 +344,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
         result: `T = ${r.periodS.toFixed(3)} s`,
       };
     });
-  }, [readings, summary]);
+  }, [readings, summary, resultUnlocked]);
 
   const calculationSummary = useMemo<string[]>(() => {
     if (!resultUnlocked) {
@@ -419,6 +469,16 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
       onBackHome={onBackHome}
       onOpenReport={() => setReportOpen(true)}
       footerFormula="T = 2π√((k² + ℓ²) / (g·ℓ))  ·  L = ℓ₁ + ℓ₂  ·  g = 4π²L / T²  ·  k = √(ℓ₁·ℓ₂)"
+      topSlot={
+        <section
+          aria-label="Experiment Objective"
+          data-testid="cp-objective"
+          className="rounded-xl border border-slate-800/80 bg-[#111827]/70 px-4 py-3 text-sm text-slate-200 leading-relaxed"
+        >
+          <span className="font-semibold text-amber-400 mr-2">Objective:</span>
+          <span>{COMPOUND_REPORT.objective}</span>
+        </section>
+      }
       reportModal={
         <GenericLabReportModal
           open={reportOpen}
@@ -496,7 +556,11 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                 ℓ:{pivotSide === 'above' ? '+' : '−'}
                 {pivotLCm.toFixed(1)}
               </span>
-              <span className="text-sky-300">T:{exactPeriodS.toFixed(2)}s</span>
+              <span className="text-sky-300">
+                {captured20Sec !== null
+                  ? `T:${(captured20Sec / OSCILLATIONS_COUNT).toFixed(2)}s`
+                  : `${oscillationCount}/${OSCILLATIONS_COUNT}`}
+              </span>
             </div>
             <input
               type="range"
@@ -831,9 +895,16 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                   Oscillations: <tspan fill="#38bdf8" fontWeight="700">{oscillationCount}</tspan> / {OSCILLATIONS_COUNT}
                 </text>
 
-                {/* Current T readout */}
+                {/* Current T readout — revealed only after timing completes */}
                 <text x="112" y="156" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
-                  Period T = <tspan fill="#fbbf24" fontWeight="700">{exactPeriodS.toFixed(3)} s</tspan>
+                  Period T ={' '}
+                  <tspan fill="#fbbf24" fontWeight="700">
+                    {captured20Sec !== null
+                      ? `${(captured20Sec / OSCILLATIONS_COUNT).toFixed(3)} s`
+                      : stopwatchRunning
+                      ? 'Timing...'
+                      : '—'}
+                  </tspan>
                 </text>
               </g>
             </HighlightGroup>
@@ -864,12 +935,19 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                 Side: <tspan fill="#e2e8f0" fontWeight="700">{pivotSide === 'above' ? 'Above CG (+ℓ)' : 'Below CG (−ℓ)'}</tspan>
               </text>
               <text x="14" y="46" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
-                20 Osc ≈ <tspan fill="#38bdf8" fontWeight="700">{(exactPeriodS * 20).toFixed(2)} s</tspan>
+                20 Osc:{' '}
+                <tspan fill="#38bdf8" fontWeight="700">
+                  {captured20Sec !== null
+                    ? `${captured20Sec.toFixed(2)} s`
+                    : stopwatchRunning
+                    ? `${stopwatchSec.toFixed(2)} s`
+                    : 'Not timed'}
+                </tspan>
               </text>
               <text x="14" y="68" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
                 Status:{' '}
                 <tspan fill={isSwinging ? '#34d399' : '#fbbf24'} fontWeight="700">
-                  {isSwinging ? 'Swinging (SHM)' : 'Paused'}
+                  {stopwatchRunning ? `Counting ${oscillationCount}/${OSCILLATIONS_COUNT}` : isSwinging ? 'Swinging (SHM)' : 'Paused'}
                 </tspan>
               </text>
             </g>
@@ -951,7 +1029,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             </div>
           </div>
 
-          {/* Live Readout Strip */}
+          {/* Live Readout Strip (T and t₂₀ stay hidden until 20 oscillations are timed) */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
             <div className="rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2.5 text-center">
               <div className="text-[11px] text-slate-400">Signed ℓ</div>
@@ -960,20 +1038,29 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               </div>
             </div>
             <div className="rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2.5 text-center">
-              <div className="text-[11px] text-slate-400">Period T</div>
+              <div className="text-[11px] text-slate-400">Measured Period T</div>
               <div
                 data-testid="live-period-value"
                 className="text-sm sm:text-base font-mono font-semibold text-sky-300 tabular-nums"
               >
-                {exactPeriodS.toFixed(3)} s
+                {captured20Sec !== null
+                  ? `${(captured20Sec / OSCILLATIONS_COUNT).toFixed(3)} s`
+                  : stopwatchRunning
+                  ? `${oscillationCount}/${OSCILLATIONS_COUNT} osc`
+                  : '—'}
               </div>
             </div>
             <div className="rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2.5 text-center">
               <div className="text-[11px] text-slate-400">20 Osc (t₂₀)</div>
-              <div className="text-sm sm:text-base font-mono font-semibold text-emerald-400 tabular-nums">
+              <div
+                data-testid="live-time20-value"
+                className="text-sm sm:text-base font-mono font-semibold text-emerald-400 tabular-nums"
+              >
                 {captured20Sec !== null
                   ? `${captured20Sec.toFixed(2)} s`
-                  : `${(exactPeriodS * 20).toFixed(2)} s`}
+                  : stopwatchRunning
+                  ? `${stopwatchSec.toFixed(2)} s`
+                  : '—'}
               </div>
             </div>
           </div>
@@ -993,6 +1080,8 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               type="button"
               data-testid="stopwatch-toggle-btn"
               onClick={() => {
+                timeScaleRef.current = 1;
+                autoRecordAfterTimingRef.current = false;
                 if (!stopwatchRunning && oscillationCount >= OSCILLATIONS_COUNT) {
                   swElapsedRef.current = 0;
                   setStopwatchSec(0);
@@ -1009,7 +1098,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               }`}
             >
               <Timer className="w-4 h-4" aria-hidden="true" />
-              <span>{stopwatchRunning ? 'Stop Stopwatch' : 'Start Stopwatch'}</span>
+              <span>{stopwatchRunning ? 'Stop Stopwatch' : 'Start Stopwatch (1×)'}</span>
             </button>
 
             <button
@@ -1019,7 +1108,11 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-sky-500/50 bg-sky-500/15 text-sky-300 hover:bg-sky-500/25 cursor-pointer"
             >
               <Timer className="w-4 h-4" aria-hidden="true" />
-              <span>Time 20 Oscillations</span>
+              <span>
+                {stopwatchRunning
+                  ? `Timing ${oscillationCount}/${OSCILLATIONS_COUNT}...`
+                  : 'Time 20 Oscillations'}
+              </span>
             </button>
 
             <button
@@ -1030,45 +1123,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
             </button>
-
-            <button
-              type="button"
-              data-testid="cp-auto-readings"
-              onClick={handleAutoReadingsClick}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4" aria-hidden="true" />
-              <span>Auto Readings (12)</span>
-            </button>
           </div>
-
-          {confirmAutoReplace && (
-            <div
-              role="alert"
-              data-testid="cp-auto-confirm"
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/50 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100"
-            >
-              <span>Replace your {readings.length} existing reading(s) with 12 auto readings?</span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  data-testid="cp-auto-confirm-yes"
-                  onClick={applyAutoReadings}
-                  className="px-3 py-1.5 rounded-md bg-amber-500 text-slate-950 font-semibold text-xs hover:bg-amber-400 cursor-pointer"
-                >
-                  Yes, Replace
-                </button>
-                <button
-                  type="button"
-                  data-testid="cp-auto-confirm-no"
-                  onClick={() => setConfirmAutoReplace(false)}
-                  className="px-3 py-1.5 rounded-md border border-slate-600 bg-slate-900 text-slate-200 text-xs hover:bg-slate-800 cursor-pointer"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
 
           {warningMsg && (
             <div
@@ -1122,7 +1177,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               {readings.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-6 px-4 text-center font-sans text-sm text-slate-400">
-                    No readings added yet. Choose a pivot distance ℓ and click &quot;Add Reading&quot; or use &quot;Auto Readings (12)&quot;.
+                    No readings added yet. Choose a pivot distance ℓ and click &quot;Time 20 Oscillations&quot; to swing, count 1–20 live, and record.
                   </td>
                 </tr>
               ) : (
@@ -1446,15 +1501,17 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
 
       {/* Final Result */}
       <ResultSection
-        readingsCount={readings.length}
+        readingsCount={distinctSettingCount}
         minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {
             label: 'Calculated g',
             value:
-              summary.calculatedG !== null ? `${summary.calculatedG.toFixed(3)} m/s²` : '—',
+              resultUnlocked && summary.calculatedG !== null
+                ? `${summary.calculatedG.toFixed(3)} m/s²`
+                : '—',
             subValue:
-              summary.gPercentError !== null
+              resultUnlocked && summary.gPercentError !== null
                 ? `(${summary.gPercentError.toFixed(2)}% err)`
                 : undefined,
             tone: 'amber',
@@ -1463,9 +1520,11 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
           {
             label: 'Radius of Gyration k',
             value:
-              summary.calculatedKCm !== null ? `${summary.calculatedKCm.toFixed(2)} cm` : '—',
+              resultUnlocked && summary.calculatedKCm !== null
+                ? `${summary.calculatedKCm.toFixed(2)} cm`
+                : '—',
             subValue:
-              summary.kPercentError !== null
+              resultUnlocked && summary.kPercentError !== null
                 ? `(${summary.kPercentError.toFixed(2)}% err)`
                 : undefined,
             tone: 'emerald',
@@ -1474,7 +1533,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
           {
             label: 'Min Observed Period (T_min)',
             value:
-              summary.minObservedPeriodS !== null
+              resultUnlocked && summary.minObservedPeriodS !== null
                 ? `${summary.minObservedPeriodS.toFixed(3)} s`
                 : '—',
             tone: 'sky',
@@ -1482,7 +1541,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
           },
         ]}
         discussion={
-          summary.calculatedG !== null ? (
+          resultUnlocked && summary.calculatedG !== null ? (
             <p>
               Discussion: Standard gravitational acceleration is g₀ = {TRUE_G_MS2.toFixed(2)} m/s², theoretical radius of gyration for a uniform 100 cm bar is k₀ = 100/√12 ≈ {TRUE_K_DISPLAY_CM} cm, and minimum period is T_min ≈ {theoreticalTMinS.toFixed(2)} s. Your measured g = {summary.calculatedG.toFixed(3)} m/s² (error {summary.gPercentError?.toFixed(2)}%).
             </p>

@@ -69,9 +69,9 @@ test('validation blocks unbalanced or out-of-range bridge states and warns on du
 
   const r0Reading = createPlatinumReading('p1', 1, 'known', 0, 10, 50, () => 0.5);
   const dup = validatePlatinumReading('known', 0, bal0, [r0Reading]);
-  assert.equal(dup.allowed, true);
+  assert.equal(dup.allowed, false);
   assert.equal(dup.isDuplicate, true);
-  assert.match(dup.warning ?? '', /already in the table/i);
+  assert.match(dup.warning ?? '', /already|duplicate/i);
 });
 
 test('classic 3-reading run (Ice 0°C, Steam 100°C, Unknown Bath) accurately recovers alpha and unknown temperature t', () => {

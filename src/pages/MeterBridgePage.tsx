@@ -101,7 +101,11 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
     [readings]
   );
 
-  const resultUnlocked = hasEnoughReadings(readings.length);
+  const distinctCount = useMemo(
+    () => new Set(readings.map((r) => r.knownS.toFixed(2))).size,
+    [readings]
+  );
+  const resultUnlocked = hasEnoughReadings(distinctCount);
 
   const calculationSteps = useMemo<CalculationStep[]>(
     () =>
@@ -150,7 +154,11 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
       readings,
       (r) => Math.abs(r.knownS - knownS) < 0.05
     );
-    setDuplicateWarning(isDup ? DUPLICATE_SETTING_WARNING : null);
+    if (isDup) {
+      setDuplicateWarning(DUPLICATE_SETTING_WARNING);
+      return;
+    }
+    setDuplicateWarning(null);
 
     const seq = nextSeqRef.current++;
     const id = `r-${Date.now()}-${seq}`;
@@ -197,7 +205,12 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
       printButtonLabel={EXACT_BANGLA_TEXTS.printReportButton}
       onBackHome={onBackHome}
       onOpenReport={() => setReportOpen(true)}
-      footerFormula="X = S · ℓ / (100 − ℓ) · ℓ = 100 · X / (X + S)"
+      footerFormula="X = S · ℓ / (100 − ℓ)   |   ℓ = 100 · X / (X + S)"
+      topSlot={
+        <div className="rounded-xl border border-slate-800 bg-[#111827] px-4 py-3 text-sm text-slate-300 leading-relaxed">
+          <strong className="text-slate-100">Objective:</strong> {LAB_REPORT_SECTIONS.objective}
+        </div>
+      }
       reportModal={
         <GenericLabReportModal
           open={reportOpen}
@@ -591,7 +604,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
       <section id="graph" className="scroll-mt-20 space-y-3">
         <ReadingsGraph
           readings={readings}
-          averageX={summary.averageX}
+          averageX={resultUnlocked ? summary.averageX : null}
           knownS={knownS}
           jockeyL={jockeyL}
           revealTrueX={resultUnlocked}
@@ -608,7 +621,7 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
       {/* Section 6: Result */}
       <ResultSection
         heading={STANDING_TEXTS.resultHeading}
-        readingsCount={readings.length}
+        readingsCount={distinctCount}
         items={[
           {
             label: EXACT_BANGLA_TEXTS.resultLabel,

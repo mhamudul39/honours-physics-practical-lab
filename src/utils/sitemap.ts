@@ -1,5 +1,4 @@
-export const SITEMAP_CANONICAL_ORIGIN =
-  'https://honours-physics-practical-lab.physicslabbd.workers.dev';
+export const SITEMAP_CANONICAL_ORIGIN = 'https://lab.physicslabbd.workers.dev';
 
 /**
  * Extracts all READY experiment slugs directly from `experimentsRegistry.ts` source text

@@ -57,11 +57,11 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
   const mercuryTopY = 312 - heatFrac * 152;
 
   // Dial needle angle:
-  // - Millivoltmeter (0..8 mV): 0 -> −52°, 8 mV -> +52° (visibly rises then retreats past peak!)
+  // - Millivoltmeter (0..2.5 mV): 0 -> −52°, 2.5 mV -> +52° (visibly rises then retreats past peak!)
   // - Galvanometer (−10..+10 div): −10 -> −52°, 0 -> 0°, +10 -> +52°
   const meterNeedleDeg = isPotMode
     ? state.galvanometerDiv * 5.2
-    : -52 + Math.min(1, state.trueEmfMv / 8) * 104;
+    : -52 + Math.min(1, state.trueEmfMv / 2.5) * 104;
 
   const displayedEmfMv = isPotMode ? state.potVoltageMv : state.trueEmfMv;
 
@@ -101,7 +101,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
   const barW = 196;
   const barMidX = 762;
   const potMarkerX = barMidX + (state.galvanometerDiv / 10) * (barW / 2);
-  const mvFillW = Math.min(barW, Math.max(0, (state.trueEmfMv / 8) * barW));
+  const mvFillW = Math.min(barW, Math.max(0, (state.trueEmfMv / 2.5) * barW));
 
   const hintText = !coldJunctionInIce
     ? 'Keep cold junction in melting ice (0°C)'
@@ -121,7 +121,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
       className="w-full h-auto block select-none"
       data-testid="neutral-temp-apparatus-svg"
       role="img"
-      aria-label={`Copper-Constantan thermocouple calibration apparatus with cold junction at ${state.coldTempC.toFixed(1)} degrees Celsius, hot furnace at ${hotTempC.toFixed(0)} degrees Celsius, ${instrumentMode} mode, thermo-emf ${displayedEmfMv.toFixed(3)} millivolts`}
+      aria-label={`Copper-Iron thermocouple calibration apparatus with cold junction at ${state.coldTempC.toFixed(1)} degrees Celsius, hot furnace at ${hotTempC.toFixed(0)} degrees Celsius, ${instrumentMode} mode, voltage ${displayedEmfMv.toFixed(3)} millivolts`}
     >
       <defs>
         <pattern id="cnt-grid" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -505,10 +505,10 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
-          Constantan (Cu–Ni)
+          Iron Wire (Fe)
         </text>
 
-        {/* CONSTANTAN WIRE connecting Cold Junction to Hot Junction */}
+        {/* IRON WIRE connecting Cold Junction to Hot Junction */}
         <path
           d="M 101 312 L 101 182 L 481 182 L 481 312"
           fill="none"
@@ -535,7 +535,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
-          Constantan Alloy Wire
+          Iron Wire (Cu–Fe)
         </text>
 
         {/* COPPER LEADS */}
@@ -681,21 +681,21 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="56"
           textAnchor="middle"
           fill={isPotMode ? '#10b981' : '#7dd3fc'}
-          fontSize="8.5"
+          fontSize="8.2"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
-          {isPotMode ? '0' : '4'}
+          {isPotMode ? '0' : '1.25'}
         </text>
         <text
           x="330"
           y="74"
           textAnchor="middle"
           fill="#64748b"
-          fontSize="8.2"
+          fontSize="8"
           fontFamily="IBM Plex Mono, monospace"
         >
-          {isPotMode ? '+' : '8'}
+          {isPotMode ? '+' : '2.5'}
         </text>
 
         <g transform={`rotate(${meterNeedleDeg.toFixed(2)} 298 84)`}>
@@ -769,7 +769,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
-          {isPotMode ? 'Galvanometer (Null)' : 'Millivoltmeter (0–8)'}
+          {isPotMode ? 'Galvanometer (Null)' : 'Millivoltmeter (0–2.5)'}
         </text>
       </HighlightGroup>
 
@@ -779,9 +779,9 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
       <HighlightGroup partKey="potWire">
         <g opacity={isPotMode ? 1 : 0.34}>
           <rect
-            x="204"
+            x="200"
             y="224"
-            width="192"
+            width="200"
             height="34"
             rx="6"
             fill="#0b1120"
@@ -794,11 +794,11 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
             y="239"
             textAnchor="middle"
             fill="#bae6fd"
-            fontSize="9"
+            fontSize="8.8"
             fontWeight="700"
             fontFamily="IBM Plex Mono, monospace"
           >
-            Potentiometer (k = {POT_GRADIENT_MV_PER_CM.toFixed(2)} mV/cm)
+            Potentiometer (k = {POT_GRADIENT_MV_PER_CM.toFixed(3)} mV/cm)
           </text>
           <text
             x="300"
@@ -1138,7 +1138,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
             strokeWidth="1"
           />
           <text x="654" y="358" fill="#94a3b8" fontSize="10.6">
-            Thermo-emf (E):
+            {isPotMode && !state.isPotBalanced ? 'Pot. Voltage (k·l):' : 'Thermo-emf (E):'}
           </text>
           <text
             x="870"

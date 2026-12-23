@@ -144,7 +144,8 @@ export const YoungsModulusBendingPage: React.FC<YoungsModulusBendingPageProps> =
   const hasBeamMismatch =
     readings.length > 0 && !isSameBeamConfig(readings[0], config);
 
-  const hasEnoughDistinctLoads = summary.distinctLoadCount >= 2;
+  const hasEnoughDistinctLoads =
+    summary.distinctLoadCount >= MIN_READINGS_FOR_RESULT;
   const resultUnlocked =
     hasEnoughReadings(readings.length) && hasEnoughDistinctLoads;
 
@@ -247,6 +248,7 @@ export const YoungsModulusBendingPage: React.FC<YoungsModulusBendingPageProps> =
     }
 
     if (
+      resultUnlocked &&
       summary.slopeMmPerN !== null &&
       summary.slopeMPerN !== null &&
       summary.slopeYPa !== null
@@ -259,7 +261,7 @@ export const YoungsModulusBendingPage: React.FC<YoungsModulusBendingPageProps> =
     }
 
     return steps;
-  }, [readings, summary, activeTableConfig, activeTableMaterial]);
+  }, [readings, summary, activeTableConfig, activeTableMaterial, resultUnlocked]);
 
   const calculationSummary = useMemo<string[]>(() => {
     if (!resultUnlocked || summary.slopeYPa === null || summary.percentError === null) {
@@ -308,7 +310,12 @@ export const YoungsModulusBendingPage: React.FC<YoungsModulusBendingPageProps> =
       });
     }
 
-    if (summary.slopeMmPerN !== null && summary.interceptMm !== null && readings.length > 0) {
+    if (
+      resultUnlocked &&
+      summary.slopeMmPerN !== null &&
+      summary.interceptMm !== null &&
+      readings.length > 0
+    ) {
       const maxW = Math.max(...readings.map((r) => r.weightN));
       series.push({
         name: `Best-Fit (slope ${summary.slopeMmPerN.toFixed(4)} mm/N)`,
@@ -322,7 +329,7 @@ export const YoungsModulusBendingPage: React.FC<YoungsModulusBendingPageProps> =
     }
 
     return series;
-  }, [readings, summary.slopeMmPerN, summary.interceptMm]);
+  }, [readings, resultUnlocked, summary.slopeMmPerN, summary.interceptMm]);
 
   return (
     <ExperimentShell
@@ -947,11 +954,11 @@ export const YoungsModulusBendingPage: React.FC<YoungsModulusBendingPageProps> =
           data-testid="ymb-distinct-loads-warning"
           className="rounded-lg border border-amber-500/45 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-200"
         >
-          All recorded readings use the same load W. Add readings at least at two different loads to compute the graph slope dδ/dW and final Young&apos;s modulus Y.
+          Record readings at least at {MIN_READINGS_FOR_RESULT} different loads W to compute the graph slope dδ/dW and final Young&apos;s modulus Y.
         </div>
       )}
       <ResultSection
-        readingsCount={hasEnoughDistinctLoads ? readings.length : Math.min(readings.length, MIN_READINGS_FOR_RESULT - 1)}
+        readingsCount={summary.distinctLoadCount}
         minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {

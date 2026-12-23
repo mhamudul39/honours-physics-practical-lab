@@ -125,9 +125,10 @@ export const SearleCopperPage: React.FC<SearleCopperPageProps> = ({
   const hasDiameterMismatch =
     readings.length > 0 && Math.abs(readings[0].diameterCm - diameterCm) >= 0.05;
 
-  const hasEnoughDistinctFlows = summary.distinctFlowCount >= 2;
+  const hasEnoughDistinctFlows =
+    summary.distinctFlowCount >= MIN_READINGS_FOR_RESULT;
   const resultUnlocked =
-    hasEnoughReadings(readings.length) && hasEnoughDistinctFlows;
+    hasEnoughReadings(summary.distinctFlowCount) && hasEnoughDistinctFlows;
 
   const resetCollection = useCallback(() => {
     setIsCollecting(false);
@@ -146,10 +147,16 @@ export const SearleCopperPage: React.FC<SearleCopperPageProps> = ({
   const handleChangeFlowRate = (nextFlow: number) => {
     setFlowRateGs(nextFlow);
     resetCollection();
-    setWarningMsg(null);
-    // Changing flow rate disturbs thermal equilibrium until stabilized again
-    setHeatingProgress((prev) => (prev > 0.5 ? 0.65 : prev));
-    setIsHeating(false);
+    // If steam heating already reached steady state, smoothly re-equilibrate automatically
+    // instead of silently breaking Collect with an unannounced stall.
+    setHeatingProgress((prev) => {
+      if (prev >= 0.999) {
+        setWarningMsg(null);
+        return 1;
+      }
+      setWarningMsg(null);
+      return prev;
+    });
   };
 
   // Smooth steam warm-up loop (0 -> 1 in ~2.5 s)
@@ -202,12 +209,23 @@ export const SearleCopperPage: React.FC<SearleCopperPageProps> = ({
   }, [isCollecting, speedMultiplier, flowRateGs]);
 
   const handleToggleHeating = () => {
+    if (isSteadyState) {
+      setWarningMsg(
+        'Thermal steady state is already active. You can collect cooling water in Step B or click Cool Down to restart heating.'
+      );
+      return;
+    }
     setWarningMsg(null);
-    if (isSteadyState) return;
     setIsHeating((prev) => !prev);
   };
 
   const handleReachSteadyState = () => {
+    if (isSteadyState) {
+      setWarningMsg(
+        'Thermal steady state is already active. Proceed to Step B to collect cooling water.'
+      );
+      return;
+    }
     setIsHeating(false);
     setHeatingProgress(1);
     setWarningMsg(null);
@@ -313,9 +331,9 @@ export const SearleCopperPage: React.FC<SearleCopperPageProps> = ({
       });
     });
 
-    if (summary.meanK !== null) {
+    if (resultUnlocked && summary.meanK !== null) {
       steps.push({
-        title: `Mean Thermal Conductivity of Copper (${readings.length} reading${readings.length === 1 ? '' : 's'})`,
+        title: `Mean Thermal Conductivity of Copper (${readings.length} distinct readings)`,
         expression: `K_mean = (${readings.map((r) => r.calculatedK.toFixed(1)).join(' + ')}) / ${readings.length}`,
         result: `K = ${formatK(summary.meanK)}`,
       });
@@ -333,13 +351,14 @@ export const SearleCopperPage: React.FC<SearleCopperPageProps> = ({
   }, [readings, summary, resultUnlocked]);
 
   const calculationSummary = useMemo(() => {
+    if (!resultUnlocked) return [];
     const lines: string[] = [];
     if (summary.meanK !== null && summary.meanHeatRateW !== null) {
       lines.push(
-        `Mean thermal conductivity from ${readings.length} steady reading${readings.length === 1 ? '' : 's'}: K = ${formatK(summary.meanK)}  ·  Mean heat rate Q̇ = ${summary.meanHeatRateW.toFixed(1)} W`
+        `Mean thermal conductivity from ${readings.length} steady readings: K = ${formatK(summary.meanK)}  ·  Mean heat rate Q̇ = ${summary.meanHeatRateW.toFixed(1)} W`
       );
     }
-    if (resultUnlocked && summary.percentError !== null) {
+    if (summary.percentError !== null) {
       lines.push(
         `Standard pure copper K₀ = ${summary.standardK} W/(m·K)  ·  Percentage Error = ${summary.percentError.toFixed(2)}%`
       );
@@ -364,7 +383,7 @@ export const SearleCopperPage: React.FC<SearleCopperPageProps> = ({
       });
     }
 
-    if (summary.fittedHeatRateW !== null && readings.length >= 2) {
+    if (resultUnlocked && summary.fittedHeatRateW !== null && readings.length >= 2) {
       const flows = readings.map((r) => r.flowRateGs);
       const minF = Math.max(0.9, Math.min(...flows) * 0.9);
       const maxF = Math.max(...flows) * 1.05;
@@ -385,7 +404,7 @@ export const SearleCopperPage: React.FC<SearleCopperPageProps> = ({
     }
 
     return series;
-  }, [readings, summary.diameterCm, summary.fittedHeatRateW]);
+  }, [readings, resultUnlocked, summary.diameterCm, summary.fittedHeatRateW]);
 
   return (
     <ExperimentShell
@@ -727,9 +746,10 @@ export const SearleCopperPage: React.FC<SearleCopperPageProps> = ({
               <button
                 type="button"
                 onClick={handleToggleHeating}
-                disabled={isSteadyState}
                 data-testid="searle-heat-toggle"
-                className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 text-sm font-semibold rounded-lg border border-orange-500/60 bg-orange-500/15 text-orange-200 hover:bg-orange-500/25 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className={`inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 text-sm font-semibold rounded-lg border border-orange-500/60 bg-orange-500/15 text-orange-200 hover:bg-orange-500/25 transition-colors cursor-pointer ${
+                  isSteadyState ? 'opacity-60' : ''
+                }`}
               >
                 <Flame className="w-4 h-4" aria-hidden="true" />
                 {isSteadyState
@@ -742,9 +762,10 @@ export const SearleCopperPage: React.FC<SearleCopperPageProps> = ({
               <button
                 type="button"
                 onClick={handleReachSteadyState}
-                disabled={isSteadyState}
                 data-testid="searle-steady-btn"
-                className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 text-sm font-semibold rounded-lg border border-emerald-500/55 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className={`inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 text-sm font-semibold rounded-lg border border-emerald-500/55 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 transition-colors cursor-pointer ${
+                  isSteadyState ? 'opacity-60' : ''
+                }`}
               >
                 <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                 Reach Steady State
@@ -998,15 +1019,11 @@ export const SearleCopperPage: React.FC<SearleCopperPageProps> = ({
           data-testid="searle-distinct-flows-warning"
           className="rounded-lg border border-amber-500/45 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-200"
         >
-          All recorded readings use the same water flow rate. Record steady-state readings at least at two different flow rates to map Δθ vs flow rate and unlock the final result.
+          Record steady-state readings at least at {MIN_READINGS_FOR_RESULT} different flow rates to map Δθ vs flow rate and unlock the final result.
         </div>
       )}
       <ResultSection
-        readingsCount={
-          hasEnoughDistinctFlows
-            ? readings.length
-            : Math.min(readings.length, MIN_READINGS_FOR_RESULT - 1)
-        }
+        readingsCount={summary.distinctFlowCount}
         minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {

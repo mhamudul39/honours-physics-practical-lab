@@ -41,8 +41,8 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
   const beamHeightPx = clamp(7 + config.thicknessCm * 7.5, 8, 16);
   const beamRestY = 186;
 
-  // Map physical depression (mm) smoothly to clear visual bend (up to 48 px)
-  const visualBendPx = clamp(depressionMm * 4.4, 0, 48);
+  // Map physical depression (mm) smoothly to clear visual bend (up to 32 px so weights clear span badge)
+  const visualBendPx = clamp(depressionMm * 3.6, 0, 32);
 
   // Sample exact Euler-Bernoulli deflected centerline between knife edges
   const curvePts = sampleEulerBernoulliCurve(
@@ -415,13 +415,13 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
             x1={centerX}
             y1={midY + beamHeightPx / 2 + 6}
             x2={centerX}
-            y2={midY + 46}
+            y2={midY + 38}
             stroke="#cbd5e1"
             strokeWidth="2.2"
           />
           <rect
             x={centerX - 28}
-            y={midY + 46}
+            y={midY + 38}
             width="56"
             height="6"
             rx="2"
@@ -439,10 +439,10 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
             <rect
               key={idx}
               x={centerX - 25}
-              y={midY + 53 + idx * 6.8}
+              y={midY + 45 + idx * 5.6}
               width="50"
-              height="5.6"
-              rx="1.6"
+              height="4.6"
+              rx="1.5"
               fill="url(#ybBrassWeight)"
               stroke="#451a03"
               strokeWidth="0.7"
@@ -450,7 +450,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
           ))}
           <text
             x={centerX + 36}
-            y={midY + 62}
+            y={midY + 54}
             textAnchor="start"
             fill="#fde68a"
             fontSize="11.5"
@@ -461,7 +461,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
           </text>
           <text
             x={centerX + 36}
-            y={midY + 77}
+            y={midY + 69}
             textAnchor="start"
             fill="#94a3b8"
             fontSize="10.5"

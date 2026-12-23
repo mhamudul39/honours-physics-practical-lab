@@ -52,9 +52,9 @@ test('validation rejects ΔT=0, unsteady temperature, non-contact screw, mixed m
   assert.equal(validateLinearExpansionReading(validCu, []).allowed, true);
   const r1 = createLinearExpansionReading(validCu, 1, 0);
 
-  // Duplicate ΔT warns but allows
+  // Duplicate ΔT refused
   const dupCheck = validateLinearExpansionReading(validCu, [r1]);
-  assert.equal(dupCheck.allowed, true);
+  assert.equal(dupCheck.allowed, false);
   assert.equal(dupCheck.isDuplicate, true);
   assert.ok(dupCheck.warning !== null);
 

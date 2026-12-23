@@ -79,11 +79,11 @@ test('validation rejects turbulent flow, short/running stopwatch, config mismatc
 
   const r1 = createPoiseuilleReading('p1', 1, 20, 30, cfg, () => 0.5);
 
-  // Duplicate head h warns
+  // Duplicate head h refused
   const dupVal = validatePoiseuilleReading(20, 30, q20 * 30, false, cfg, [r1]);
-  assert.equal(dupVal.allowed, true);
+  assert.equal(dupVal.allowed, false);
   assert.equal(dupVal.isDuplicate, true);
-  assert.match(dupVal.warning ?? '', /already in the table/i);
+  assert.match(dupVal.warning ?? '', /already|duplicate/i);
 
   // Temperature / tube config mismatch blocked
   const mismatchCfg: PoiseuilleConfig = { ...cfg, temperatureC: 30 };

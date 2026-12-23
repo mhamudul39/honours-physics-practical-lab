@@ -32,12 +32,12 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
 }) => {
   const densityKgM3 = getWaterDensityKgM3(temperatureC);
 
-  // Capillary centreline sits cleanly at y = 318
-  const yCap = 318;
-  // Scale: 4.5 px per cm of head height (5 cm -> 22.5 px, 50 cm -> 225 px)
-  const pxPerCmHead = 4.5;
+  // Capillary centreline sits strictly above the measuring cylinder rim
+  const yCap = 306;
+  // Scale: 4.3 px per cm of head height (5 cm -> 21.5 px, 50 cm -> 215 px)
+  const pxPerCmHead = 4.3;
   const ySurface = yCap - headCm * pxPerCmHead;
-  const yTankTop = Math.max(56, ySurface - 28);
+  const yTankTop = Math.max(54, ySurface - 28);
   const yTankBottom = yCap + 22;
 
   // Capillary tube geometry
@@ -47,7 +47,7 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
   const lenFrac =
     (lengthCm - LENGTH_LIMITS_CM.min) /
     (LENGTH_LIMITS_CM.max - LENGTH_LIMITS_CM.min);
-  const capVisualLen = 175 + lenFrac * 90; // 175..265 px -> xCapEnd = 411..501
+  const capVisualLen = 175 + lenFrac * 85; // 175..260 px -> xCapEnd = 411..496
   const xCapEnd = xCapStart + capVisualLen;
 
   const radFrac =
@@ -56,11 +56,11 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
   const boreHeight = 3.2 + radFrac * 4.4; // 3.2..7.6 px
   const outerHeight = boreHeight + 5;
 
-  // Measuring cylinder sits directly under capillary exit
-  const xCylCenter = xCapEnd + 24;
+  // Measuring cylinder sits directly under capillary exit with a clear vertical air gap
+  const xCylCenter = xCapEnd + 22;
   const cylW = 54;
   const cylX = xCylCenter - cylW / 2;
-  const cylTop = 336;
+  const cylTop = 338;
   const cylBottom = 416;
   const cylInnerH = cylBottom - cylTop - 6;
 
@@ -577,28 +577,37 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
           );
         })}
 
-        {/* Cylinder volume label cleanly above cylinder */}
-        <rect
-          x={xCylCenter - 66}
-          y={cylTop - 52}
-          width="132"
-          height="24"
-          rx="5"
-          fill="#0b1120"
-          stroke="#334155"
-          strokeWidth="1"
-        />
-        <text
-          x={xCylCenter}
-          y={cylTop - 36.5}
-          textAnchor="middle"
-          fill="#38bdf8"
-          fontSize="10.5"
-          fontWeight="700"
-          fontFamily="IBM Plex Mono, monospace"
-        >
-          Cylinder: {volumeMl.toFixed(1)} mL
-        </text>
+        {/* Cylinder volume label cleanly above capillary & cylinder without overlap */}
+        {(() => {
+          const badgeW = 132;
+          const badgeX = Math.min(594 - badgeW, Math.max(368, xCylCenter - badgeW / 2));
+          const badgeY = yCap - 48;
+          return (
+            <g>
+              <rect
+                x={badgeX}
+                y={badgeY}
+                width={badgeW}
+                height="24"
+                rx="5"
+                fill="#0b1120"
+                stroke="#334155"
+                strokeWidth="1"
+              />
+              <text
+                x={badgeX + badgeW / 2}
+                y={badgeY + 15.5}
+                textAnchor="middle"
+                fill="#38bdf8"
+                fontSize="10.5"
+                fontWeight="700"
+                fontFamily="IBM Plex Mono, monospace"
+              >
+                Cylinder: {volumeMl.toFixed(1)} mL
+              </text>
+            </g>
+          );
+        })()}
       </HighlightGroup>
 
       {/* ================================================================= */}

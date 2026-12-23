@@ -390,12 +390,18 @@ export function validateBendingReading(
     (r) => Math.abs(r.loadKg - loadKg) < 0.01 && r.cycle === cycle
   );
 
+  if (isDuplicate) {
+    return {
+      allowed: false,
+      warning: `Duplicate reading refused: M = ${loadKg.toFixed(2)} kg (${cycle === 'loading' ? 'Loading' : 'Unloading'}) is already recorded. Choose a different load or cycle.`,
+      isDuplicate: true,
+    };
+  }
+
   return {
     allowed: true,
-    warning: isDuplicate
-      ? 'Warning: A reading at this same load and cycle is already in the table. Try taking readings at different loads for a better graph slope.'
-      : null,
-    isDuplicate,
+    warning: null,
+    isDuplicate: false,
   };
 }
 

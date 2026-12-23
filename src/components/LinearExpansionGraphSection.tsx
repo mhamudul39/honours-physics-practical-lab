@@ -23,32 +23,43 @@ export const LinearExpansionGraphSection: React.FC<
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
-  // Auto-scale X axis (ΔT in °C): minimum 80°C, clean multiples of 10°C
+  // Auto-scale X axis (ΔT in °C) tightly to recorded data with uniform non-skipped ticks
   const maxDataX = readings.reduce((m, r) => Math.max(m, r.deltaTC), 0);
-  const xMax = Math.max(80, Math.ceil((maxDataX + 5) / 10) * 10);
-  const xTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * xMax));
+  const rawXMax = maxDataX > 0 ? Math.max(20, maxDataX * 1.15) : 80;
+  const xStep = rawXMax > 60 ? 20 : rawXMax > 30 ? 10 : 5;
+  const xMax = Math.ceil(rawXMax / xStep) * xStep;
+  const xTicks: number[] = [];
+  for (let x = 0; x <= xMax + 0.001; x += xStep) {
+    xTicks.push(Math.round(x));
+  }
 
   // Auto-scale Y axis (ΔL in mm) strictly from measured readings before unlock
   const maxDataY = readings.reduce(
     (m, r) => Math.max(m, r.measuredExpansionMm),
     0
   );
-  let yCandidate = Math.max(0.8, maxDataY * 1.22);
+  let yCandidate = maxDataY > 0 ? Math.max(0.2, maxDataY * 1.2) : 0.8;
   if (resultUnlocked && summary.materialId && summary.rodLengthCm) {
     const stdEndY = calculateTrueExpansionMm(
       summary.materialId,
       summary.rodLengthCm,
       xMax
     );
-    yCandidate = Math.max(yCandidate, stdEndY * 1.12);
+    yCandidate = Math.max(yCandidate, stdEndY * 1.1);
   }
-  const yStep = yCandidate <= 1.0 ? 0.2 : yCandidate <= 2.0 ? 0.4 : 0.5;
-  const yMax = Math.ceil(yCandidate / yStep) * yStep;
-  const yTickCount = 5;
-  const yTicks = Array.from(
-    { length: yTickCount + 1 },
-    (_, i) => (i / yTickCount) * yMax
-  );
+  const yStep =
+    yCandidate <= 0.4
+      ? 0.1
+      : yCandidate <= 1.0
+      ? 0.2
+      : yCandidate <= 2.0
+      ? 0.4
+      : 0.5;
+  const yMax = Math.round(Math.ceil(yCandidate / yStep) * yStep * 100) / 100;
+  const yTicks: number[] = [];
+  for (let y = 0; y <= yMax + 0.0001; y += yStep) {
+    yTicks.push(Math.round(y * 100) / 100);
+  }
 
   const toSvgX = (dT: number) => pad.left + (dT / xMax) * plotW;
   const toSvgY = (dL: number) => pad.top + plotH - (dL / yMax) * plotH;

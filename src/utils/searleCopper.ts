@@ -291,12 +291,18 @@ export function validateSearleCopperReading(
     (r) => Math.abs(r.flowRateGs - flowRateGs) < 0.08
   );
 
+  if (isDuplicate) {
+    return {
+      allowed: false,
+      warning: `Duplicate reading refused: A reading near flow rate ${flowRateGs.toFixed(2)} g/s is already recorded. Change the cooling water flow rate to a different value and reach steady state before adding another reading.`,
+      isDuplicate: true,
+    };
+  }
+
   return {
     allowed: true,
-    warning: isDuplicate
-      ? `Warning: A reading near flow rate ${flowRateGs.toFixed(2)} g/s is already in the table. Vary the cooling water flow rate to map Δθ vs flow rate cleanly.`
-      : null,
-    isDuplicate,
+    warning: null,
+    isDuplicate: false,
   };
 }
 

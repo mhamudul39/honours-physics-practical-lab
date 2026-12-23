@@ -271,15 +271,22 @@ export function validatePlatinumReading(
             Math.abs(r.knownTempC - knownTempC) < 1.5
         );
 
-  const duplicateMsg =
-    bathMode === 'unknown'
-      ? 'Warning: An Unknown Bath reading is already in the table. Repeat readings will be averaged, or switch to a known bath (such as 0°C, 50°C, or 100°C).'
-      : `Warning: A reading near ${roundTo(knownTempC, 1)}°C is already in the table. Measure across different bath temperatures (e.g., 0°C Ice Point, 50°C, 100°C Steam Point, and the Unknown Bath).`;
+  if (isDuplicate) {
+    const duplicateMsg =
+      bathMode === 'unknown'
+        ? 'Duplicate reading refused: An Unknown Bath reading is already recorded. Switch to a different known bath temperature (such as 0°C, 50°C, or 100°C).'
+        : `Duplicate reading refused: A reading near ${roundTo(knownTempC, 1)}°C is already recorded. Select a different bath temperature (e.g., 0°C Ice Point, 50°C, 100°C Steam Point, or the Unknown Bath).`;
+    return {
+      allowed: false,
+      warning: duplicateMsg,
+      isDuplicate: true,
+    };
+  }
 
   return {
     allowed: true,
-    warning: isDuplicate ? duplicateMsg : null,
-    isDuplicate,
+    warning: null,
+    isDuplicate: false,
   };
 }
 

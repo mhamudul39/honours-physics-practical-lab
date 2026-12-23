@@ -220,17 +220,17 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             strokeWidth="1.4"
           />
           {/* Chalk / Lycopodium reference speck R0 on glass surface */}
-          <circle cx="132" cy={plateTopY - 1.5} r="2.5" fill="#fde68a" />
+          <circle cx="124" cy={plateTopY - 1.5} r="2.5" fill="#fde68a" />
           <polyline
-            points={`132,${plateTopY - 3} 116,232 92,232`}
+            points={`124,${plateTopY - 3} 108,232 88,232`}
             fill="none"
             stroke="#fbbf24"
             strokeWidth="1.1"
             strokeDasharray="3 2"
           />
-          <rect x="34" y="218" width="90" height="24" rx="4" fill="#0d1526" stroke="#fbbf24" strokeOpacity="0.5" />
+          <rect x="24" y="218" width="90" height="24" rx="4" fill="#0d1526" stroke="#fbbf24" strokeOpacity="0.55" />
           <text
-            x="79"
+            x="69"
             y="234"
             textAnchor="middle"
             fill="#fde68a"
@@ -334,13 +334,25 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             h
           </text>
 
-          {/* Subtle label inside drop */}
+          {/* High-contrast label inside drop */}
+          <rect
+            x={dropCenterX - (dropValid ? 48 : 44)}
+            y={plateTopY - 28}
+            width={dropValid ? 96 : 88}
+            height="19"
+            rx="4"
+            fill="#0f172a"
+            fillOpacity="0.82"
+            stroke="#94a3b8"
+            strokeOpacity="0.45"
+            strokeWidth="0.9"
+          />
           <text
             x={dropCenterX}
-            y={plateTopY - 14}
+            y={plateTopY - 15}
             textAnchor="middle"
-            fill="#0f172a"
-            fontSize="10.5"
+            fill="#f8fafc"
+            fontSize="10"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="700"
           >

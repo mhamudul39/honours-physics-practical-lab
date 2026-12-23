@@ -337,8 +337,8 @@ export function validateLinearExpansionReading(
   );
   if (duplicate) {
     return {
-      allowed: true,
-      warning: `Duplicate temperature rise ΔT = ${state.deltaTC.toFixed(0)}°C recorded. For an accurate slope, include at least ${MIN_READINGS_FOR_EXPANSION} different ΔT values.`,
+      allowed: false,
+      warning: `Duplicate reading refused: temperature rise ΔT = ${state.deltaTC.toFixed(0)}°C is already recorded. Select a different steady temperature rise ΔT.`,
       isDuplicate: true,
     };
   }

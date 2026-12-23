@@ -26,6 +26,21 @@ import {
   computeXAxisDomain,
 } from '../utils/meterBridgeChart';
 
+function buildUniformTicks(min: number, max: number, segments: number = 5): number[] {
+  const safeSpan = Math.max(1e-6, max - min);
+  const rawStep = safeSpan / segments;
+  const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const norm = rawStep / mag;
+  const niceStep =
+    norm <= 1 ? 1 * mag : norm <= 2 ? 2 * mag : norm <= 2.5 ? 2.5 * mag : norm <= 5 ? 5 * mag : 10 * mag;
+  const start = Math.ceil(min / niceStep - 1e-9) * niceStep;
+  const ticks: number[] = [];
+  for (let v = start; v <= max + niceStep * 1e-6; v += niceStep) {
+    ticks.push(Number(v.toFixed(4)));
+  }
+  return ticks.length >= 2 ? ticks : [min, max];
+}
+
 interface ReadingsGraphProps {
   readings: BridgeReading[];
   averageX: number | null;
@@ -169,25 +184,25 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
   const [zoomed, setZoomed] = useState<boolean>(true);
   const [showFitCurve, setShowFitCurve] = useState<boolean>(true);
 
+  // Never leak Mean X, fitted curve, or true X before 3 distinct readings unlock the result
+  const visibleAverageX = revealTrueX ? averageX : null;
   const refXForScale = revealTrueX
     ? TRUE_UNKNOWN_RESISTANCE_OHM
-    : (averageX ?? 10);
+    : (visibleAverageX ?? 10);
 
   const { byIndex, byLength } = useMemo(
-    () => buildReadingPoints(readings, refXForScale, averageX),
-    [readings, refXForScale, averageX]
+    () => buildReadingPoints(readings, refXForScale, visibleAverageX),
+    [readings, refXForScale, visibleAverageX]
   );
 
   const slDomains = useMemo(() => {
-    if (!revealTrueX && readings.length === 0) {
+    if (readings.length === 0) {
       return {
         xDomain: { min: 0, max: 100 },
         yDomain: { min: 0, max: 55 },
       };
     }
     const base = computeResistanceLengthDomains(readings, zoomed, refXForScale);
-    if (readings.length === 0) return base;
-    // Guarantee no recorded point is ever clipped
     const minL = Math.min(...readings.map((r) => r.balanceL));
     const maxL = Math.max(...readings.map((r) => r.balanceL));
     const minS = Math.min(...readings.map((r) => r.knownS));
@@ -202,15 +217,22 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
         max: Math.max(base.yDomain.max, Math.ceil(maxS + 4)),
       },
     };
-  }, [readings, zoomed, refXForScale, revealTrueX]);
+  }, [readings, zoomed, refXForScale]);
 
   const slMergedData = useMemo(() => {
-    if (!revealTrueX && readings.length === 0) {
+    if (readings.length === 0) {
       return [];
+    }
+    if (!revealTrueX) {
+      return byLength.map((r) => ({
+        l: r.l,
+        sRecorded: r.s,
+        reading: r,
+      }));
     }
     const curve = buildResistanceLengthCurve(
       refXForScale,
-      showFitCurve ? averageX : null,
+      showFitCurve ? visibleAverageX : null,
       slDomains.xDomain.min,
       slDomains.xDomain.max,
       72,
@@ -220,24 +242,33 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
       curve,
       byLength,
       refXForScale,
-      showFitCurve ? averageX : null,
+      showFitCurve ? visibleAverageX : null,
       slDomains.yDomain.max
     );
-  }, [slDomains, byLength, averageX, showFitCurve, refXForScale, revealTrueX, readings.length]);
+  }, [slDomains, byLength, visibleAverageX, showFitCurve, refXForScale, revealTrueX, readings.length]);
 
   const xYDomain = useMemo(() => {
-    if (!revealTrueX && readings.length === 0) {
+    if (readings.length === 0) {
       return { min: 0, max: 25 };
     }
-    const base = computeXAxisDomain(readings, refXForScale, averageX, zoomed);
-    if (readings.length === 0) return base;
+    if (!revealTrueX) {
+      const xs = readings.map((r) => r.calculatedX);
+      const lo = Math.min(...xs);
+      const hi = Math.max(...xs);
+      const pad = Math.max(1.0, (hi - lo) * 0.45);
+      return {
+        min: Math.max(0, Math.floor((lo - pad) * 2) / 2),
+        max: Math.ceil((hi + pad) * 2) / 2,
+      };
+    }
+    const base = computeXAxisDomain(readings, refXForScale, visibleAverageX, zoomed);
     const minX = Math.min(...readings.map((r) => r.calculatedX));
     const maxX = Math.max(...readings.map((r) => r.calculatedX));
     return {
       min: Math.min(base.min, Math.max(0, Math.floor(minX - 1))),
       max: Math.max(base.max, Math.ceil(maxX + 1)),
     };
-  }, [readings, refXForScale, averageX, zoomed, revealTrueX]);
+  }, [readings, refXForScale, visibleAverageX, zoomed, revealTrueX]);
 
   const xLengthDomain = useMemo(() => {
     const base = computeLengthDomainForX(readings, zoomed);
@@ -250,6 +281,23 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
     };
   }, [readings, zoomed]);
 
+  const slXTicks = useMemo(
+    () => buildUniformTicks(slDomains.xDomain.min, slDomains.xDomain.max, 5),
+    [slDomains.xDomain.min, slDomains.xDomain.max]
+  );
+  const slYTicks = useMemo(
+    () => buildUniformTicks(slDomains.yDomain.min, slDomains.yDomain.max, 5),
+    [slDomains.yDomain.min, slDomains.yDomain.max]
+  );
+  const xlXTicks = useMemo(
+    () => buildUniformTicks(xLengthDomain.min, xLengthDomain.max, 5),
+    [xLengthDomain.min, xLengthDomain.max]
+  );
+  const xYTicks = useMemo(
+    () => buildUniformTicks(xYDomain.min, xYDomain.max, 5),
+    [xYDomain.min, xYDomain.max]
+  );
+
   const liveMarkerInSLBounds =
     mode === 'SL' &&
     knownS !== undefined &&
@@ -261,10 +309,10 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
 
   const chartTitle =
     mode === 'SL'
-      ? 'Graph: S (Ω) vs ℓ (cm)'
+      ? 'Graph: Known Resistance S (Ω) vs Balance Length ℓ (cm)'
       : mode === 'XL'
-      ? 'Graph: X (Ω) vs ℓ (cm)'
-      : 'Graph: X (Ω) / Reading';
+      ? 'Graph: Unknown Resistance X (Ω) vs Balance Length ℓ (cm)'
+      : 'Graph: Unknown Resistance X (Ω) per Reading';
 
   return (
     <div
@@ -351,20 +399,22 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
           {mode === 'SL' ? (
             <ComposedChart
               data={slMergedData}
-              margin={{ top: 14, right: 20, left: 4, bottom: 20 }}
+              margin={{ top: 14, right: 20, left: 16, bottom: 26 }}
             >
               <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />
               <XAxis
                 type="number"
                 dataKey="l"
                 domain={[slDomains.xDomain.min, slDomains.xDomain.max]}
+                ticks={slXTicks}
+                interval={0}
                 tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
                 stroke="#475569"
                 tickFormatter={(v: number) => `${Number(v).toFixed(0)}`}
                 label={{
-                  value: 'ℓ (cm)',
+                  value: 'Balance Length ℓ (cm)',
                   position: 'insideBottom',
-                  offset: -12,
+                  offset: -14,
                   fill: '#94a3b8',
                   fontSize: 11,
                   fontFamily: 'IBM Plex Mono, monospace',
@@ -373,16 +423,19 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
               <YAxis
                 type="number"
                 domain={[slDomains.yDomain.min, slDomains.yDomain.max]}
+                ticks={slYTicks}
+                interval={0}
                 allowDataOverflow
                 tickFormatter={(v: number) => `${Math.round(Number(v))}`}
                 tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
                 stroke="#475569"
-                width={48}
+                width={58}
                 label={{
-                  value: 'S (Ω)',
+                  value: 'Known Resistance S (Ω)',
                   angle: -90,
                   position: 'insideLeft',
-                  offset: 10,
+                  style: { textAnchor: 'middle' },
+                  offset: -2,
                   fill: '#94a3b8',
                   fontSize: 11,
                   fontFamily: 'IBM Plex Mono, monospace',
@@ -390,11 +443,11 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
               />
               <Tooltip
                 cursor={{ stroke: '#475569', strokeDasharray: '4 4' }}
-                content={<ChartTooltip mode="SL" averageX={averageX} revealTrueX={revealTrueX} />}
+                content={<ChartTooltip mode="SL" averageX={visibleAverageX} revealTrueX={revealTrueX} />}
               />
 
-              {/* Fitted Curve from Student's Mean X */}
-              {showFitCurve && averageX !== null && (
+              {/* Fitted Curve from Student's Mean X — revealed ONLY after >= 3 distinct readings */}
+              {revealTrueX && showFitCurve && visibleAverageX !== null && (
                 <Line
                   type="monotone"
                   dataKey="sFit"
@@ -409,7 +462,7 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
                 />
               )}
 
-              {/* Theoretical Curve — revealed ONLY after >= 3 readings */}
+              {/* Theoretical Curve — revealed ONLY after >= 3 distinct readings */}
               {revealTrueX && (
                 <Line
                   type="monotone"
@@ -454,19 +507,21 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
           ) : mode === 'XL' ? (
             <ComposedChart
               data={byLength}
-              margin={{ top: 14, right: 20, left: 4, bottom: 20 }}
+              margin={{ top: 14, right: 20, left: 16, bottom: 26 }}
             >
               <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />
               <XAxis
                 type="number"
                 dataKey="l"
                 domain={[xLengthDomain.min, xLengthDomain.max]}
+                ticks={xlXTicks}
+                interval={0}
                 tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
                 stroke="#475569"
                 label={{
-                  value: 'ℓ (cm)',
+                  value: 'Balance Length ℓ (cm)',
                   position: 'insideBottom',
-                  offset: -12,
+                  offset: -14,
                   fill: '#94a3b8',
                   fontSize: 11,
                   fontFamily: 'IBM Plex Mono, monospace',
@@ -475,15 +530,18 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
               <YAxis
                 type="number"
                 domain={[xYDomain.min, xYDomain.max]}
+                ticks={xYTicks}
+                interval={0}
                 tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
                 stroke="#475569"
-                width={52}
+                width={58}
                 tickFormatter={(v: number) => Number(v).toFixed(1)}
                 label={{
-                  value: 'X (Ω)',
+                  value: 'Unknown Resistance X (Ω)',
                   angle: -90,
                   position: 'insideLeft',
-                  offset: 8,
+                  style: { textAnchor: 'middle' },
+                  offset: -2,
                   fill: '#94a3b8',
                   fontSize: 11,
                   fontFamily: 'IBM Plex Mono, monospace',
@@ -491,7 +549,7 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
               />
               <Tooltip
                 cursor={{ stroke: '#475569', strokeDasharray: '4 4' }}
-                content={<ChartTooltip mode="XL" averageX={averageX} revealTrueX={revealTrueX} />}
+                content={<ChartTooltip mode="XL" averageX={visibleAverageX} revealTrueX={revealTrueX} />}
               />
               {revealTrueX && (
                 <ReferenceLine
@@ -501,9 +559,9 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
                   strokeWidth={1.6}
                 />
               )}
-              {averageX !== null && (
+              {revealTrueX && visibleAverageX !== null && (
                 <ReferenceLine
-                  y={averageX}
+                  y={visibleAverageX}
                   stroke="#10b981"
                   strokeDasharray="6 3"
                   strokeWidth={1.8}
@@ -523,18 +581,19 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
           ) : (
             <ComposedChart
               data={byIndex}
-              margin={{ top: 14, right: 20, left: 4, bottom: 20 }}
+              margin={{ top: 14, right: 20, left: 16, bottom: 26 }}
             >
               <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />
               <XAxis
                 dataKey="label"
                 padding={{ left: 26, right: 26 }}
+                interval={0}
                 tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
                 stroke="#475569"
                 label={{
                   value: 'Reading #',
                   position: 'insideBottom',
-                  offset: -12,
+                  offset: -14,
                   fill: '#94a3b8',
                   fontSize: 11,
                   fontFamily: 'IBM Plex Mono, monospace',
@@ -543,15 +602,18 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
               <YAxis
                 type="number"
                 domain={[xYDomain.min, xYDomain.max]}
+                ticks={xYTicks}
+                interval={0}
                 tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
                 stroke="#475569"
-                width={52}
+                width={58}
                 tickFormatter={(v: number) => Number(v).toFixed(1)}
                 label={{
-                  value: 'X (Ω)',
+                  value: 'Unknown Resistance X (Ω)',
                   angle: -90,
                   position: 'insideLeft',
-                  offset: 8,
+                  style: { textAnchor: 'middle' },
+                  offset: -2,
                   fill: '#94a3b8',
                   fontSize: 11,
                   fontFamily: 'IBM Plex Mono, monospace',
@@ -559,7 +621,7 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
               />
               <Tooltip
                 cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }}
-                content={<ChartTooltip mode="X" averageX={averageX} revealTrueX={revealTrueX} />}
+                content={<ChartTooltip mode="X" averageX={visibleAverageX} revealTrueX={revealTrueX} />}
               />
               {revealTrueX && (
                 <ReferenceLine
@@ -569,9 +631,9 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
                   strokeWidth={1.6}
                 />
               )}
-              {averageX !== null && (
+              {revealTrueX && visibleAverageX !== null && (
                 <ReferenceLine
-                  y={averageX}
+                  y={visibleAverageX}
                   stroke="#10b981"
                   strokeDasharray="6 3"
                   strokeWidth={1.8}
@@ -607,10 +669,10 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
                   S = X₀(100−ℓ)/ℓ
                 </span>
               )}
-              {averageX !== null && (
+              {revealTrueX && visibleAverageX !== null && (
                 <span className="inline-flex items-center gap-1.5 text-emerald-300">
                   <span className="inline-block w-4 h-0.5 bg-emerald-400" />
-                  S = X̄(100−ℓ)/ℓ ({averageX.toFixed(2)} Ω)
+                  S = X̄(100−ℓ)/ℓ ({visibleAverageX.toFixed(2)} Ω)
                 </span>
               )}
               {knownS !== undefined && jockeyL !== undefined && (
@@ -628,15 +690,17 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
                   Reference X₀: {TRUE_UNKNOWN_RESISTANCE_OHM.toFixed(2)} Ω
                 </span>
               )}
-              <span className="inline-flex items-center gap-1.5 text-emerald-300">
-                <span className="inline-block w-4 h-0 border-t-2 border-dashed border-emerald-400" />
-                {averageX !== null ? `Mean X: ${averageX.toFixed(2)} Ω` : 'Mean X'}
-              </span>
+              {revealTrueX && visibleAverageX !== null && (
+                <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                  <span className="inline-block w-4 h-0 border-t-2 border-dashed border-emerald-400" />
+                  Mean X: {visibleAverageX.toFixed(2)} Ω
+                </span>
+              )}
             </>
           )}
         </div>
 
-        {mode === 'SL' && averageX !== null && (
+        {mode === 'SL' && revealTrueX && visibleAverageX !== null && (
           <button
             type="button"
             onClick={() => setShowFitCurve((prev) => !prev)}

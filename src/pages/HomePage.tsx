@@ -384,7 +384,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
             <h3 className="text-[15px] sm:text-base font-bold text-slate-300 leading-snug">
               {entry.englishName}
             </h3>
-            <p className="text-xs text-slate-500 leading-relaxed line-clamp-1 pt-0.5">
+            <p className="text-xs text-slate-500 leading-relaxed pt-0.5">
               {entry.descriptionEn}
             </p>
           </div>
@@ -440,7 +440,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
                 {entry.englishName}
               </a>
             </h3>
-            <p className="text-xs text-slate-400 leading-relaxed line-clamp-1 pt-0.5">
+            <p className="text-xs text-slate-400 leading-relaxed pt-0.5">
               {entry.descriptionEn}
             </p>
           </div>

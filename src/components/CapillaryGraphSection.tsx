@@ -30,9 +30,9 @@ export const CapillaryGraphSection: React.FC<CapillaryGraphSectionProps> = ({
   // Auto-scale X (1/r in mm⁻¹) and Y (height h in cm) cleanly from actual readings
   const { xMax, xTicks, yMax, yTicks } = useMemo(() => {
     const maxDataX = readings.reduce((acc, r) => Math.max(acc, r.invRadiusPerMm), 0);
-    const rawXMax = Math.max(5.5, maxDataX > 0 ? maxDataX * 1.15 : 5.5);
-    const xStep = rawXMax > 8 ? 2 : 1;
-    const niceXMax = Math.ceil(rawXMax / xStep) * xStep;
+    const rawXMax = maxDataX > 0 ? Math.max(2, maxDataX * 1.15) : 5.5;
+    const xStep = rawXMax > 8 ? 2 : rawXMax > 3 ? 1 : 0.5;
+    const niceXMax = roundTo(Math.ceil(rawXMax / xStep) * xStep, 1);
     const nextXTicks: number[] = [];
     for (let x = 0; x <= niceXMax + 0.001; x += xStep) {
       nextXTicks.push(roundTo(x, 1));
@@ -40,7 +40,7 @@ export const CapillaryGraphSection: React.FC<CapillaryGraphSectionProps> = ({
 
     const maxDataY = readings.reduce((acc, r) => Math.max(acc, r.heightCm), 0);
     const fitAtMax =
-      summary.slopeCmMm !== null
+      resultUnlocked && summary.slopeCmMm !== null
         ? (summary.interceptCm ?? 0) + summary.slopeCmMm * niceXMax
         : 0;
     const theorySlopeCmMm = resultUnlocked
@@ -48,9 +48,12 @@ export const CapillaryGraphSection: React.FC<CapillaryGraphSectionProps> = ({
       : 0;
     const theoryAtMax = resultUnlocked ? theorySlopeCmMm * niceXMax : 0;
 
-    const rawYMax = Math.max(8.0, maxDataY * 1.18, fitAtMax * 1.08, theoryAtMax * 1.08);
-    const yStep = rawYMax > 12 ? 3 : 2;
-    const niceYMax = Math.ceil(rawYMax / yStep) * yStep;
+    const rawYMax =
+      maxDataY > 0
+        ? Math.max(2.0, maxDataY * 1.18, fitAtMax * 1.08, theoryAtMax * 1.08)
+        : 8.0;
+    const yStep = rawYMax > 12 ? 3 : rawYMax > 5 ? 2 : 1;
+    const niceYMax = roundTo(Math.ceil(rawYMax / yStep) * yStep, 1);
     const nextYTicks: number[] = [];
     for (let y = 0; y <= niceYMax + 0.001; y += yStep) {
       nextYTicks.push(roundTo(y, 1));
@@ -62,9 +65,9 @@ export const CapillaryGraphSection: React.FC<CapillaryGraphSectionProps> = ({
   const xToPx = (invR: number) => padL + (invR / xMax) * plotW;
   const yToPx = (hCm: number) => padT + plotH - (hCm / yMax) * plotH;
 
-  // Student OLS best-fit straight line
+  // Student OLS best-fit straight line — revealed ONLY when resultUnlocked
   const studentFitLine = useMemo(() => {
-    if (summary.slopeCmMm === null || summary.interceptCm === null) return null;
+    if (!resultUnlocked || summary.slopeCmMm === null || summary.interceptCm === null) return null;
     const m = summary.slopeCmMm;
     const c = summary.interceptCm;
     const x1 = 0;
@@ -76,7 +79,7 @@ export const CapillaryGraphSection: React.FC<CapillaryGraphSectionProps> = ({
       x2 = Math.min(xMax, (yMax - c) / m);
     }
     return { x1, y1, x2, y2 };
-  }, [summary.slopeCmMm, summary.interceptCm, xMax, yMax]);
+  }, [resultUnlocked, summary.slopeCmMm, summary.interceptCm, xMax, yMax]);
 
   // Theoretical reference line — revealed ONLY after >= 3 readings at >= 2 distinct radii
   const theoryLine = useMemo(() => {
@@ -100,7 +103,7 @@ export const CapillaryGraphSection: React.FC<CapillaryGraphSectionProps> = ({
           <h2 className="text-base md:text-lg font-semibold text-slate-100">
             Graph: Capillary Rise (h) vs Inverse Radius (1/r)
           </h2>
-          {summary.slopeCmMm !== null ? (
+          {resultUnlocked && summary.slopeCmMm !== null ? (
             <span
               data-testid="capillary-graph-slope"
               className="text-xs font-mono text-amber-300 tabular-nums"
@@ -165,7 +168,7 @@ export const CapillaryGraphSection: React.FC<CapillaryGraphSectionProps> = ({
                   fontSize="10.5"
                   fontFamily="IBM Plex Mono, monospace"
                 >
-                  {x.toFixed(0)}
+                  {Number.isInteger(x) ? x.toFixed(0) : x.toFixed(1)}
                 </text>
               </g>
             ))}

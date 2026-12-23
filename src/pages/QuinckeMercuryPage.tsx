@@ -113,7 +113,8 @@ export const QuinckeMercuryPage: React.FC<QuinckeMercuryPageProps> = ({
 
   const summary = useMemo(() => computeQuinckeSummary(readings), [readings]);
 
-  const hasEnoughDistinctDrops = summary.distinctDiameterCount >= 2;
+  const hasEnoughDistinctDrops =
+    summary.distinctDiameterCount >= MIN_READINGS_FOR_RESULT;
   const resultUnlocked =
     hasEnoughReadings(readings.length) && hasEnoughDistinctDrops;
 
@@ -196,6 +197,7 @@ export const QuinckeMercuryPage: React.FC<QuinckeMercuryPageProps> = ({
     });
 
     if (
+      resultUnlocked &&
       summary.meanHeightMm !== null &&
       summary.meanHeightSqMm2 !== null &&
       summary.meanTNm !== null
@@ -209,7 +211,7 @@ export const QuinckeMercuryPage: React.FC<QuinckeMercuryPageProps> = ({
     }
 
     return steps;
-  }, [readings, summary, angleFactor]);
+  }, [readings, summary, angleFactor, resultUnlocked]);
 
   const calculationSummary = useMemo<string[]>(() => {
     if (
@@ -251,7 +253,7 @@ export const QuinckeMercuryPage: React.FC<QuinckeMercuryPageProps> = ({
       });
     }
 
-    if (summary.meanHeightSqMm2 !== null && readings.length >= 2) {
+    if (resultUnlocked && summary.meanHeightSqMm2 !== null && readings.length >= 2) {
       const maxD = Math.max(6.0, ...readings.map((r) => r.diameterCm));
       series.push({
         name: `Mean h² = ${summary.meanHeightSqMm2.toFixed(3)} mm²`,
@@ -265,7 +267,7 @@ export const QuinckeMercuryPage: React.FC<QuinckeMercuryPageProps> = ({
     }
 
     return series;
-  }, [readings, summary.meanHeightSqMm2]);
+  }, [readings, resultUnlocked, summary.meanHeightSqMm2]);
 
   return (
     <ExperimentShell
@@ -767,15 +769,11 @@ export const QuinckeMercuryPage: React.FC<QuinckeMercuryPageProps> = ({
           data-testid="qm-distinct-drops-warning"
           className="rounded-lg border border-amber-500/45 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-200"
         >
-          All recorded readings use the same drop diameter D. Record readings for at least two different large drop sizes to verify the flat-top plateau and unlock the final result.
+          Record readings for at least {MIN_READINGS_FOR_RESULT} different large drop sizes to verify the flat-top plateau and unlock the final result.
         </div>
       )}
       <ResultSection
-        readingsCount={
-          hasEnoughDistinctDrops
-            ? readings.length
-            : Math.min(readings.length, MIN_READINGS_FOR_RESULT - 1)
-        }
+        readingsCount={summary.distinctDiameterCount}
         minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {

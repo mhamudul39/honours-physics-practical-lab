@@ -221,12 +221,18 @@ export function validateQuinckeReading(
     (r) => Math.abs(r.diameterCm - diameterCm) < 0.05
   );
 
+  if (isDuplicate) {
+    return {
+      allowed: false,
+      warning: `Duplicate reading refused: drop diameter D = ${diameterCm.toFixed(1)} cm is already recorded in the table. Select a different large drop diameter.`,
+      isDuplicate: true,
+    };
+  }
+
   return {
     allowed: true,
-    warning: isDuplicate
-      ? `Warning: A reading for drop diameter D = ${diameterCm.toFixed(1)} cm is already in the table. Measure drops of different diameters to verify the flat-top h² plateau.`
-      : null,
-    isDuplicate,
+    warning: null,
+    isDuplicate: false,
   };
 }
 
@@ -241,8 +247,13 @@ export function createQuinckeReading(
   rng: () => number = Math.random
 ): QuinckeReading {
   const exactHeightMm = calculateDropHeightMm(diameterCm);
-  const noiseMm = (rng() * 2 - 1) * MICROSCOPE_JITTER_MM;
-  const recordedHeightMm = Math.max(0.5, roundTo(exactHeightMm + noiseMm, 3));
+  const rawNoiseMm = (rng() * 2 - 1) * MICROSCOPE_JITTER_MM;
+  const boundedHeightMm = clamp(
+    roundTo(exactHeightMm + rawNoiseMm, 3),
+    roundTo(exactHeightMm - MICROSCOPE_JITTER_MM, 3),
+    roundTo(exactHeightMm + MICROSCOPE_JITTER_MM, 3)
+  );
+  const recordedHeightMm = Math.max(0.5, boundedHeightMm);
   const topReadingMm = roundTo(GLASS_PLATE_REF_MM + recordedHeightMm, 3);
   const heightSqMm2 = roundTo(recordedHeightMm * recordedHeightMm, 3);
   const calculatedTNm = roundTo(

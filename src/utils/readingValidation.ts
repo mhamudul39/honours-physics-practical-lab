@@ -4,7 +4,7 @@ export const MORE_READINGS_MESSAGE =
   'Take more readings — at least 3 readings are needed for the final result.';
 
 export const DUPLICATE_SETTING_WARNING =
-  'A reading was already taken at this setting. Change the setting before adding another reading.';
+  'Duplicate reading refused — a reading already exists at this exact setting. Change the setting before adding another reading.';
 
 export interface ValidationResult {
   ok: boolean;

@@ -106,7 +106,14 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
     () => computeSearlesSummary(readings, TRUE_Y_PA),
     [readings]
   );
-  const resultUnlocked = hasEnoughReadings(readings.length);
+  const distinctLoadCount = summary.pairedRows.length;
+  const resultUnlocked = hasEnoughReadings(distinctLoadCount);
+
+  const distinctTorsionCount = useMemo(
+    () => new Set(torsionReadings.map((r) => r.lengthCm)).size,
+    [torsionReadings]
+  );
+  const torsionUnlocked = hasEnoughReadings(distinctTorsionCount);
 
   const elasticSummary = useMemo(
     () =>
@@ -140,7 +147,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
           };
         });
 
-    if (torsionReadings.length > 0 && elasticSummary.averageEtaPa !== null) {
+    if (torsionUnlocked && elasticSummary.averageEtaPa !== null) {
       const sample = torsionReadings[torsionReadings.length - 1];
       steps.push({
         title: `Rigidity Modulus η (Torsion, ${torsionReadings.length} trials)`,
@@ -151,6 +158,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
 
     if (
       resultUnlocked &&
+      torsionUnlocked &&
       summary.averageYPa !== null &&
       elasticSummary.averageEtaPa !== null &&
       elasticSummary.poissonSigma !== null
@@ -163,7 +171,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
     }
 
     return steps;
-  }, [readings, summary, torsionReadings, elasticSummary, resultUnlocked]);
+  }, [readings, summary, torsionReadings, elasticSummary, resultUnlocked, torsionUnlocked]);
 
   const calculationSummary = useMemo<string[]>(() => {
     if (
@@ -176,18 +184,18 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
     const lines = [
       `Average Y = ${formatSciPa(summary.averageYPa)}  |  Error vs ${formatSciPa(TRUE_Y_PA)} = ${summary.percentError.toFixed(2)}%`,
     ];
-    if (elasticSummary.averageEtaPa !== null && elasticSummary.etaPercentError !== null) {
+    if (torsionUnlocked && elasticSummary.averageEtaPa !== null && elasticSummary.etaPercentError !== null) {
       lines.push(
         `Average η = ${formatSciPa(elasticSummary.averageEtaPa)}  |  Error vs ${formatSciPa(TRUE_ETA_PA)} = ${elasticSummary.etaPercentError.toFixed(2)}%`
       );
     }
-    if (elasticSummary.poissonSigma !== null && elasticSummary.sigmaPercentError !== null) {
+    if (torsionUnlocked && elasticSummary.poissonSigma !== null && elasticSummary.sigmaPercentError !== null) {
       lines.push(
         `Poisson's Ratio σ = ${elasticSummary.poissonSigma.toFixed(3)}  |  Error vs ${TRUE_POISSON_SIGMA.toFixed(3)} = ${elasticSummary.sigmaPercentError.toFixed(2)}%`
       );
     }
     return lines;
-  }, [resultUnlocked, summary, elasticSummary]);
+  }, [resultUnlocked, torsionUnlocked, summary, elasticSummary]);
 
   const handleLoadStep = (delta: number) => {
     setWarningMsg(null);
@@ -201,7 +209,13 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
         Math.abs(r.loadKg - loadKg) < 0.05 &&
         (r.cycle ?? 'loading') === loadCycle
     );
-    setWarningMsg(isDup ? DUPLICATE_SETTING_WARNING : null);
+    if (isDup) {
+      setWarningMsg(
+        `${DUPLICATE_SETTING_WARNING} (M = ${loadKg.toFixed(1)} kg, ${loadCycle === 'loading' ? 'Loading' : 'Unloading'} already recorded.)`
+      );
+      return;
+    }
+    setWarningMsg(null);
 
     const seq = nextSeqRef.current++;
     const id = `sr-${Date.now()}-${seq}`;
@@ -218,7 +232,13 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
       torsionReadings,
       (r) => Math.abs(r.lengthCm - torsionLengthCm) < 0.5
     );
-    setTorsionWarning(isDup ? DUPLICATE_SETTING_WARNING : null);
+    if (isDup) {
+      setTorsionWarning(
+        `${DUPLICATE_SETTING_WARNING} (Wire length Lₜ = ${torsionLengthCm} cm already recorded.)`
+      );
+      return;
+    }
+    setTorsionWarning(null);
     const seq = nextTorsionSeqRef.current++;
     const id = `sr-tor-${Date.now()}-${seq}`;
     setTorsionReadings((prev) => [
@@ -255,15 +275,15 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
   const dropPx = extensionMm * 9.5;
   const numWeights = Math.round(loadKg / 0.5);
 
-  // Student-fitted straight line through origin (e = slope * M)
+  // Student-fitted straight line through origin (e = slope * M) — unlocked only after >= 3 distinct loads
   const studentSlopeMmPerKg = useMemo(() => {
-    if (readings.length < 2) return null;
+    if (!resultUnlocked || readings.length < MIN_READINGS_FOR_RESULT) return null;
     const sumM2 = readings.reduce((acc, r) => acc + r.loadKg * r.loadKg, 0);
     const sumMe = readings.reduce((acc, r) => acc + r.loadKg * r.extensionMm, 0);
     return sumM2 > 0 ? sumMe / sumM2 : null;
-  }, [readings]);
+  }, [readings, resultUnlocked]);
 
-  // Graph: Added Load M (kg) vs Extension e (mm) — auto-scaled with generous 5 kg headroom
+  // Graph: Added Load M (kg) vs Extension e (mm) — auto-scaled tightly with uniform ticks
   const GW = 540;
   const GH = 250;
   const padL = 54;
@@ -273,24 +293,35 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
   const plotW = GW - padL - padR;
   const plotH = GH - padT - padB;
   const mMin = 0;
-  const mMax = useMemo(() => {
-    const maxM = readings.reduce((acc, r) => Math.max(acc, r.loadKg), MAX_LOAD_KG);
-    return Math.max(5.5, Math.ceil(maxM + 0.5));
+  const { mMax, mTicks } = useMemo(() => {
+    const maxM = readings.reduce((acc, r) => Math.max(acc, r.loadKg), 0);
+    const niceMax = maxM > 0 ? Math.max(2, Math.ceil(maxM * 1.15)) : 5;
+    const ticks: number[] = [];
+    for (let m = 0; m <= niceMax; m += 1) {
+      ticks.push(m);
+    }
+    return { mMax: niceMax, mTicks: ticks };
   }, [readings]);
   const eMin = 0;
   const { eMax, eTicks } = useMemo(() => {
     const maxDataE = readings.reduce((acc, r) => Math.max(acc, r.extensionMm), 0);
-    const fitAt5 = studentSlopeMmPerKg !== null ? studentSlopeMmPerKg * MAX_LOAD_KG : 0;
-    const theoryAt5 = calculateExtensionMm(MAX_LOAD_KG, TRUE_Y_PA);
-    const targetMax = Math.max(3.0, maxDataE + 0.3, fitAt5 + 0.25, theoryAt5 + 0.35);
-    const niceMax = roundTo(Math.ceil(targetMax * 2) / 2, 1);
-    const step = niceMax > 4 ? 1.0 : 0.5;
+    const fitAtMax =
+      resultUnlocked && studentSlopeMmPerKg !== null
+        ? studentSlopeMmPerKg * mMax
+        : 0;
+    const theoryAtMax = resultUnlocked ? calculateExtensionMm(mMax, TRUE_Y_PA) : 0;
+    const targetMax =
+      maxDataE > 0
+        ? Math.max(0.5, maxDataE * 1.2, fitAtMax * 1.05, theoryAtMax * 1.05)
+        : 3.0;
+    const step = targetMax > 4 ? 1.0 : targetMax > 1.5 ? 0.5 : 0.2;
+    const niceMax = roundTo(Math.ceil(targetMax / step) * step, 1);
     const ticks: number[] = [];
     for (let e = 0; e <= niceMax + 0.001; e += step) {
       ticks.push(roundTo(e, 1));
     }
     return { eMax: niceMax, eTicks: ticks };
-  }, [readings, studentSlopeMmPerKg]);
+  }, [readings, studentSlopeMmPerKg, resultUnlocked, mMax]);
 
   const xToPx = (m: number) => padL + ((m - mMin) / (mMax - mMin)) * plotW;
   const yToPx = (e: number) => padT + plotH - ((e - eMin) / (eMax - eMin)) * plotH;
@@ -304,6 +335,18 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
       onBackHome={onBackHome}
       onOpenReport={() => setReportOpen(true)}
       footerFormula="Y = (M·g·L)/(πr²e)  ·  η = 8πILₜ/(r⁴T²)  ·  σ = Y/(2η) − 1  ·  M = Added Load above 1.0 kg Dead Load"
+      topSlot={
+        <section
+          aria-label="Experiment Objective"
+          data-testid="searles-objective"
+          className="rounded-xl border border-slate-800/80 bg-[#111827]/70 px-4 py-3 text-sm text-slate-200 leading-relaxed"
+        >
+          <span className="font-semibold text-amber-400 mr-2">Objective:</span>
+          <span>
+            Determine Young&apos;s modulus (Y) of a steel wire by measuring its elastic extension under load using Searle&apos;s apparatus, and find its rigidity modulus (η) and Poisson&apos;s ratio (σ).
+          </span>
+        </section>
+      }
       reportModal={
         <GenericLabReportModal
           open={reportOpen}
@@ -360,11 +403,11 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             },
             {
               label: 'Rigidity η',
-              value: elasticSummary.averageEtaPa !== null ? formatSciPa(elasticSummary.averageEtaPa) : '—',
+              value: torsionUnlocked && elasticSummary.averageEtaPa !== null ? formatSciPa(elasticSummary.averageEtaPa) : '—',
             },
             {
               label: "Poisson's σ",
-              value: elasticSummary.poissonSigma !== null ? elasticSummary.poissonSigma.toFixed(3) : '—',
+              value: resultUnlocked && torsionUnlocked && elasticSummary.poissonSigma !== null ? elasticSummary.poissonSigma.toFixed(3) : '—',
             },
           ]}
         />
@@ -621,7 +664,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
               </g>
               </HighlightGroup>
 
-              {/* Clear Bangla Labels */}
+              {/* Apparatus Labels */}
               <g fontSize="13.5" fontWeight="600">
                 <text x="276" y="136" textAnchor="end" fill="#cbd5e1">
                   {SEARLES_TEXTS.labels.referenceWire}
@@ -910,7 +953,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                   </text>
                 </g>
               ))}
-              {[0, 1, 2, 3, 4, 5].map((m) => (
+              {mTicks.map((m) => (
                 <g key={m}>
                   <line x1={xToPx(m)} y1={padT} x2={xToPx(m)} y2={padT + plotH} stroke="#1e293b" strokeWidth="1" />
                   <text x={xToPx(m)} y={padT + plotH + 16} textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
@@ -921,33 +964,33 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
               <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#475569" strokeWidth="1.2" />
               <line x1={padL} y1={padT + plotH} x2={GW - padR} y2={padT + plotH} stroke="#475569" strokeWidth="1.2" />
               <text x={padL + plotW / 2} y={GH - 8} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
-                Load M (kg)
+                Added Load M (kg)
               </text>
               <text x={15} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 15 ${padT + plotH / 2})`}>
-                e (mm)
+                Extension e (mm)
               </text>
 
-              {/* Student best-fit line through origin (drawn strictly from student readings) */}
-              {studentSlopeMmPerKg !== null && (
+              {/* Student best-fit line through origin (revealed only after >= 3 distinct loads) */}
+              {resultUnlocked && studentSlopeMmPerKg !== null && (
                 <line
                   x1={xToPx(0)}
                   y1={yToPx(0)}
-                  x2={xToPx(5)}
-                  y2={yToPx(Math.min(eMax, studentSlopeMmPerKg * 5))}
+                  x2={xToPx(mMax)}
+                  y2={yToPx(Math.min(eMax, studentSlopeMmPerKg * mMax))}
                   stroke="#f59e0b"
                   strokeWidth="2"
                   opacity="0.85"
                 />
               )}
 
-              {/* Theoretical Hooke's law line — revealed ONLY after >= 3 readings */}
+              {/* Theoretical Hooke's law line — revealed ONLY after >= 3 distinct loads */}
               {resultUnlocked && (
                 <line
                   data-testid="searles-theory-line"
                   x1={xToPx(0)}
                   y1={yToPx(0)}
-                  x2={xToPx(5)}
-                  y2={yToPx(calculateExtensionMm(5, TRUE_Y_PA))}
+                  x2={xToPx(mMax)}
+                  y2={yToPx(Math.min(eMax, calculateExtensionMm(mMax, TRUE_Y_PA)))}
                   stroke="#38bdf8"
                   strokeWidth="1.8"
                   strokeDasharray="6 4"
@@ -1103,17 +1146,17 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             <div className="rounded-lg border border-slate-800 bg-[#0b1120] p-3">
               <div className="text-[11px] text-slate-400">Rigidity Modulus η = 8πILₜ / (r⁴T²)</div>
               <div data-testid="sr-eta-value" className="text-sm sm:text-base font-semibold text-emerald-400 mt-1">
-                {elasticSummary.averageEtaPa !== null
+                {torsionUnlocked && elasticSummary.averageEtaPa !== null
                   ? formatSciPa(elasticSummary.averageEtaPa)
-                  : '— (Take torsion reading)'}
+                  : `— (Take ${MIN_READINGS_FOR_RESULT} distinct torsion lengths)`}
               </div>
             </div>
             <div className="rounded-lg border border-slate-800 bg-[#0b1120] p-3">
               <div className="text-[11px] text-slate-400">Poisson&apos;s Ratio σ = Y / (2η) − 1</div>
               <div data-testid="sr-sigma-value" className="text-sm sm:text-base font-semibold text-amber-300 mt-1">
-                {elasticSummary.poissonSigma !== null
+                {resultUnlocked && torsionUnlocked && elasticSummary.poissonSigma !== null
                   ? `${elasticSummary.poissonSigma.toFixed(3)}`
-                  : '— (Take both Y and η readings)'}
+                  : '— (Unlock both Y and η first)'}
               </div>
             </div>
           </div>
@@ -1129,40 +1172,40 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
 
       {/* Section 6: Result */}
       <ResultSection
-        readingsCount={readings.length}
+        readingsCount={distinctLoadCount}
         minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {
             label: 'Young’s Modulus Y',
-            value: summary.averageYPa !== null ? formatSciPa(summary.averageYPa) : '—',
-            subValue: summary.percentError !== null ? `(${summary.percentError.toFixed(2)}% err)` : undefined,
+            value: resultUnlocked && summary.averageYPa !== null ? formatSciPa(summary.averageYPa) : '—',
+            subValue: resultUnlocked && summary.percentError !== null ? `(${summary.percentError.toFixed(2)}% err)` : undefined,
             tone: 'amber',
           },
           {
             label: 'Rigidity Modulus η',
-            value: elasticSummary.averageEtaPa !== null ? formatSciPa(elasticSummary.averageEtaPa) : '—',
+            value: torsionUnlocked && elasticSummary.averageEtaPa !== null ? formatSciPa(elasticSummary.averageEtaPa) : '—',
             subValue:
-              elasticSummary.etaPercentError !== null
+              torsionUnlocked && elasticSummary.etaPercentError !== null
                 ? `(${elasticSummary.etaPercentError.toFixed(2)}% err)`
-                : 'Take torsion reading',
+                : `Take ${MIN_READINGS_FOR_RESULT} torsion lengths`,
             tone: 'emerald',
           },
           {
             label: "Poisson's Ratio σ",
-            value: elasticSummary.poissonSigma !== null ? elasticSummary.poissonSigma.toFixed(3) : '—',
+            value: resultUnlocked && torsionUnlocked && elasticSummary.poissonSigma !== null ? elasticSummary.poissonSigma.toFixed(3) : '—',
             subValue:
-              elasticSummary.sigmaPercentError !== null
+              resultUnlocked && torsionUnlocked && elasticSummary.sigmaPercentError !== null
                 ? `(${elasticSummary.sigmaPercentError.toFixed(2)}% err)`
                 : 'From Y and η',
             tone: 'sky',
           },
         ]}
         discussion={
-          summary.averageYPa !== null ? (
+          resultUnlocked && summary.averageYPa !== null ? (
             <p>
               Discussion: Standard values for steel wire are Y₀ = {formatSciPa(TRUE_Y_PA)}, η₀ = {formatSciPa(TRUE_ETA_PA)}, and Poisson&apos;s ratio σ₀ ≈ {TRUE_POISSON_SIGMA.toFixed(2)}. Your measured average is Y = {formatSciPa(summary.averageYPa)} (error {summary.percentError?.toFixed(2)}%)
-              {elasticSummary.averageEtaPa !== null && ` · η = ${formatSciPa(elasticSummary.averageEtaPa)}`}
-              {elasticSummary.poissonSigma !== null && ` · σ = ${elasticSummary.poissonSigma.toFixed(3)}`}.
+              {torsionUnlocked && elasticSummary.averageEtaPa !== null && ` · η = ${formatSciPa(elasticSummary.averageEtaPa)}`}
+              {torsionUnlocked && elasticSummary.poissonSigma !== null && ` · σ = ${elasticSummary.poissonSigma.toFixed(3)}`}.
             </p>
           ) : undefined
         }

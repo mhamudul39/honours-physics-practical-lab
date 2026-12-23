@@ -42,9 +42,9 @@ test('validation rejects m=0, θ₂<=θ₁, undropped metal, unstirred water, mi
   assert.equal(validateCalorimeterReading(validCu, []).allowed, true);
   const r1 = createSpecificHeatReading(validCu, 1, 0);
 
-  // Duplicate mass warns but allows
+  // Duplicate mass refused
   const dup = validateCalorimeterReading(validCu, [r1]);
-  assert.equal(dup.allowed, true);
+  assert.equal(dup.allowed, false);
   assert.equal(dup.isDuplicate, true);
   assert.ok(dup.warning !== null);
 

@@ -63,14 +63,14 @@ export const ThermocoupleNeutralGraphSection: React.FC<
       );
     }
 
-    const rawYMax = eVals.length > 0 ? Math.max(...eVals, 4) : 7;
-    const niceYMax = Math.max(7, Math.ceil(rawYMax + 1.2));
-    const stepY = niceYMax > 8 ? 2 : 1;
-    const alignedYMax = Math.ceil(niceYMax / stepY) * stepY;
+    const rawYMax = eVals.length > 0 ? Math.max(...eVals, 0.5) : 2.5;
+    const paddedYMax = rawYMax * 1.18 + 0.15;
+    const stepY = paddedYMax <= 1.5 ? 0.25 : paddedYMax <= 3.5 ? 0.5 : 1.0;
+    const alignedYMax = roundTo(Math.max(stepY * 4, Math.ceil(paddedYMax / stepY) * stepY), 2);
 
     const nextYTicks: number[] = [];
-    for (let y = 0; y <= alignedYMax + 0.001; y += stepY) {
-      nextYTicks.push(roundTo(y, 1));
+    for (let y = 0; y <= alignedYMax + 0.0001; y += stepY) {
+      nextYTicks.push(roundTo(y, 2));
     }
 
     return {
@@ -85,9 +85,14 @@ export const ThermocoupleNeutralGraphSection: React.FC<
   const yToPx = (eMv: number) =>
     padT + plotH - (Math.max(0, eMv) / Math.max(0.1, yMax)) * plotH;
 
-  // Student parabolic curve E = a·t − b·t² (drawn up to inversion t_i when unlocked, or across measured span when >=3 readings)
+  // Student parabolic curve E = a·t − b·t² (drawn ONLY once >= 5 distinct readings exist)
   const fitCurvePath = useMemo(() => {
-    if (summary.fittedAMvPerC === null || summary.fittedBMvPerC2 === null) {
+    if (
+      readings.length < MIN_READINGS_FOR_NEUTRAL ||
+      summary.distinctTempCount < MIN_READINGS_FOR_NEUTRAL ||
+      summary.fittedAMvPerC === null ||
+      summary.fittedBMvPerC2 === null
+    ) {
       return null;
     }
     const curveEndT = resultUnlocked
@@ -111,6 +116,8 @@ export const ThermocoupleNeutralGraphSection: React.FC<
     }
     return pts.length > 1 ? pts.join(' ') : null;
   }, [
+    readings.length,
+    summary.distinctTempCount,
     summary.fittedAMvPerC,
     summary.fittedBMvPerC2,
     summary.inversionTempC,

@@ -336,12 +336,18 @@ export function validatePoiseuilleReading(
     (r) => Math.abs(r.headCm - headCm) < 0.5
   );
 
+  if (isDuplicate) {
+    return {
+      allowed: false,
+      warning: `Duplicate reading refused: A reading at pressure head h = ${headCm} cm is already recorded. Change the head height h to a different laminar value before adding another reading.`,
+      isDuplicate: true,
+    };
+  }
+
   return {
     allowed: true,
-    warning: isDuplicate
-      ? `Warning: A reading at pressure head h = ${headCm} cm is already in the table. Record readings at different head heights h for an accurate V/t vs h slope.`
-      : null,
-    isDuplicate,
+    warning: null,
+    isDuplicate: false,
   };
 }
 

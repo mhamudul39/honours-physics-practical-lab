@@ -124,7 +124,8 @@ export const CapillaryRisePage: React.FC<CapillaryRisePageProps> = ({
     readings.length > 0 &&
     Math.abs(readings[0].temperatureC - temperatureC) >= 0.5;
 
-  const hasEnoughDistinctRadii = summary.distinctRadiusCount >= 2;
+  const hasEnoughDistinctRadii =
+    summary.distinctRadiusCount >= MIN_READINGS_FOR_RESULT;
   const resultUnlocked =
     hasEnoughReadings(readings.length) && hasEnoughDistinctRadii;
 
@@ -208,6 +209,7 @@ export const CapillaryRisePage: React.FC<CapillaryRisePageProps> = ({
     });
 
     if (
+      resultUnlocked &&
       summary.slopeCmMm !== null &&
       summary.slopeM2 !== null &&
       summary.slopeTNm !== null
@@ -220,7 +222,7 @@ export const CapillaryRisePage: React.FC<CapillaryRisePageProps> = ({
     }
 
     return steps;
-  }, [readings, summary]);
+  }, [readings, summary, resultUnlocked]);
 
   const calculationSummary = useMemo<string[]>(() => {
     if (!resultUnlocked || summary.slopeTNm === null || summary.percentError === null) {
@@ -254,7 +256,12 @@ export const CapillaryRisePage: React.FC<CapillaryRisePageProps> = ({
       });
     }
 
-    if (summary.slopeCmMm !== null && summary.interceptCm !== null && readings.length > 0) {
+    if (
+      resultUnlocked &&
+      summary.slopeCmMm !== null &&
+      summary.interceptCm !== null &&
+      readings.length > 0
+    ) {
       const maxInvR = Math.max(...readings.map((r) => r.invRadiusPerMm));
       series.push({
         name: `Best-Fit (slope ${summary.slopeCmMm.toFixed(4)} cm·mm)`,
@@ -268,7 +275,7 @@ export const CapillaryRisePage: React.FC<CapillaryRisePageProps> = ({
     }
 
     return series;
-  }, [readings, summary.slopeCmMm, summary.interceptCm, summary.temperatureC]);
+  }, [readings, resultUnlocked, summary.slopeCmMm, summary.interceptCm, summary.temperatureC]);
 
   return (
     <ExperimentShell
@@ -807,15 +814,11 @@ export const CapillaryRisePage: React.FC<CapillaryRisePageProps> = ({
           data-testid="cap-distinct-radii-warning"
           className="rounded-lg border border-amber-500/45 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-200"
         >
-          All recorded readings use the same capillary tube radius r. Record readings for at least two different tube radii to determine the h vs 1/r slope and final surface tension T.
+          Record readings for at least {MIN_READINGS_FOR_RESULT} different capillary tube radii to determine the h vs 1/r slope and final surface tension T.
         </div>
       )}
       <ResultSection
-        readingsCount={
-          hasEnoughDistinctRadii
-            ? readings.length
-            : Math.min(readings.length, MIN_READINGS_FOR_RESULT - 1)
-        }
+        readingsCount={summary.distinctRadiusCount}
         minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {

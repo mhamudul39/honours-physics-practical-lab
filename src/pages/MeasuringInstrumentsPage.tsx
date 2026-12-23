@@ -116,7 +116,10 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   // Tab 1: Slide Calipers state
   const [calObjId, setCalObjId] = useState<CalipersObjectId>(initialSettings.calObjId);
   const [calZeroErr, setCalZeroErr] = useState<ZeroErrorMode>(initialSettings.calZeroErr);
-  const [calJawCm, setCalJawCm] = useState<number>(2.46);
+  const [calJawCm, setCalJawCm] = useState<number>(() => {
+    const obj = CALIPERS_OBJECTS.find((o) => o.id === initialSettings.calObjId) ?? CALIPERS_OBJECTS[0];
+    return calipersObservedForObject(obj.trueSizeCm, initialSettings.calZeroErr);
+  });
   const [calPractice, setCalPractice] = useState(false);
   const [calPracticeTarget, setCalPracticeTarget] = useState<{
     trueSizeCm: number;
@@ -129,7 +132,10 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   // Tab 2: Screw Gauge state
   const [sgObjId, setSgObjId] = useState<ScrewObjectId>(initialSettings.sgObjId);
   const [sgZeroErr, setSgZeroErr] = useState<ZeroErrorMode>(initialSettings.sgZeroErr);
-  const [sgPosMm, setSgPosMm] = useState<number>(1.28);
+  const [sgPosMm, setSgPosMm] = useState<number>(() => {
+    const obj = SCREW_OBJECTS.find((o) => o.id === initialSettings.sgObjId) ?? SCREW_OBJECTS[0];
+    return screwObservedForObject(obj.trueThicknessMm, initialSettings.sgZeroErr);
+  });
   const [sgPractice, setSgPractice] = useState(false);
   const [sgPracticeTarget, setSgPracticeTarget] = useState<{
     trueThicknessMm: number;
@@ -242,7 +248,14 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   );
 
   const summary = useMemo(() => computeMeasuringSummary(readings), [readings]);
-  const resultUnlocked = hasEnoughReadings(readings.length);
+  const distinctCount = useMemo(
+    () =>
+      new Set(
+        readings.map((r) => `${r.instrumentTab}|${r.objectLabel}|${r.readingText}`)
+      ).size,
+    [readings]
+  );
+  const resultUnlocked = hasEnoughReadings(distinctCount);
   const calHidePractice = calPractice && calCheck === null;
   const sgHidePractice = sgPractice && sgCheck === null;
   const spHidePractice = spPractice && spCheck === null;
@@ -478,7 +491,11 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
         r.objectLabel === row.objectLabel &&
         r.readingText === row.readingText
     );
-    setWarningMsg(isDup ? DUPLICATE_SETTING_WARNING : null);
+    if (isDup) {
+      setWarningMsg(DUPLICATE_SETTING_WARNING);
+      return;
+    }
+    setWarningMsg(null);
     const seq = nextSeqRef.current++;
     setReadings((prev) => [
       ...prev,
@@ -843,7 +860,14 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
       onOpenReport={() => setReportOpen(true)}
       footerFormula={tabMeta.formula}
       learningGuide={tabMeta.guide}
-      topSlot={tabBar}
+      topSlot={
+        <div className="space-y-3">
+          <div className="rounded-xl border border-slate-800 bg-[#111827] px-4 py-3 text-sm text-slate-300 leading-relaxed">
+            <strong className="text-slate-100">Objective:</strong> {MEASURING_REPORT.objective}
+          </div>
+          {tabBar}
+        </div>
+      }
       mobileStickyBar={stickyBar}
       reportModal={
         <GenericLabReportModal
@@ -882,11 +906,17 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
             { label: 'Total Readings', value: String(summary.count) },
             {
               label: 'Average Error (%)',
-              value: summary.averagePctError !== null ? `${summary.averagePctError.toFixed(2)}%` : '—',
+              value:
+                resultUnlocked && summary.averagePctError !== null
+                  ? `${summary.averagePctError.toFixed(2)}%`
+                  : '—',
             },
             {
               label: 'Accuracy',
-              value: summary.accuracyPct !== null ? `${summary.accuracyPct.toFixed(1)}%` : '—',
+              value:
+                resultUnlocked && summary.accuracyPct !== null
+                  ? `${summary.accuracyPct.toFixed(1)}%`
+                  : '—',
             },
           ]}
         />
@@ -1404,11 +1434,6 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 unit={activeAvoCircuit.unit}
                 checkResult={avoCheck}
                 validationError={avoValErr}
-                addDisabled={
-                  avoReading.warning === 'wrong-mode' ||
-                  avoReading.warning === 'live-ohm-danger' ||
-                  avoReading.warning === 'overload'
-                }
                 onStartPractice={startAvoPractice}
                 onAnswerChange={(v) => {
                   setAvoAnswer(v);
@@ -1509,7 +1534,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
 
       {/* Result */}
       <ResultSection
-        readingsCount={readings.length}
+        readingsCount={distinctCount}
         minReadings={MIN_READINGS_FOR_RESULT}
         items={[
           {

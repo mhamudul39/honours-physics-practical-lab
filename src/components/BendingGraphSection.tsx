@@ -48,8 +48,8 @@ export const BendingGraphSection: React.FC<BendingGraphSectionProps> = ({
   const { wMax, wTicks, dMax, dTicks } = useMemo(() => {
     const maxDataW = readings.reduce((acc, r) => Math.max(acc, r.weightN), 0);
     const defaultWMax = activeMaterial.maxLoadKg * GRAVITY_MS2 * 0.7;
-    const rawWMax = Math.max(10, maxDataW > 0 ? maxDataW * 1.18 : defaultWMax);
-    const wStep = rawWMax > 35 ? 10 : rawWMax > 18 ? 5 : 2;
+    const rawWMax = maxDataW > 0 ? Math.max(6, maxDataW * 1.18) : Math.max(10, defaultWMax);
+    const wStep = rawWMax > 35 ? 10 : rawWMax > 15 ? 5 : 2;
     const niceWMax = Math.ceil(rawWMax / wStep) * wStep;
     const xTicks: number[] = [];
     for (let w = 0; w <= niceWMax + 0.001; w += wStep) {
@@ -58,7 +58,7 @@ export const BendingGraphSection: React.FC<BendingGraphSectionProps> = ({
 
     const maxDataD = readings.reduce((acc, r) => Math.max(acc, r.depressionMm), 0);
     const fitAtMax =
-      summary.slopeMmPerN !== null
+      resultUnlocked && summary.slopeMmPerN !== null
         ? (summary.interceptMm ?? 0) + summary.slopeMmPerN * niceWMax
         : 0;
     const theoryAtMax = resultUnlocked
@@ -71,9 +71,20 @@ export const BendingGraphSection: React.FC<BendingGraphSectionProps> = ({
         )
       : 0;
 
-    const rawDMax = Math.max(2.0, maxDataD * 1.2, fitAtMax * 1.08, theoryAtMax * 1.08);
+    const rawDMax =
+      maxDataD > 0
+        ? Math.max(0.5, maxDataD * 1.2, fitAtMax * 1.08, theoryAtMax * 1.08)
+        : 2.0;
     const dStep =
-      rawDMax > 14 ? 4 : rawDMax > 8 ? 2 : rawDMax > 4 ? 1 : 0.5;
+      rawDMax > 14
+        ? 4
+        : rawDMax > 8
+        ? 2
+        : rawDMax > 3
+        ? 1
+        : rawDMax > 1.2
+        ? 0.5
+        : 0.2;
     const niceDMax = roundTo(Math.ceil(rawDMax / dStep) * dStep, 2);
     const yTicks: number[] = [];
     for (let d = 0; d <= niceDMax + 0.0001; d += dStep) {
@@ -86,9 +97,9 @@ export const BendingGraphSection: React.FC<BendingGraphSectionProps> = ({
   const xToPx = (w: number) => padL + (w / wMax) * plotW;
   const yToPx = (d: number) => padT + plotH - (d / dMax) * plotH;
 
-  // Compute clamped start/end points for the student OLS fit line
+  // Compute clamped start/end points for the student OLS fit line — revealed ONLY when resultUnlocked
   const studentFitLine = useMemo(() => {
-    if (summary.slopeMmPerN === null || summary.interceptMm === null) return null;
+    if (!resultUnlocked || summary.slopeMmPerN === null || summary.interceptMm === null) return null;
     const m = summary.slopeMmPerN;
     const c = summary.interceptMm;
     const x1 = 0;
@@ -100,7 +111,7 @@ export const BendingGraphSection: React.FC<BendingGraphSectionProps> = ({
       x2 = Math.min(wMax, (dMax - c) / m);
     }
     return { x1, y1, x2, y2 };
-  }, [summary.slopeMmPerN, summary.interceptMm, wMax, dMax]);
+  }, [resultUnlocked, summary.slopeMmPerN, summary.interceptMm, wMax, dMax]);
 
   // Theoretical line — revealed ONLY after >= 3 valid readings at >= 2 distinct loads
   const theoryLine = useMemo(() => {
@@ -129,7 +140,7 @@ export const BendingGraphSection: React.FC<BendingGraphSectionProps> = ({
           <h2 className="text-base md:text-lg font-semibold text-slate-100">
             Graph: Central Depression (δ) vs Load (W)
           </h2>
-          {summary.slopeMmPerN !== null ? (
+          {resultUnlocked && summary.slopeMmPerN !== null ? (
             <span
               data-testid="bending-graph-slope"
               className="text-xs font-mono text-amber-300 tabular-nums"

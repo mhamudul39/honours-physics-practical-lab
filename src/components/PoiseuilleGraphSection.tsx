@@ -43,28 +43,26 @@ export const PoiseuilleGraphSection: React.FC<PoiseuilleGraphSectionProps> = ({
 
   const { xMax, xTicks, yMax, yTicks, yDecimals } = useMemo(() => {
     const maxDataX = readings.reduce((acc, r) => Math.max(acc, r.headCm), 0);
-    const rawXMax = Math.max(50, maxDataX > 0 ? maxDataX * 1.12 : 50);
-    const xStep = 10;
+    const rawXMax = readings.length > 0 ? Math.max(20, maxDataX * 1.15) : 50;
+    const xStep = pickNiceStep(rawXMax, 5);
     const niceXMax = Math.ceil(rawXMax / xStep) * xStep;
     const nextXTicks: number[] = [];
-    for (let x = 0; x <= niceXMax + 0.001; x += xStep) {
-      nextXTicks.push(roundTo(x, 0));
+    for (let x = 0; x <= niceXMax + xStep * 0.001; x += xStep) {
+      nextXTicks.push(roundTo(x, 1));
     }
 
     const maxDataY = readings.reduce((acc, r) => Math.max(acc, r.flowRateMlPerS), 0);
     const fitAtMax =
-      summary.slopeMlPerSCm !== null
+      resultUnlocked && summary.slopeMlPerSCm !== null
         ? (summary.interceptMlPerS ?? 0) + summary.slopeMlPerSCm * niceXMax
         : 0;
     const theoryAtMax =
       theorySlopeMlPerSCm !== null ? theorySlopeMlPerSCm * niceXMax : 0;
 
-    const rawYMax = Math.max(
-      0.5,
-      maxDataY * 1.2,
-      fitAtMax * 1.08,
-      theoryAtMax * 1.08
-    );
+    const rawYMax =
+      readings.length > 0
+        ? Math.max(0.05, maxDataY * 1.2, fitAtMax * 1.06, theoryAtMax * 1.06)
+        : 0.5;
     const yStep = pickNiceStep(rawYMax, 5);
     const niceYMax = Math.ceil(rawYMax / yStep) * yStep;
     const nextYTicks: number[] = [];
@@ -81,13 +79,15 @@ export const PoiseuilleGraphSection: React.FC<PoiseuilleGraphSectionProps> = ({
       yTicks: nextYTicks,
       yDecimals: decimals,
     };
-  }, [readings, summary.slopeMlPerSCm, summary.interceptMlPerS, theorySlopeMlPerSCm]);
+  }, [readings, resultUnlocked, summary.slopeMlPerSCm, summary.interceptMlPerS, theorySlopeMlPerSCm]);
 
   const xToPx = (hCm: number) => padL + (hCm / xMax) * plotW;
   const yToPx = (qMlPerS: number) => padT + plotH - (qMlPerS / yMax) * plotH;
 
   const studentFitLine = useMemo(() => {
-    if (summary.slopeMlPerSCm === null || summary.interceptMlPerS === null) return null;
+    if (!resultUnlocked || summary.slopeMlPerSCm === null || summary.interceptMlPerS === null) {
+      return null;
+    }
     const m = summary.slopeMlPerSCm;
     const c = summary.interceptMlPerS;
     const x1 = 0;
@@ -99,7 +99,7 @@ export const PoiseuilleGraphSection: React.FC<PoiseuilleGraphSectionProps> = ({
       x2 = Math.min(xMax, (yMax - c) / m);
     }
     return { x1, y1, x2, y2 };
-  }, [summary.slopeMlPerSCm, summary.interceptMlPerS, xMax, yMax]);
+  }, [resultUnlocked, summary.slopeMlPerSCm, summary.interceptMlPerS, xMax, yMax]);
 
   const theoryLine = useMemo(() => {
     if (!resultUnlocked || theorySlopeMlPerSCm === null || theorySlopeMlPerSCm <= 0) {
@@ -121,7 +121,7 @@ export const PoiseuilleGraphSection: React.FC<PoiseuilleGraphSectionProps> = ({
           <h2 className="text-base md:text-lg font-semibold text-slate-100">
             Graph: Flow Rate (V/t) vs Pressure Head (h)
           </h2>
-          {summary.slopeMlPerSCm !== null ? (
+          {resultUnlocked && summary.slopeMlPerSCm !== null ? (
             <span
               data-testid="poiseuille-graph-slope"
               className="text-xs font-mono text-amber-300 tabular-nums"

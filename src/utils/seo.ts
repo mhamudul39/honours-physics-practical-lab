@@ -4,8 +4,7 @@ import {
   getExperimentById,
 } from '../data/experimentsRegistry';
 
-export const CANONICAL_ORIGIN =
-  'https://honours-physics-practical-lab.physicslabbd.workers.dev';
+export const CANONICAL_ORIGIN = 'https://lab.physicslabbd.workers.dev';
 
 export const OG_IMAGE_URL = `${CANONICAL_ORIGIN}/og-image.png`;
 export const OG_IMAGE_WIDTH = '1200';

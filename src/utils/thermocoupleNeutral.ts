@@ -1,25 +1,25 @@
 /**
  * Thermocouple Calibration & Neutral Temperature Physics Model
- * Parabolic Seebeck relation with cold junction at 0°C:
+ * Authentic Copper–Iron (Cu–Fe) thermocouple parabolic Seebeck relation with cold junction at 0°C:
  *   E(t) = a·t − b·t²   (mV)
- *   dE/dt = a − 2·b·t   (vanishes at Neutral Temperature t_n = a / (2b))
- *   E(t_i) = 0          (Inversion Temperature t_i = a / b = 2·t_n for t_c = 0°C)
+ *   dE/dt = a − 2·b·t   (vanishes at Neutral Temperature t_n = a / (2b) = 270.0°C)
+ *   E(t_i) = 0          (Inversion Temperature t_i = a / b = 2·t_n = 540.0°C for t_c = 0°C)
  */
 
-/** Standard linear coefficient a₀ in mV/°C (43.2 μV/°C). */
-export const STANDARD_PARABOLA_A_MV_PER_C = 0.0432;
+/** Standard Copper–Iron linear coefficient a₀ in mV/°C (14.04 μV/°C). */
+export const STANDARD_PARABOLA_A_MV_PER_C = 0.01404;
 
-/** Standard quadratic coefficient b₀ in mV/°C² (0.080 μV/°C²). */
-export const STANDARD_PARABOLA_B_MV_PER_C2 = 0.00008;
+/** Standard Copper–Iron quadratic coefficient b₀ in mV/°C² (0.0260 μV/°C²). */
+export const STANDARD_PARABOLA_B_MV_PER_C2 = 0.000026;
 
-/** Standard neutral temperature t_n0 = a₀ / (2·b₀) = 270.0°C (cold junction at 0°C). */
+/** Standard neutral temperature t_n0 = a₀ / (2·b₀) = 270.0°C (Copper–Iron, cold junction at 0°C). */
 export const STANDARD_NEUTRAL_TEMP_C =
   STANDARD_PARABOLA_A_MV_PER_C / (2 * STANDARD_PARABOLA_B_MV_PER_C2);
 
 /** Standard inversion temperature t_i0 = 2·t_n0 = 540.0°C (cold junction at 0°C). */
 export const STANDARD_INVERSION_TEMP_C = 2 * STANDARD_NEUTRAL_TEMP_C;
 
-/** Maximum standard thermo-emf at neutral temperature (5.832 mV). */
+/** Maximum standard thermo-emf at neutral temperature (≈ 1.895 mV for Cu–Fe). */
 export const STANDARD_MAX_EMF_MV =
   STANDARD_PARABOLA_A_MV_PER_C * STANDARD_NEUTRAL_TEMP_C -
   STANDARD_PARABOLA_B_MV_PER_C2 * STANDARD_NEUTRAL_TEMP_C * STANDARD_NEUTRAL_TEMP_C;
@@ -30,13 +30,13 @@ export const ICE_REF_TEMP_C = 0.0;
 /** Cold junction temperature when mistakenly left in room air (°C). */
 export const ROOM_AIR_TEMP_C = 25.0;
 
-/** Calibrated 100 cm potentiometer wire with potential gradient k = 0.08 mV/cm (0–8 mV full scale). */
+/** Calibrated 100 cm potentiometer wire with potential gradient k = 0.025 mV/cm (0–2.5 mV full scale). */
 export const POT_WIRE_LENGTH_CM = 100.0;
-export const POT_GRADIENT_MV_PER_CM = 0.08;
+export const POT_GRADIENT_MV_PER_CM = 0.025;
 export const POT_NULL_TOLERANCE_DIV = 0.35;
 
-/** Disclosed small realistic measurement scatter (±0.025 mV). */
-export const NEUTRAL_EMF_JITTER_MV = 0.025;
+/** Disclosed small realistic measurement scatter (±0.010 mV). */
+export const NEUTRAL_EMF_JITTER_MV = 0.01;
 
 /** Minimum readings required before unlocking Neutral & Inversion Temperature result. */
 export const MIN_READINGS_FOR_NEUTRAL = 5;
@@ -87,17 +87,17 @@ export interface NeutralValidationResult {
 }
 
 export interface NeutralTempSummary {
-  /** Standard neutral temperature 270.0°C (display ONLY after resultUnlocked) */
+  /** Standard Copper–Iron neutral temperature 270.0°C (display ONLY after resultUnlocked) */
   standardNeutralTempC: number;
-  /** Standard inversion temperature 540.0°C (display ONLY after resultUnlocked) */
+  /** Standard Copper–Iron inversion temperature 540.0°C (display ONLY after resultUnlocked) */
   standardInversionTempC: number;
-  /** Fitted linear coefficient a in mV/°C from E = a·t − b·t² */
+  /** Fitted linear coefficient a in mV/°C from E = a·t − b·t² (null before 5 distinct readings) */
   fittedAMvPerC: number | null;
-  /** Fitted quadratic magnitude b in mV/°C² (positive when parabola opens downward) */
+  /** Fitted quadratic magnitude b in mV/°C² (null before 5 distinct readings) */
   fittedBMvPerC2: number | null;
-  /** Fitted a in μV/°C */
+  /** Fitted a in μV/°C (null before 5 distinct readings) */
   fittedAUvPerC: number | null;
-  /** Fitted b in μV/°C² */
+  /** Fitted b in μV/°C² (null before 5 distinct readings) */
   fittedBUvPerC2: number | null;
   /** Neutral temperature t_n = a / (2b) in °C */
   neutralTempC: number | null;
@@ -125,7 +125,7 @@ export function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * Computes parabolic thermocouple emf E(t) = a·t − b·t² (mV) relative to 0°C.
+ * Computes parabolic Copper–Iron thermocouple emf E(t) = a·t − b·t² (mV) relative to 0°C.
  */
 export function calculateParabolicEmfMv(
   tempC: number,
@@ -137,7 +137,7 @@ export function calculateParabolicEmfMv(
 }
 
 /**
- * Evaluates live thermocouple emf and potentiometer null state.
+ * Evaluates live Copper–Iron thermocouple emf and potentiometer null state.
  */
 export function evaluateNeutralThermocoupleState(
   hotTempC: number,
@@ -158,9 +158,9 @@ export function evaluateNeutralThermocoupleState(
   );
 
   const deltaMv = potVoltageMv - trueEmfMv;
-  // 0.05 mV mismatch -> 0.35 div; saturates cleanly at ±10 div
+  // 0.0175 mV mismatch -> 0.35 div (±0.7 cm null window); saturates cleanly at ±10 div
   const galvanometerDiv =
-    instrumentMode === 'potentiometer' ? clamp(deltaMv * 7.0, -10, 10) : 0;
+    instrumentMode === 'potentiometer' ? clamp(deltaMv * 20.0, -10, 10) : 0;
   const isPotBalanced =
     instrumentMode === 'millivoltmeter' ||
     Math.abs(galvanometerDiv) <= POT_NULL_TOLERANCE_DIV;
@@ -182,7 +182,7 @@ export function evaluateNeutralThermocoupleState(
  * - Blocks when cold junction is NOT kept in melting ice (0°C).
  * - Blocks at hot junction t = 0°C (zero ΔT and E = 0 mV).
  * - Blocks unbalanced potentiometer readings.
- * - Warns (while allowing) on duplicate hot junction temperatures within 5°C.
+ * - REFUSES duplicate hot junction temperatures within 5°C.
  */
 export function validateNeutralReading(
   state: NeutralThermocoupleState,
@@ -219,18 +219,23 @@ export function validateNeutralReading(
   const isDuplicate = existingReadings.some(
     (r) => Math.abs(r.hotTempC - state.hotTempC) < 5
   );
+  if (isDuplicate) {
+    return {
+      allowed: false,
+      warning: `Duplicate reading refused: A reading near ${state.hotTempC.toFixed(0)}°C is already recorded. Change the hot-junction temperature (at least 5°C apart, spanning up to 400°C) before adding another reading.`,
+      isDuplicate: true,
+    };
+  }
 
   return {
     allowed: true,
-    warning: isDuplicate
-      ? `Warning: A reading near ${state.hotTempC.toFixed(0)}°C is already recorded. Measure across multiple temperatures up to 400°C (including points beyond the peak) to locate the neutral temperature accurately.`
-      : null,
-    isDuplicate,
+    warning: null,
+    isDuplicate: false,
   };
 }
 
 /**
- * Creates a calibration reading with disclosed minor measurement scatter (±0.025 mV).
+ * Creates a calibration reading with disclosed minor measurement scatter (±0.010 mV).
  */
 export function createNeutralReading(
   id: string,
@@ -265,6 +270,8 @@ export function createNeutralReading(
  * Fits E(t) = a·t − b·t² via ordinary least squares through (0, 0),
  * extracts neutral temperature t_n = a / (2b), inversion temperature t_i = 2·t_n,
  * peak emf E_max, and checks whether readings genuinely include points beyond the maximum.
+ * Returns null for all fitted constants until at least MIN_READINGS_FOR_NEUTRAL (5)
+ * distinct temperatures have been recorded.
  */
 export function computeNeutralTempSummary(
   readings: NeutralTempReading[]
@@ -292,7 +299,10 @@ export function computeNeutralTempSummary(
     maxRecordedTempC,
   };
 
-  if (readings.length < 3 || distinctTempCount < 3) {
+  if (
+    readings.length < MIN_READINGS_FOR_NEUTRAL ||
+    distinctTempCount < MIN_READINGS_FOR_NEUTRAL
+  ) {
     return empty;
   }
 
@@ -345,7 +355,7 @@ export function computeNeutralTempSummary(
     const hasFallingAfterObsPeak = readings.some(
       (r) =>
         r.hotTempC > obsPeak.hotTempC + 10 &&
-        r.measuredEmfMv < obsPeak.measuredEmfMv - 0.04
+        r.measuredEmfMv < obsPeak.measuredEmfMv - 0.015
     );
     hasPointsBeyondMax = hasBelowPeak && hasBeyondPeak && hasFallingAfterObsPeak;
   }

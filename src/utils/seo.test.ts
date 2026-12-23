@@ -17,6 +17,8 @@ import {
 } from './sitemap';
 
 test('buildRouteSeo returns English home title, description, OG image, and canonical URL', () => {
+  assert.equal(CANONICAL_ORIGIN, 'https://lab.physicslabbd.workers.dev');
+  assert.equal(SITEMAP_CANONICAL_ORIGIN, 'https://lab.physicslabbd.workers.dev');
   const seo = buildRouteSeo('home');
   assert.equal(seo.title, 'Honours Physics Practical Lab | Physics Lab BD');
   assert.equal(seo.title, HOME_SEO_TITLE);

@@ -26,7 +26,7 @@ test('parabolic thermocouple E = a t - b t^2 rises to maximum at 270 C, falls to
   const e400 = calculateParabolicEmfMv(400);
   const e540 = calculateParabolicEmfMv(540);
 
-  assert.ok(e100 > 3.4 && e100 < 3.6);
+  assert.ok(e100 > 1.0 && e100 < 1.3);
   assert.ok(e200 > e100);
   assert.ok(e270 > e200);
   assert.ok(Math.abs(e270 - STANDARD_MAX_EMF_MV) < 1e-9);
@@ -41,7 +41,7 @@ test('cold junction out of ice shifts net emf down and potentiometer null tracks
 
   assert.equal(inIce.coldTempC, 0);
   assert.equal(inAir.coldTempC, 25);
-  assert.ok(inAir.trueEmfMv < inIce.trueEmfMv - 0.9, 'Missing ice lowers net emf by ~1 mV');
+  assert.ok(inAir.trueEmfMv < inIce.trueEmfMv - 0.25, 'Missing ice lowers net emf');
 
   const balanced = evaluateNeutralThermocoupleState(
     270,
@@ -74,9 +74,9 @@ test('validation rejects non-ice cold junction, 0 C hot junction, unbalanced pot
 
   const existing = [createNeutralReading('r1', 1, 200, 'millivoltmeter', () => 0.5)];
   const dupCheck = validateNeutralReading(valid, 'millivoltmeter', existing);
-  assert.equal(dupCheck.allowed, true);
+  assert.equal(dupCheck.allowed, false);
   assert.equal(dupCheck.isDuplicate, true);
-  assert.ok(dupCheck.warning && dupCheck.warning.toLowerCase().includes('already'));
+  assert.ok(dupCheck.warning && /already|duplicate/i.test(dupCheck.warning));
 });
 
 test('result stays locked without >=5 readings or without points beyond maximum, then recovers t_n = 270 C & t_i = 540 C', () => {

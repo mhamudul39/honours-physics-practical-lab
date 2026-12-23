@@ -94,10 +94,10 @@ test('resolveLocationRoute prioritizes legacy hash redirect cleanly, canonicaliz
 test('buildExperimentShareUrl produces clean canonical real-path URLs and normalizes ais-dev origin', () => {
   assert.equal(
     buildExperimentShareUrl(
-      'https://honours-physics-practical-lab.physicslabbd.workers.dev',
+      'https://lab.physicslabbd.workers.dev',
       'flywheel'
     ),
-    'https://honours-physics-practical-lab.physicslabbd.workers.dev/flywheel'
+    'https://lab.physicslabbd.workers.dev/flywheel'
   );
   assert.equal(
     buildExperimentShareUrl('https://example.com/', 'meter-bridge'),

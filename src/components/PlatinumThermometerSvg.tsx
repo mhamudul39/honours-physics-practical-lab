@@ -89,12 +89,12 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
   const markerX = meterMidX + (bridge.galvanometerDiv / 10) * meterHalfW;
 
   const hintText = !bridge.isNullInRange
-    ? 'Adjust Resistance Box R to bring null on wire'
+    ? 'Change R_box to bring null onto wire'
     : bridge.isBalanced
     ? 'Balanced — click Add Reading below'
     : bridge.galvanometerDiv > 0
-    ? 'Slide jockey left (smaller l) to reach null'
-    : 'Slide jockey right (larger l) to reach null';
+    ? 'Slide jockey left (smaller l) to null'
+    : 'Slide jockey right (larger l) to null';
 
   return (
     <svg
@@ -823,7 +823,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="404"
           textAnchor="middle"
           fill={bridge.isBalanced ? '#6ee7b7' : '#94a3b8'}
-          fontSize="10"
+          fontSize="9.4"
           fontFamily="IBM Plex Mono, monospace"
         >
           {hintText}
