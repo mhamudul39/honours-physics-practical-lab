@@ -347,6 +347,184 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <circle cx="22" cy="22" r="4.5" fill="#ea580c" stroke="#fed7aa" strokeWidth="1" />
         </svg>
       );
+    case 'ohms-law':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Outer rectangular DC circuit loop */}
+          <rect x="26" y="18" width="128" height="44" rx="4" fill="none" stroke="#64748b" strokeWidth="1.8" />
+          {/* Battery cells on left */}
+          <rect x="20" y="31" width="12" height="18" fill="#0f172a" />
+          <line x1="18" y1="35" x2="34" y2="35" stroke="#f59e0b" strokeWidth="2.2" />
+          <line x1="22" y1="41" x2="30" y2="41" stroke="#cbd5e1" strokeWidth="2" />
+          <line x1="18" y1="46" x2="34" y2="46" stroke="#f59e0b" strokeWidth="2.2" />
+          {/* Ammeter circle in series (top-left) */}
+          <circle cx="62" cy="18" r="9.5" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.6" />
+          <text x="62" y="21.5" textAnchor="middle" fill="#38bdf8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">A</text>
+          {/* Resistor zigzag in series (top-right) */}
+          <rect x="92" y="12" width="42" height="12" fill="#0f172a" />
+          <path d="M 92 18 L 97 12 L 103 24 L 109 12 L 115 24 L 121 12 L 127 24 L 132 18" fill="none" stroke="#f59e0b" strokeWidth="1.8" strokeLinejoin="round" />
+          {/* Voltmeter in parallel across resistor */}
+          <path d="M 90 18 L 90 40 L 134 40 L 134 18" fill="none" stroke="#34d399" strokeWidth="1.3" strokeDasharray="3 2" />
+          <circle cx="112" cy="40" r="9.5" fill="#0f172a" stroke="#34d399" strokeWidth="1.6" />
+          <text x="112" y="43.5" textAnchor="middle" fill="#34d399" fontSize="9.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">V</text>
+          {/* Rheostat slider on bottom rail */}
+          <rect x="64" y="57" width="48" height="10" rx="2" fill="#1e293b" stroke="#94a3b8" strokeWidth="1.3" />
+          <path d="M 88 50 L 88 57 M 84 53 L 88 57 L 92 53" fill="none" stroke="#fbbf24" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'kirchhoffs-laws':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Two-loop rectangular DC network */}
+          <rect x="22" y="16" width="136" height="44" rx="3" fill="none" stroke="#64748b" strokeWidth="1.7" />
+          {/* Center shared branch */}
+          <line x1="90" y1="16" x2="90" y2="60" stroke="#64748b" strokeWidth="1.7" />
+          {/* Junction B & E dots */}
+          <circle cx="90" cy="16" r="3" fill="#fbbf24" />
+          <circle cx="90" cy="60" r="3" fill="#94a3b8" />
+          {/* Left Battery E1 */}
+          <rect x="16" y="29" width="12" height="18" fill="#0f172a" />
+          <line x1="14" y1="34" x2="30" y2="34" stroke="#f59e0b" strokeWidth="2.1" />
+          <line x1="18" y1="42" x2="26" y2="42" stroke="#cbd5e1" strokeWidth="2.1" />
+          {/* Right Battery E2 */}
+          <rect x="152" y="29" width="12" height="18" fill="#0f172a" />
+          <line x1="150" y1="34" x2="166" y2="34" stroke="#34d399" strokeWidth="2.1" />
+          <line x1="154" y1="42" x2="162" y2="42" stroke="#cbd5e1" strokeWidth="2.1" />
+          {/* R1 (top left), R2 (center), R3 (top right) */}
+          <path d="M 44 16 L 48 11 L 54 21 L 60 11 L 66 21 L 70 16" fill="none" stroke="#f59e0b" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M 90 27 L 85 31 L 95 36 L 85 41 L 95 46 L 90 50" fill="none" stroke="#38bdf8" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M 110 16 L 114 11 L 120 21 L 126 11 L 132 21 L 136 16" fill="none" stroke="#34d399" strokeWidth="1.6" strokeLinejoin="round" />
+          {/* Loop 1 & Loop 2 arrows */}
+          <text x="56" y="42" textAnchor="middle" fill="#fde68a" fontSize="9" fontFamily="IBM Plex Mono, monospace" fontWeight="700">L1</text>
+          <text x="124" y="42" textAnchor="middle" fill="#a7f3d0" fontSize="9" fontFamily="IBM Plex Mono, monospace" fontWeight="700">L2</text>
+        </svg>
+      );
+    case 'specific-resistance-wire':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Meter bridge base & 100 cm wire */}
+          <rect x="18" y="54" width="144" height="10" rx="2" fill="#1e293b" stroke="#64748b" strokeWidth="1.2" />
+          <line x1="22" y1="59" x2="158" y2="59" stroke="#f59e0b" strokeWidth="2" />
+          {/* Left gap: coiled test wire */}
+          <path d="M 32 22 Q 40 14 48 22 Q 56 30 64 22 Q 70 15 74 22" fill="none" stroke="#ea580c" strokeWidth="2.2" />
+          {/* Right gap: known resistance box S */}
+          <rect x="108" y="14" width="38" height="16" rx="2" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.4" />
+          <text x="127" y="25" textAnchor="middle" fill="#cbd5e1" fontSize="8.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">S</text>
+          {/* Copper bus bars */}
+          <path d="M 22 59 L 22 22 L 32 22 M 74 22 L 108 22 M 146 22 L 158 22 L 158 59" fill="none" stroke="#64748b" strokeWidth="1.6" />
+          {/* Galvanometer G & jockey pointer */}
+          <circle cx="91" cy="36" r="9" fill="#0f172a" stroke="#10b981" strokeWidth="1.6" />
+          <text x="91" y="39.5" textAnchor="middle" fill="#34d399" fontSize="9" fontFamily="IBM Plex Mono, monospace" fontWeight="700">G</text>
+          <line x1="91" y1="22" x2="91" y2="27" stroke="#34d399" strokeWidth="1.3" />
+          <line x1="91" y1="45" x2="91" y2="53" stroke="#34d399" strokeWidth="1.3" />
+          <polygon points="91,59 87,52 95,52" fill="#fbbf24" />
+        </svg>
+      );
+    case 'post-office-box':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Wooden Post Office Box frame */}
+          <rect x="22" y="12" width="96" height="52" rx="4" fill="#1e293b" stroke="#64748b" strokeWidth="1.5" />
+          {/* Ratio arms P and Q top row */}
+          <rect x="30" y="18" width="36" height="12" rx="2" fill="#0f172a" stroke="#f59e0b" strokeWidth="1.2" />
+          <text x="48" y="27" textAnchor="middle" fill="#fde68a" fontSize="8" fontFamily="IBM Plex Mono, monospace" fontWeight="700">P</text>
+          <rect x="74" y="18" width="36" height="12" rx="2" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.2" />
+          <text x="92" y="27" textAnchor="middle" fill="#bae6fd" fontSize="8" fontFamily="IBM Plex Mono, monospace" fontWeight="700">Q</text>
+          {/* Rheostat arm R rows */}
+          <rect x="30" y="34" width="80" height="14" rx="2" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.1" />
+          {[38, 48, 58, 68, 78, 88, 98].map((px, idx) => (
+            <circle key={px} cx={px} cy="41" r="2.3" fill={idx === 2 || idx === 5 ? '#0f172a' : '#fbbf24'} stroke="#d97706" strokeWidth="0.9" />
+          ))}
+          {/* Tapping keys K1 & K2 */}
+          <rect x="36" y="52" width="24" height="7" rx="1.5" fill="#10b981" fillOpacity="0.3" stroke="#10b981" strokeWidth="1" />
+          <rect x="80" y="52" width="24" height="7" rx="1.5" fill="#38bdf8" fillOpacity="0.3" stroke="#38bdf8" strokeWidth="1" />
+          {/* External Unknown X & Galvanometer G */}
+          <path d="M 118 24 L 146 24 L 146 32" fill="none" stroke="#f59e0b" strokeWidth="1.5" />
+          <rect x="132" y="32" width="28" height="15" rx="2.5" fill="#0f172a" stroke="#f59e0b" strokeWidth="1.4" />
+          <text x="146" y="42.5" textAnchor="middle" fill="#fde68a" fontSize="8.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">X</text>
+          <path d="M 146 47 L 146 56 L 118 56" fill="none" stroke="#34d399" strokeWidth="1.5" />
+        </svg>
+      );
+    case 'millikans-oil-drop':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Chamber frame */}
+          <rect x="44" y="10" width="92" height="56" rx="5" fill="#0f172a" stroke="#475569" strokeWidth="1.4" />
+          {/* Top (+) and Bottom (-) brass condenser plates */}
+          <rect x="54" y="20" width="72" height="6" rx="1.5" fill="#d97706" stroke="#fde68a" strokeWidth="0.9" />
+          <rect x="54" y="50" width="72" height="6" rx="1.5" fill="#334155" stroke="#94a3b8" strokeWidth="0.9" />
+          <text x="131" y="25" fill="#fbbf24" fontSize="8" fontFamily="IBM Plex Mono, monospace" fontWeight="700">+</text>
+          <text x="131" y="55" fill="#94a3b8" fontSize="8" fontFamily="IBM Plex Mono, monospace" fontWeight="700">−</text>
+          {/* Electric field lines */}
+          {[70, 90, 110].map((fx) => (
+            <line key={fx} x1={fx} y1="28" x2={fx} y2="48" stroke="#38bdf8" strokeOpacity="0.35" strokeWidth="1" strokeDasharray="2 2" />
+          ))}
+          {/* Suspended illuminated oil droplets */}
+          <circle cx="90" cy="38" r="3.4" fill="#fbbf24" stroke="#fef3c7" strokeWidth="0.9" />
+          <circle cx="74" cy="41" r="2.2" fill="#38bdf8" />
+          <circle cx="106" cy="35" r="2.5" fill="#34d399" />
+          {/* Force arrows on central drop */}
+          <line x1="90" y1="33" x2="90" y2="27" stroke="#38bdf8" strokeWidth="1.3" />
+          <line x1="90" y1="43" x2="90" y2="49" stroke="#f59e0b" strokeWidth="1.3" />
+          {/* Left HV supply & Right microscope eyepiece */}
+          <rect x="14" y="26" width="20" height="24" rx="3" fill="#1e293b" stroke="#f59e0b" strokeWidth="1.1" />
+          <text x="24" y="40.5" textAnchor="middle" fill="#fde68a" fontSize="7.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">HV</text>
+          <path d="M 34 32 L 44 23 M 34 44 L 44 53" stroke="#94a3b8" strokeWidth="1.1" fill="none" />
+          <rect x="144" y="33" width="22" height="10" rx="2" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.1" />
+        </svg>
+      );
+    case 'electronics-instrumentation':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: Function Generator & DMM */}
+          <rect x="14" y="14" width="44" height="22" rx="3" fill="#1e293b" stroke="#f59e0b" strokeWidth="1.2" />
+          <text x="36" y="27.5" textAnchor="middle" fill="#fde68a" fontSize="7.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">GEN</text>
+          <rect x="14" y="42" width="44" height="22" rx="3" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.2" />
+          <text x="36" y="55.5" textAnchor="middle" fill="#bae6fd" fontSize="7.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">DMM</text>
+          {/* BNC cable from Function Generator to Oscilloscope */}
+          <path d="M 58 25 L 74 25 L 74 38 L 82 38" fill="none" stroke="#f59e0b" strokeWidth="1.5" />
+          {/* Right: Oscilloscope CRT Screen (10x8 grid + glowing sine wave) */}
+          <rect x="82" y="10" width="84" height="56" rx="5" fill="#0f172a" stroke="#64748b" strokeWidth="1.4" />
+          <rect x="88" y="16" width="58" height="44" rx="2.5" fill="#041b15" stroke="#10b981" strokeWidth="1.2" />
+          {/* Grid lines */}
+          <line x1="88" y1="38" x2="146" y2="38" stroke="#10b981" strokeOpacity="0.35" strokeWidth="0.9" />
+          <line x1="117" y1="16" x2="117" y2="60" stroke="#10b981" strokeOpacity="0.35" strokeWidth="0.9" />
+          {/* Crisp 2-cycle sine waveform */}
+          <path
+            d="M 88 38 Q 95.2 21 102.5 38 Q 109.8 55 117 38 Q 124.2 21 131.5 38 Q 138.8 55 146 38"
+            fill="none"
+            stroke="#34d399"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          {/* Knobs on right bezel */}
+          <circle cx="156" cy="24" r="4" fill="#1e293b" stroke="#94a3b8" strokeWidth="1.1" />
+          <circle cx="156" cy="39" r="4" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.1" />
+          <circle cx="156" cy="53" r="3" fill="#1e293b" stroke="#fbbf24" strokeWidth="1.1" />
+        </svg>
+      );
+    case 'iv-si-diode':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: Silicon Diode schematic symbol with anode/cathode */}
+          <line x1="12" y1="38" x2="34" y2="38" stroke="#94a3b8" strokeWidth="1.8" />
+          <polygon points="34,26 56,38 34,50" fill="#f59e0b" fillOpacity="0.28" stroke="#f59e0b" strokeWidth="1.8" />
+          <line x1="56" y1="25" x2="56" y2="51" stroke="#f8fafc" strokeWidth="2.4" />
+          <line x1="56" y1="38" x2="78" y2="38" stroke="#94a3b8" strokeWidth="1.8" />
+          <text x="45" y="18" textAnchor="middle" fill="#fde68a" fontSize="8" fontFamily="IBM Plex Mono, monospace" fontWeight="700">Si p-n</text>
+          <text x="24" y="59" textAnchor="middle" fill="#94a3b8" fontSize="7" fontFamily="IBM Plex Mono, monospace">A(+)</text>
+          <text x="66" y="59" textAnchor="middle" fill="#94a3b8" fontSize="7" fontFamily="IBM Plex Mono, monospace">K(-)</text>
+          {/* Right: Miniature I-V Characteristic Curve box */}
+          <rect x="88" y="10" width="80" height="56" rx="5" fill="#0f172a" stroke="#334155" strokeWidth="1.2" />
+          <line x1="96" y1="54" x2="160" y2="54" stroke="#64748b" strokeWidth="1" />
+          <line x1="112" y1="16" x2="112" y2="62" stroke="#64748b" strokeWidth="1" />
+          {/* Reverse small flat tail + Forward exponential knee curve */}
+          <path d="M 96 56 L 112 54 L 132 53 Q 142 52 146 42 T 156 18" fill="none" stroke="#34d399" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="139" cy="50" r="2.8" fill="#fbbf24" />
+          <text x="148" y="63" textAnchor="middle" fill="#94a3b8" fontSize="6.5" fontFamily="IBM Plex Mono, monospace">V_f</text>
+          <text x="103" y="23" textAnchor="middle" fill="#94a3b8" fontSize="6.5" fontFamily="IBM Plex Mono, monospace">I_f</text>
+        </svg>
+      );
     default:
       return null;
   }

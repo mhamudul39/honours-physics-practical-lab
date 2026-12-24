@@ -400,19 +400,31 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
   }),
 
   // 3. Electricity and Magnetism Lab (6)
-  comingSoonEntry({
+  readyEntry({
     id: 'ohms-law',
     course: 'electricity-magnetism',
-    englishName: "Ohm's Law",
-    descriptionEn: "Measure voltage and current across a resistor to verify Ohm's law and find resistance.",
+    englishName: "Verification of Ohm's Law",
+    descriptionEn:
+      "Vary circuit current with a rheostat, measure voltage and current across a selectable resistor, and verify V = IR from the V vs I straight-line graph.",
     formula: 'V = IR',
+    component: React.lazy(() =>
+      import('../pages/OhmsLawPage').then((m) => ({
+        default: m.OhmsLawPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'kirchhoffs-laws',
     course: 'electricity-magnetism',
-    englishName: "Kirchhoff's Laws",
-    descriptionEn: "Verify Kirchhoff's current and voltage laws in a multi-loop DC resistor network.",
-    formula: 'ΣI = 0, ΣV = 0',
+    englishName: "Verification of Kirchhoff's Laws",
+    descriptionEn:
+      "Measure branch currents I₁, I₂, I₃ and loop voltages in a two-loop DC circuit with two batteries and three resistors to verify KCL and KVL.",
+    formula: 'I₁ = I₂ + I₃, ΣV = 0',
+    component: React.lazy(() =>
+      import('../pages/KirchhoffsLawsPage').then((m) => ({
+        default: m.KirchhoffsLawsPage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'meter-bridge',
@@ -426,40 +438,72 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'specific-resistance-wire',
     course: 'electricity-magnetism',
-    englishName: 'Specific Resistance',
-    descriptionEn: 'Measure wire resistance, length, and radius to calculate the resistivity of the wire material.',
-    formula: 'ρ = Rπr² / L',
+    englishName: 'Specific Resistance of a Wire by Meter Bridge',
+    descriptionEn:
+      'Measure wire diameter with a screw gauge and resistance across lengths on a meter bridge to determine resistivity ρ from the R vs L slope.',
+    formula: 'ρ = R·A / L | A = πd² / 4',
+    component: React.lazy(() =>
+      import('../pages/SpecificResistancePage').then((m) => ({
+        default: m.SpecificResistancePage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'post-office-box',
     course: 'electricity-magnetism',
-    englishName: 'Post Office Box',
-    descriptionEn: 'Use a precision ratio-arm Wheatstone bridge box to measure an unknown resistance.',
-    formula: 'X = (Q / P) · R',
+    englishName: 'Resistance by Post Office Box',
+    descriptionEn:
+      'Use a Wheatstone bridge resistance box with selectable P and Q ratio plugs (10, 100, 1000 Ω) and rheostat arm R to determine an unknown resistance X.',
+    formula: 'X = R · Q / P',
+    component: React.lazy(() =>
+      import('../pages/PostOfficeBoxPage').then((m) => ({
+        default: m.PostOfficeBoxPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'millikans-oil-drop',
     course: 'electricity-magnetism',
-    englishName: "Millikan's Experiment",
-    descriptionEn: 'Analyze charged oil drop motion in an electric field to verify charge quantization.',
-    formula: 'q = ne',
+    englishName: 'Millikan Oil Drop Experiment',
+    descriptionEn:
+      'Measure terminal fall time of oil droplets under Stokes law and balance them with an electric field to verify charge quantization and find e.',
+    formula: 'q = mgd / V = n·e',
+    component: React.lazy(() =>
+      import('../pages/MillikanOilDropPage').then((m) => ({
+        default: m.MillikanOilDropPage,
+      }))
+    ),
   }),
 
   // 4. Basic Electronics Lab (7)
-  comingSoonEntry({
+  readyEntry({
     id: 'electronics-instrumentation',
     course: 'basic-electronics',
-    englishName: 'Instrumentation',
-    descriptionEn: 'Learn to operate an oscilloscope, function generator, and DC power supply safely.',
+    englishName: 'Basic Electronics Instrumentation',
+    descriptionEn:
+      'Operate a digital multimeter, DC power supply, function generator, and oscilloscope from zero; measure period T and peak voltage from screen divisions to verify f = 1/T.',
+    formula: 'f = 1 / T | V_p = N_v × (V/div) | T = N_h × (Time/div)',
+    component: React.lazy(() =>
+      import('../pages/ElectronicsInstrumentationPage').then((m) => ({
+        default: m.ElectronicsInstrumentationPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'iv-si-diode',
     course: 'basic-electronics',
-    englishName: 'Si Diode I-V Characteristics',
-    descriptionEn: 'Plot forward and reverse current-voltage curves of a silicon p-n junction diode.',
+    englishName: 'V-I Characteristics of a Silicon Diode',
+    descriptionEn:
+      'Plot forward and reverse current-voltage curves of a silicon p-n junction diode using a rheostat potential divider, find knee voltage and dynamic resistance from the slope, and measure reverse saturation current.',
+    formula: 'r_d = ΔV / ΔI | V_knee (x-intercept) | R_dc = V / I',
+    component: React.lazy(() =>
+      import('../pages/SiliconDiodePage').then((m) => ({
+        default: m.SiliconDiodePage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'iv-zener-diode',

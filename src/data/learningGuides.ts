@@ -2732,6 +2732,1028 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
       },
     ],
   },
+  'ohms-law': {
+    instruments: [
+      {
+        id: 'ohm-battery',
+        partKey: 'dcBattery',
+        banglaName: 'DC Battery Eliminator (6 V Supply)',
+        englishName: 'DC Battery Eliminator (6 V Supply)',
+        whatItDoes:
+          'Supplies a steady direct current (DC) electromotive force (6.0 V) that drives current I around the series circuit.',
+        howToUse:
+          'Connect the positive (+) red terminal toward the ammeter positive terminal and the negative (−) black terminal through the plug key and rheostat.',
+        commonMistakes:
+          'Reversing the battery polarity, which drives analog ammeter and voltmeter pointers backward below zero.',
+        beforeStarting:
+          'Check that the battery voltage is steady and keep the plug key open while wiring the circuit.',
+      },
+      {
+        id: 'ohm-key',
+        partKey: 'plugKey',
+        banglaName: 'One-Way Plug Key (Switch K)',
+        englishName: 'One-Way Plug Key (Switch K)',
+        whatItDoes:
+          'Safely opens and closes the DC circuit so current flows only while taking measurements.',
+        howToUse:
+          'Insert the brass plug firmly to close the circuit during a reading, and remove it immediately afterward to keep the resistor coil cool.',
+        commonMistakes:
+          'Leaving the key closed for long intervals at high current, which heats the resistor wire and causes resistance R to drift upward.',
+        beforeStarting:
+          'Keep the plug key removed while connecting wires or changing the resistor coil.',
+      },
+      {
+        id: 'ohm-rheostat',
+        partKey: 'rheostat',
+        banglaName: 'Sliding Wire Rheostat (R_h)',
+        englishName: 'Sliding Wire Rheostat (R_h)',
+        whatItDoes:
+          'Acts as a variable series resistor so sliding the top contact smoothly changes the total circuit resistance, current I, and voltage V across the test resistor.',
+        howToUse:
+          'Connect one lower fixed terminal and the upper sliding rod terminal into the main loop, then slide the wiper smoothly to obtain several well-spaced (I, V) pairs.',
+        commonMistakes:
+          'Connecting both lower terminals of the rheostat (which gives a fixed resistance instead of a variable one) or starting at zero rheostat resistance where current surges.',
+        beforeStarting:
+          'Place the sliding wiper near the high-resistance end before closing the plug key for the first time.',
+      },
+      {
+        id: 'ohm-ammeter',
+        partKey: 'ammeter',
+        banglaName: 'DC Ammeter (Connected in Series)',
+        englishName: 'DC Ammeter (Connected in Series)',
+        whatItDoes:
+          'A low-resistance meter placed directly in series with the test resistor to measure the electric current I (in amperes, A) flowing through it.',
+        howToUse:
+          'Wire the ammeter in series with its positive (+) terminal facing the battery positive side, and read the pointer squarely at eye level to avoid parallax error.',
+        commonMistakes:
+          'Connecting the ammeter in parallel across the resistor or battery, which short-circuits the branch and can burn out the meter coil.',
+        beforeStarting:
+          'Confirm the pointer rests cleanly at 0.00 A when the plug key is open, and note the least count.',
+      },
+      {
+        id: 'ohm-resistor',
+        partKey: 'testResistor',
+        banglaName: 'Test Resistor Coil (R)',
+        englishName: 'Test Resistor Coil (R)',
+        whatItDoes:
+          'An ohmic resistance wire coil (manganin, constantan, or nichrome) whose unknown resistance R is verified using V = I · R.',
+        howToUse:
+          'Clamp the resistor terminals tightly into the circuit binding posts and keep current moderate so its temperature stays nearly constant.',
+        commonMistakes:
+          'Leaving loose binding-post contacts (which adds unwanted contact resistance) or letting excessive current overheat the wire.',
+        beforeStarting:
+          'Clean the wire ends and tighten the binding screws firmly before closing the key.',
+      },
+      {
+        id: 'ohm-voltmeter',
+        partKey: 'voltmeter',
+        banglaName: 'DC Voltmeter (Connected in Parallel)',
+        englishName: 'DC Voltmeter (Connected in Parallel)',
+        whatItDoes:
+          'A high-resistance meter connected directly in parallel across the two ends of the test resistor to measure the potential difference V (in volts, V).',
+        howToUse:
+          'Connect the voltmeter positive (+) lead to the higher-potential end of the resistor (the side where current enters) and the negative (−) lead to the other end.',
+        commonMistakes:
+          'Connecting the voltmeter in series with the circuit, which blocks almost all current because of its very high internal resistance.',
+        beforeStarting:
+          'Check for zero error when the plug key is open and read the scale perpendicular to the dial.',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Inspect the meters and check zero error',
+        instruction:
+          'Before connecting power, inspect both the DC ammeter and DC voltmeter dials. Note their ranges and least counts, and check that both needles rest exactly on zero.',
+        highlightPartKey: 'ammeter',
+      },
+      {
+        stepNumber: 2,
+        title: 'Build the series loop with the key open',
+        instruction:
+          'With the plug key removed, connect the DC battery, plug key, sliding rheostat, DC ammeter, and test resistor coil in one clean series loop, keeping positive (+) meter terminals facing the positive battery side.',
+        highlightPartKey: 'dcBattery',
+      },
+      {
+        stepNumber: 3,
+        title: 'Connect the voltmeter in parallel across the resistor',
+        instruction:
+          'Attach the high-resistance DC voltmeter directly across the two terminals of the test resistor coil so it measures only the potential difference V across R.',
+        highlightPartKey: 'voltmeter',
+      },
+      {
+        stepNumber: 4,
+        title: 'Start with the rheostat at high resistance',
+        instruction:
+          'Slide the rheostat wiper near the maximum-resistance end so the starting current is small and safe, protecting the ammeter and preventing resistor heating.',
+        highlightPartKey: 'rheostat',
+      },
+      {
+        stepNumber: 5,
+        title: 'Close the plug key and check deflections',
+        instruction:
+          'Insert the plug into the one-way key firmly. Verify that both the ammeter and voltmeter pointers deflect smoothly forward without exceeding full scale.',
+        highlightPartKey: 'plugKey',
+      },
+      {
+        stepNumber: 6,
+        title: 'Read current I and voltage V steadily',
+        instruction:
+          'Once the pointers settle, read the ammeter current I (in A) and the voltmeter potential difference V (in V) straight on at eye level, and record both in the observation table.',
+        highlightPartKey: 'testResistor',
+      },
+      {
+        stepNumber: 7,
+        title: 'Vary the rheostat and collect at least 3–6 distinct pairs',
+        instruction:
+          'Move the rheostat wiper contact in steps to change the voltage across the resistor and record at least 3 to 6 well-spaced (I, V) readings. Open the plug key briefly between readings if the current is high so the wire stays cool.',
+        highlightPartKey: 'rheostat',
+      },
+      {
+        stepNumber: 8,
+        title: 'Compute R = V / I and plot the V versus I graph',
+        instruction:
+          'Calculate R = V / I for each reading to confirm it remains constant, plot potential difference V (y-axis) against current I (x-axis), draw the straight line through the origin (0, 0), and verify that its slope ΔV / ΔI equals the mean resistance R.',
+        highlightPartKey: 'voltmeter',
+      },
+    ],
+  },
+  'kirchhoffs-laws': {
+    instruments: [
+      {
+        id: 'kl-battery-1',
+        partKey: 'batteryE1',
+        banglaName: 'Primary DC Battery Supply (E₁)',
+        englishName: 'Primary DC Battery Supply (E₁)',
+        whatItDoes:
+          'Supplies the main DC electromotive force E₁ (8 V, 10 V, or 12 V) in the left branch of Loop 1, driving branch current I₁ into Junction B.',
+        howToUse:
+          'Connect its positive (+) terminal upward toward Ammeter A₁ and Resistor R₁, and its negative (−) terminal to the common bottom rail at Junction E.',
+        commonMistakes:
+          'Reversing the polarity of E₁, which reverses deflection on Ammeter A₁ and changes the assumed loop equation sign.',
+        beforeStarting:
+          'Confirm E₁ is steady with a voltmeter and keep the main switch open while wiring the network.',
+      },
+      {
+        id: 'kl-battery-2',
+        partKey: 'batteryE2',
+        banglaName: 'Secondary DC Battery Supply (E₂)',
+        englishName: 'Secondary DC Battery Supply (E₂)',
+        whatItDoes:
+          'Provides the second DC electromotive force E₂ (1.5 V, 2.0 V, or 3.0 V) in the right branch of Loop 2 so both loops share the center resistor R₂.',
+        howToUse:
+          'Wire its positive (+) terminal toward Resistor R₃ and its negative (−) terminal to the bottom return node E, keeping E₂ < E₁.',
+        commonMistakes:
+          'Forgetting to include E₂ in the algebraic voltage sum of Loop 2 (+V₂ − V₃ − E₂ = 0) or accidentally shorting the cell terminals.',
+        beforeStarting:
+          'Check the EMF of E₂ before connecting it into Loop 2 and verify clean terminal contacts.',
+      },
+      {
+        id: 'kl-resistors',
+        partKey: 'resistorNetwork',
+        banglaName: 'Three Selectable Resistors (R₁, R₂, R₃)',
+        englishName: 'Three Selectable Resistors (R₁, R₂, R₃)',
+        whatItDoes:
+          'Three ohmic wire-wound resistors forming the left (R₁), shared center (R₂), and right (R₃) branches across which voltage drops V₁, V₂, and V₃ develop.',
+        howToUse:
+          'Insert tight brass plugs or clamp selected resistors firmly into the three branch positions, noting the exact values of R₁, R₂, and R₃ for each trial.',
+        commonMistakes:
+          'Loose plug contacts that add stray contact resistance and make the measured branch voltages deviate from I·R.',
+        beforeStarting:
+          'Check each resistor rating so current stays safe and wire temperature remains constant.',
+      },
+      {
+        id: 'kl-ammeters',
+        partKey: 'branchAmmeters',
+        banglaName: 'Three Series DC Ammeters (A₁, A₂, A₃)',
+        englishName: 'Three Series DC Ammeters (A₁, A₂, A₃)',
+        whatItDoes:
+          'Low-resistance DC ammeters placed in series in each of the three branches meeting at Junction B to measure I₁ (entering), I₂ (down center), and I₃ (right branch) simultaneously.',
+        howToUse:
+          'Connect every ammeter in series with its positive (+) terminal facing the direction of current entry, and read all three dials squarely at eye level.',
+        commonMistakes:
+          'Wiring an ammeter in parallel across a resistor or misreading which branch current enters versus leaves Junction B.',
+        beforeStarting:
+          'Check zero error on all three ammeters while the circuit key is open.',
+      },
+      {
+        id: 'kl-voltmeter',
+        partKey: 'branchVoltmeter',
+        banglaName: 'High-Resistance DC Voltmeter (V₁, V₂, V₃)',
+        englishName: 'High-Resistance DC Voltmeter (V₁, V₂, V₃)',
+        whatItDoes:
+          'Measures the potential difference across each individual resistor (V₁ across R₁, V₂ across R₂, and V₃ across R₃) to test Kirchhoff’s Voltage Law around Loop 1 and Loop 2.',
+        howToUse:
+          'Touch the voltmeter leads in parallel across each resistor in turn—positive (+) probe on the higher-potential side where current enters—and record V₁, V₂, and V₃.',
+        commonMistakes:
+          'Measuring across a resistor and ammeter together or reversing the voltmeter probes and recording the wrong sign in the loop sum.',
+        beforeStarting:
+          'Verify the voltmeter rests at 0.00 V when disconnected and has a range comfortably above E₁.',
+      },
+      {
+        id: 'kl-key',
+        partKey: 'circuitKey',
+        banglaName: 'Main Circuit Plug Key & Junction Nodes (B, E)',
+        englishName: 'Main Circuit Plug Key & Junction Nodes (B, E)',
+        whatItDoes:
+          'Connects or breaks the DC supply cleanly while the upper node B and lower node E form the junctions where the three branches meet.',
+        howToUse:
+          'Keep the key open whenever swapping resistor values or batteries, then close it firmly to record steady currents and voltages.',
+        commonMistakes:
+          'Changing resistor connections while the key is closed or leaving the circuit energized unnecessarily so the resistors warm up.',
+        beforeStarting:
+          'Ensure all junction binding screws at nodes B and E are clean and firmly tightened.',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Inspect all meters and check zero readings',
+        instruction:
+          'With power disconnected, check the zero marks and least counts of the three DC ammeters (A₁, A₂, A₃) and the DC voltmeter so no zero error biases your readings.',
+        highlightPartKey: 'branchAmmeters',
+      },
+      {
+        stepNumber: 2,
+        title: 'Assemble Loop 1 with E₁, A₁, R₁, A₂, and R₂',
+        instruction:
+          'With the plug key open, wire Battery E₁ (+ upward), Ammeter A₁, and Resistor R₁ from bottom Node E to upper Junction B, then connect Ammeter A₂ and shared Resistor R₂ from Junction B down to Node E.',
+        highlightPartKey: 'batteryE1',
+      },
+      {
+        stepNumber: 3,
+        title: 'Complete Loop 2 with A₃, R₃, and E₂',
+        instruction:
+          'From Junction B, wire Ammeter A₃, Resistor R₃, and Battery E₂ (+ upward toward R₃) down to Node E so both loops share the center branch (R₂) cleanly.',
+        highlightPartKey: 'batteryE2',
+      },
+      {
+        stepNumber: 4,
+        title: 'Select initial battery voltages and resistor values',
+        instruction:
+          'Choose clear initial values for E₁, E₂, R₁, R₂, and R₃ (keeping E₁ noticeably larger than E₂), tighten every binding post, and note the exact circuit parameters.',
+        highlightPartKey: 'resistorNetwork',
+      },
+      {
+        stepNumber: 5,
+        title: 'Close the main switch and measure I₁, I₂, and I₃',
+        instruction:
+          'Insert the plug key firmly and verify all three ammeters deflect forward. Read branch currents I₁, I₂, and I₃ at eye level and record them in the observation table.',
+        highlightPartKey: 'circuitKey',
+      },
+      {
+        stepNumber: 6,
+        title: 'Measure potential drops V₁, V₂, and V₃ across the resistors',
+        instruction:
+          'Connect the DC voltmeter in parallel across R₁, then R₂, and then R₃ to measure V₁, V₂, and V₃, and record each value alongside the branch currents.',
+        highlightPartKey: 'branchVoltmeter',
+      },
+      {
+        stepNumber: 7,
+        title: 'Repeat for at least 3 to 5 distinct circuit settings',
+        instruction:
+          'Open the plug key briefly, change one or more resistor values (R₁, R₂, R₃) or battery voltages (E₁, E₂), close the key, and record at least 3 distinct sets of (I₁, I₂, I₃) and (V₁, V₂, V₃).',
+        highlightPartKey: 'resistorNetwork',
+      },
+      {
+        stepNumber: 8,
+        title: 'Verify KCL, KVL, and plot I₁ versus I₂ + I₃',
+        instruction:
+          'For each setting, compare I₁ against I₂ + I₃ at Junction B, check that +E₁ − V₁ − V₂ ≈ 0 in Loop 1 and +V₂ − V₃ − E₂ ≈ 0 in Loop 2, plot I₁ against I₂ + I₃ on the y = x line, and compute percentage differences.',
+        highlightPartKey: 'branchAmmeters',
+      },
+    ],
+  },
+  'specific-resistance-wire': {
+    instruments: [
+      {
+        id: 'sr-screw-gauge',
+        partKey: 'screwGauge',
+        banglaName: 'Micrometer Screw Gauge (LC = 0.01 mm)',
+        englishName: 'Micrometer Screw Gauge (LC = 0.01 mm)',
+        whatItDoes:
+          'Measures the tiny diameter d of the test wire to 0.01 mm precision (pitch 0.5 mm, 50 circular divisions) so cross-sectional area A = πd²/4 can be calculated accurately.',
+        howToUse:
+          'Check for zero error first, gently grip the test wire using only the ratchet knob until it clicks, read the pitch scale (PSR) and circular scale (CSR), and repeat at three perpendicular positions along the wire.',
+        commonMistakes:
+          'Tightening the main thimble directly (which flattens soft copper wire) or forgetting to divide d by 2 or convert mm to meters when computing A = πd²/4.',
+        beforeStarting:
+          'Wipe the anvil and spindle faces clean, close them gently with the ratchet, and note any zero error.',
+      },
+      {
+        id: 'sr-test-wire',
+        partKey: 'testWire',
+        banglaName: 'Test Resistance Wire (Copper / Constantan / Nichrome)',
+        englishName: 'Test Resistance Wire (Copper / Constantan / Nichrome)',
+        whatItDoes:
+          'Uniform metallic wire of measured length L clamped across the left gap of the meter bridge whose electrical resistance R increases linearly with L.',
+        howToUse:
+          'Measure the exact active length L between the two binding screws with a metre scale, keep the wire free of kinks, and tighten both ends firmly into the left gap terminals.',
+        commonMistakes:
+          'Measuring total wire length instead of the effective length clamped between the binding posts, or letting bare loops touch each other and short-circuit.',
+        beforeStarting:
+          'Sandpaper the wire ends lightly so oxide layers do not add extra contact resistance at the brass clamps.',
+      },
+      {
+        id: 'sr-resistance-box',
+        partKey: 'resistanceBox',
+        banglaName: 'Known Resistance Box (S)',
+        englishName: 'Known Resistance Box (S)',
+        whatItDoes:
+          'Provides a known standard resistance S in the right gap of the meter bridge so unknown wire resistance follows R = S · ℓ / (100 − ℓ).',
+        howToUse:
+          'Remove calibrated brass plugs to select a known resistance S close to the wire resistance so the null balance length ℓ falls near the middle of the 100 cm wire (30–70 cm).',
+        commonMistakes:
+          'Leaving unused brass plugs loose in their tapered sockets, which inserts unwanted hidden resistance into S.',
+        beforeStarting:
+          'Twist every remaining brass plug firmly clockwise into its seat before closing the battery key.',
+      },
+      {
+        id: 'sr-bridge-wire',
+        partKey: 'bridgeWire',
+        banglaName: '100 cm Meter Bridge Wire & Jockey (ℓ)',
+        englishName: '100 cm Meter Bridge Wire & Jockey (ℓ)',
+        whatItDoes:
+          'Uniform 100 cm constantan or manganin slide wire mounted beside a metre scale; tapping the jockey divides it into balanced ratio lengths ℓ and (100 − ℓ).',
+        howToUse:
+          'Touch the jockey lightly at right angles to the bridge wire and step along it until the galvanometer reads zero, then read ℓ straight on at eye level.',
+        commonMistakes:
+          'Dragging the jockey across the wire while pressed down, which scratches flat spots and destroys uniform resistance per unit length.',
+        beforeStarting:
+          'Confirm the 0 cm end faces the left (test wire) gap and the 100 cm end faces the right (resistance box) gap.',
+      },
+      {
+        id: 'sr-galvanometer',
+        partKey: 'galvanometer',
+        banglaName: 'Centre-Zero Galvanometer (G)',
+        englishName: 'Centre-Zero Galvanometer (G)',
+        whatItDoes:
+          'Detects any current flowing between the central bridge junction and the jockey, showing zero deflection (0.0 div) only at exact Wheatstone balance.',
+        howToUse:
+          'Tap the jockey near 10 cm and 90 cm first to confirm opposite-side deflections, then narrow down smoothly until the pointer stands motionless at zero.',
+        commonMistakes:
+          'Recording a balance position while the pointer is still slightly off zero, or failing to check opposite deflections near the two ends.',
+        beforeStarting:
+          'Verify the pointer sits exactly at the center 0 mark when the battery key is open.',
+      },
+      {
+        id: 'sr-battery-key',
+        partKey: 'batteryKey',
+        banglaName: 'DC Cell & One-Way Plug Key (K)',
+        englishName: 'DC Cell & One-Way Plug Key (K)',
+        whatItDoes:
+          'Supplies a steady low DC voltage across the 0 cm and 100 cm ends of the meter bridge through a plug key that keeps current off between readings.',
+        howToUse:
+          'Close the plug key only while finding the null point and open it immediately afterward so neither the test wire nor the bridge wire heats up.',
+        commonMistakes:
+          'Leaving the key closed for long periods, which warms the wire and increases its resistance slightly.',
+        beforeStarting:
+          'Check battery voltage and tighten the connecting leads to the thick copper end strips.',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Measure wire diameter d with the micrometer screw gauge',
+        instruction:
+          'Check the screw gauge least count (0.01 mm) and zero error. Using the ratchet knob gently, measure the diameter of the chosen wire (Copper, Constantan, or Nichrome) at three different spots in perpendicular directions, average them to get d, and compute cross-sectional area A = πd²/4.',
+        highlightPartKey: 'screwGauge',
+      },
+      {
+        stepNumber: 2,
+        title: 'Measure and clamp an initial wire length L in the left gap',
+        instruction:
+          'Straighten the test wire without stretching it, measure a clean effective length L (such as 40 cm) with a metre scale, and clamp its clean ends tightly across the left gap terminals of the meter bridge.',
+        highlightPartKey: 'testWire',
+      },
+      {
+        stepNumber: 3,
+        title: 'Connect the resistance box, cell, key, and galvanometer',
+        instruction:
+          'Connect the known resistance box S across the right gap, wire the DC cell and open plug key across the 0 cm and 100 cm ends, and connect the centre-zero galvanometer between the central terminal and the jockey.',
+        highlightPartKey: 'resistanceBox',
+      },
+      {
+        stepNumber: 4,
+        title: 'Select known resistance S and close the plug key',
+        instruction:
+          'Pick a known resistance S close to the expected resistance of your wire (for example 0.5 Ω for Copper, 2 Ω for Constantan, or 5 Ω for Nichrome) so the null point stays near the central region (20–80 cm), then insert the plug key.',
+        highlightPartKey: 'batteryKey',
+      },
+      {
+        stepNumber: 5,
+        title: 'Locate the exact null balance point ℓ on the bridge wire',
+        instruction:
+          'Touch the jockey lightly near the 0 cm and 100 cm ends to verify opposite galvanometer deflections, then move it gently step by step until the galvanometer needle settles at exact zero (0.0 div). Record balance length ℓ (cm).',
+        highlightPartKey: 'galvanometer',
+      },
+      {
+        stepNumber: 6,
+        title: 'Calculate wire resistance R for this length',
+        instruction:
+          'Open the plug key briefly to avoid wire heating and calculate the wire resistance using R = S · ℓ / (100 − ℓ).',
+        highlightPartKey: 'bridgeWire',
+      },
+      {
+        stepNumber: 7,
+        title: 'Repeat for at least three distinct wire lengths L',
+        instruction:
+          'Keep the same wire material and diameter d, change the clamped active length L (for example 40 cm, 60 cm, 80 cm, 100 cm, and 120 cm), re-balance the meter bridge to exact null at each length, and record each pair (L, R).',
+        highlightPartKey: 'testWire',
+      },
+      {
+        stepNumber: 8,
+        title: 'Plot R vs L, use the slope to find ρ, and compute % error',
+        instruction:
+          'Plot measured resistance R (Ω) on the vertical axis against wire length L (m) on the horizontal axis, draw the straight line through the origin, find its slope m = ΔR / ΔL, compute specific resistance ρ = m · A, and compare against the standard resistivity.',
+        highlightPartKey: 'bridgeWire',
+      },
+    ],
+  },
+  'post-office-box': {
+    instruments: [
+      {
+        id: 'pob-ratio-arms',
+        partKey: 'ratioArms',
+        banglaName: 'Ratio Arms P & Q (10, 100, 1000 Ω)',
+        englishName: 'Ratio Arms P & Q (10, 100, 1000 Ω)',
+        whatItDoes:
+          'Top row of calibrated resistance coils forming arms AB (P) and BC (Q) of the Wheatstone bridge, allowing precision ratio factors Q/P from 1:1 down to 1:100.',
+        howToUse:
+          'Pull out one plug completely from arm P (10, 100, or 1000 Ω) and one plug completely from arm Q (10, 100, or 1000 Ω) while keeping all other plugs seated tightly.',
+        commonMistakes:
+          'Leaving a plug half-pulled or leaving unused ratio plugs loose, which introduces extra unknown resistance into P or Q.',
+        beforeStarting:
+          'Twist all six ratio-arm plugs firmly clockwise into their brass sockets before pulling out the chosen P and Q plugs.',
+      },
+      {
+        id: 'pob-rheostat-arm',
+        partKey: 'rheostatArm',
+        banglaName: 'Third Arm / Rheostat R (1–11,110 Ω)',
+        englishName: 'Third Arm / Rheostat R (1–11,110 Ω)',
+        whatItDoes:
+          'Series rows of calibrated non-inductive resistance coils (1, 2, 2, 5, 10, …, 5000 Ω) forming arm AD (R); removing plugs inserts their exact sum R into the bridge.',
+        howToUse:
+          'Pull out plugs completely one by one to bracket the null point between two consecutive 1 Ω values, then check that all remaining plugs are twisted firmly tight.',
+        commonMistakes:
+          'Forgetting to add all removed plug values properly or leaving a removed plug resting across brass blocks.',
+        beforeStarting:
+          'Verify all plugs in the third arm fit cleanly and that the infinity plug (∞) is tightly inserted.',
+      },
+      {
+        id: 'pob-unknown-coil',
+        partKey: 'unknownCoil',
+        banglaName: 'Unknown Resistance Coil (X)',
+        englishName: 'Unknown Resistance Coil (X)',
+        whatItDoes:
+          'The unknown metallic resistance coil connected across external terminals C and D to complete the fourth arm of the Wheatstone bridge.',
+        howToUse:
+          'Connect the clean ends of the unknown coil tightly to binding posts C and D using short thick copper leads so lead resistance is negligible.',
+        commonMistakes:
+          'Using long thin or oxidized connecting wires that add stray resistance to the measured value of X.',
+        beforeStarting:
+          'Tighten the brass binding nuts at C and D firmly after checking that the coil leads are clean.',
+      },
+      {
+        id: 'pob-galvanometer',
+        partKey: 'galvanometer',
+        banglaName: 'Centre-Zero Galvanometer (G)',
+        englishName: 'Centre-Zero Galvanometer (G)',
+        whatItDoes:
+          'Sensitive null detector connected across bridge terminals B and D that deflects left or right whenever P/Q ≠ R/X and rests at 0.0 div at exact balance.',
+        howToUse:
+          'Observe the direction of deflection when tapping key K₂; opposite deflections for two nearby values of R confirm the exact balance resistance lies between them.',
+        commonMistakes:
+          'Forgetting to tap the key momentarily when far from balance, which sends a strong surge through the delicate coil.',
+        beforeStarting:
+          'Confirm the pointer rests cleanly at zero when both tapping keys are released.',
+      },
+      {
+        id: 'pob-tapping-keys',
+        partKey: 'tappingKeys',
+        banglaName: 'Built-in Tapping Keys (K₁ Battery, K₂ Galvanometer)',
+        englishName: 'Built-in Tapping Keys (K₁ Battery, K₂ Galvanometer)',
+        whatItDoes:
+          'Two spring-loaded brass tapping keys mounted on the front of the box: K₁ energizes the battery circuit and K₂ connects the galvanometer.',
+        howToUse:
+          'Always press Battery Key K₁ FIRST and Galvanometer Key K₂ SECOND to test balance, and release K₂ BEFORE K₁.',
+        commonMistakes:
+          'Pressing K₂ before K₁, which causes an inductive transient kick in the galvanometer needle even when the bridge is balanced.',
+        beforeStarting:
+          'Check that both spring keys snap back cleanly to the open position when released.',
+      },
+      {
+        id: 'pob-dc-battery',
+        partKey: 'dcBattery',
+        banglaName: 'External DC Cell (2.0 V)',
+        englishName: 'External DC Cell (2.0 V)',
+        whatItDoes:
+          'Provides a steady low-voltage DC current across terminals A and C via tapping key K₁ without overheating the precision resistance coils.',
+        howToUse:
+          'Connect the cell across the battery terminals (A and K₁) and keep K₁ open between readings so coil temperatures stay constant.',
+        commonMistakes:
+          'Using an excessively high voltage supply that heats the fine resistance coils inside the Post Office Box.',
+        beforeStarting:
+          'Check battery leads and ensure key K₁ is open before making final connections.',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Inspect the Post Office Box and tighten all brass plugs',
+        instruction:
+          'Ensure every brass plug in arms P, Q, and R (including the infinity plug) is seated cleanly and twisted tightly clockwise so no loose plug adds contact resistance.',
+        highlightPartKey: 'rheostatArm',
+      },
+      {
+        stepNumber: 2,
+        title: 'Connect the unknown coil X, galvanometer G, and DC cell',
+        instruction:
+          'Wire the unknown resistance coil X tightly across terminals C and D, the centre-zero galvanometer across terminals B and K₂, and the 2 V DC cell across terminals A and K₁.',
+        highlightPartKey: 'unknownCoil',
+      },
+      {
+        stepNumber: 3,
+        title: 'Set the first equal ratio P = 10 Ω, Q = 10 Ω (1:1)',
+        instruction:
+          'Remove the 10 Ω plug completely from ratio arm P and the 10 Ω plug completely from ratio arm Q, placing removed plugs cleanly on a dry tray.',
+        highlightPartKey: 'ratioArms',
+      },
+      {
+        stepNumber: 4,
+        title: 'Check opposite galvanometer deflections at R = 0 and R = ∞',
+        instruction:
+          'With all rheostat plugs in (R = 0), press K₁ first then K₂ briefly and note the deflection side. Pull out a very large plug (or infinity plug) and confirm the needle kicks to the opposite side, verifying all circuit connections.',
+        highlightPartKey: 'tappingKeys',
+      },
+      {
+        stepNumber: 5,
+        title: 'Adjust rheostat arm R to find the null balance point',
+        instruction:
+          'Pull out brass plugs completely from the third arm R (starting from larger values and narrowing down to 1 Ω steps) while pressing K₁ first and K₂ second until the galvanometer shows zero deflection (0.0 div). Record P, Q, R and compute X = R · Q / P.',
+        highlightPartKey: 'galvanometer',
+      },
+      {
+        stepNumber: 6,
+        title: 'Refine to 0.1 Ω resolution using P = 100 Ω, Q = 10 Ω (10:1)',
+        instruction:
+          'Re-insert the 10 Ω plug in P firmly, remove the 100 Ω plug in P completely (keeping Q = 10 Ω), re-balance the rheostat arm R around ten times your previous R value until G = 0.0 div, and record the second reading.',
+        highlightPartKey: 'ratioArms',
+      },
+      {
+        stepNumber: 7,
+        title: 'Refine to 0.01 Ω resolution using P = 1000 Ω, Q = 10 Ω (100:1)',
+        instruction:
+          'Set P = 1000 Ω and Q = 10 Ω by removing plugs completely, adjust rheostat arm R to exact galvanometer null (0.0 div), and record at least three distinct ratio settings in total.',
+        highlightPartKey: 'rheostatArm',
+      },
+      {
+        stepNumber: 8,
+        title: 'Plot X per ratio setting, compute mean X, and find % error',
+        instruction:
+          'Plot the measured X values for each ratio setting with the mean X line, compute the mean unknown resistance from all distinct ratio settings, and calculate the percentage error against the standard coil value.',
+        highlightPartKey: 'unknownCoil',
+      },
+    ],
+  },
+  'millikans-oil-drop': {
+    instruments: [
+      {
+        id: 'mod-atomizer',
+        partKey: 'atomizer',
+        banglaName: 'Oil Atomizer & Spray Nozzle',
+        englishName: 'Oil Atomizer & Spray Nozzle',
+        whatItDoes:
+          'Sprays non-volatile mineral or clock oil into a fine mist of microscopic spherical droplets (about 0.6–1.2 μm radius) into the upper chamber, charging many droplets by friction as they pass the nozzle.',
+        howToUse:
+          'Squeeze the rubber bulb gently once or twice so a sparse, clear mist drifts through the tiny pinhole into the gap between the parallel plates.',
+        commonMistakes:
+          'Spraying too much oil at once, which floods the field of view with a dense fog and clogs the pinhole.',
+        beforeStarting:
+          'Confirm the atomizer contains clean, low-vapour-pressure mineral oil and the nozzle is unobstructed.',
+      },
+      {
+        id: 'mod-plates',
+        partKey: 'parallelPlates',
+        banglaName: 'Parallel Brass Condenser Plates (d = 5.0 mm)',
+        englishName: 'Parallel Brass Condenser Plates (d = 5.0 mm)',
+        whatItDoes:
+          'Two optically flat horizontal brass plates separated by an insulating ebonite spacer of exact thickness d = 5.0 mm, creating a uniform vertical electric field E = V / d.',
+        howToUse:
+          'Level the chamber carefully with a spirit level so the electric field acts strictly vertically opposite to gravity.',
+        commonMistakes:
+          'Leaving the plates tilted, which makes droplets drift sideways out of focus during timing.',
+        beforeStarting:
+          'Check that the plate surfaces are clean and dry and confirm the exact plate separation d = 5.0 mm.',
+      },
+      {
+        id: 'mod-hv-supply',
+        partKey: 'hvSupply',
+        banglaName: 'Variable High-Voltage DC Supply & Reversing Switch',
+        englishName: 'Variable High-Voltage DC Supply & Reversing Switch',
+        whatItDoes:
+          'Provides a smooth, regulated DC potential difference V (0–650 V) across the parallel plates with a field ON/OFF switch so drops can be timed in free fall and then balanced motionless.',
+        howToUse:
+          'Keep the field switch OFF while timing terminal fall under gravity, then turn the field ON and vary voltage V smoothly until the chosen drop hangs stationary.',
+        commonMistakes:
+          'Touching the high-voltage plate terminals while energized or leaving the voltage slightly too high so the drop slowly creeps upward.',
+        beforeStarting:
+          'Start with the voltage knob at zero and verify the digital voltmeter reads 0.0 V with the field OFF.',
+      },
+      {
+        id: 'mod-microscope',
+        partKey: 'microscope',
+        banglaName: 'Viewing Microscope with Calibrated Eyepiece Reticule & Stopwatch',
+        englishName: 'Viewing Microscope with Calibrated Eyepiece Reticule & Stopwatch',
+        whatItDoes:
+          'Magnifies the bright star-like oil droplets against a dark backdrop and projects calibrated horizontal crosshairs (span s = 0.50 mm) used with a 0.01 s stopwatch to measure fall time t_f.',
+        howToUse:
+          'Focus sharply on a single crisp droplet near the centre of the gap, start the stopwatch as it crosses the upper reticle line, and stop it precisely at the lower line.',
+        commonMistakes:
+          'Timing a blurry out-of-focus droplet or measuring a very rapid heavy drop where reaction time causes large percentage error.',
+        beforeStarting:
+          'Focus the eyepiece on the calibration pin so the 0.50 mm reticle lines are razor sharp.',
+      },
+      {
+        id: 'mod-light',
+        partKey: 'lightSource',
+        banglaName: 'Side Illuminator & Heat-Absorbing Filter',
+        englishName: 'Side Illuminator & Heat-Absorbing Filter',
+        whatItDoes:
+          'Shines a cool, focused side beam through a glass window so microscopic oil droplets scatter light like tiny glowing stars without creating convection air currents.',
+        howToUse:
+          'Align the light beam through the centre of the plate gap and keep the heat-absorbing water/infrared filter in place at all times.',
+        commonMistakes:
+          'Removing the heat filter, which warms the trapped air and causes swirling convection currents that ruin Stokes-law fall measurements.',
+        beforeStarting:
+          'Verify the lamp beam illuminates the centre of the gap evenly while the chamber stays at steady room temperature.',
+      },
+      {
+        id: 'mod-ionizer',
+        partKey: 'ionizer',
+        banglaName: 'Weak Ionizing Source & Draft Shield',
+        englishName: 'Weak Ionizing Source & Draft Shield',
+        whatItDoes:
+          'Encloses the plates against room air drafts and optionally ionizes air molecules gently so oil drops can capture or lose discrete elementary charges (n·e).',
+        howToUse:
+          'Keep the chamber shield closed tightly throughout every measurement so room drafts never disturb the micro-droplets.',
+        commonMistakes:
+          'Leaving the chamber window unsealed or bumping the bench during fall-time measurements.',
+        beforeStarting:
+          'Ensure the draft cover sits flush and the optical viewing window is clean.',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Level the parallel plates and verify chamber constants',
+        instruction:
+          'Place the Millikan chamber on a vibration-free bench, level the horizontal parallel plates with a spirit level, and confirm plate separation d = 5.0 mm, reticule fall distance s = 0.50 mm, oil density ρ_oil = 886 kg/m³, and air viscosity η = 1.81 × 10⁻⁵ Pa·s.',
+        highlightPartKey: 'parallelPlates',
+      },
+      {
+        stepNumber: 2,
+        title: 'Focus the microscope and turn on the cool side illuminator',
+        instruction:
+          'Switch on the side lamp through the heat-absorbing filter and focus the viewing microscope cleanly on the centre of the gap so the 0.50 mm eyepiece reticule lines appear sharp.',
+        highlightPartKey: 'lightSource',
+      },
+      {
+        stepNumber: 3,
+        title: 'Spray a fine mist of oil droplets with the atomizer',
+        instruction:
+          'With the electric field switched OFF, gently squeeze the atomizer bulb once or twice so microscopic oil droplets drift through the top pinhole into the viewing region.',
+        highlightPartKey: 'atomizer',
+      },
+      {
+        stepNumber: 4,
+        title: 'Select a clear drop and measure terminal fall time t_f (Field OFF)',
+        instruction:
+          'Pick a single sharp, slowly falling droplet near the centre of the field of view. Keeping the electric field OFF, time its steady fall across the s = 0.50 mm reticule span using the stopwatch to record t_f and terminal velocity v_f = s / t_f.',
+        highlightPartKey: 'microscope',
+      },
+      {
+        stepNumber: 5,
+        title: 'Compute drop radius r and effective mass m from Stokes’ law',
+        instruction:
+          'Apply Stokes’ law r = √[9 η v_f / (2 (ρ_oil − ρ_air) g)] to determine the drop radius r, and calculate its buoyancy-corrected mass m = (4/3) π r³ (ρ_oil − ρ_air).',
+        highlightPartKey: 'parallelPlates',
+      },
+      {
+        stepNumber: 6,
+        title: 'Switch Electric Field ON and adjust plate voltage V to balance the drop',
+        instruction:
+          'Turn the electric field ON and carefully vary the high-voltage DC supply V until the upward electric force qV/d exactly cancels downward weight mg, holding the oil drop completely stationary (v = 0) on a crosshair.',
+        highlightPartKey: 'hvSupply',
+      },
+      {
+        stepNumber: 7,
+        title: 'Calculate drop charge q = m g d / V and repeat for at least 5 distinct drops',
+        instruction:
+          'Record the balancing voltage V and compute the charge q = m g d / V for the balanced drop. Switch the field OFF, select a fresh oil drop, and repeat steps 4–6 for at least five distinct drops.',
+        highlightPartKey: 'ionizer',
+      },
+      {
+        stepNumber: 8,
+        title: 'Plot charge q vs drop number, identify quantization steps, and find e',
+        instruction:
+          'Plot measured charge q (×10⁻¹⁹ C) against drop number to observe discrete horizontal quantization steps. Find the elementary charge e from the smallest step Δq_min between adjacent charge levels and compare with the standard accepted value of e.',
+        highlightPartKey: 'microscope',
+      },
+    ],
+  },
+  'electronics-instrumentation': {
+    instruments: [
+      {
+        id: 'ei-multimeter',
+        partKey: 'multimeter',
+        banglaName: 'Digital Multimeter (DMM)',
+        englishName: 'Digital Multimeter (DMM)',
+        whatItDoes:
+          'Measures DC voltage, AC RMS voltage, resistance (Ω), continuity, and DC/AC current (mA/A) with a single rotary selector switch and red/black test probes.',
+        howToUse:
+          'Always select the correct quantity and highest range first, then step down for sharper digits. Connect probes in parallel to measure voltage, across an unpowered component for resistance, and strictly in series to measure current.',
+        commonMistakes:
+          'Connecting an ammeter in parallel across a power supply (which creates a dead short circuit and blows the fuse) or measuring resistance on a live powered circuit.',
+        beforeStarting:
+          'Check that the black lead sits in COM, the red lead is in the V/Ω jack (not the 10 A jack), and the selector dial matches your test quantity.',
+      },
+      {
+        id: 'ei-dc-supply',
+        partKey: 'dcSupply',
+        banglaName: 'Regulated DC Power Supply',
+        englishName: 'Regulated DC Power Supply',
+        whatItDoes:
+          'Provides a steady, adjustable direct-current voltage (0–15 V or 0–30 V) with built-in current limiting to power electronics circuits safely from zero.',
+        howToUse:
+          'Turn the voltage knob fully down to 0 V before powering on, set a safe current limit, switch the output ON, and raise the voltage slowly while checking with a voltmeter.',
+        commonMistakes:
+          'Touching the red (+) and black (−) alligator clips together while output is ON, or energizing a circuit before double-checking polarity.',
+        beforeStarting:
+          'Confirm Output is OFF, voltage reads 0.0 V, and red (+) and black (−) leads are cleanly separated.',
+      },
+      {
+        id: 'ei-func-gen',
+        partKey: 'functionGenerator',
+        banglaName: 'Function Generator',
+        englishName: 'Function Generator',
+        whatItDoes:
+          'Generates clean periodic AC test signals — Sine, Square, and Triangle waves — with selectable frequency f_set (Hz/kHz) and adjustable peak amplitude V_p (V).',
+        howToUse:
+          'Select the desired waveform shape, dial in the set frequency f_set and peak amplitude V_p, connect the BNC output cable to the oscilloscope, and switch Output ON.',
+        commonMistakes:
+          'Confusing peak voltage V_p, peak-to-peak voltage V_pp (2 V_p), and RMS voltage V_rms, or leaving the output switched OFF while hunting for a trace.',
+        beforeStarting:
+          'Start with a moderate frequency (such as 500 Hz) and moderate amplitude (such as 2–4 V peak) with DC offset at zero.',
+      },
+      {
+        id: 'ei-oscilloscope',
+        partKey: 'oscilloscope',
+        banglaName: 'Oscilloscope (CRO / DSO — 10 × 8 Graticule)',
+        englishName: 'Oscilloscope (CRO / DSO — 10 × 8 Graticule)',
+        whatItDoes:
+          'Displays voltage (vertical axis) versus time (horizontal axis) on a calibrated 10 × 8 division grid so you can measure period T = N_h × (Time/div), frequency f = 1/T, and peak voltage V_p = N_v × (Volts/div).',
+        howToUse:
+          'Adjust Time/div until 1 to 3 full cycles fill the horizontal grid clearly, adjust Volts/div so the peaks fit comfortably inside ±4 vertical divisions without clipping, and stabilize with the Trigger control.',
+        commonMistakes:
+          'Reading a vertically clipped waveform, counting half a cycle instead of one full period, or forgetting to multiply grid divisions by the Time/div and Volts/div scale factors.',
+        beforeStarting:
+          'Verify the horizontal trace sits cleanly on the center zero-volt line (GND check) and confirm the probe scale factor matches 1×.',
+      },
+      {
+        id: 'ei-bnc-probe',
+        partKey: 'bncProbe',
+        banglaName: 'BNC Coaxial Cable & Scope Probe (1× / 10×)',
+        englishName: 'BNC Coaxial Cable & Scope Probe (1× / 10×)',
+        whatItDoes:
+          'Carries high-frequency signals from the function generator to the oscilloscope inside a grounded braided shield that blocks 50 Hz mains noise.',
+        howToUse:
+          'Push and twist the BNC bayonet connector until it clicks locked, connect signal-to-signal and ground-to-ground, and check whether the probe switch is set to 1× or 10×.',
+        commonMistakes:
+          'Leaving a probe on 10× while reading the oscilloscope at 1× (making every measured voltage ten times too small) or reversing ground and signal clips.',
+        beforeStarting:
+          'Inspect the BNC lock ring and alligator clip sleeves for firm contact and confirm 1× direct coupling.',
+      },
+      {
+        id: 'ei-safety',
+        partKey: 'safetyFuses',
+        banglaName: 'Range Selection & Fuse Protection Rules',
+        englishName: 'Range Selection & Fuse Protection Rules',
+        whatItDoes:
+          'Protects both the student and delicate bench instruments from blown fuses, meter overload, and short circuits during electrical measurements.',
+        howToUse:
+          'Follow three golden bench habits: always pick the highest range first, switch power OFF before measuring resistance, and wire an ammeter strictly in series — never in parallel.',
+        commonMistakes:
+          'Moving the multimeter probes from V to mA without breaking the circuit, which immediately shorts the power supply through the internal fuse.',
+        beforeStarting:
+          'Double-check every lead connection and range dial before switching any bench power supply or generator output ON.',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Inspect all four bench instruments with power switched OFF',
+        instruction:
+          'Identify the Regulated DC Power Supply, Digital Multimeter (DMM), Function Generator, and Oscilloscope on the bench. Verify all power switches are OFF, voltage knobs are at zero, and leads and BNC cables are undamaged.',
+        highlightPartKey: 'safetyFuses',
+      },
+      {
+        stepNumber: 2,
+        title: 'Verify DC Power Supply voltage safely with the Digital Multimeter',
+        instruction:
+          'Select DC Voltage (highest range first, e.g. 20 V DC) on the DMM with the red probe in the V/Ω socket and black probe in COM. Switch the DC Supply ON, set a low test voltage (such as 5.0 V), and connect the DMM probes in parallel across the (+) and (−) terminals to confirm the reading.',
+        highlightPartKey: 'dcSupply',
+      },
+      {
+        stepNumber: 3,
+        title: 'Follow multimeter safety rules for resistance and current',
+        instruction:
+          'To measure a resistor, switch the DC Supply OFF first so the circuit is unpowered before selecting Ω. To measure current, break the circuit and insert the DMM strictly in series with the load resistor — never connect an ammeter in parallel across a voltage source.',
+        highlightPartKey: 'multimeter',
+      },
+      {
+        stepNumber: 4,
+        title: 'Prepare the oscilloscope baseline and connect the Function Generator',
+        instruction:
+          'Power on the oscilloscope, check that the zero-volt baseline rests on the middle horizontal line of the 10 × 8 grid, and confirm 1× probe coupling. Connect the Function Generator output to Channel 1 using a shielded BNC cable (matching grounds).',
+        highlightPartKey: 'bncProbe',
+      },
+      {
+        stepNumber: 5,
+        title: 'Select a waveform, set frequency f_set, and set peak voltage V_p',
+        instruction:
+          'Choose a clean test waveform (Sine, Square, or Triangle) on the Function Generator, dial in a set frequency f_set (for example 250 Hz) and peak amplitude V_p (for example 4.0 V), and switch the generator output ON.',
+        highlightPartKey: 'functionGenerator',
+      },
+      {
+        stepNumber: 6,
+        title: 'Adjust Time/div and Volts/div for a clean, unclipped trace',
+        instruction:
+          'Turn the Time/div knob until 1 to 3 complete cycles span the 10 horizontal divisions clearly. Turn the Volts/div knob so the positive and negative peaks sit comfortably inside ±4 vertical divisions without clipping off screen.',
+        highlightPartKey: 'oscilloscope',
+      },
+      {
+        stepNumber: 7,
+        title: 'Read horizontal divisions N_h and vertical divisions N_v to compute T, f, and V_p',
+        instruction:
+          'Count horizontal divisions N_h for one complete cycle (crest to crest or rising zero-crossing to rising zero-crossing) and vertical divisions N_v from the centerline to the peak. Calculate period T = N_h × (Time/div), measured frequency f = 1 / T, peak voltage V_p = N_v × (Volts/div), and V_pp = 2 V_p.',
+        highlightPartKey: 'oscilloscope',
+      },
+      {
+        stepNumber: 8,
+        title: 'Repeat for at least 3 distinct frequencies and plot measured f versus set f',
+        instruction:
+          'Change the Function Generator to at least three distinct frequencies (re-adjusting Time/div each time so 1–3 cycles stay clear) and record each reading. Plot measured frequency f_meas (Hz) against set frequency f_set (Hz) to verify linear calibration and compute the mean percentage error.',
+        highlightPartKey: 'functionGenerator',
+      },
+    ],
+  },
+  'iv-si-diode': {
+    instruments: [
+      {
+        id: 'sd-dc-supply',
+        partKey: 'dcSupply',
+        banglaName: 'Variable DC Power Supply & Power Key (K)',
+        englishName: 'Variable DC Power Supply & Power Key (K)',
+        whatItDoes:
+          'Provides steady DC EMF across the rheostat potential divider to bias the silicon p-n junction diode in either forward or reverse polarity.',
+        howToUse:
+          'Keep the power key OFF while wiring or reversing leads. Double-check positive (+) and negative (−) terminal polarity before closing the key.',
+        commonMistakes:
+          'Closing the power key with reversed voltmeter or milliammeter leads, or applying a high voltage directly across the diode without a rheostat and protection resistor.',
+        beforeStarting:
+          'Verify the power key is OFF and confirm the rheostat wiper is positioned at zero output (0.00 V).',
+      },
+      {
+        id: 'sd-rheostat',
+        partKey: 'rheostat',
+        banglaName: 'Rheostat Wired as a Potential Divider (Potentiometer)',
+        englishName: 'Rheostat Wired as a Potential Divider (Potentiometer)',
+        whatItDoes:
+          'Smoothly varies the applied voltage V_tap from 0 V upward in tiny steps so you can map both the flat cut-in region and the steep conducting region accurately.',
+        howToUse:
+          'Connect the DC supply across the two fixed end terminals of the rheostat, and tap the variable voltage between the sliding wiper and the lower fixed end.',
+        commonMistakes:
+          'Wiring the rheostat as a simple two-terminal variable resistor instead of a three-terminal potential divider, which prevents starting smoothly from 0.00 V.',
+        beforeStarting:
+          'Move the sliding wiper fully to the zero-volt end so initial voltage and diode current are zero when power is switched ON.',
+      },
+      {
+        id: 'sd-resistor',
+        partKey: 'protectionResistor',
+        banglaName: 'Series Current-Limiting Protection Resistor (R_s = 100 Ω)',
+        englishName: 'Series Current-Limiting Protection Resistor (R_s = 100 Ω)',
+        whatItDoes:
+          'Limits the surge of forward current once the silicon diode crosses its knee voltage, protecting both the p-n junction and the milliammeter from thermal burnout.',
+        howToUse:
+          'Always keep R_s wired directly in series with the diode and milliammeter branch — never bypass it during forward-bias measurements.',
+        commonMistakes:
+          'Omitting the series resistor: above the knee voltage, diode resistance drops very low and even a small extra voltage can send destructive current through the junction.',
+        beforeStarting:
+          'Check that the 100 Ω protection resistor is firmly seated in series between the rheostat wiper and the meter/diode branch.',
+      },
+      {
+        id: 'sd-diode',
+        partKey: 'siliconDiode',
+        banglaName: 'Silicon p-n Junction Diode (Anode P & Cathode N)',
+        englishName: 'Silicon p-n Junction Diode (Anode P & Cathode N)',
+        whatItDoes:
+          'Conducts current strongly in one direction (forward bias, once voltage exceeds the knee barrier) and blocks current in the opposite direction (reverse bias, leaving only tiny microampere saturation leakage).',
+        howToUse:
+          'Identify the silver/white band on the diode body marking the Cathode (N-side). For forward bias connect Anode (P) to (+) and Cathode (N) to (−); for reverse bias reverse the diode polarity.',
+        commonMistakes:
+          'Misreading the cathode band and wiring the diode backwards during forward bias, or letting forward current exceed the safe 50 mA rating.',
+        beforeStarting:
+          'Inspect the silver cathode stripe carefully to verify whether the diode is oriented for forward bias or reverse bias.',
+      },
+      {
+        id: 'sd-milliammeter',
+        partKey: 'milliammeter',
+        banglaName: 'Milliammeter (mA) / Microammeter (μA) in Series',
+        englishName: 'Milliammeter (mA) / Microammeter (μA) in Series',
+        whatItDoes:
+          'Measures forward diode current I_f in milliamperes (0–50 mA) and reverse saturation current I_r in microamperes (0–20 μA).',
+        howToUse:
+          'Wire strictly in series with the diode and protection resistor, matching (+) terminal to the higher-potential side. Switch to the μA range when measuring tiny reverse current.',
+        commonMistakes:
+          'Leaving the meter on the mA range in reverse bias (so microampere current reads 0.00) or keeping the μA range connected in forward bias (which instantly pegs or damages the meter).',
+        beforeStarting:
+          'Check zero reading and verify the correct scale (mA for forward bias, μA for reverse bias) and terminal polarity.',
+      },
+      {
+        id: 'sd-voltmeter',
+        partKey: 'voltmeter',
+        banglaName: 'DC Voltmeter (V) Connected Across the Diode',
+        englishName: 'DC Voltmeter (V) Connected Across the Diode',
+        whatItDoes:
+          'Measures the true potential difference V_f (or V_r) directly across the diode terminals alone, excluding the voltage drop across the series protection resistor R_s.',
+        howToUse:
+          'Connect strictly in parallel across the anode and cathode leads of the silicon diode, matching red (+) and black (−) polarity to the active bias direction.',
+        commonMistakes:
+          'Connecting the voltmeter across the power supply or across both the resistor and diode together, which adds the I·R_s drop and skews the knee voltage much too high.',
+        beforeStarting:
+          'Verify the voltmeter leads clip directly across the diode terminals on a suitable DC range (0–2 V for forward bias, 0–20 V for reverse bias).',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Inspect the silicon diode polarity and wire the forward-bias circuit',
+        instruction:
+          'Identify the silver cathode band (N-side) and anode (P-side) of the silicon diode. With the DC power key OFF, wire the DC supply across the two fixed ends of the rheostat (potential divider), then connect the wiper through the 100 Ω series protection resistor and milliammeter (mA) to the diode anode, returning the cathode to the negative terminal.',
+        highlightPartKey: 'siliconDiode',
+      },
+      {
+        stepNumber: 2,
+        title: 'Connect the voltmeter strictly in parallel across the diode',
+        instruction:
+          'Attach the voltmeter (+) lead to the anode and (−) lead to the cathode directly across the diode terminals so you measure pure diode voltage V_f without the voltage drop of the protection resistor.',
+        highlightPartKey: 'voltmeter',
+      },
+      {
+        stepNumber: 3,
+        title: 'Set the rheostat wiper to zero and verify polarity before powering ON',
+        instruction:
+          'Move the rheostat wiper all the way to the 0.00 V end. Double-check battery, milliammeter, voltmeter, and diode polarities, then close the DC power key.',
+        highlightPartKey: 'rheostat',
+      },
+      {
+        stepNumber: 4,
+        title: 'Record low-voltage forward readings below the knee region',
+        instruction:
+          'Slowly advance the rheostat wiper in small steps across the cut-in region (for example 0.2 V to 0.55 V). Observe on the milliammeter that forward current I_f remains nearly zero while the depletion barrier opposes charge flow, and record each (V_f, I_f) pair.',
+        highlightPartKey: 'milliammeter',
+      },
+      {
+        stepNumber: 5,
+        title: 'Take closely spaced readings through the knee and linear conducting region',
+        instruction:
+          'Continue advancing the rheostat wiper smoothly as current begins to climb sharply around the knee bend, taking at least 5 distinct forward readings overall with multiple points in the linear conducting region (above 5 mA). Always keep forward current safely below the 50 mA maximum rating.',
+        highlightPartKey: 'protectionResistor',
+      },
+      {
+        stepNumber: 6,
+        title: 'Return rheostat wiper to zero, switch OFF, and rewire for reverse bias',
+        instruction:
+          'Move the rheostat wiper back to 0 V and open the power key. Reverse the diode (or battery and meter polarities) so the cathode (N-side) faces positive potential, and replace the milliammeter with the microammeter (μA) to detect tiny reverse current.',
+        highlightPartKey: 'dcSupply',
+      },
+      {
+        stepNumber: 7,
+        title: 'Record reverse saturation current I_r across reverse voltages V_r',
+        instruction:
+          'Close the power key and step the reverse bias voltage V_r upward (for example 2 V to 14 V, well below breakdown). Note how the reverse saturation current I_r stays very small (a few microamperes) and changes very slowly with voltage.',
+        highlightPartKey: 'milliammeter',
+      },
+      {
+        stepNumber: 8,
+        title: 'Plot I vs V to find knee voltage V_knee and dynamic resistance r_d',
+        instruction:
+          'Plot forward current I_f (mA) against diode voltage V_f (V) and reverse current I_r (μA) against V_r (V). Draw the straight tangent line along the linear conducting portion of the forward curve: its voltage intercept gives the knee voltage V_knee, and its inverse slope r_d = ΔV / ΔI gives the dynamic forward resistance.',
+        highlightPartKey: 'siliconDiode',
+      },
+    ],
+  },
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

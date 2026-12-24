@@ -1761,6 +1761,751 @@ export const SPECIFIC_HEAT_REPORT: LabReportContent = {
   ],
 };
 
+export const OHMS_LAW_TEXTS = {
+  title: "Verification of Ohm's Law",
+  subtitle: '',
+  objective:
+    "To verify Ohm's Law (V = I · R) by measuring the potential difference V across a selectable resistor for several current values I adjusted with a rheostat, and to determine the resistance R from both R = V / I and the slope of the V versus I straight-line graph through the origin.",
+  apparatusHeading:
+    'Labelled Apparatus & Circuit Setup (DC Supply, Plug Key, Rheostat, Series Ammeter, Test Resistor & Parallel Voltmeter)',
+  tableHeading: "Observation Table (Ohm's Law Voltage and Current Readings)",
+  vivaHeading: "Viva Questions & Answers (Verification of Ohm's Law)",
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const OHMS_LAW_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: "State Ohm's Law and mention the physical condition required for it to hold.",
+    answer:
+      "Ohm's Law states that the electric current I flowing through a metallic conductor is directly proportional to the potential difference V applied across its ends (V = I · R), provided the temperature and other physical conditions of the conductor remain constant.",
+  },
+  {
+    id: 2,
+    question: 'Why must the ammeter be connected in series and the voltmeter in parallel across the resistor?',
+    answer:
+      'An ammeter has very low internal resistance so placing it in series lets the full circuit current pass through it with almost no voltage drop. A voltmeter has very high internal resistance so placing it in parallel across the resistor measures the potential difference V while drawing negligible bypass current.',
+  },
+  {
+    id: 3,
+    question: 'What is the role of the sliding rheostat in this experiment?',
+    answer:
+      'The rheostat introduces an adjustable series resistance R_h into the circuit. Moving its sliding wiper smoothly varies the total circuit resistance, letting us obtain several distinct pairs of current I and voltage V across the same test resistor.',
+  },
+  {
+    id: 4,
+    question: 'What does the shape and slope of the V versus I graph represent?',
+    answer:
+      "For an ohmic conductor at steady temperature, the V (y-axis) versus I (x-axis) graph is a straight line passing through the origin (0, 0), directly confirming V ∝ I. Its slope ΔV / ΔI equals the electrical resistance R of the conductor in ohms (Ω).",
+  },
+  {
+    id: 5,
+    question: 'Why must excessive current and long continuous current flow be avoided?',
+    answer:
+      'Passing a high current produces Joule heat (P = I²R) that raises the temperature of the resistor wire. Because metallic resistance increases with temperature, heating bends the V vs I graph upward away from a straight line and causes error in R.',
+  },
+  {
+    id: 6,
+    question: 'Why are standard laboratory resistance coils made of alloys like manganin or constantan instead of pure copper?',
+    answer:
+      'Manganin and constantan have high electrical resistivity (making compact coils easy to wind) and a very small temperature coefficient of resistance, so their resistance R stays nearly constant even if slight warming occurs.',
+  },
+  {
+    id: 7,
+    question: 'What happens if the battery polarity is reversed when using analog moving-coil meters?',
+    answer:
+      'Analog moving-coil ammeters and voltmeters are polarity-sensitive. Reversing the positive (+) and negative (−) leads pushes the pointer backward against the zero stop pin, which prevents reading and can bend the delicate needle.',
+  },
+  {
+    id: 8,
+    question: 'Give two examples of non-ohmic devices that do not obey Ohm’s Law.',
+    answer:
+      'Semiconductor p–n junction diodes and filament lamps (or thermistors) are non-ohmic: their V vs I curves are nonlinear because their effective resistance changes strongly with applied voltage or temperature.',
+  },
+];
+
+export const OHMS_LAW_REPORT: LabReportContent = {
+  objective:
+    "To verify Ohm's Law (V = I · R) for a metallic test resistor by varying circuit current with a rheostat, verifying that V / I stays constant, and finding the resistance R from the slope of the V versus I graph.",
+  theory: [
+    "According to Ohm's Law, at constant temperature and physical state, the potential difference V across the ends of a metallic conductor is directly proportional to the steady current I flowing through it: V ∝ I, or V = I · R.",
+    'The proportionality constant R = V / I is the electrical resistance of the conductor, measured in ohms (1 Ω = 1 V / 1 A).',
+    'When measured potential difference V (in volts) is plotted on the y-axis against current I (in amperes) on the x-axis, an ohmic resistor produces a straight line passing through the origin (0, 0). The slope ΔV / ΔI of this line gives the resistance R directly.',
+  ],
+  formula: 'V = I · R  |  R = V / I = Slope (ΔV / ΔI)',
+  apparatus: [
+    '6 V DC battery eliminator or steady DC power supply',
+    'One-way brass plug key (switch K) and clean insulated connecting wires',
+    'Sliding wire rheostat (0–60 Ω) for varying circuit current smoothly',
+    'Low-resistance DC ammeter (connected in series) and high-resistance DC voltmeter (connected in parallel)',
+    'Selectable ohmic test resistor coils (Coil A, Coil B, Coil C, or Coil D)',
+  ],
+  procedure: [
+    'Inspect both the DC ammeter and DC voltmeter with power disconnected, note their least counts, and check that both needles rest cleanly at zero.',
+    'With the plug key open, wire the DC battery, plug key, sliding rheostat (using one lower terminal and the upper sliding terminal), DC ammeter, and chosen test resistor coil in one neat series loop.',
+    'Connect the DC voltmeter in parallel across the two terminals of the test resistor, ensuring positive (+) meter terminals face the positive battery side.',
+    'Set the rheostat wiper near the high-resistance end before closing the plug key so the initial current starts small and safe.',
+    'Insert the plug key firmly and confirm both meters deflect smoothly forward.',
+    'Read the ammeter current I (A) and voltmeter potential difference V (V) squarely at eye level to avoid parallax error, and record the pair in the observation table.',
+    'Shift the rheostat slider in steps to record at least 3 to 6 distinct (I, V) pairs across a clear range; open the plug key briefly between high-current readings so the resistor coil does not overheat.',
+    'Calculate R = V / I for each reading, plot V (y-axis) against I (x-axis), fit the straight line through the origin (0, 0), and compare the graph slope R = ΔV / ΔI and mean resistance R against the standard coil value.',
+  ],
+  discussion: [
+    'Across distinct rheostat settings, the ratio V / I remains nearly constant and the measured (I, V) points lie tightly along a straight line through the origin (0, 0), verifying Ohm’s Law.',
+    'Determining resistance from the zero-intercept slope ΔV / ΔI averages out small voltmeter and ammeter reading fluctuations across the full measurement range.',
+    'Keeping currents moderate and opening the plug key between readings minimizes Joule heating (P = I²R) so the metallic coil maintains a steady temperature and constant resistance.',
+  ],
+  precautions: [
+    'AVOID HEATING AT HIGH CURRENT: Do not pass excessive current through the resistor coil for long intervals. Joule heating (P = I²R) raises the wire temperature and increases its resistance, making the V vs I graph curve away from a straight line. Open the plug key between readings whenever current is high.',
+    'Check meter polarity before closing the key: always wire positive (+) terminals of both the ammeter and voltmeter toward the positive (+) side of the DC battery.',
+    'Connect the ammeter strictly in series with the test resistor and the voltmeter strictly in parallel across the resistor terminals.',
+    'Start each trial with the rheostat set to a higher resistance and decrease it gradually so the ammeter is never overloaded.',
+    'Tighten all binding-post screws and wire terminals cleanly so loose contacts do not introduce extra contact resistance.',
+    'Read both analog meter pointers straight on at eye level to eliminate parallax error, and verify zero error before starting.',
+  ],
+};
+
+export const KIRCHHOFFS_LAWS_TEXTS = {
+  title: "Verification of Kirchhoff's Laws",
+  subtitle: '',
+  objective:
+    "To verify Kirchhoff's Current Law (Junction Rule: I₁ = I₂ + I₃) and Kirchhoff's Voltage Law (Loop Rule: ΣV = 0 in each closed loop) in a two-loop DC circuit containing two batteries and three selectable resistors across at least three distinct settings.",
+  apparatusHeading:
+    'Labelled Two-Loop Circuit Setup (Batteries E₁ & E₂, Resistors R₁, R₂, R₃, Branch Ammeters A₁, A₂, A₃ & Voltmeter Drops)',
+  tableHeading: "Observation Table (Branch Currents I₁, I₂, I₃ and Loop Voltages)",
+  vivaHeading: "Viva Questions & Answers (Verification of Kirchhoff's Laws)",
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const KIRCHHOFFS_LAWS_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: "State Kirchhoff's Current Law (Junction Rule) and name the conservation law it expresses.",
+    answer:
+      "Kirchhoff's Current Law (KCL) states that the algebraic sum of currents meeting at any electrical junction is zero (sum of currents entering equals sum of currents leaving, I₁ = I₂ + I₃). It is a direct consequence of the conservation of electric charge, since charge cannot pile up at a steady node.",
+  },
+  {
+    id: 2,
+    question: "State Kirchhoff's Voltage Law (Loop Rule) and name the conservation law it expresses.",
+    answer:
+      "Kirchhoff's Voltage Law (KVL) states that the algebraic sum of all electromotive forces and potential drops around any closed circuit loop is zero (ΣV = 0). It expresses the conservation of energy: a charge returning to its starting point has zero net change in electric potential energy.",
+  },
+  {
+    id: 3,
+    question: 'Why must the three ammeters A₁, A₂, and A₃ have very low internal resistance?',
+    answer:
+      'Each ammeter sits in series with a branch resistor. If an ammeter had noticeable internal resistance, it would alter the branch current itself and introduce an unmeasured voltage drop that makes the measured loop sum deviate from zero.',
+  },
+  {
+    id: 4,
+    question: 'Why must the voltmeter used to measure V₁, V₂, and V₃ have very high internal resistance?',
+    answer:
+      'A voltmeter is connected in parallel across each resistor. High internal resistance ensures it draws negligible bypass current, leaving branch currents I₁, I₂, and I₃ undisturbed while reading the true potential difference across the resistor.',
+  },
+  {
+    id: 5,
+    question: 'How do you assign signs (+ or −) when summing voltages around a closed loop?',
+    answer:
+      'Choose a travel direction (such as clockwise) around the loop. Moving across a resistor in the direction of current gives a potential drop (−IR); moving against current gives a rise (+IR). Crossing a battery from negative (−) to positive (+) gives a rise (+E), while from positive (+) to negative (−) gives a drop (−E).',
+  },
+  {
+    id: 6,
+    question: 'What does it mean if a plotted point on the I₁ versus (I₂ + I₃) graph lies squarely on the y = x line?',
+    answer:
+      'Every point lying on the 45-degree line y = x satisfies I₁ = I₂ + I₃ directly, confirming visually across all tested circuit settings that the current entering Junction B equals the sum of currents leaving Junction B.',
+  },
+  {
+    id: 7,
+    question: 'Why is the measured algebraic sum of voltages in a loop sometimes ±0.02 V instead of exactly 0.00 V?',
+    answer:
+      'Small finite meter least counts, slight wire and contact resistances at binding posts, minor battery internal resistance, and parallax reading errors create tiny ±0.01–0.03 V residuals, typically well below 1–2% percentage difference.',
+  },
+  {
+    id: 8,
+    question: 'If battery E₂ were made larger than the junction potential V_B, what would happen to branch current I₃?',
+    answer:
+      'Current I₃ would reverse direction and flow from Battery E₂ toward Junction B instead of away from it. KCL would still hold with exact algebraic signs: both I₁ and |I₃| would enter Junction B and sum to I₂ leaving through R₂.',
+  },
+];
+
+export const KIRCHHOFFS_LAWS_REPORT: LabReportContent = {
+  objective:
+    "To verify Kirchhoff's Current Law (I₁ = I₂ + I₃ at a junction) and Kirchhoff's Voltage Law (ΣV = 0 around each closed loop) in a two-loop DC circuit with two batteries and three selectable resistors.",
+  theory: [
+    "Kirchhoff's Current Law (KCL) follows from conservation of electric charge: at Junction B where three branches meet, the current entering equals the sum of currents leaving, giving I₁ = I₂ + I₃.",
+    "Kirchhoff's Voltage Law (KVL) follows from conservation of energy: tracing any closed loop back to its starting point yields zero net potential change (ΣV = 0). In Loop 1 (left loop with E₁, R₁, R₂): +E₁ − V₁ − V₂ = 0. In Loop 2 (right loop with shared R₂, R₃, E₂): +V₂ − V₃ − E₂ = 0.",
+    'Plotting measured entering current I₁ (y-axis) against leaving current sum I₂ + I₃ (x-axis) across at least three distinct circuit configurations places all points tightly on the y = x reference line, while computing percentage differences quantifies agreement with both laws.',
+  ],
+  formula: 'KCL: I₁ = I₂ + I₃   |   Loop 1: E₁ − V₁ − V₂ = 0   |   Loop 2: V₂ − V₃ − E₂ = 0',
+  apparatus: [
+    'Two steady DC battery supplies / eliminators: E₁ (8–12 V) and E₂ (1.5–3.0 V)',
+    'Three selectable known wire-wound resistors: R₁ (10–20 Ω), R₂ (20–40 Ω), and R₃ (15–35 Ω)',
+    'Three low-resistance DC ammeters (A₁, A₂, A₃) connected in series in the three branches',
+    'One high-resistance DC voltmeter to measure potential drops V₁, V₂, and V₃ across R₁, R₂, and R₃',
+    'One-way brass plug key (main switch), clean insulated connecting wires, and tight junction terminals',
+  ],
+  procedure: [
+    'With power off, inspect the three DC ammeters (A₁, A₂, A₃) and DC voltmeter to note their least counts and verify zero readings.',
+    'Wire Loop 1 with Battery E₁ (+ upward), Ammeter A₁, and Resistor R₁ from bottom Node E to Junction B, and wire Ammeter A₂ and shared Resistor R₂ from Junction B down to Node E.',
+    'Complete Loop 2 by wiring Ammeter A₃, Resistor R₃, and Battery E₂ (+ upward toward R₃) from Junction B down to Node E, with the main plug key kept open.',
+    'Select clean values for E₁, E₂, R₁, R₂, and R₃, tighten all binding posts, and close the plug key.',
+    'Read branch currents I₁, I₂, and I₃ straight on from ammeters A₁, A₂, and A₃ and record them in the observation table.',
+    'Measure potential drops V₁ across R₁, V₂ across R₂, and V₃ across R₃ with the parallel voltmeter and record them.',
+    'Open the plug key briefly, change resistor values or battery voltages to create at least 3 distinct circuit settings, and repeat all current and voltage readings.',
+    'Verify I₁ ≈ I₂ + I₃, check Loop 1 (E₁ − V₁ − V₂ ≈ 0) and Loop 2 (V₂ − V₃ − E₂ ≈ 0), plot I₁ versus I₂ + I₃ on the y = x line, and calculate percentage differences.',
+  ],
+  discussion: [
+    'Across all tested battery and resistor settings, the plotted (I₂ + I₃, I₁) points lie directly along the y = x line with very small junction percentage difference, verifying conservation of charge (KCL).',
+    'The algebraic sums of voltages around Loop 1 (+E₁ − V₁ − V₂) and Loop 2 (+V₂ − V₃ − E₂) stay close to zero within small meter reading scatter, verifying conservation of energy (KVL).',
+    'Tight connections, accurate meter polarity, and opening the switch while changing resistors keep stray resistance and thermal drift minimal.',
+  ],
+  precautions: [
+    'Open the main plug key before changing any resistor value or battery connection to avoid sparks and protect the meters.',
+    'Observe strict polarity (+ and −) on batteries E₁, E₂, all three series ammeters (A₁, A₂, A₃), and the parallel voltmeter leads.',
+    'Connect ammeters strictly in series within each branch and connect the voltmeter strictly in parallel across one resistor at a time.',
+    'Keep currents moderate and do not leave the circuit powered unnecessarily, as Joule heating (I²R) can warm the resistors and shift branch currents.',
+    'Clean wire ends and tighten every junction screw at Nodes B and E firmly so contact resistance does not distort loop voltage sums.',
+    'Read every analog ammeter and voltmeter scale perpendicularly at eye level to eliminate parallax error.',
+  ],
+};
+
+export const SPECIFIC_RESISTANCE_TEXTS = {
+  title: 'Specific Resistance of a Wire by Meter Bridge',
+  subtitle: '',
+  objective:
+    'To determine the specific resistance (resistivity ρ) of a selectable metal wire (Copper, Constantan, or Nichrome) by measuring its diameter d with a micrometer screw gauge, finding its resistance R at three or more distinct lengths L using a meter bridge, and computing ρ = (slope ΔR/ΔL) · A from the R versus L straight-line graph.',
+  apparatusHeading:
+    'Labelled Apparatus Setup (Meter Bridge, Test Wire L, Resistance Box S, Galvanometer G, Plug Key & Micrometer Screw Gauge)',
+  tableHeading: 'Observation Table (Wire Length L, Diameter d & Meter Bridge Balance Readings)',
+  vivaHeading: 'Viva Questions & Answers (Specific Resistance of a Wire by Meter Bridge)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const SPECIFIC_RESISTANCE_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'What is specific resistance (electrical resistivity ρ), and what is its SI unit?',
+    answer:
+      'Specific resistance (resistivity ρ) is an intrinsic material property defined as the electrical resistance of a conductor of unit length (1 m) and unit cross-sectional area (1 m²): ρ = R · A / L. Its SI unit is the ohm-metre (Ω·m).',
+  },
+  {
+    id: 2,
+    question: 'Does the specific resistance ρ of a wire change if we double its length or halve its diameter?',
+    answer:
+      'No. Resistance R changes with geometry (R = ρL/A), but specific resistance ρ depends only on the material of the wire and its temperature, not on its length or thickness.',
+  },
+  {
+    id: 3,
+    question: 'Why must the wire diameter d be measured very carefully with a micrometer screw gauge at several perpendicular positions?',
+    answer:
+      'Because cross-sectional area A = πd²/4 depends on the square of diameter d, any small percentage error in d produces twice that percentage error in A and in ρ. Taking perpendicular readings at multiple spots averages out slight ovality or uneven thickness.',
+  },
+  {
+    id: 4,
+    question: 'What is the working principle of the Meter Bridge?',
+    answer:
+      'A Meter Bridge works on the balanced Wheatstone bridge principle. When the galvanometer shows zero deflection at balance length ℓ (cm), the ratio of resistances in the two gaps equals the ratio of wire lengths: R / S = ℓ / (100 − ℓ), giving R = S · ℓ / (100 − ℓ).',
+  },
+  {
+    id: 5,
+    question: 'Why should the null balance point ℓ be kept near the middle of the bridge wire (around 30–70 cm)?',
+    answer:
+      'The fractional error in R = S · ℓ / (100 − ℓ) due to a small length error Δℓ is minimized at ℓ = 50 cm and grows sharply near 0 cm or 100 cm. Keeping ℓ in the central region also minimizes end-resistance errors at the copper end strips.',
+  },
+  {
+    id: 6,
+    question: 'How is specific resistance ρ obtained from the R versus L graph, and why is the slope method better?',
+    answer:
+      'Since R = (ρ / A) · L, plotting R (y-axis) against L (x-axis) gives a straight line through the origin with slope m = ΔR / ΔL = ρ / A, so ρ = m · A. Using the slope across multiple lengths averages out random null-point scatter and removes fixed contact resistance offsets.',
+  },
+  {
+    id: 7,
+    question: 'Why should we never slide or scrape the jockey while pressing it firmly on the meter bridge wire?',
+    answer:
+      'Dragging a pressed jockey wears flat grooves along the uniform constantan/manganin bridge wire, changing its local cross-sectional area so resistance is no longer strictly proportional to length ℓ.',
+  },
+  {
+    id: 8,
+    question: 'Why is the resistivity of Nichrome (~1.10 × 10⁻⁶ Ω·m) much higher than that of pure Copper (~1.68 × 10⁻⁸ Ω·m)?',
+    answer:
+      'Pure Copper has a very regular crystal lattice with long electron mean free path and low scattering, giving very low resistivity. Alloys like Nichrome and Constantan contain disordered foreign atoms that scatter conduction electrons strongly, producing much higher resistivity.',
+  },
+];
+
+export const SPECIFIC_RESISTANCE_REPORT: LabReportContent = {
+  objective:
+    'To measure the diameter d of a given wire (Copper, Constantan, or Nichrome) with a micrometer screw gauge, measure its electrical resistance R across at least three distinct lengths L using a Meter Bridge, and determine its specific resistance ρ from the slope of the R versus L graph.',
+  theory: [
+    'The electrical resistance R of a uniform metallic wire at constant temperature is directly proportional to its length L and inversely proportional to its cross-sectional area A: R = ρ · (L / A), where ρ is the specific resistance (resistivity) of the wire material in Ω·m.',
+    'Measuring the mean wire diameter d with a 0.01 mm micrometer screw gauge yields the circular cross-sectional area A = π · d² / 4.',
+    'In a balanced Meter Bridge (Wheatstone bridge) with test wire resistance R in the left gap and known resistance box S in the right gap, zero galvanometer deflection at balance length ℓ (cm) gives R = S · ℓ / (100 − ℓ). Plotting R (Ω) on the vertical axis against L (m) on the horizontal axis yields a straight line through the origin with slope m = ΔR / ΔL = ρ / A, so ρ = m · A.',
+  ],
+  formula: 'A = π·d² / 4   |   R = S·ℓ / (100 − ℓ)   |   ρ = (Slope ΔR / ΔL) · A',
+  apparatus: [
+    '100 cm Meter Bridge with thick copper strips, metre scale, and sliding brass jockey',
+    'Micrometer Screw Gauge (pitch 0.5 mm, 50 divisions, least count 0.01 mm) for wire diameter d',
+    'Selectable uniform test wire specimens: Copper, Constantan, and Nichrome',
+    'Calibrated Known Resistance Box (S: 0.2 Ω to 10 Ω)',
+    'Centre-zero galvanometer (G), low-voltage DC cell, one-way plug key (K), and metre scale',
+  ],
+  procedure: [
+    'Check the zero error and least count (0.01 mm) of the micrometer screw gauge. Measure the diameter of the chosen wire gently with the ratchet at three perpendicular spots, compute mean diameter d, and calculate cross-sectional area A = πd²/4.',
+    'Clean the ends of the test wire, measure an effective clamped length L (such as 40 cm) with a metre scale, and tighten it across the left gap of the meter bridge.',
+    'Connect the calibrated known resistance box S across the right gap, the DC cell and open plug key across the bridge ends (0 cm and 100 cm), and the centre-zero galvanometer between the middle terminal and the jockey.',
+    'Select a suitable resistance S so the null balance point falls comfortably in the central region (20–80 cm), close the plug key, and verify opposite deflections near both ends of the wire.',
+    'Touch the jockey lightly along the bridge wire until the galvanometer settles strictly at 0.0 div; record the balance length ℓ (cm) and calculate R = S · ℓ / (100 − ℓ).',
+    'Open the plug key between readings to prevent Joule heating of the wire.',
+    'Repeat for at least 3 to 5 distinct clamped lengths L of the same wire (such as 40, 60, 80, 100, and 120 cm) without changing the wire material.',
+    'Plot resistance R (Ω) against wire length L (m), measure the straight-line slope m = ΔR / ΔL through the origin, compute specific resistance ρ = m · A, and find the percentage error against the standard value.',
+  ],
+  discussion: [
+    'Measured resistance R rises linearly with clamped wire length L through the origin, directly verifying R = (ρ / A) · L.',
+    'Determining specific resistance from the R versus L slope (ρ = m · A) averages out random balance-point reading fluctuations and cancels fixed lead or binding-post contact resistance.',
+    'Because A depends on d², accurate ratchet-controlled screw gauge measurement of diameter d is essential for low percentage error against standard Copper (1.68 × 10⁻⁸ Ω·m), Constantan (4.90 × 10⁻⁷ Ω·m), or Nichrome (1.10 × 10⁻⁶ Ω·m).',
+  ],
+  precautions: [
+    'Measure wire diameter d at least three times in mutually perpendicular directions using only the screw gauge ratchet knob so soft wire is not compressed.',
+    'Keep the null balance point ℓ comfortably near the center of the bridge wire (20–80 cm) by choosing an appropriate known resistance S to minimize end-error sensitivity.',
+    'Tap the jockey lightly and vertically on the bridge wire—never drag or scrape it across the wire surface.',
+    'Open the battery plug key whenever not actively taking a null reading so current does not heat the test wire and alter its resistance.',
+    'Clean all wire ends and tighten every brass binding screw and unused resistance-box plug firmly to eliminate stray contact resistance.',
+    'Measure only the exact active length L clamped between the left-gap binding posts, keeping the wire straight without kinks or touching coils.',
+  ],
+};
+
+export const POST_OFFICE_BOX_TEXTS = {
+  title: 'Resistance by Post Office Box',
+  subtitle: '',
+  objective:
+    'To determine the unknown electrical resistance X of a given coil using a Post Office Box (Wheatstone bridge in a box) by selecting at least three distinct ratio arm settings (P and Q from 10, 100, 1000 Ω), balancing the galvanometer with rheostat arm R, calculating X = R · Q / P, and plotting measured X per setting with the mean line.',
+  apparatusHeading:
+    'Labelled Apparatus Setup (Post Office Box Ratio Arms P & Q, Rheostat Arm R, Tapping Keys K₁ & K₂, Unknown Coil X, Galvanometer G & DC Cell)',
+  tableHeading: 'Observation Table (Post Office Box Ratio Settings P, Q, Rheostat R & Unknown X)',
+  vivaHeading: 'Viva Questions & Answers (Resistance by Post Office Box)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const POST_OFFICE_BOX_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'What is a Post Office Box, and on what electrical principle does it work?',
+    answer:
+      'A Post Office Box is a compact Wheatstone bridge built inside a wooden resistance box, originally used by telegraph engineers to locate faults in telegraph lines. At galvanometer null balance, P / Q = R / X, giving the unknown resistance X = R · (Q / P).',
+  },
+  {
+    id: 2,
+    question: 'Why must the battery key K₁ always be pressed before the galvanometer key K₂?',
+    answer:
+      'Because resistance coils have slight residual inductance (and the unknown coil may be inductive), closing K₁ first lets the steady DC current build up completely before K₂ connects the galvanometer. Pressing K₂ first would send a sudden self-induction kick through the galvanometer even at exact balance.',
+  },
+  {
+    id: 3,
+    question: 'Why must removed brass plugs be pulled out completely and unused plugs twisted firmly tight?',
+    answer:
+      'A half-removed plug can make erratic partial contact with the brass blocks, while a loose unused plug introduces hidden contact resistance into the circuit. Removing chosen plugs completely and seating all other plugs firmly ensures the exact stamped resistance values of P, Q, and R.',
+  },
+  {
+    id: 4,
+    question: 'How does changing the ratio P : Q from 10:10 to 100:10 and 1000:10 improve measurement precision?',
+    answer:
+      'Since X = R · (Q / P) and the rheostat arm R changes in 1 Ω steps, a 10:10 ratio resolves X to 1 Ω, a 100:10 ratio resolves X to 0.1 Ω, and a 1000:10 ratio resolves X to 0.01 Ω—giving two decimal places of accuracy.',
+  },
+  {
+    id: 5,
+    question: 'How are the resistance coils inside a Post Office Box wound to prevent self-induction?',
+    answer:
+      'Each insulated manganin or constantan wire is doubled back on itself at its midpoint and then wound non-inductively onto a bobbin. Currents in the adjacent halves flow in opposite directions, cancelling their magnetic fields and eliminating self-inductance.',
+  },
+  {
+    id: 6,
+    question: 'Why are Post Office Box coils made of manganin or constantan instead of pure copper?',
+    answer:
+      'Manganin and constantan have high resistivity (allowing compact coils of up to 5000 Ω) and a very small temperature coefficient of resistance, so their calibrated resistance values remain accurate despite room temperature changes or slight warming.',
+  },
+  {
+    id: 7,
+    question: 'What is the maximum and minimum resistance that can be measured with a standard Post Office Box?',
+    answer:
+      'With ratio arms P, Q ∈ {10, 100, 1000 Ω} and rheostat R from 1 Ω to 11,110 Ω, the theoretical range spans from X_min = 1 × (10/1000) = 0.01 Ω up to X_max = 11,110 × (1000/10) = 1,111,000 Ω (1.11 MΩ), though best practical accuracy is between ~1 Ω and 100 kΩ.',
+  },
+  {
+    id: 8,
+    question: 'Why is the infinity (∞) plug provided in the Post Office Box?',
+    answer:
+      'The infinity plug gap contains no resistance coil underneath—pulling it completely open breaks the third arm (R = ∞), letting you verify that the galvanometer deflects strongly in the opposite direction compared to R = 0 before starting balance measurements.',
+  },
+];
+
+export const POST_OFFICE_BOX_REPORT: LabReportContent = {
+  objective:
+    'To determine the unknown electrical resistance X of a given coil using a Post Office Box across at least three distinct ratio settings of arms P and Q (10, 100, 1000 Ω), verify consistency across ratios, and find the mean resistance X and percentage error.',
+  theory: [
+    'A Post Office Box is a compact laboratory form of the Wheatstone bridge enclosed in a single wooden box with three calibrated resistance arms: ratio arm P (10, 100, 1000 Ω), ratio arm Q (10, 100, 1000 Ω), and variable rheostat arm R (1 Ω to 11,110 Ω in 1 Ω plug steps).',
+    'When the unknown resistance X is connected across the fourth arm (terminals C and D), a DC cell across A and C through battery key K₁, and a centre-zero galvanometer across B and D through key K₂, the bridge reaches null balance (G = 0) when P / Q = R / X.',
+    'Solving for the unknown resistance yields X = R · (Q / P). Starting with equal ratio 10:10 gives X to the nearest 1 Ω; increasing P/Q to 100:10 and 1000:10 refines the measurement to 0.1 Ω and 0.01 Ω precision respectively. Averaging X across at least three distinct ratio settings yields an accurate value with low percentage error.',
+  ],
+  formula: 'P / Q = R / X   |   X = R · (Q / P)',
+  apparatus: [
+    'Post Office Box containing ratio arms P and Q (10, 100, 1000 Ω each), rheostat arm R (1–11,110 Ω), infinity plug, and built-in tapping keys K₁ and K₂',
+    'Unknown metallic resistance coil X (Coil A, Coil B, or Coil C)',
+    'Centre-zero moving-coil galvanometer (G)',
+    '2 V DC cell or steady low-voltage DC supply and short thick copper connecting wires',
+  ],
+  procedure: [
+    'Seat and twist every brass plug in arms P, Q, and R firmly clockwise into its socket so no loose plug adds stray contact resistance.',
+    'Connect the unknown resistance coil X tightly across terminals C and D, the centre-zero galvanometer across B and K₂, and the 2 V DC cell across A and K₁.',
+    'Select the first equal ratio P = 10 Ω, Q = 10 Ω by removing those two plugs completely from the box.',
+    'Check circuit continuity by pressing K₁ first then K₂ briefly at R = 0 Ω and at high R (or infinity plug open) to confirm opposite galvanometer deflections.',
+    'Pull out brass plugs completely in the rheostat arm R step by step—always pressing K₁ first and K₂ second—until the galvanometer rests at exact null (0.0 div). Record P, Q, R and calculate X = R · Q / P.',
+    'Change the ratio arm to P = 100 Ω, Q = 10 Ω (re-inserting the 10 Ω plug in P tightly and removing the 100 Ω plug completely), re-balance R to exact null, and record the second reading.',
+    'Change the ratio arm to P = 1000 Ω, Q = 10 Ω (or another distinct P:Q pair), re-balance R to exact null, and record at least three distinct ratio settings.',
+    'Plot the measured X values for each ratio setting together with the mean X line, compute the mean resistance X, and determine the percentage error against the standard value.',
+  ],
+  discussion: [
+    'Across distinct P:Q ratio settings, the Post Office Box balances cleanly at integer rheostat values R that satisfy X = R · (Q / P) consistently.',
+    'Increasing the ratio P / Q from 1 (10:10) to 10 (100:10) and 100 (1000:10) systematically narrows the 1 Ω quantization step of the rheostat arm from 1 Ω down to 0.1 Ω and 0.01 Ω, causing the plotted X values to converge tightly onto the mean resistance line.',
+    'Proper plug handling—removing selected plugs completely and tightening all remaining plugs firmly—along with pressing K₁ before K₂ eliminates stray contact resistance and inductive transients.',
+  ],
+  precautions: [
+    'PLUG KEY HANDLING — REMOVE PLUGS COMPLETELY: Pull out every selected resistance plug fully from its conical socket and place it safely aside; never leave a plug half-inserted where partial brass contact causes large errors.',
+    'TIGHTEN ALL UNUSED PLUGS FIRMLY: Twist every remaining brass plug firmly clockwise into its seat before taking a reading, because even one loose plug adds unwanted contact resistance into P, Q, or R.',
+    'PRESS BATTERY KEY (K₁) FIRST, THEN GALVANOMETER KEY (K₂): Always depress K₁ before K₂ when testing balance, and release K₂ before K₁, to protect the galvanometer from self-induction kicks.',
+    'Keep the battery key K₁ open between readings so prolonged current does not heat the precision resistance coils inside the box.',
+    'Use short, thick, clean copper connecting leads for the unknown coil X and tighten all binding posts cleanly to minimize lead resistance.',
+    'Handle brass plug tops by their insulated ebonite handles only, and never scrape plug shanks aggressively with coarse sandpaper that would ruin their tapered fit.',
+  ],
+};
+
+// ============================================================================
+// 22. Millikan Oil Drop Experiment
+// ============================================================================
+
+export const MILLIKAN_TEXTS = {
+  title: 'Millikan Oil Drop Experiment',
+  subtitle: '',
+  objective:
+    'To verify the quantization of electric charge and determine the elementary charge e by measuring the terminal fall time of microscopic oil drops under Stokes’ law (field OFF) and balancing each drop motionless between parallel plates with a DC electric field (field ON).',
+  apparatusHeading:
+    'Labelled Apparatus Setup (Millikan Parallel-Plate Chamber, Oil Atomizer, High-Voltage DC Supply, Side Illuminator & Reticule Microscope)',
+  tableHeading:
+    'Observation Table (Oil Drop Fall Time t_f, Stokes Radius r, Mass m, Balancing Voltage V & Charge q)',
+  vivaHeading: 'Viva Questions & Answers (Millikan Oil Drop Experiment)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const MILLIKAN_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'What is the fundamental aim and physical discovery of Millikan’s oil drop experiment?',
+    answer:
+      'Millikan’s experiment proves that electric charge is quantized—it always exists in discrete integer multiples (q = n·e) of a single fundamental unit—and directly measures the magnitude of the elementary charge e ≈ 1.602 × 10⁻¹⁹ C.',
+  },
+  {
+    id: 2,
+    question: 'Why must we first measure the fall time of each oil drop with the electric field switched OFF?',
+    answer:
+      'An individual oil drop is too tiny (~1 μm) to weigh directly on a balance. Timing its steady terminal fall velocity v_f with the field OFF lets us apply Stokes’ law to compute its exact radius r and effective mass m = (4/3)πr³(ρ_oil − ρ_air).',
+  },
+  {
+    id: 3,
+    question: 'How does Stokes’ law determine the radius r of a falling oil droplet?',
+    answer:
+      'At terminal velocity v_f, upward viscous drag (6πηrv_f) plus air buoyancy balances downward gravity: 6πηrv_f = (4/3)πr³(ρ_oil − ρ_air)g. Solving for r gives r = √[9ηv_f / (2(ρ_oil − ρ_air)g)].',
+  },
+  {
+    id: 4,
+    question: 'What condition holds when an oil drop hangs completely stationary with the electric field ON?',
+    answer:
+      'When the droplet is motionless (v = 0), viscous drag vanishes and the upward electric force qE = q(V/d) exactly equals the effective downward gravitational weight mg, giving q = mgd / V.',
+  },
+  {
+    id: 5,
+    question: 'Why is mineral or clock oil used instead of water in Millikan’s experiment?',
+    answer:
+      'Water evaporates rapidly inside the illuminated chamber, causing the droplet’s radius and mass to shrink continuously during measurement. Low-vapour-pressure mineral or clock oil stays at constant mass for many minutes.',
+  },
+  {
+    id: 6,
+    question: 'Why is a heat-absorbing filter placed in front of the side light source?',
+    answer:
+      'Infrared heat from the lamp would warm the air between the parallel plates and create rising convection currents, which would distort the terminal fall velocity v_f and ruin both radius and charge calculations.',
+  },
+  {
+    id: 7,
+    question: 'How is the elementary charge e extracted from measurements on five or more different drops?',
+    answer:
+      'When the measured droplet charges q are plotted and sorted, they fall onto discrete horizontal quantization levels separated by integer multiples of a common step. The smallest non-zero step Δq_min between adjacent charge levels gives the elementary charge e.',
+  },
+  {
+    id: 8,
+    question: 'How do the oil drops acquire electric charge in the chamber?',
+    answer:
+      'As liquid oil is forced through the narrow atomizer nozzle, frictional contact (triboelectric charging) transfers electrons to or from many droplets. A weak ionizing source can also create air ions that attach to droplets, changing their charge by discrete jumps of ±e.',
+  },
+];
+
+export const MILLIKAN_REPORT: LabReportContent = {
+  objective:
+    'To measure the electric charge q on at least five microscopic oil droplets using Stokes’ law (field OFF) and electrostatic voltage balance (field ON), demonstrate charge quantization, and determine the elementary charge e from the smallest quantization step.',
+  theory: [
+    'When a microscopic oil droplet of radius r falls freely in air (electric field OFF), it rapidly reaches a constant terminal velocity v_f = s / t_f where downward weight is balanced by air buoyancy and Stokes’ viscous drag: 6πηrv_f = (4/3)πr³(ρ_oil − ρ_air)g.',
+    'Inverting Stokes’ law yields the droplet radius r = √[9ηv_f / (2(ρ_oil − ρ_air)g)] and buoyancy-corrected effective mass m = (4/3)πr³(ρ_oil − ρ_air).',
+    'Switching ON a vertical uniform electric field E = V / d across parallel plates separated by d = 5.0 mm exerts an upward force qV/d on a charged droplet. Adjusting V until the droplet hangs motionless (v = 0) gives q = m g d / V. Across multiple droplets, measured charges cluster at discrete integer multiples q = n·e, where the smallest step between adjacent charge levels gives the elementary charge e (standard value 1.602 × 10⁻¹⁹ C).',
+  ],
+  formula: 'r = √[9ηv_f / (2(ρ_oil − ρ_air)g)]   |   q = m g d / V = n·e',
+  apparatus: [
+    'Millikan oil-drop chamber with horizontal parallel brass plates (separation d = 5.0 mm) and draft shield',
+    'Fine oil atomizer loaded with low-vapour-pressure mineral oil (ρ_oil = 886 kg/m³)',
+    'Variable regulated high-voltage DC power supply (0–650 V) with digital voltmeter and field ON/OFF switch',
+    'Viewing microscope with calibrated eyepiece reticule (fall distance s = 0.50 mm) and 0.01 s stopwatch',
+    'Cool side illuminator with heat-absorbing filter and spirit level',
+  ],
+  procedure: [
+    'Level the Millikan parallel-plate chamber horizontally on a steady bench and verify plate separation d = 5.0 mm and reticule span s = 0.50 mm.',
+    'Turn on the side illuminator through its heat-absorbing filter and focus the viewing microscope sharply onto the reticule crosshairs.',
+    'With the electric field OFF, spray a light mist of oil droplets using the atomizer and select one crisp, slowly falling droplet near the centre.',
+    'Measure the terminal fall time t_f of the selected droplet across the 0.50 mm reticule span with the electric field OFF, and compute terminal velocity v_f = s / t_f, Stokes radius r, and effective mass m.',
+    'Switch the electric field ON and carefully adjust the DC plate voltage V until the droplet stops completely (v = 0). Record the balancing voltage V and compute q = m g d / V.',
+    'Switch the field OFF, select a fresh oil droplet, and repeat the fall-time and voltage-balance measurements for at least five distinct oil drops.',
+    'Plot measured charge q (×10⁻¹⁹ C) against drop number to display the discrete quantization steps, determine the elementary charge e from the smallest quantization step Δq_min, and compute the percentage error against standard e = 1.602 × 10⁻¹⁹ C.',
+  ],
+  discussion: [
+    'Across five or more distinct oil droplets of varying radii and balancing voltages, the calculated charges q = m g d / V fall cleanly onto discrete horizontal plateaus separated by equal steps.',
+    'Extracting the elementary charge e from the smallest quantization step Δq_min between adjacent charge levels yields a value in close agreement with the accepted standard value e = 1.602 × 10⁻¹⁹ C, directly confirming that electric charge is quantized in integer multiples q = n·e.',
+  ],
+  precautions: [
+    'Always switch the electric field OFF while timing terminal fall velocity v_f so gravity and viscous drag act without any residual electrostatic force.',
+    'Keep the heat-absorbing filter in front of the side illuminator at all times to prevent air heating and convection currents inside the plate gap.',
+    'Level the parallel brass plates strictly horizontally using a spirit level so the electric field acts purely vertically opposite to gravity.',
+    'Use low-vapour-pressure mineral oil rather than volatile liquids so droplet radius and mass do not shrink by evaporation during observation.',
+    'Keep the chamber draft shield tightly closed and avoid bumping the table while timing a droplet across the 0.50 mm eyepiece reticule.',
+    'Never touch the high-voltage DC terminals while the field supply is switched ON; turn voltage back down cleanly when changing connections.',
+  ],
+};
+
+export const ELECTRONICS_INSTRUMENTATION_TEXTS = {
+  title: 'Basic Electronics Instrumentation',
+  subtitle: 'Multimeter · DC Power Supply · Function Generator · Oscilloscope (f = 1 / T)',
+  objective:
+    'Learn to operate a digital multimeter, regulated DC power supply, function generator, and oscilloscope safely from zero; read period T and peak voltage V_p from oscilloscope screen divisions to verify f = 1/T across at least three distinct frequency settings.',
+  apparatusHeading:
+    'Labelled Apparatus Setup (DC Power Supply, Digital Multimeter, Function Generator & 10×8 Oscilloscope)',
+  tableHeading: 'Observation Table (Oscilloscope Division Readings — Period T, Frequency f & Peak Voltage)',
+  vivaHeading: 'Viva Questions & Answers (Basic Electronics Instrumentation)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const ELECTRONICS_INSTRUMENTATION_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'Why must you NEVER connect an ammeter (or multimeter in current mode) in parallel across a voltage source?',
+    answer:
+      'An ammeter has very low internal resistance (a fraction of an ohm) so it does not disturb current in series. Connecting it in parallel across a power supply or battery creates a dead short circuit, drawing a huge surge current that immediately blows the multimeter fuse and can damage the supply.',
+  },
+  {
+    id: 2,
+    question: 'Why should you always select the highest measurement range first on a multimeter before stepping down?',
+    answer:
+      'Starting on the highest range prevents meter overload ("OL") and protects internal shunts or analog needle movements if the unknown voltage or current is larger than expected. Once a safe reading appears, you can step down to a tighter range for more decimal precision.',
+  },
+  {
+    id: 3,
+    question: 'How do you measure the time period T and frequency f of a waveform on an oscilloscope screen?',
+    answer:
+      'Count the number of horizontal graticule divisions N_h spanned by one complete cycle (from one crest to the next crest, or between consecutive rising zero-crossings). Multiply by the horizontal scale: T = N_h × (Time/div), and then compute frequency f = 1 / T (remembering 1 ms = 10⁻³ s, so f in Hz = 1000 / T_ms).',
+  },
+  {
+    id: 4,
+    question: 'How do you find peak voltage V_p, peak-to-peak voltage V_pp, and RMS voltage V_rms from the oscilloscope?',
+    answer:
+      'Measure vertical divisions N_v from the center zero-volt line to the positive peak: V_p = N_v × (Volts/div), and V_pp = 2 × V_p. For a pure sine wave, a digital multimeter in AC voltage mode reads the root-mean-square value V_rms = V_p / √2 ≈ 0.707 V_p.',
+  },
+  {
+    id: 5,
+    question: 'Why should power always be switched OFF before measuring resistance with a multimeter?',
+    answer:
+      'An ohmmeter passes a small internal test current through the component to calculate R = V / I. If external circuit power is still ON, external voltage fights the meter’s test current, causing completely wrong resistance readings and risking damage to the ohmmeter circuit.',
+  },
+  {
+    id: 6,
+    question: 'What happens if Volts/div is set too small or Time/div is poorly chosen on the oscilloscope?',
+    answer:
+      'If Volts/div is too small, the top and bottom peaks clip off the ±4-division screen so peak voltage cannot be read. If Time/div is too small, less than one full cycle fits horizontally; if Time/div is too large, cycles crowd tightly together, increasing division-reading error in T and f.',
+  },
+  {
+    id: 7,
+    question: 'What is the purpose of the Trigger control on an oscilloscope?',
+    answer:
+      'The Trigger circuit synchronizes the start of every horizontal sweep to the same voltage level and slope (rising or falling) of the input waveform. Without proper triggering, successive sweeps drift across the screen and the waveform appears blurry or rolling.',
+  },
+  {
+    id: 8,
+    question: 'Why must you check whether an oscilloscope probe is switched to 1× or 10×?',
+    answer:
+      'A 10× probe attenuates the incoming voltage by a factor of 10 (while raising input impedance to 10 MΩ to reduce circuit loading). If the probe is on 10× while the oscilloscope scale assumes 1×, every voltage reading from Volts/div will appear ten times smaller than the true signal.',
+  },
+];
+
+export const ELECTRONICS_INSTRUMENTATION_REPORT: LabReportContent = {
+  objective:
+    'To learn safe operation of the digital multimeter, regulated DC power supply, function generator, and oscilloscope from zero, and to verify f = 1/T by measuring period T and peak voltage V_p from oscilloscope screen divisions across at least three distinct frequency settings.',
+  theory: [
+    'Modern electronics laboratories rely on four essential bench instruments: a Regulated DC Power Supply (providing steady adjustable DC voltage with current limiting), a Digital Multimeter (measuring DC/AC voltage in parallel, unpowered resistance, and current strictly in series), a Function Generator (producing Sine, Square, or Triangle AC signals of selectable frequency f_set and peak amplitude V_p), and an Oscilloscope (plotting instantaneous voltage vertically against time horizontally).',
+    'On a standard 10 × 8 division oscilloscope graticule, one full cycle spanning N_h horizontal divisions gives time period T = N_h × (Time/div), and measured frequency f_meas = 1 / T. Vertical deflection N_v from the center zero-volt axis to the positive peak gives peak voltage V_p = N_v × (Volts/div) and peak-to-peak voltage V_pp = 2 × V_p.',
+    'For a pure sine wave, an AC multimeter measures root-mean-square voltage V_rms = V_p / √2. Plotting measured oscilloscope frequency f_meas against generator set frequency f_set yields a straight line passing through the origin with calibration slope ≈ 1.00.',
+  ],
+  formula: 'T = N_h × (Time/div)  |  f = 1 / T  |  V_p = N_v × (Volts/div)  |  V_pp = 2 V_p',
+  apparatus: [
+    'Digital Multimeter (DMM) with red (+) and black (COM) test leads and fused current protection',
+    'Regulated Variable DC Power Supply (0–15 V DC) with output ON/OFF switch and current limit',
+    'Function Generator (100 Hz – 2000 Hz, Sine / Square / Triangle waveforms, adjustable peak voltage 1–10 V)',
+    'Cathode-Ray / Digital Storage Oscilloscope (CRO/DSO) with 10 × 8 graticule, Time/div and Volts/div knobs',
+    'Shielded BNC coaxial connecting cable (1× coupling) and 1.00 kΩ bench test resistor',
+  ],
+  procedure: [
+    'Inspect all four instruments with power OFF, turn DC supply voltage down to 0 V, and confirm multimeter probes are plugged into COM and V/Ω.',
+    'Set the Digital Multimeter to DC Voltage (highest range first, 20 V DC), turn the DC supply ON at a low test voltage, and connect the DMM probes in parallel across (+) and (−) to verify the output.',
+    'Practice safe resistance and current rules: switch power OFF before reading resistance (Ω), and always connect an ammeter strictly in series with a load resistor — never in parallel across a power supply.',
+    'Power on the oscilloscope, confirm the zero-volt baseline sits along the horizontal center line of the 10 × 8 screen, and connect the Function Generator output to Channel 1 with a BNC cable.',
+    'Select a waveform (Sine, Square, or Triangle), set a known frequency f_set and peak amplitude V_p on the Function Generator, and switch Generator Output ON.',
+    'Adjust Time/div so 1 to 3 full cycles span the horizontal screen clearly, and adjust Volts/div so the peaks fit comfortably inside ±4 vertical divisions without clipping.',
+    'Read horizontal divisions N_h for one full cycle and vertical divisions N_v from center to peak. Compute T = N_h × (Time/div), f_meas = 1 / T, V_p = N_v × (Volts/div), and V_pp = 2 V_p.',
+    'Repeat for at least 3 distinct frequency settings, plot measured frequency f_meas against set frequency f_set, and evaluate the calibration slope and mean percentage errors.',
+  ],
+  discussion: [
+    'Across multiple distinct frequency settings on the Function Generator, the measured oscilloscope frequencies f_meas = 1 / T lie tightly along the f_meas = f_set calibration line with slope near 1.00 and low percentage error.',
+    'Selecting an appropriate Time/div (keeping 1–3 cycles visible) and Volts/div (preventing vertical clipping past ±4 divisions) minimizes visual graticule reading uncertainty (~±0.03 div).',
+    'Practicing range-first selection and strict series-only current connection on the Digital Multimeter prevents blown fuses and instrument damage in real electronics work.',
+  ],
+  precautions: [
+    'SELECT CORRECT MODE AND HIGHEST RANGE FIRST: Always set the multimeter dial to the right quantity (V DC, V AC, Ω, or mA) on the highest available range before touching probes to a circuit, then step down only if needed.',
+    'NEVER MEASURE CURRENT IN PARALLEL: An ammeter has almost zero internal resistance. Always break the circuit and insert the meter strictly in SERIES with a load — connecting it in parallel across a supply shorts the circuit and blows the fuse immediately.',
+    'SWITCH POWER OFF BEFORE MEASURING RESISTANCE: Never touch ohmmeter probes to a live powered circuit; disconnect the supply first.',
+    'AVOID OSCILLOSCOPE CLIPPING: Adjust Volts/div so positive and negative peaks stay comfortably inside the ±4 vertical graticule divisions, and choose Time/div so 1 to 3 complete cycles fit clearly.',
+    'CHECK PROBE ATTENUATION AND COMMON GROUND: Confirm whether the BNC probe is set to 1× or 10× before computing V_p = N_v × (Volts/div), and always connect black ground clips together.',
+    'TURN VOLTAGE TO ZERO BEFORE POWERING OFF: Lower the DC power supply knob back to 0 V and switch generator output OFF before disconnecting leads.',
+  ],
+};
+
+export const SILICON_DIODE_TEXTS = {
+  title: 'V-I Characteristics of a Silicon Diode',
+  subtitle: 'Forward & Reverse Bias · Rheostat Potential Divider · Knee Voltage & Dynamic Resistance',
+  objective:
+    'Study the forward and reverse current-voltage (V-I) characteristics of a silicon p-n junction diode using a rheostat potential divider and protection resistor, determine the knee voltage V_knee and dynamic resistance r_d = ΔV/ΔI from at least five distinct forward readings, and observe small reverse saturation current.',
+  apparatusHeading:
+    'Labelled Apparatus Setup (DC Supply, Rheostat Potential Divider, 100 Ω Protection Resistor, Silicon Diode, Voltmeter & mA/μA Meter)',
+  tableHeading: 'Observation Table (Forward Bias V_f, I_f in mA & Reverse Bias V_r, I_r in μA)',
+  vivaHeading: 'Viva Questions & Answers (V-I Characteristics of a Silicon Diode)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const SILICON_DIODE_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'What is the knee (cut-in or threshold) voltage of a silicon diode, and why does it occur?',
+    answer:
+      'The knee voltage of a silicon p-n junction diode is about 0.7 V at room temperature. Below this voltage, the built-in potential barrier across the depletion layer opposes majority carrier diffusion so current stays negligible; once forward voltage exceeds the barrier, current rises exponentially.',
+  },
+  {
+    id: 2,
+    question: 'Why must a series protection resistor always be connected with the diode in forward bias?',
+    answer:
+      'Above the knee voltage, the forward resistance of a silicon diode drops very low (around 10 Ω). Without a series current-limiting resistor (such as 100 Ω), even a small increase in supply voltage drives a large surge current that can overheat and permanently destroy the p-n junction and milliammeter.',
+  },
+  {
+    id: 3,
+    question: 'How is dynamic (AC) resistance r_d different from static (DC) resistance R_dc of a diode?',
+    answer:
+      'Static resistance R_dc = V / I is the ratio of total voltage to total current at a single operating point. Dynamic resistance r_d = ΔV / ΔI is the inverse slope of the steep linear conducting region of the I–V curve, representing how strongly the diode opposes small changes in current above the knee.',
+  },
+  {
+    id: 4,
+    question: 'Why is the rheostat wired as a three-terminal potential divider instead of a two-terminal series resistor?',
+    answer:
+      'Wiring the rheostat as a potential divider allows the voltage applied to the diode branch to start smoothly at 0.00 V and increase in fine steps across the sensitive 0.5 V–0.9 V knee region. A simple two-terminal series rheostat cannot reduce the diode voltage cleanly down to zero.',
+  },
+  {
+    id: 5,
+    question: 'Why is the voltmeter connected directly across the diode rather than across the power supply?',
+    answer:
+      'Because significant voltage I · R_s drops across the series protection resistor once the diode conducts. Connecting the voltmeter directly in parallel across the anode and cathode measures only the true diode junction voltage V_f, preventing a false rightward shift of the V–I curve.',
+  },
+  {
+    id: 6,
+    question: 'Why is reverse saturation current very small, and what carriers produce it?',
+    answer:
+      'In reverse bias, the depletion layer widens and blocks majority carriers completely. Only thermally generated minority carriers (electrons in P-type and holes in N-type) cross the junction, creating a very small reverse saturation current of a few microamperes (plus minor surface leakage).',
+  },
+  {
+    id: 7,
+    question: 'Why do we use a milliammeter (mA) in forward bias and switch to a microammeter (μA) in reverse bias?',
+    answer:
+      'Forward conduction carries tens of milliamperes, which would instantly damage a microammeter. Reverse saturation current is thousands of times smaller (a few microamperes), which would read 0.00 on a milliammeter — so switching to a microammeter is essential to measure reverse current accurately.',
+  },
+  {
+    id: 8,
+    question: 'How does the knee voltage of a germanium diode compare with a silicon diode, and how does temperature affect it?',
+    answer:
+      'A germanium diode has a smaller energy band gap (0.67 eV vs 1.1 eV for silicon), so its knee voltage is only about 0.3 V compared to ~0.7 V for silicon. Raising temperature increases thermal carrier generation, causing knee voltage to decrease by roughly 2 mV per °C while reverse saturation current increases sharply.',
+  },
+];
+
+export const SILICON_DIODE_REPORT: LabReportContent = {
+  objective:
+    'To plot the forward and reverse V-I characteristics of a silicon p-n junction diode using a rheostat potential divider and series protection resistor, determine the knee voltage V_knee and dynamic resistance r_d = ΔV/ΔI from at least five distinct forward readings, and observe small reverse saturation current.',
+  theory: [
+    'A silicon p-n junction diode is a nonlinear semiconductor device governed by the Shockley equation I = I_s [exp(qV / ηkT) − 1]. When forward biased (Anode P positive relative to Cathode N), the applied voltage opposes the internal depletion barrier.',
+    'Below the cut-in (knee) voltage (~0.7 V for silicon at 300 K), forward current remains nearly zero. Above the knee, the barrier collapses and current rises steeply in an approximately linear conducting region limited by bulk resistance and the external series protection resistor R_s.',
+    'From the linear conducting portion of the forward I–V graph, extrapolating the tangent line back to I = 0 gives the experimental knee voltage V_knee, and its inverse slope gives the dynamic resistance r_d = ΔV / ΔI. Under reverse bias (Cathode positive), the depletion layer widens and blocks majority carriers, leaving only a tiny microampere reverse saturation current I_r.',
+  ],
+  formula: 'r_d = ΔV / ΔI  |  V_knee = V-intercept of linear tangent  |  R_dc = V / I',
+  apparatus: [
+    'Silicon p-n junction diode (e.g., 1N4007) with clearly marked Cathode (N) band',
+    'Regulated DC Power Supply (0–6.5 V forward / 0–15 V reverse) with Power Key (K)',
+    'Rheostat wired as a 3-terminal potential divider (potentiometer) for fine voltage control',
+    'Series current-limiting protection resistor R_s = 100 Ω',
+    'DC Voltmeter connected strictly in parallel across the diode terminals',
+    'DC Milliammeter (0–50 mA for forward bias) and Microammeter (0–20 μA for reverse bias) in series',
+  ],
+  procedure: [
+    'Identify the anode (P) and silver-banded cathode (N) of the silicon diode. With the power key OFF, wire the DC supply across the two fixed terminals of the rheostat potential divider.',
+    'Connect the rheostat wiper through the 100 Ω series protection resistor and milliammeter (mA) to the diode anode, returning the cathode to the negative terminal.',
+    'Connect the DC voltmeter strictly in parallel directly across the diode terminals (anode to +, cathode to −).',
+    'Set the rheostat slider to 0.00 V, verify all polarities carefully, and switch the DC power key ON.',
+    'Increase the rheostat voltage smoothly from 0 V upward, taking at least 5 distinct forward readings spanning both below the knee (< 0.55 V) and inside the linear conducting region (> 5 mA), while strictly keeping I_f below the 50 mA maximum limit.',
+    'Return the rheostat to 0 V, switch the power key OFF, reverse the bias polarity (cathode positive), and switch the series current meter to the microammeter (μA) scale.',
+    'Close the power key and record reverse saturation current I_r (μA) across several reverse voltages V_r (2–14 V), confirming that reverse current stays very small.',
+    'Plot I_f (mA) versus V_f (V) and I_r (μA) versus V_r (V). Find the knee voltage V_knee from the x-intercept of the linear conducting tangent and calculate dynamic resistance r_d = ΔV / ΔI.',
+  ],
+  discussion: [
+    'The forward I–V curve confirms strongly nonlinear semiconductor behavior: current remains nearly zero below ~0.55 V and then rises steeply past the silicon knee voltage near 0.70 V.',
+    'The dynamic resistance r_d = ΔV / ΔI extracted from the linear conducting slope is much smaller than the static DC resistance R_dc = V / I because the curve rises steeply after turn-on.',
+    'In reverse bias, the diode blocks majority carrier conduction cleanly, allowing only a tiny saturation and surface leakage current of a few microamperes across 0–15 V.',
+  ],
+  precautions: [
+    'NEVER EXCEED MAXIMUM FORWARD CURRENT: Always keep the 100 Ω series protection resistor in circuit and never allow forward current to exceed the safe 50 mA rating, or the silicon junction and milliammeter may burn out.',
+    'CHECK POLARITY BEFORE SWITCHING POWER ON: Verify anode (P) and silver-banded cathode (N) orientation as well as voltmeter and milliammeter (+) / (−) terminals before closing the power key.',
+    'START RHEOSTAT AT ZERO: Always slide the rheostat potential divider to 0.00 V before closing the key or reversing bias polarity.',
+    'CONNECT VOLTMETER DIRECTLY ACROSS THE DIODE: Place the voltmeter strictly in parallel across the diode alone — never across the series protection resistor — so V_f readings are accurate.',
+    'USE THE CORRECT CURRENT METER RANGE: Use the milliammeter (mA) in forward bias and switch to the microammeter (μA) only in reverse bias after opening the power key.',
+    'DO NOT EXCEED SAFE REVERSE VOLTAGE: Keep reverse bias well below the diode breakdown rating during standard saturation-current measurements.',
+  ],
+};
+
+
+
+
+
+
+
+
 
 
 
