@@ -1029,6 +1029,9 @@ export const PoiseuilleViscosityPage: React.FC<PoiseuilleViscosityPageProps> = (
       <ResultSection
         readingsCount={summary.distinctHeadCount}
         minReadings={MIN_READINGS_FOR_RESULT}
+        locked={!resultUnlocked}
+        lockReason={`Record readings at ${MIN_READINGS_FOR_RESULT} or more distinct laminar head heights h (current: ${summary.distinctHeadCount}/${MIN_READINGS_FOR_RESULT}) to unlock η.`}
+        requirementLabel="distinct laminar head heights"
         items={[
           {
             label: 'Viscosity η (Slope)',
@@ -1063,8 +1066,8 @@ export const PoiseuilleViscosityPage: React.FC<PoiseuilleViscosityPageProps> = (
                 ? `${summary.percentError.toFixed(2)}%`
                 : '—',
             subValue:
-              resultUnlocked && summary.averageEtaPaS !== null
-                ? `(Mean: ${formatViscosityPaS(summary.averageEtaPaS)})`
+              resultUnlocked
+                ? `(vs water η₀ = ${formatViscosityPaS(summary.standardEtaPaS)} at ${summary.config.temperatureC}°C: |η − η₀| / η₀ × 100)`
                 : undefined,
             tone: 'emerald',
             testId: 'pv-result-error',

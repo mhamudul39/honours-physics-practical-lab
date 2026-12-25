@@ -17,26 +17,17 @@ export const PostOfficeBoxGraphSection: React.FC<
 > = ({ readings, summary, resultUnlocked }) => {
   const width = 660;
   const height = 344;
-  const pad = { left: 72, right: 28, top: 26, bottom: 58 };
+  const pad = { left: 72, right: 28, top: 26, bottom: 56 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
-  // Equal-step X-axis (setting index 0..N, step 1) and auto-scaled equal-step Y-axis (X in Ω)
-  const { xAxis, yAxis } = useMemo(() => {
-    const maxIndex = Math.max(4, readings.length + 1);
-    const xAligned = buildAlignedAxis(0, maxIndex, maxIndex, {
-      clampMinZero: true,
-      fixedStep: 1,
-    });
-
+  // Auto-scaled equal-step Y-axis (X in Ω); X-axis is purely categorical by P:Q ratio (no numeric ticks, no polyline)
+  const yAxis = useMemo(() => {
     if (readings.length === 0) {
-      return {
-        xAxis: xAligned,
-        yAxis: buildAlignedAxis(0, 100, 5, {
-          clampMinZero: true,
-          fixedStep: 20,
-        }),
-      };
+      return buildAlignedAxis(0, 100, 5, {
+        clampMinZero: true,
+        fixedStep: 20,
+      });
     }
 
     const xs = readings.map((r) => r.measuredXOhm);
@@ -47,17 +38,15 @@ export const PostOfficeBoxGraphSection: React.FC<
     const yMinRaw = Math.max(0, minVal - margin);
     const yMaxRaw = maxVal + margin;
 
-    const yAligned = buildAlignedAxis(yMinRaw, yMaxRaw, 5, {
+    return buildAlignedAxis(yMinRaw, yMaxRaw, 5, {
       clampMinZero: true,
       minSpan: 1.0,
     });
-
-    return { xAxis: xAligned, yAxis: yAligned };
   }, [readings]);
 
-  const toSvgX = (idxVal: number) =>
-    pad.left +
-    ((idxVal - xAxis.min) / Math.max(1e-6, xAxis.max - xAxis.min)) * plotW;
+  const slotCount = Math.max(1, readings.length);
+  const toCategoryX = (slotIndex: number) =>
+    pad.left + ((slotIndex + 0.5) / slotCount) * plotW;
 
   const toSvgY = (xOhm: number) =>
     pad.top +
@@ -68,7 +57,7 @@ export const PostOfficeBoxGraphSection: React.FC<
     <section id="graph" className="scroll-mt-20 space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-base sm:text-lg font-semibold text-slate-100">
-          Live Graph — Measured Resistance X per Ratio Setting
+          Live Graph — Measured Resistance X by Ratio Setting (Scatter)
         </h2>
         {resultUnlocked && summary.meanXOhm !== null ? (
           <span
@@ -89,7 +78,7 @@ export const PostOfficeBoxGraphSection: React.FC<
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-auto block"
           role="img"
-          aria-label="Graph of measured unknown resistance X in ohms on the y-axis for each Post Office Box ratio setting on the x-axis with mean resistance line"
+          aria-label="Scatter plot of measured unknown resistance X in ohms for each categorical Post Office Box P:Q ratio setting with mean resistance reference line"
           data-testid="post-office-box-graph-svg"
         >
           <rect width={width} height={height} fill="#0d1526" rx="8" />
@@ -121,42 +110,37 @@ export const PostOfficeBoxGraphSection: React.FC<
             );
           })}
 
-          {/* Vertical grid lines & equal-step X-axis ticks */}
-          {xAxis.ticks.map((xTick) => {
-            const px = toSvgX(xTick);
-            const matchingReading = readings.find((r) => r.index === xTick);
+          {/* Categorical ratio slots on X-axis (NO numeric ticks under categorical labels) */}
+          {readings.map((r, slotIdx) => {
+            const px = toCategoryX(slotIdx);
             return (
-              <g key={`x-${xTick}`}>
+              <g key={`cat-${r.id}`} data-testid="pob-x-category">
                 <line
                   x1={px}
                   y1={pad.top}
                   x2={px}
                   y2={pad.top + plotH}
-                  stroke={xTick === 0 ? '#475569' : '#1e293b'}
-                  strokeWidth={xTick === 0 ? 1.5 : 1}
+                  stroke="#1e293b"
+                  strokeWidth="1"
+                />
+                <line
+                  x1={px}
+                  y1={pad.top + plotH}
+                  x2={px}
+                  y2={pad.top + plotH + 5}
+                  stroke="#64748b"
+                  strokeWidth="1.2"
                 />
                 <text
                   x={px}
-                  y={pad.top + plotH + 17}
+                  y={pad.top + plotH + 20}
                   textAnchor="middle"
-                  fill="#94a3b8"
+                  fill="#7dd3fc"
                   fontSize="11"
                   fontFamily="IBM Plex Mono, monospace"
                 >
-                  {xTick.toFixed(0)}
+                  {r.ratioLabel}
                 </text>
-                {matchingReading && (
-                  <text
-                    x={px}
-                    y={pad.top + plotH + 31}
-                    textAnchor="middle"
-                    fill="#7dd3fc"
-                    fontSize="9.5"
-                    fontFamily="IBM Plex Mono, monospace"
-                  >
-                    {matchingReading.ratioLabel}
-                  </text>
-                )}
               </g>
             );
           })}
@@ -226,22 +210,9 @@ export const PostOfficeBoxGraphSection: React.FC<
             );
           })()}
 
-          {/* Subtle connecting polyline between recorded ratio readings */}
-          {readings.length >= 2 && (
-            <polyline
-              points={readings
-                .map((r) => `${toSvgX(r.index)},${toSvgY(r.measuredXOhm)}`)
-                .join(' ')}
-              fill="none"
-              stroke="#f59e0b"
-              strokeOpacity="0.45"
-              strokeWidth="1.8"
-            />
-          )}
-
-          {/* Recorded student X values per setting */}
-          {readings.map((r) => {
-            const cx = toSvgX(r.index);
+          {/* Independent scatter points per categorical ratio setting (never joined by polyline) */}
+          {readings.map((r, slotIdx) => {
+            const cx = toCategoryX(slotIdx);
             const cy = toSvgY(r.measuredXOhm);
             return (
               <g key={r.id} data-testid="pob-graph-point">
@@ -254,11 +225,11 @@ export const PostOfficeBoxGraphSection: React.FC<
                   stroke="#0b1120"
                   strokeWidth="1.4"
                 >
-                  <title>{`#${r.index} (${r.ratioLabel}): R = ${r.rheostatROhm} Ω, X = ${r.measuredXOhm.toFixed(2)} Ω`}</title>
+                  <title>{`Ratio ${r.ratioLabel}: R = ${r.rheostatROhm} Ω, X = ${r.measuredXOhm.toFixed(2)} Ω`}</title>
                 </circle>
                 <text
                   x={cx}
-                  y={cy - 11}
+                  y={Math.max(pad.top + 12, cy - 11)}
                   textAnchor="middle"
                   fill="#fde68a"
                   fontSize="10"
@@ -294,7 +265,7 @@ export const PostOfficeBoxGraphSection: React.FC<
             fontSize="12"
             fontFamily="IBM Plex Mono, monospace"
           >
-            Observation Setting # (Ratio P:Q)
+            Ratio Arm Setting P : Q (Categorical)
           </text>
 
           {/* Y-axis title */}
@@ -316,7 +287,7 @@ export const PostOfficeBoxGraphSection: React.FC<
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-300 border-t border-slate-800/80 pt-2.5">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" aria-hidden="true" />
-            Measured Unknown Resistance X (Ω) per Ratio Setting
+            Measured Unknown Resistance X (Ω) per Ratio Setting (Scatter)
           </span>
           {resultUnlocked && summary.meanXOhm !== null && (
             <span className="inline-flex items-center gap-1.5 text-emerald-300">

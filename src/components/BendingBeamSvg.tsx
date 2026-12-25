@@ -10,6 +10,7 @@ import {
   sampleEulerBernoulliCurve,
 } from '../utils/youngsModulusBending';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 
 interface BendingBeamSvgProps {
   config: BeamConfig;
@@ -80,9 +81,13 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
       : null;
 
   return (
+    <ZoomableDiagramFrame
+      title="Young's Modulus by Bending of a Beam Apparatus"
+      testIdPrefix="bending-beam-diagram"
+    >
     <svg
       viewBox="0 0 920 450"
-      className="block w-full max-h-[235px] sm:max-h-[340px] md:max-h-none md:min-w-[720px] md:min-h-[390px] h-auto select-none"
+      className="block w-full h-auto select-none"
       data-testid="bending-beam-svg"
       role="img"
       aria-label="Young's Modulus by Bending of a Beam Apparatus Setup"
@@ -680,5 +685,6 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
         Knife Edge 2
       </text>
     </svg>
+    </ZoomableDiagramFrame>
   );
 };

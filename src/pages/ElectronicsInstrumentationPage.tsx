@@ -95,12 +95,10 @@ export const ElectronicsInstrumentationPage: React.FC<
     () =>
       loadInitialSettings(SLUG, {
         waveform: 'sine' as WaveformType,
-        generatorOn: true,
         setFrequencyHz: 500,
         setPeakVoltageV: 4.0,
         timePerDivMs: 0.5 as TimePerDivMs,
         voltsPerDiv: 2.0 as VoltsPerDiv,
-        dcSupplyOn: true,
         dcVoltageV: 5.0,
         dmmMode: 'dc-volt' as MultimeterMode,
         divisionMeasurement: null as ScopeDivisionMeasurement | null,
@@ -109,7 +107,8 @@ export const ElectronicsInstrumentationPage: React.FC<
   );
 
   const [waveform, setWaveform] = useState<WaveformType>(initialSettings.waveform);
-  const [generatorOn, setGeneratorOn] = useState<boolean>(initialSettings.generatorOn);
+  // Power sources always start OFF for lab safety, including after page reload
+  const [generatorOn, setGeneratorOn] = useState<boolean>(false);
   const [setFrequencyHz, setSetFrequencyHz] = useState<number>(
     initialSettings.setFrequencyHz
   );
@@ -122,7 +121,7 @@ export const ElectronicsInstrumentationPage: React.FC<
   const [voltsPerDiv, setVoltsPerDiv] = useState<VoltsPerDiv>(
     initialSettings.voltsPerDiv
   );
-  const [dcSupplyOn, setDcSupplyOn] = useState<boolean>(initialSettings.dcSupplyOn);
+  const [dcSupplyOn, setDcSupplyOn] = useState<boolean>(false);
   const [dcVoltageV, setDcVoltageV] = useState<number>(initialSettings.dcVoltageV);
   const [dmmMode, setDmmMode] = useState<MultimeterMode>(initialSettings.dmmMode);
   const [divisionMeasurement, setDivisionMeasurement] =
@@ -133,12 +132,10 @@ export const ElectronicsInstrumentationPage: React.FC<
 
   usePersistExperimentSettings(SLUG, {
     waveform,
-    generatorOn,
     setFrequencyHz,
     setPeakVoltageV,
     timePerDivMs,
     voltsPerDiv,
-    dcSupplyOn,
     dcVoltageV,
     dmmMode,
     divisionMeasurement,
@@ -1011,7 +1008,7 @@ export const ElectronicsInstrumentationPage: React.FC<
               data-testid="ei-data-table"
             >
               <thead>
-                <tr className="border-b border-slate-800 bg-[#0d1526] text-[11px] sm:text-xs font-mono uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-slate-800 bg-[#0d1526] text-[11px] sm:text-xs font-mono tracking-wider text-slate-400">
                   <th className="py-2.5 px-3">#</th>
                   <th className="py-2.5 px-3">Wave</th>
                   <th className="py-2.5 px-3">Set f (Hz)</th>

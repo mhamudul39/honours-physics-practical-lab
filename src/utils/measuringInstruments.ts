@@ -315,35 +315,61 @@ export function generateSpherometerPractice(rng: () => number = Math.random): {
 
 export type AvoMode = 'DCV' | 'ACV' | 'DCA' | 'OHM';
 
+export const AVO_LINEAR_SCALE_DIVISIONS = 50;
+
 export interface AvoRangeOption {
   id: string;
   label: string;
   maxValue: number; // full-scale value for V/A; multiplier for OHM
   unit: string;
+  /** Least count per small dial division (linear 50-div arc for V/A; multiplier note for non-linear Ω arc) */
+  leastCountLabel: string;
 }
 
 export const AVO_RANGES: Record<AvoMode, AvoRangeOption[]> = {
   DCV: [
-    { id: '2.5V', label: '2.5 V', maxValue: 2.5, unit: 'V' },
-    { id: '10V', label: '10 V', maxValue: 10, unit: 'V' },
-    { id: '50V', label: '50 V', maxValue: 50, unit: 'V' },
+    { id: '2.5V', label: '2.5 V', maxValue: 2.5, unit: 'V', leastCountLabel: '0.05 V/div' },
+    { id: '10V', label: '10 V', maxValue: 10, unit: 'V', leastCountLabel: '0.2 V/div' },
+    { id: '50V', label: '50 V', maxValue: 50, unit: 'V', leastCountLabel: '1 V/div' },
   ],
   ACV: [
-    { id: '10V', label: '10 V', maxValue: 10, unit: 'V' },
-    { id: '50V', label: '50 V', maxValue: 50, unit: 'V' },
-    { id: '250V', label: '250 V', maxValue: 250, unit: 'V' },
+    { id: '10V', label: '10 V', maxValue: 10, unit: 'V', leastCountLabel: '0.2 V/div' },
+    { id: '50V', label: '50 V', maxValue: 50, unit: 'V', leastCountLabel: '1 V/div' },
+    { id: '250V', label: '250 V', maxValue: 250, unit: 'V', leastCountLabel: '5 V/div' },
   ],
   DCA: [
-    { id: '50mA', label: '50 mA', maxValue: 50, unit: 'mA' },
-    { id: '250mA', label: '250 mA', maxValue: 250, unit: 'mA' },
-    { id: '1A', label: '1 A', maxValue: 1000, unit: 'mA' },
+    { id: '50mA', label: '50 mA', maxValue: 50, unit: 'mA', leastCountLabel: '1 mA/div' },
+    { id: '250mA', label: '250 mA', maxValue: 250, unit: 'mA', leastCountLabel: '5 mA/div' },
+    { id: '1A', label: '1 A', maxValue: 1000, unit: 'mA', leastCountLabel: '20 mA/div' },
   ],
   OHM: [
-    { id: 'x1', label: '×1 Ω', maxValue: 1, unit: 'Ω' },
-    { id: 'x10', label: '×10 Ω', maxValue: 10, unit: 'Ω' },
-    { id: 'x100', label: '×100 Ω', maxValue: 100, unit: 'Ω' },
+    { id: 'x1', label: '×1 Ω', maxValue: 1, unit: 'Ω', leastCountLabel: 'Non-linear (1 Ω/div mid)' },
+    { id: 'x10', label: '×10 Ω', maxValue: 10, unit: 'Ω', leastCountLabel: 'Non-linear (10 Ω/div mid)' },
+    { id: 'x100', label: '×100 Ω', maxValue: 100, unit: 'Ω', leastCountLabel: 'Non-linear (100 Ω/div mid)' },
   ],
 };
+
+/** Returns the matching selector mode and optimal starting range for a given AVO test circuit. */
+export function getDefaultAvoSettingForCircuit(circuitId: AvoCircuitId): {
+  mode: AvoMode;
+  rangeId: string;
+} {
+  const circuit = AVO_CIRCUITS.find((c) => c.id === circuitId) ?? AVO_CIRCUITS[0];
+  const mode = circuit.expectedMode;
+  const ranges = AVO_RANGES[mode];
+  if (mode === 'OHM') {
+    const best =
+      ranges.find((r) => {
+        const scaled = circuit.trueValue / r.maxValue;
+        return scaled >= 2 && scaled <= 100;
+      }) ?? ranges[0];
+    return { mode, rangeId: best.id };
+  }
+  const best =
+    ranges.find((r) => circuit.trueValue <= r.maxValue && circuit.trueValue / r.maxValue >= 0.16) ??
+    ranges[ranges.length - 1];
+  return { mode, rangeId: best.id };
+}
 
 export type AvoCircuitId = 'battery-dc' | 'transformer-ac' | 'lamp-current' | 'resistor-47' | 'resistor-470';
 

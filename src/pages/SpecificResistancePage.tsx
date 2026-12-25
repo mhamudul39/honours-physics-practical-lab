@@ -79,7 +79,6 @@ export const SpecificResistancePage: React.FC<SpecificResistancePageProps> = ({
         lengthCm: 40 as number,
         knownSOhm: WIRE_MATERIALS.constantan.defaultResistanceBoxOhm as number,
         jockeyCm: 50.0 as number,
-        keyClosed: true,
         diameterMeasurement: null as ScrewGaugeMeasurement | null,
       }),
     []
@@ -91,7 +90,8 @@ export const SpecificResistancePage: React.FC<SpecificResistancePageProps> = ({
   const [lengthCm, setLengthCm] = useState<number>(initialSettings.lengthCm);
   const [knownSOhm, setKnownSOhm] = useState<number>(initialSettings.knownSOhm);
   const [jockeyCm, setJockeyCm] = useState<number>(initialSettings.jockeyCm);
-  const [keyClosed, setKeyClosed] = useState<boolean>(initialSettings.keyClosed);
+  // Plug key always starts OPEN for circuit safety, including after reload
+  const [keyClosed, setKeyClosed] = useState<boolean>(false);
   const [diameterMeasurement, setDiameterMeasurement] =
     useState<ScrewGaugeMeasurement | null>(initialSettings.diameterMeasurement);
 
@@ -103,7 +103,6 @@ export const SpecificResistancePage: React.FC<SpecificResistancePageProps> = ({
     lengthCm,
     knownSOhm,
     jockeyCm,
-    keyClosed,
     diameterMeasurement,
   });
 
@@ -956,7 +955,7 @@ export const SpecificResistancePage: React.FC<SpecificResistancePageProps> = ({
               data-testid="sr-data-table"
             >
               <thead>
-                <tr className="border-b border-slate-800 bg-[#0d1526] text-[11px] sm:text-xs font-mono uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-slate-800 bg-[#0d1526] text-[11px] sm:text-xs font-mono tracking-wider text-slate-400">
                   <th className="py-2.5 px-3">#</th>
                   <th className="py-2.5 px-3">Wire</th>
                   <th className="py-2.5 px-3">L (m)</th>

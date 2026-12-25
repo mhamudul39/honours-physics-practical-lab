@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import {
   DIAMETER_LIMITS_CM,
   MIN_COLLECTION_TIME_S,
@@ -88,6 +89,10 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
     : '#94a3b8';
 
   return (
+    <ZoomableDiagramFrame
+      title="Searle's Thermal Conductivity Apparatus"
+      testIdPrefix="searle-copper-diagram"
+    >
     <svg
       viewBox="0 0 920 450"
       className="w-full h-auto block select-none"
@@ -595,5 +600,6 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
         </text>
       </g>
     </svg>
+    </ZoomableDiagramFrame>
   );
 };

@@ -1044,6 +1044,9 @@ export const SpecificHeatCalorimeterPage: React.FC<
       <ResultSection
         readingsCount={summary.distinctMassCount}
         minReadings={MIN_READINGS_FOR_SPECIFIC_HEAT}
+        locked={!resultUnlocked}
+        lockReason={`Record at least ${MIN_READINGS_FOR_SPECIFIC_HEAT} readings across ${MIN_READINGS_FOR_SPECIFIC_HEAT} distinct metal masses (current: ${summary.distinctMassCount}/${MIN_READINGS_FOR_SPECIFIC_HEAT}).`}
+        requirementLabel="distinct metal masses"
         items={[
           {
             label: 'Experimental Specific Heat (s)',
@@ -1081,8 +1084,8 @@ export const SpecificHeatCalorimeterPage: React.FC<
                 ? `${summary.percentError.toFixed(2)}%`
                 : '—',
             subValue:
-              resultUnlocked
-                ? `(${readings.length} trials, ${summary.distinctMassCount} distinct masses)`
+              resultUnlocked && unlockedMat
+                ? `(vs s₀ = ${unlockedMat.standardSpecificHeatJPerKgK} J/(kg·K): |s − s₀| / s₀ × 100)`
                 : undefined,
             tone: 'emerald',
             testId: 'sh-result-error',

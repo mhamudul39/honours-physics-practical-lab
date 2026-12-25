@@ -19,9 +19,9 @@ import {
   simulateFlywheelRun,
 } from './flywheel.ts';
 
-test('drag-matched flywheel model keeps n2 in 20–60 revs, integer n1, and recovers TRUE_I across 0.2–3.0 kg', () => {
+test('drag-matched flywheel model keeps n2 in 20–60 revs, physical n1 = h/(2πr) = 10.61, and recovers TRUE_I across 0.2–3.0 kg', () => {
   const testMasses = [0.2, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0];
-  const expectedN1Whole = Math.round(FALL_HEIGHT_M / (2 * Math.PI * AXLE_RADIUS_M));
+  const expectedN1 = roundTo(FALL_HEIGHT_M / (2 * Math.PI * AXLE_RADIUS_M), 2);
   let prevOmega = 0;
   let prevN2 = 0;
   let prevFriction = 0;
@@ -30,9 +30,9 @@ test('drag-matched flywheel model keeps n2 in 20–60 revs, integer n1, and reco
     const run = simulateFlywheelRun(m);
     const expectedTau = computeEffectiveFrictionTorqueNm(m, TRUE_I_KGM2);
 
-    // n1 is reported as a whole number of revolutions (integer)
-    assert.equal(Number.isInteger(run.n1Revs), true);
-    assert.equal(run.n1Revs, expectedN1Whole);
+    // n1 equals physical h / (2πr) = 10.61 revolutions (never rounded to 11)
+    assert.equal(run.n1Revs, expectedN1);
+    assert.equal(run.n1Revs, 10.61);
 
     // Coasting deceleration matches effective drag + bearing friction torque
     assert.ok(Math.abs(run.effectiveFrictionTorqueNm - expectedTau) < 1e-12);
@@ -57,7 +57,7 @@ test('drag-matched flywheel model keeps n2 in 20–60 revs, integer n1, and reco
   }
 });
 
-test('measured readings keep n2 in 20–60, integer n1, and I within 2% of 0.045 across 0.2–3.0 kg', () => {
+test('measured readings keep n2 in 20–60, physical n1 = 10.61, and I within 2% of 0.045 across 0.2–3.0 kg', () => {
   const testMasses = [0.2, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0];
 
   for (const m of testMasses) {
@@ -74,7 +74,7 @@ test('measured readings keep n2 in 20–60, integer n1, and I within 2% of 0.045
       );
 
       const reading = createFlywheelReading(`r-${m}-${trial}`, trial + 1, m, measuredT, run.n1Revs, measuredN2);
-      assert.equal(Number.isInteger(reading.n1), true);
+      assert.equal(reading.n1, 10.61);
       const relIErr = Math.abs(reading.calculatedI - TRUE_I_KGM2) / TRUE_I_KGM2;
       assert.ok(
         relIErr < 0.02,

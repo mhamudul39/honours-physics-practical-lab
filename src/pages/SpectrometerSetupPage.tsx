@@ -682,7 +682,7 @@ export const SpectrometerSetupPage: React.FC<SpectrometerSetupPageProps> = ({
                     type="number"
                     min={0}
                     max={359}
-                    placeholder="e.g. 42"
+                    placeholder="0–359"
                     value={studentDegStr}
                     onChange={(e) => setStudentDegStr(e.target.value)}
                     data-testid="spec-deg-input"
@@ -698,7 +698,7 @@ export const SpectrometerSetupPage: React.FC<SpectrometerSetupPageProps> = ({
                     type="number"
                     min={0}
                     max={59}
-                    placeholder="e.g. 18"
+                    placeholder="0–59"
                     value={studentMinStr}
                     onChange={(e) => setStudentMinStr(e.target.value)}
                     data-testid="spec-min-input"

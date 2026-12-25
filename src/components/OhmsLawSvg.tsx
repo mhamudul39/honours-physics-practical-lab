@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import {
   BATTERY_EMF_V,
   OHM_RESISTORS,
@@ -55,7 +56,10 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
   const wireVolt = isFlowing ? '#34d399' : '#475569';
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0d1526] p-3 sm:p-4 overflow-hidden">
+    <ZoomableDiagramFrame
+      title="Ohm's Law Circuit Apparatus"
+      testIdPrefix="ohms-law-diagram"
+    >
       <svg
         viewBox="0 0 920 450"
         className="w-full h-auto block select-none"
@@ -622,6 +626,6 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
           </g>
         </HighlightGroup>
       </svg>
-    </div>
+    </ZoomableDiagramFrame>
   );
 };

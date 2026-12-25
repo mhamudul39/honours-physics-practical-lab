@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import {
   SCREW_GAUGE_LC_MM,
   SCREW_GAUGE_PITCH_MM,
@@ -118,7 +119,10 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
     : 12;
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0d1526] p-3 sm:p-4 overflow-hidden">
+    <ZoomableDiagramFrame
+      title="Specific Resistance Meter Bridge Apparatus"
+      testIdPrefix="specific-resistance-diagram"
+    >
       <svg
         viewBox="0 0 920 476"
         className="w-full h-auto block select-none"
@@ -1018,6 +1022,6 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
           </g>
         </HighlightGroup>
       </svg>
-    </div>
+    </ZoomableDiagramFrame>
   );
 };

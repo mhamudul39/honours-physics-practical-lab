@@ -5,6 +5,8 @@ import {
   STANDARD_SEEBECK_AT_100_UV_PER_C,
   STANDARD_SEEBECK_A_MV_PER_C,
   STANDARD_SEEBECK_B_MV_PER_C2,
+  THERMO_EMF_MODEL_VERSION,
+  areStoredThermoEmfReadingsCompatible,
   calculateSeebeckUvPerC,
   calculateThermoEmfMv,
   computeThermoEmfSummary,
@@ -91,4 +93,12 @@ test('quadratic OLS fit accurately recovers a, b, and Seebeck coefficient S(100Â
       Math.abs(summary.seebeckAt100UvPerC - STANDARD_SEEBECK_AT_100_UV_PER_C) < 0.1
   );
   assert.ok(summary.percentErrorSeebeck !== null && summary.percentErrorSeebeck < 0.2);
+});
+
+test('stale or unversioned thermo-emf readings are detected and rejected cleanly', () => {
+  const valid = createThermoEmfReading('r-1', 1, 100, 'millivoltmeter', () => 0.5);
+  assert.equal(areStoredThermoEmfReadingsCompatible([valid], THERMO_EMF_MODEL_VERSION), true);
+  assert.equal(areStoredThermoEmfReadingsCompatible([valid], undefined), false);
+  const stale = { ...valid, modelVersion: undefined, measuredEmfMv: 1.5 };
+  assert.equal(areStoredThermoEmfReadingsCompatible([stale], THERMO_EMF_MODEL_VERSION), false);
 });

@@ -8,6 +8,7 @@ import {
   MAX_GALVO_DEFLECTION,
 } from '../utils/meterBridge';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 
 interface MeterBridgeApparatusProps {
   knownS: number;
@@ -180,12 +181,16 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
   }
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-      <div className="md:overflow-x-auto">
+    <ZoomableDiagramFrame
+      title="Meter Bridge Apparatus"
+      testIdPrefix="meter-bridge-diagram"
+      interactive
+    >
+      <div className="w-full overflow-hidden rounded-lg bg-[#0f172a]">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-          className="block w-full max-h-[215px] sm:max-h-[340px] md:max-h-none md:min-w-[760px] md:min-h-[400px] h-auto select-none"
+          className="block w-full h-auto select-none"
           data-testid="meter-bridge-svg"
           role="img"
           aria-label={EXACT_BANGLA_TEXTS.apparatusHeading}
@@ -1123,6 +1128,6 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
           {EXACT_BANGLA_TEXTS.labels.negativeBlackWire}
         </span>
       </div>
-    </div>
+    </ZoomableDiagramFrame>
   );
 };

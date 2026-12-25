@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import {
   DiodeCircuitState,
   FORWARD_SUPPLY_MAX_V,
@@ -100,7 +101,10 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
   })();
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0d1526] p-3 sm:p-4 overflow-hidden">
+    <ZoomableDiagramFrame
+      title="Silicon Diode V-I Characteristics Circuit"
+      testIdPrefix="sd-diagram"
+    >
       <svg
         viewBox="0 0 920 492"
         className="w-full h-auto block select-none"
@@ -793,6 +797,6 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
           Check polarity before power ON · Max forward current ≤ 50 mA
         </text>
       </svg>
-    </div>
+    </ZoomableDiagramFrame>
   );
 };

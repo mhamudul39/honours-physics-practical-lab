@@ -296,47 +296,50 @@ export function computePrismRefractiveSummary(
     };
   }
 
-  // Locate minimum deviation point from recorded points (using local 3-point parabolic vertex when bracketed)
-  let minIdx = 0;
-  for (let i = 1; i < forSource.length; i++) {
-    if (forSource[i].deviationDeg < forSource[minIdx].deviationDeg) minIdx = i;
-  }
+  // Fit Snell's law refractive index μ directly to recorded (i, δ) points using measured prism angle A
+  // so that D_m = 2·arcsin(μ·sin(A/2)) − A and i_m = (A + D_m) / 2 are 100% consistent on graph & calculation.
+  const sseForMu = (candidateMu: number): number => {
+    let err = 0;
+    for (const r of forSource) {
+      const pred = computePrismDeviation(r.incidenceDeg, candidateMu, meanPrismAngleDeg);
+      if (!pred.valid) return Number.POSITIVE_INFINITY;
+      const diff = pred.deviationDeg - r.deviationDeg;
+      err += diff * diff;
+    }
+    return err;
+  };
 
-  let minDevDeg = forSource[minIdx].deviationDeg;
-  let minDevIncDeg = forSource[minIdx].incidenceDeg;
-
-  if (minIdx > 0 && minIdx < forSource.length - 1) {
-    const p1 = forSource[minIdx - 1];
-    const p2 = forSource[minIdx];
-    const p3 = forSource[minIdx + 1];
-    // Lagrange 3-point quadratic vertex fit for smooth D_m from actual readings
-    const x1 = p1.incidenceDeg,
-      y1 = p1.deviationDeg;
-    const x2 = p2.incidenceDeg,
-      y2 = p2.deviationDeg;
-    const x3 = p3.incidenceDeg,
-      y3 = p3.deviationDeg;
-    const denom = (x1 - x2) * (x1 - x3) * (x2 - x3);
-    if (Math.abs(denom) > 1e-6) {
-      const a = (x3 * (y2 - y1) + x2 * (y1 - y3) + x1 * (y3 - y2)) / denom;
-      const b =
-        (x3 * x3 * (y1 - y2) + x2 * x2 * (y3 - y1) + x1 * x1 * (y2 - y3)) / denom;
-      const c =
-        (x2 * x3 * (x2 - x3) * y1 +
-          x3 * x1 * (x3 - x1) * y2 +
-          x1 * x2 * (x1 - x2) * y3) /
-        denom;
-      if (a > 0) {
-        const xv = -b / (2 * a);
-        const yv = a * xv * xv + b * xv + c;
-        if (xv > x1 && xv < x3 && yv <= p2.deviationDeg + 0.05) {
-          minDevIncDeg = xv;
-          minDevDeg = yv;
-        }
-      }
+  // Coarse grid scan over realistic optical glass range [1.15, 2.15]
+  let bestMu = 1.6;
+  let bestErr = Number.POSITIVE_INFINITY;
+  for (let muTry = 1.15; muTry <= 2.15; muTry += 0.005) {
+    const e = sseForMu(muTry);
+    if (e < bestErr) {
+      bestErr = e;
+      bestMu = muTry;
     }
   }
 
+  // Golden-section refinement around bestMu to 1e-6 precision
+  let lo = Math.max(1.1, bestMu - 0.01);
+  let hi = Math.min(2.2, bestMu + 0.01);
+  const invPhi = (Math.sqrt(5) - 1) / 2;
+  for (let iter = 0; iter < 36; iter++) {
+    const c = hi - invPhi * (hi - lo);
+    const d = lo + invPhi * (hi - lo);
+    if (sseForMu(c) < sseForMu(d)) {
+      hi = d;
+    } else {
+      lo = c;
+    }
+  }
+  const fittedMu = Number.isFinite(bestErr) ? (lo + hi) / 2 : computeMuFromPrismFormula(meanPrismAngleDeg, Math.min(...forSource.map((r) => r.deviationDeg)));
+
+  // Exact Snell minimum deviation D_m and symmetric incidence i_m = (A + D_m) / 2 from fitted μ & measured A
+  const sinHalfA = Math.sin(((meanPrismAngleDeg / 2) * Math.PI) / 180);
+  const sinHalfSum = Math.min(0.999999, Math.max(-0.999999, fittedMu * sinHalfA));
+  const minDevIncDeg = (Math.asin(sinHalfSum) * 180) / Math.PI;
+  const minDevDeg = 2 * minDevIncDeg - meanPrismAngleDeg;
   const measuredMu = computeMuFromPrismFormula(meanPrismAngleDeg, minDevDeg);
   const percentErrorMu = (Math.abs(measuredMu - standardMu) / standardMu) * 100;
 
@@ -347,7 +350,7 @@ export function computePrismRefractiveSummary(
     distinctIncidenceCount,
     unlocked: true,
     minDeviationDeg: Number(minDevDeg.toFixed(2)),
-    minDevIncidenceDeg: Number(minDevIncDeg.toFixed(2)),
+    minDevIncidenceDeg: Number(((meanPrismAngleDeg + Number(minDevDeg.toFixed(2))) / 2).toFixed(2)),
     measuredMu: Number(measuredMu.toFixed(4)),
     standardMu,
     percentErrorMu: Number(percentErrorMu.toFixed(2)),

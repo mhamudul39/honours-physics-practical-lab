@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ZoomableDiagramFrame } from '../components/ZoomableDiagramFrame';
 import { AlertTriangle, Eye, EyeOff, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import {
   SONOMETER_REPORT,
@@ -624,12 +625,15 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="md:overflow-x-auto">
+        <ZoomableDiagramFrame
+          title="Sonometer Apparatus"
+          testIdPrefix="sonometer-diagram"
+          interactive
+        >
             <svg
               ref={svgRef}
               viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-              className="block w-full max-h-[215px] sm:max-h-[340px] md:max-h-none md:min-w-[740px] md:min-h-[400px] h-auto select-none"
+              className="block w-full h-auto select-none"
               data-testid="sonometer-svg"
               role="img"
               aria-label={SONOMETER_TEXTS.apparatusHeading}
@@ -861,8 +865,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
                 {SONOMETER_TEXTS.labels.weight}
               </text>
             </svg>
-          </div>
-        </div>
+        </ZoomableDiagramFrame>
       </section>
 
       {/* Section 2: Interactive Controls */}

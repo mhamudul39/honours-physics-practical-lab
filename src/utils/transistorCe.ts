@@ -35,6 +35,9 @@ export const INPUT_VCE_PRESETS_V = [1.0, 5.0, 10.0] as const;
 export const INPUT_VBE_PRESETS_V = [0.0, 0.4, 0.55, 0.62, 0.68, 0.72, 0.76] as const;
 
 export const MIN_DISTINCT_IB_VALUES = 3;
+export const MIN_DISTINCT_OUTPUT_VCE_VALUES = 3;
+export const MIN_INPUT_READINGS = 3;
+export const MIN_CONDUCTING_INPUT_POINTS = 2;
 export const ACTIVE_REGION_MIN_VCE_V = 1.0;
 
 export const DEFAULT_OUTPUT_IB_UA = 40;
@@ -79,6 +82,11 @@ export interface TransistorSummary {
   inputCount: number;
   distinctActiveIbCount: number;
   distinctActiveIbValues: number[];
+  distinctOutputVceCount: number;
+  hasOutputVceSweep: boolean;
+  distinctInputVbeCount: number;
+  conductingInputCount: number;
+  hasInputCharacteristics: boolean;
   unlocked: boolean;
   meanBetaDc: number | null;
   acBetaFromSlope: number | null;
@@ -332,7 +340,41 @@ export function computeTransistorSummary(
   }
   const distinctActiveIbValues = Array.from(ibMap.keys()).sort((a, b) => a - b);
   const distinctActiveIbCount = distinctActiveIbValues.length;
-  const unlocked = distinctActiveIbCount >= MIN_DISTINCT_IB_VALUES;
+
+  // Output V_CE sweep requirement: >= 3 distinct V_CE values across output readings
+  // AND at least one active I_B curve spanning >= 1.5 V in V_CE
+  const distinctOutputVceCount = new Set(
+    outputReadings.map((r) => Math.round(r.vceV * 10))
+  ).size;
+  let hasActiveVceSpan = false;
+  for (const grp of ibMap.values()) {
+    if (grp.length >= 2) {
+      const vces = grp.map((r) => r.vceV);
+      if (Math.max(...vces) - Math.min(...vces) >= 1.5) {
+        hasActiveVceSpan = true;
+        break;
+      }
+    }
+  }
+  const hasOutputVceSweep =
+    distinctOutputVceCount >= MIN_DISTINCT_OUTPUT_VCE_VALUES && hasActiveVceSpan;
+
+  // Input characteristic requirement: >= 3 distinct V_BE points with >= 2 conducting points (I_B >= 5 μA)
+  const distinctInputVbeCount = new Set(
+    inputReadings.map((r) => Math.round(r.vbeV * 100))
+  ).size;
+  const conductingInput = inputReadings
+    .filter((r) => r.ibUa >= 5)
+    .sort((a, b) => a.vbeV - b.vbeV);
+  const conductingInputCount = conductingInput.length;
+  const hasInputCharacteristics =
+    distinctInputVbeCount >= MIN_INPUT_READINGS &&
+    conductingInputCount >= MIN_CONDUCTING_INPUT_POINTS;
+
+  const unlocked =
+    distinctActiveIbCount >= MIN_DISTINCT_IB_VALUES &&
+    hasOutputVceSweep &&
+    hasInputCharacteristics;
 
   let meanBetaDc: number | null = null;
   let acBetaFromSlope: number | null = null;
@@ -370,7 +412,7 @@ export function computeTransistorSummary(
       2
     );
 
-    // Output dynamic resistance r_o = ΔV_CE / ΔI_C (in kΩ) if any I_B curve has >= 2 distinct active V_CE values
+    // Output dynamic resistance r_o = ΔV_CE / ΔI_C (in kΩ) across multi-V_CE active curves
     const roEstimates: number[] = [];
     for (const grp of ibMap.values()) {
       const sorted = [...grp].sort((a, b) => a.vceV - b.vceV);
@@ -390,12 +432,9 @@ export function computeTransistorSummary(
     }
   }
 
-  // Input dynamic resistance r_i = ΔV_BE / ΔI_B (in Ω) when >= 3 conducting input points exist
+  // Input dynamic resistance r_i = ΔV_BE / ΔI_B (in Ω) when conducting input points exist
   let inputDynamicResistanceOhm: number | null = null;
   let inputKneeV: number | null = null;
-  const conductingInput = inputReadings
-    .filter((r) => r.ibUa >= 5)
-    .sort((a, b) => a.vbeV - b.vbeV);
   if (conductingInput.length >= 2) {
     const first = conductingInput[0];
     const last = conductingInput[conductingInput.length - 1];
@@ -417,6 +456,11 @@ export function computeTransistorSummary(
     inputCount: inputReadings.length,
     distinctActiveIbCount,
     distinctActiveIbValues,
+    distinctOutputVceCount,
+    hasOutputVceSweep,
+    distinctInputVbeCount,
+    conductingInputCount,
+    hasInputCharacteristics,
     unlocked,
     meanBetaDc,
     acBetaFromSlope,

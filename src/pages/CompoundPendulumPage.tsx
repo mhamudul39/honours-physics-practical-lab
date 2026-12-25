@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ZoomableDiagramFrame } from '../components/ZoomableDiagramFrame';
 import {
   ArrowDownUp,
   Pause,
@@ -59,8 +60,13 @@ interface CompoundPendulumPageProps {
   onBackHome: () => void;
 }
 
-const HOLE_PRESETS_CM = [15, 20, 25, 30, 35, 40] as const;
+const HOLE_PRESETS_CM = [10, 15, 20, 25, 30, 35, 40, 45] as const;
 const STANDARD_BAR_HOLES_CM = [10, 15, 20, 25, 30, 35, 40, 45] as const;
+
+function snapToHoleCm(val: number): number {
+  const snapped = Math.round(val / 5) * 5;
+  return Math.min(MAX_PIVOT_L_CM, Math.max(MIN_PIVOT_L_CM, snapped));
+}
 
 export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   onBackHome,
@@ -74,7 +80,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
       }),
     []
   );
-  const [pivotLCm, setPivotLCm] = useState<number>(initialSettings.pivotLCm);
+  const [pivotLCm, setPivotLCm] = useState<number>(() => snapToHoleCm(initialSettings.pivotLCm));
   const [pivotSide, setPivotSide] = useState<PivotSide>(initialSettings.pivotSide);
   const [isSwinging, setIsSwinging] = useState<boolean>(true);
 
@@ -528,9 +534,9 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               aria-label="Pivot distance ℓ from CG (cm)"
               min={MIN_PIVOT_L_CM}
               max={MAX_PIVOT_L_CM}
-              step={0.5}
+              step={5}
               value={pivotLCm}
-              onChange={(e) => setPivotLCm(roundTo(parseFloat(e.target.value), 1))}
+              onChange={(e) => setPivotLCm(snapToHoleCm(parseFloat(e.target.value)))}
               className="lab-slider flex-1 min-w-0 cursor-pointer"
             />
           </div>
@@ -575,10 +581,13 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
           </span>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0d1424] overflow-hidden">
+        <ZoomableDiagramFrame
+          title="Compound Bar Pendulum Apparatus"
+          testIdPrefix="compound-pendulum-diagram"
+        >
           <svg
             viewBox="0 0 760 390"
-            className="block w-full max-h-[245px] sm:max-h-[340px] md:max-h-none h-auto select-none"
+            className="block w-full h-auto select-none"
             role="img"
             aria-label="Compound Pendulum apparatus simulation"
           >
@@ -913,7 +922,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               </text>
             </g>
           </svg>
-        </div>
+        </ZoomableDiagramFrame>
 
         {/* Main Controls Card */}
         <div className="rounded-xl border border-slate-800 bg-[#111827] p-4 sm:p-5 space-y-4">
@@ -966,9 +975,9 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                 type="range"
                 min={MIN_PIVOT_L_CM}
                 max={MAX_PIVOT_L_CM}
-                step={0.5}
+                step={5}
                 value={pivotLCm}
-                onChange={(e) => setPivotLCm(roundTo(parseFloat(e.target.value), 1))}
+                onChange={(e) => setPivotLCm(snapToHoleCm(parseFloat(e.target.value)))}
                 className="lab-slider w-full cursor-pointer"
               />
               <div className="flex flex-wrap gap-1.5">
@@ -1474,6 +1483,8 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
       <ResultSection
         readingsCount={distinctSettingCount}
         minReadings={MIN_READINGS_FOR_RESULT}
+        locked={summary.calculatedG === null}
+        lockReason="To find g and k by the conjugate graph method, record readings on both sides of k: at least one inner hole (ℓ ≤ 25 cm) and one outer hole (ℓ ≥ 30 cm)."
         items={[
           {
             label: 'Calculated g',
@@ -1483,7 +1494,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                 : '—',
             subValue:
               resultUnlocked && summary.gPercentError !== null
-                ? `(${summary.gPercentError.toFixed(2)}% err)`
+                ? `(${summary.gPercentError.toFixed(2)}% err vs g₀)`
                 : undefined,
             tone: 'amber',
             testId: 'result-g-value',
@@ -1496,7 +1507,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                 : '—',
             subValue:
               resultUnlocked && summary.kPercentError !== null
-                ? `(${summary.kPercentError.toFixed(2)}% err)`
+                ? `(${summary.kPercentError.toFixed(2)}% err vs k₀)`
                 : undefined,
             tone: 'emerald',
             testId: 'result-k-value',
@@ -1514,11 +1525,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
         discussion={
           resultUnlocked && summary.calculatedG !== null ? (
             <p>
-              Discussion: Standard gravitational acceleration is g₀ = {TRUE_G_MS2.toFixed(2)} m/s², theoretical radius of gyration for a uniform 100 cm bar is k₀ = 100/√12 ≈ {TRUE_K_DISPLAY_CM} cm, and minimum period is T_min ≈ {theoreticalTMinS.toFixed(2)} s. Your measured g = {summary.calculatedG.toFixed(3)} m/s² (error {summary.gPercentError?.toFixed(2)}%).
-            </p>
-          ) : resultUnlocked ? (
-            <p className="text-amber-300">
-              To find g and k using the conjugate graph method, add readings from both regions: ℓ ≤ 26 cm and ℓ ≥ 31 cm (single-reading g using a theoretical k is not allowed).
+              Discussion: Standard reference gravitational acceleration is g₀ = {TRUE_G_MS2.toFixed(2)} m/s², theoretical radius of gyration for a uniform 100 cm bar is k₀ = 100/√12 ≈ {TRUE_K_DISPLAY_CM} cm, and minimum period is T_min ≈ {theoreticalTMinS.toFixed(2)} s. Your measured g = {summary.calculatedG.toFixed(3)} m/s² has percentage error {summary.gPercentError?.toFixed(2)}% (|g − g₀| / g₀ × 100% using reference g₀ = {TRUE_G_MS2.toFixed(2)} m/s²), and k = {summary.calculatedKCm?.toFixed(2)} cm has percentage error {summary.kPercentError?.toFixed(2)}% (|k − k₀| / k₀ × 100% using reference k₀ = {TRUE_K_CM.toFixed(2)} cm).
             </p>
           ) : undefined
         }

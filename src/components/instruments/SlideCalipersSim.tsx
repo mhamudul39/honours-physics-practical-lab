@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from '../ExperimentShell';
+import { ZoomableDiagramFrame } from '../ZoomableDiagramFrame';
 import {
   CALIPERS_OBJECTS,
   CalipersObjectId,
@@ -52,10 +53,13 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
   const msrMarkX = SCALE_X0 + reading.msrCm * 10 * PX_PER_MM;
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0d1424] overflow-hidden">
+    <ZoomableDiagramFrame
+      title="Slide Calipers Vernier"
+      testIdPrefix="calipers-diagram"
+    >
       <svg
         viewBox="0 0 920 340"
-        className="block w-full max-h-[220px] sm:max-h-[320px] md:max-h-none h-auto select-none"
+        className="block w-full h-auto select-none"
         role="img"
         aria-label="Slide Calipers Vernier simulation"
       >
@@ -332,6 +336,6 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
           </g>
         </HighlightGroup>
       </svg>
-    </div>
+    </ZoomableDiagramFrame>
   );
 };

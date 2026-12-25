@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import {
   BRIDGE_CURRENT_MA,
   BRIDGE_WIRE_MID_CM,
@@ -97,6 +98,10 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
     : 'Slide jockey right (larger l) to null';
 
   return (
+    <ZoomableDiagramFrame
+      title="Platinum Resistance Thermometer Bridge"
+      testIdPrefix="platinum-thermometer-diagram"
+    >
     <svg
       viewBox="0 0 920 450"
       className="w-full h-auto block select-none"
@@ -830,5 +835,6 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
         </text>
       </g>
     </svg>
+    </ZoomableDiagramFrame>
   );
 };

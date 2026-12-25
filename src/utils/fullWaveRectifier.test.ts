@@ -78,4 +78,14 @@ test('full-wave summary stays locked before 3 distinct input voltages and unlock
   assert.ok(unlocked.meanRippleFactor !== null && unlocked.meanRippleFactor < 0.65);
   assert.ok(unlocked.meanEfficiencyPercent !== null && unlocked.meanEfficiencyPercent > 70);
   assert.ok(unlocked.halfWaveComparison !== null && unlocked.halfWaveComparison.rippleReductionVsHwPercent > 45);
+  assert.equal(unlocked.halfWaveComparison.source, 'ideal-theoretical');
+
+  const withMeasuredHw = computeFullWaveSummary(readings, {
+    filterOn: false,
+    rippleFactor: 1.25,
+    efficiencyPercent: 39.2,
+    readingsCount: 3,
+  });
+  assert.equal(withMeasuredHw.halfWaveComparison?.source, 'measured');
+  assert.equal(withMeasuredHw.halfWaveComparison?.hwRefRipple, 1.25);
 });

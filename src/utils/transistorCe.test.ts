@@ -98,7 +98,7 @@ test('power OFF, over-rating safety limits (V_CE > 12 V or I_C > 15 mA), and dup
   assert.match(vDup.reason ?? '', /duplicate/i);
 });
 
-test('results stay strictly locked before 3 distinct active I_B values and unlock accurate β_dc, β_ac, and r_o', () => {
+test('results stay strictly locked until 3 distinct active I_B, output V_CE sweep, and input readings are recorded', () => {
   const mkOut = (id: number, ibUa: number, vceV: number) =>
     createTransistorReading(
       id,
@@ -111,21 +111,42 @@ test('results stay strictly locked before 3 distinct active I_B values and unloc
         inputVbeV: 0.68,
       })
     );
+  const mkIn = (id: number, vbeV: number) =>
+    createTransistorReading(
+      id,
+      evaluateTransistorCircuit({
+        mode: 'input',
+        powerOn: true,
+        outputIbUa: 40,
+        outputVceV: 6.0,
+        inputVceV: 5.0,
+        inputVbeV: vbeV,
+      })
+    );
 
   // 2 distinct I_B values -> locked!
-  const twoIb = [mkOut(1, 20, 6.0), mkOut(2, 40, 6.0), mkOut(3, 40, 10.0)];
+  const twoIb = [mkOut(1, 20, 6.0), mkOut(2, 40, 2.0), mkOut(3, 40, 6.0), mkOut(4, 40, 10.0)];
   assert.equal(isTransistorResultUnlocked(twoIb), false);
   const sumLocked = computeTransistorSummary(twoIb);
   assert.equal(sumLocked.unlocked, false);
   assert.equal(sumLocked.meanBetaDc, null);
-  assert.equal(sumLocked.acBetaFromSlope, null);
 
-  // Add 3rd distinct I_B value (60 μA) -> unlocked!
-  const threeIb = [...twoIb, mkOut(4, 60, 6.0)];
-  assert.equal(isTransistorResultUnlocked(threeIb), true);
-  const sumUnlocked = computeTransistorSummary(threeIb);
+  // 3 distinct I_B + V_CE sweep, but NO input readings yet -> STILL locked!
+  const threeIbWithSweepNoInput = [...twoIb, mkOut(5, 60, 6.0)];
+  assert.equal(isTransistorResultUnlocked(threeIbWithSweepNoInput), false);
+  const sumNoInput = computeTransistorSummary(threeIbWithSweepNoInput);
+  assert.equal(sumNoInput.unlocked, false);
+  assert.equal(sumNoInput.hasOutputVceSweep, true);
+  assert.equal(sumNoInput.hasInputCharacteristics, false);
+
+  // Add 3 input readings (>=2 conducting) -> unlocked!
+  const complete = [...threeIbWithSweepNoInput, mkIn(6, 0.62), mkIn(7, 0.68), mkIn(8, 0.74)];
+  assert.equal(isTransistorResultUnlocked(complete), true);
+  const sumUnlocked = computeTransistorSummary(complete);
   assert.equal(sumUnlocked.unlocked, true);
   assert.equal(sumUnlocked.distinctActiveIbCount, 3);
+  assert.equal(sumUnlocked.hasOutputVceSweep, true);
+  assert.equal(sumUnlocked.hasInputCharacteristics, true);
   assert.ok(sumUnlocked.meanBetaDc !== null && sumUnlocked.meanBetaDc > 100 && sumUnlocked.meanBetaDc < 115);
   assert.ok(sumUnlocked.acBetaFromSlope !== null && Math.abs(sumUnlocked.acBetaFromSlope - STANDARD_BETA_DC) < 15);
   assert.ok(sumUnlocked.outputResistanceKOhm !== null && sumUnlocked.outputResistanceKOhm > 10 && sumUnlocked.outputResistanceKOhm < 40);

@@ -71,7 +71,6 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
     () =>
       loadInitialSettings(SLUG, {
         dropId: 'drop-1' as MillikanDropId,
-        fieldOn: false,
         plateVoltageV: 180.0,
         fallMeasurement: null as MillikanFallMeasurement | null,
       }),
@@ -79,7 +78,8 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
   );
 
   const [dropId, setDropId] = useState<MillikanDropId>(initialSettings.dropId);
-  const [fieldOn, setFieldOn] = useState<boolean>(initialSettings.fieldOn);
+  // Electric field always starts OFF (including after reload)
+  const [fieldOn, setFieldOn] = useState<boolean>(false);
   const [plateVoltageV, setPlateVoltageV] = useState<number>(
     initialSettings.plateVoltageV
   );
@@ -91,7 +91,6 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
 
   usePersistExperimentSettings(SLUG, {
     dropId,
-    fieldOn,
     plateVoltageV,
     fallMeasurement,
   });
@@ -220,7 +219,7 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
       const mE15 = r.effectiveMassKg / 1e-15;
       return {
         title: `Drop #${r.index} (${MILLIKAN_DROPS[r.dropId].label}: t_f = ${r.fallTimeS.toFixed(2)} s, V = ${r.balanceVoltageV.toFixed(1)} V)`,
-        expression: `v_f = 0.50 / ${r.fallTimeS.toFixed(2)} = ${r.terminalVelocityMmS.toFixed(3)} mm/s  ⇒  r = ${r.radiusUm.toFixed(3)} μm,  m = ${mE15.toFixed(3)} × 10⁻¹⁵ kg  ⇒  q = m·g·d / V`,
+        expression: `v_f = 0.50 / ${r.fallTimeS.toFixed(2)} = ${r.terminalVelocityMmS.toFixed(3)} mm/s  ⇒  r = ${r.radiusUm.toFixed(3)} µm,  m = ${mE15.toFixed(3)} × 10⁻¹⁵ kg  ⇒  q = m·g·d / V`,
         result: `q_${r.index} = ${r.chargeE19.toFixed(3)} × 10⁻¹⁹ C`,
       };
     });
@@ -228,12 +227,12 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
     if (
       !resultUnlocked ||
       summary.elementaryChargeFromStepE19 === null ||
-      summary.elementaryChargeFromStepC === null ||
+      summary.meanElementaryChargeE19 === null ||
       summary.percentError === null
     ) {
       steps.push({
-        title: 'Charge Quantization Steps, Elementary Charge e & Error — Pending',
-        expression: `Record at least ${MIN_DROPS_FOR_MILLIKAN} distinct oil drops (current: ${summary.distinctCount}/${MIN_DROPS_FOR_MILLIKAN}) to unlock sorted charge plateaus, smallest step e, and percentage error.`,
+        title: 'Charge Quantization Steps, Mean e = mean(q/n) & Error — Pending',
+        expression: `Record at least ${MIN_DROPS_FOR_MILLIKAN} distinct oil drops (current: ${summary.distinctCount}/${MIN_DROPS_FOR_MILLIKAN}) to unlock charge plateaus, integer multiples n, mean elementary charge e = mean(q/n), and percentage error.`,
         result: 'Locked',
       });
       return steps;
@@ -247,15 +246,28 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
       .join(', ');
 
     steps.push({
-      title: `Sorted Quantization Charge Levels (${summary.levels.length} distinct steps)`,
-      expression: `Levels (×10⁻¹⁹ C): [${levelList}]   ⇒   Consecutive Steps Δq (×10⁻¹⁹ C): [${stepList}]`,
-      result: `Smallest Step e = ${summary.elementaryChargeFromStepE19.toFixed(3)} × 10⁻¹⁹ C`,
+      title: `Quantization Charge Levels & Smallest Step Δq_min (${summary.levels.length} plateaus)`,
+      expression: `Levels (×10⁻¹⁹ C): [${levelList}]   ⇒   Consecutive Steps Δq: [${stepList}]  ⇒  Smallest step Δq_min = ${summary.elementaryChargeFromStepE19.toFixed(3)} × 10⁻¹⁹ C (used to assign n_i = round(q_i / Δq_min))`,
+      result: `Δq_min = ${summary.elementaryChargeFromStepE19.toFixed(3)} × 10⁻¹⁹ C`,
+    });
+
+    const qOverNTerms = readings
+      .map((r) => {
+        const n = summary.inferredMultiples[r.id] ?? 1;
+        return `${r.chargeE19.toFixed(3)}/${n}`;
+      })
+      .join(' + ');
+
+    steps.push({
+      title: `Elementary Charge e from Mean (q / n) across ${summary.distinctCount} Drops`,
+      expression: `e = (1 / ${summary.distinctCount}) · (${qOverNTerms}) × 10⁻¹⁹ C`,
+      result: `e = ${summary.meanElementaryChargeE19.toFixed(3)} × 10⁻¹⁹ C`,
     });
 
     const stdE19 = MILLIKAN_CONSTANTS.standardElementaryChargeC / 1e-19;
     steps.push({
       title: 'Percentage Error vs Standard Elementary Charge e₀',
-      expression: `Error = |${summary.elementaryChargeFromStepE19.toFixed(3)} − ${stdE19.toFixed(3)}| / ${stdE19.toFixed(3)} × 100%`,
+      expression: `% Error = |e − e₀| / e₀ × 100% = |${summary.meanElementaryChargeE19.toFixed(3)} − ${stdE19.toFixed(3)}| / ${stdE19.toFixed(3)} × 100%`,
       result: `${summary.percentError.toFixed(2)}%`,
     });
 
@@ -265,6 +277,7 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
   const calculationSummary = useMemo<string[]>(() => {
     if (
       !resultUnlocked ||
+      summary.meanElementaryChargeE19 === null ||
       summary.elementaryChargeFromStepE19 === null ||
       summary.percentError === null
     ) {
@@ -273,8 +286,8 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
     const stdE19 = MILLIKAN_CONSTANTS.standardElementaryChargeC / 1e-19;
     return [
       `Distinct Oil Drops Measured: ${summary.distinctCount} drops across ${summary.levels.length} discrete charge plateaus`,
-      `Elementary Charge from Smallest Quantization Step (e = Δq_min): ${summary.elementaryChargeFromStepE19.toFixed(3)} × 10⁻¹⁹ C`,
-      `Standard Elementary Charge (e₀): ${stdE19.toFixed(3)} × 10⁻¹⁹ C  ·  Percentage Error: ${summary.percentError.toFixed(2)}%`,
+      `Elementary Charge from Mean (q/n): e = ${summary.meanElementaryChargeE19.toFixed(3)} × 10⁻¹⁹ C (smallest plateau step Δq_min = ${summary.elementaryChargeFromStepE19.toFixed(3)} × 10⁻¹⁹ C)`,
+      `Standard Elementary Charge Reference (e₀): ${stdE19.toFixed(3)} × 10⁻¹⁹ C  ·  Percentage Error = |e − e₀| / e₀ × 100% = ${summary.percentError.toFixed(2)}%`,
     ];
   }, [resultUnlocked, summary]);
 
@@ -297,17 +310,17 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
     ];
     if (
       resultUnlocked &&
-      summary.elementaryChargeFromStepE19 !== null &&
+      summary.meanElementaryChargeE19 !== null &&
       readings.length > 0
     ) {
-      const eStep = summary.elementaryChargeFromStepE19;
+      const eMean = summary.meanElementaryChargeE19;
       series.push({
-        name: `1e Quantization Step (${eStep.toFixed(3)} × 10⁻¹⁹ C)`,
+        name: `1e Quantization Level (mean q/n = ${eMean.toFixed(3)} × 10⁻¹⁹ C)`,
         kind: 'line',
         color: '#047857',
         points: [
-          { x: 0, y: eStep },
-          { x: printGraphXMax, y: eStep },
+          { x: 0, y: eMean },
+          { x: printGraphXMax, y: eMean },
         ],
       });
     }
@@ -315,7 +328,7 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
   }, [
     readings,
     resultUnlocked,
-    summary.elementaryChargeFromStepE19,
+    summary.meanElementaryChargeE19,
     printGraphXMax,
   ]);
 
@@ -352,7 +365,7 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
             '#',
             'Drop',
             't_f (s)',
-            'r (μm)',
+            'r (µm)',
             'm (×10⁻¹⁵ kg)',
             'Balance V (V)',
             'q (×10⁻¹⁹ C)',
@@ -367,8 +380,8 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
             r.chargeE19.toFixed(3),
           ])}
           graph={{
-            title: 'Millikan Oil Drop Graph: Measured Charge q (×10⁻¹⁹ C) vs Drop Number',
-            xLabel: 'Oil Drop Number (#)',
+            title: 'Millikan Oil Drop Graph: Measured Charge q (×10⁻¹⁹ C) by Drop',
+            xLabel: 'Measured Oil Drop',
             yLabel: 'Measured Charge q (×10⁻¹⁹ C)',
             xDomain: [0, printGraphXMax],
             yDomain: [0, printGraphYMax],
@@ -380,18 +393,18 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
           calculationSummary={calculationSummary}
           resultItems={[
             {
-              label: 'Elementary Charge e (from smallest step)',
+              label: 'Elementary Charge e = mean(q/n)',
               value:
-                resultUnlocked && summary.elementaryChargeFromStepE19 !== null
-                  ? `${summary.elementaryChargeFromStepE19.toFixed(3)} × 10⁻¹⁹ C`
+                resultUnlocked && summary.meanElementaryChargeE19 !== null
+                  ? `${summary.meanElementaryChargeE19.toFixed(3)} × 10⁻¹⁹ C`
                   : '—',
             },
             {
-              label: 'Standard Elementary Charge (e₀)',
+              label: 'Standard Elementary Charge Reference (e₀)',
               value: resultUnlocked ? `${stdE19.toFixed(3)} × 10⁻¹⁹ C` : '—',
             },
             {
-              label: 'Percentage Error',
+              label: 'Percentage Error (|e − e₀| / e₀)',
               value:
                 resultUnlocked && summary.percentError !== null
                   ? `${summary.percentError.toFixed(2)}%`
@@ -830,11 +843,11 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
               data-testid="millikan-data-table"
             >
               <thead>
-                <tr className="border-b border-slate-800 bg-[#0d1526] text-[11px] sm:text-xs font-mono uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-slate-800 bg-[#0d1526] text-[11px] sm:text-xs font-mono tracking-wider text-slate-400">
                   <th className="py-2.5 px-3">#</th>
                   <th className="py-2.5 px-3">Drop</th>
                   <th className="py-2.5 px-3">Fall Time t_f (s)</th>
-                  <th className="py-2.5 px-3">Radius r (μm)</th>
+                  <th className="py-2.5 px-3">Radius r (µm)</th>
                   <th className="py-2.5 px-3">Mass m (×10⁻¹⁵ kg)</th>
                   <th className="py-2.5 px-3">Balance V (V)</th>
                   <th className="py-2.5 px-3">Charge q (×10⁻¹⁹ C)</th>
@@ -919,14 +932,14 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
         requirementLabel="distinct oil drops"
         items={[
           {
-            label: 'Elementary Charge e (Smallest Step)',
+            label: 'Elementary Charge e = Mean (q / n)',
             value:
-              resultUnlocked && summary.elementaryChargeFromStepE19 !== null
-                ? `${summary.elementaryChargeFromStepE19.toFixed(3)} × 10⁻¹⁹ C`
+              resultUnlocked && summary.meanElementaryChargeE19 !== null
+                ? `${summary.meanElementaryChargeE19.toFixed(3)} × 10⁻¹⁹ C`
                 : '—',
             subValue:
-              resultUnlocked && summary.meanElementaryChargeE19 !== null
-                ? `(Mean q/n across drops = ${summary.meanElementaryChargeE19.toFixed(3)} × 10⁻¹⁹ C)`
+              resultUnlocked && summary.elementaryChargeFromStepE19 !== null
+                ? `(Smallest step Δq_min = ${summary.elementaryChargeFromStepE19.toFixed(3)} × 10⁻¹⁹ C)`
                 : undefined,
             tone: 'amber',
             testId: 'millikan-result-e',
@@ -938,7 +951,7 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
                 ? `${summary.percentError.toFixed(2)}%`
                 : '—',
             subValue: resultUnlocked
-              ? `(Standard e₀ = ${stdE19.toFixed(3)} × 10⁻¹⁹ C)`
+              ? `(|e − e₀| / e₀, Ref e₀ = ${stdE19.toFixed(3)} × 10⁻¹⁹ C)`
               : undefined,
             tone: 'emerald',
             testId: 'millikan-result-error',
@@ -953,10 +966,11 @@ export const MillikanOilDropPage: React.FC<MillikanOilDropPageProps> = ({
         ]}
         discussion={
           resultUnlocked &&
+          summary.meanElementaryChargeE19 !== null &&
           summary.elementaryChargeFromStepE19 !== null &&
           summary.percentError !== null ? (
             <p>
-              <strong>Verification Summary:</strong> Across {summary.distinctCount} distinct oil drops, the measured electric charges cluster onto {summary.levels.length} discrete horizontal plateaus separated by integer multiples of a fundamental quantum. The smallest step between adjacent charge levels gives elementary charge e = {summary.elementaryChargeFromStepE19.toFixed(3)} × 10⁻¹⁹ C, confirming charge quantization (q = n·e) and agreeing with the standard value e₀ = {stdE19.toFixed(3)} × 10⁻¹⁹ C within {summary.percentError.toFixed(2)}% error.
+              <strong>Verification Summary:</strong> Across {summary.distinctCount} distinct oil drops, the measured electric charges cluster onto {summary.levels.length} discrete horizontal plateaus (smallest step Δq_min = {summary.elementaryChargeFromStepE19.toFixed(3)} × 10⁻¹⁹ C). Averaging q/n across all drops yields elementary charge <strong>e = {summary.meanElementaryChargeE19.toFixed(3)} × 10⁻¹⁹ C</strong>, confirming charge quantization (q = n·e) and agreeing with standard reference e₀ = {stdE19.toFixed(3)} × 10⁻¹⁹ C within {summary.percentError.toFixed(2)}% error (|e − e₀| / e₀ × 100%).
             </p>
           ) : undefined
         }

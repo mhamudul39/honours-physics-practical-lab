@@ -346,7 +346,7 @@ export function createPobReading(
 ): PobReading {
   const measuredXOhm = roundTo(
     (state.rheostatROhm * state.ratioQOhm) / state.ratioPOhm,
-    3
+    2
   );
   return {
     id,
@@ -390,17 +390,20 @@ export function computePobSummary(readings: PobReading[]): PobSummary {
     byRatio.set(key, list);
   }
 
-  const distinctX = Array.from(byRatio.values()).map(
-    (grp) => grp.reduce((acc, r) => acc + r.measuredXOhm, 0) / grp.length
+  const distinctX = Array.from(byRatio.values()).map((grp) =>
+    roundTo(
+      grp.reduce((acc, r) => acc + roundTo(r.measuredXOhm, 2), 0) / grp.length,
+      2
+    )
   );
 
   const distinctCount = distinctX.length;
   const meanXOhm = roundTo(
     distinctX.reduce((acc, v) => acc + v, 0) / distinctCount,
-    3
+    2
   );
-  const minXOhm = roundTo(Math.min(...distinctX), 3);
-  const maxXOhm = roundTo(Math.max(...distinctX), 3);
+  const minXOhm = roundTo(Math.min(...distinctX), 2);
+  const maxXOhm = roundTo(Math.max(...distinctX), 2);
   const standardXOhm = POB_COILS[coilId].standardXOhm;
   const percentError = roundTo(
     (Math.abs(meanXOhm - standardXOhm) / standardXOhm) * 100,

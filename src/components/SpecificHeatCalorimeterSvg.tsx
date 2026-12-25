@@ -1,4 +1,5 @@
 import React from 'react';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import {
   CALORIMETER_METALS,
   CalorimeterState,
@@ -54,9 +55,13 @@ export const SpecificHeatCalorimeterSvg: React.FC<
     : 'Metal in Heater — Drop Now';
 
   return (
+    <ZoomableDiagramFrame
+      title="Calorimeter Method of Mixtures Apparatus"
+      testIdPrefix="sh-diagram"
+    >
     <svg
       viewBox="0 0 920 440"
-      className="w-full h-auto block select-none rounded-lg border border-slate-800 bg-[#0b1120]"
+      className="w-full h-auto block select-none bg-[#0b1120]"
       role="img"
       aria-label={`Calorimeter method of mixtures apparatus with ${metal.name} solid (${state.metalMassG} g) and ${state.waterMassG} g water`}
       data-testid="sh-apparatus-svg"
@@ -720,5 +725,6 @@ export const SpecificHeatCalorimeterSvg: React.FC<
         </text>
       </g>
     </svg>
+    </ZoomableDiagramFrame>
   );
 };

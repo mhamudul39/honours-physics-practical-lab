@@ -83,8 +83,6 @@ export const PostOfficeBoxPage: React.FC<PostOfficeBoxPageProps> = ({
         ratioPOhm: 10 as PobRatioOhm,
         ratioQOhm: 10 as PobRatioOhm,
         removedPlugIds: decomposeRToRemovedPlugIds(20),
-        batteryKeyClosed: true,
-        galvKeyClosed: true,
       }),
     []
   );
@@ -101,12 +99,9 @@ export const PostOfficeBoxPage: React.FC<PostOfficeBoxPageProps> = ({
       ? initialSettings.removedPlugIds
       : decomposeRToRemovedPlugIds(20)
   );
-  const [batteryKeyClosed, setBatteryKeyClosed] = useState<boolean>(
-    initialSettings.batteryKeyClosed
-  );
-  const [galvKeyClosed, setGalvKeyClosed] = useState<boolean>(
-    initialSettings.galvKeyClosed
-  );
+  // Both tapping keys always start OPEN (including after reload)
+  const [batteryKeyClosed, setBatteryKeyClosed] = useState<boolean>(false);
+  const [galvKeyClosed, setGalvKeyClosed] = useState<boolean>(false);
 
   const [readings, setReadings, clearReadings] =
     useExperimentReadings<PobReading>(SLUG);
@@ -116,8 +111,6 @@ export const PostOfficeBoxPage: React.FC<PostOfficeBoxPageProps> = ({
     ratioPOhm,
     ratioQOhm,
     removedPlugIds,
-    batteryKeyClosed,
-    galvKeyClosed,
   });
 
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
@@ -747,6 +740,20 @@ export const PostOfficeBoxPage: React.FC<PostOfficeBoxPageProps> = ({
             </div>
           </div>
 
+          {ratioQOhm >= ratioPOhm && (
+            <div
+              role="note"
+              data-testid="pob-coarse-ratio-warning"
+              className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200 leading-relaxed"
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                <strong>Coarse Ratio Precision ({ratioPOhm}:{ratioQOhm}, ΔX = {formatRatioFactor(ratioQOhm, ratioPOhm)} Ω per 1 Ω plug step):</strong>{' '}
+                With Q ≥ P, each 1 Ω change in R rounds X to the nearest {formatRatioFactor(ratioQOhm, ratioPOhm)} Ω. After finding the rough order of X, switch to P &gt; Q (such as 100:10 for 0.1 Ω or 1000:10 for 0.01 Ω precision).
+              </span>
+            </div>
+          )}
+
           {/* 3. Rheostat Arm R Interactive Brass Plugs & Fine Adjustment */}
           <div className="rounded-lg border border-slate-800 bg-[#0b1120] p-3.5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -901,7 +908,7 @@ export const PostOfficeBoxPage: React.FC<PostOfficeBoxPageProps> = ({
               data-testid="pob-data-table"
             >
               <thead>
-                <tr className="border-b border-slate-800 bg-[#0d1526] text-[11px] sm:text-xs font-mono uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-slate-800 bg-[#0d1526] text-[11px] sm:text-xs font-mono tracking-wider text-slate-400">
                   <th className="py-2.5 px-3">#</th>
                   <th className="py-2.5 px-3">Coil</th>
                   <th className="py-2.5 px-3">P (Ω)</th>
@@ -1012,7 +1019,7 @@ export const PostOfficeBoxPage: React.FC<PostOfficeBoxPageProps> = ({
                 : '—',
             subValue:
               resultUnlocked && summary.standardXOhm !== null && unlockedCoil
-                ? `(Standard ${unlockedCoil.shortLabel} X₀ = ${summary.standardXOhm.toFixed(2)} Ω)`
+                ? `(|X_mean − X₀| / X₀, Ref ${unlockedCoil.shortLabel} X₀ = ${summary.standardXOhm.toFixed(2)} Ω)`
                 : undefined,
             tone: 'emerald',
             testId: 'pob-result-error',
@@ -1032,7 +1039,7 @@ export const PostOfficeBoxPage: React.FC<PostOfficeBoxPageProps> = ({
           summary.standardXOhm !== null &&
           summary.percentError !== null ? (
             <p>
-              <strong>Verification Summary:</strong> Across {summary.distinctCount} distinct Post Office Box ratio settings for {unlockedCoil.label}, the Wheatstone balance relation X = R · (Q / P) produces consistent resistance values with mean X = {summary.meanXOhm.toFixed(2)} Ω. Increasing the ratio P / Q from 1 (10:10) toward 10 (100:10) and 100 (1000:10) narrows the 1 Ω plug step to 0.1 Ω and 0.01 Ω precision, agreeing with the standard coil resistance X₀ = {summary.standardXOhm.toFixed(2)} Ω within {summary.percentError.toFixed(2)}% error.
+              <strong>Verification Summary:</strong> Across {summary.distinctCount} distinct Post Office Box ratio settings for {unlockedCoil.label}, the Wheatstone balance relation X = R · (Q / P) produces consistent resistance values with mean X = {summary.meanXOhm.toFixed(2)} Ω. Increasing the ratio P / Q from 1 (10:10) toward 10 (100:10) and 100 (1000:10) narrows the 1 Ω plug step to 0.1 Ω and 0.01 Ω precision, agreeing with standard reference X₀ = {summary.standardXOhm.toFixed(2)} Ω within {summary.percentError.toFixed(2)}% error (|X_mean − X₀| / X₀ × 100%).
             </p>
           ) : undefined
         }

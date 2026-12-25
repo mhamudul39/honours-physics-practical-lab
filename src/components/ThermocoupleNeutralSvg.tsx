@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import {
   CalibrationInstrumentMode,
   HOT_BATH_LIMITS_C,
@@ -116,6 +117,10 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
     : 'Watch E rise to peak & fall — Add Reading';
 
   return (
+    <ZoomableDiagramFrame
+      title="Thermocouple Neutral Temperature Apparatus"
+      testIdPrefix="neutral-temp-diagram"
+    >
     <svg
       viewBox="0 0 920 450"
       className="w-full h-auto block select-none"
@@ -1170,5 +1175,6 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
         </text>
       </g>
     </svg>
+    </ZoomableDiagramFrame>
   );
 };

@@ -1025,6 +1025,9 @@ export const SearleCopperPage: React.FC<SearleCopperPageProps> = ({
       <ResultSection
         readingsCount={summary.distinctFlowCount}
         minReadings={MIN_READINGS_FOR_RESULT}
+        locked={!resultUnlocked}
+        lockReason={`Record steady-state readings at ${MIN_READINGS_FOR_RESULT} or more distinct cooling-water flow rates (current: ${summary.distinctFlowCount}/${MIN_READINGS_FOR_RESULT}) to unlock K.`}
+        requirementLabel="distinct cooling-water flow rates"
         items={[
           {
             label: 'Thermal Conductivity K',
@@ -1060,7 +1063,7 @@ export const SearleCopperPage: React.FC<SearleCopperPageProps> = ({
                 : '—',
             subValue:
               resultUnlocked
-                ? `(Standard K₀ ≈ ${summary.standardK} W/(m·K))`
+                ? `(vs copper K₀ = ${summary.standardK} W/(m·K): |K − K₀| / K₀ × 100)`
                 : undefined,
             tone: 'emerald',
             testId: 'searle-result-error',

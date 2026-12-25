@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import {
   POB_COILS,
   POB_RHEOSTAT_PLUGS,
@@ -92,7 +93,10 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
   const row2Plugs = POB_RHEOSTAT_PLUGS.slice(8, 16);
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0d1526] p-3 sm:p-4 overflow-hidden">
+    <ZoomableDiagramFrame
+      title="Post Office Box Wheatstone Bridge"
+      testIdPrefix="pob-diagram"
+    >
       <svg
         viewBox="0 0 920 484"
         className="w-full h-auto block select-none"
@@ -796,6 +800,6 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
           </g>
         </HighlightGroup>
       </svg>
-    </div>
+    </ZoomableDiagramFrame>
   );
 };

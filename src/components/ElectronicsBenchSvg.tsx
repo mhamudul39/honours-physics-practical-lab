@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import {
   MultimeterEvaluation,
   SCOPE_HALF_VERTICAL_DIVS,
@@ -98,7 +99,10 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
     : { text: 'TRIG LOCKED — READ DIVISIONS', stroke: '#38bdf8', fill: '#bae6fd', dot: '#38bdf8' };
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0d1526] p-3 sm:p-4 overflow-hidden">
+    <ZoomableDiagramFrame
+      title="Basic Electronics Workbench"
+      testIdPrefix="ei-bench-diagram"
+    >
       <svg
         viewBox="0 0 920 504"
         className="w-full h-auto block select-none"
@@ -803,6 +807,6 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
           </g>
         </HighlightGroup>
       </svg>
-    </div>
+    </ZoomableDiagramFrame>
   );
 };

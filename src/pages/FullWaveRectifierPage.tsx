@@ -62,6 +62,11 @@ import {
   useExperimentReadings,
   usePersistExperimentSettings,
 } from '../utils/useExperimentReadings';
+import { loadStoredReadings } from '../utils/experimentStorage';
+import {
+  computeHalfWaveSummary,
+  type HalfWaveReading,
+} from '../utils/halfWaveRectifier';
 
 interface FullWaveRectifierPageProps {
   onBackHome: () => void;
@@ -126,7 +131,30 @@ export const FullWaveRectifierPage: React.FC<FullWaveRectifierPageProps> = ({
     [circuitState, readings]
   );
 
-  const summary = useMemo(() => computeFullWaveSummary(readings), [readings]);
+  const measuredHalfWaveRef = useMemo(() => {
+    const hwReadings = loadStoredReadings<HalfWaveReading>('half-wave-rectifier');
+    if (hwReadings.length === 0) return null;
+    const hwSummary = computeHalfWaveSummary(hwReadings);
+    if (
+      !hwSummary.unlockedMode ||
+      hwSummary.meanRippleFactor === null ||
+      hwSummary.meanEfficiencyPercent === null
+    ) {
+      return null;
+    }
+    return {
+      filterOn: hwSummary.unlockedMode === 'filtered',
+      rippleFactor: hwSummary.meanRippleFactor,
+      efficiencyPercent: hwSummary.meanEfficiencyPercent,
+      slopeVdcPerVrms: hwSummary.slopeVdcPerVrms,
+      readingsCount: hwSummary.distinctUnlockedCount,
+    };
+  }, []);
+
+  const summary = useMemo(
+    () => computeFullWaveSummary(readings, measuredHalfWaveRef),
+    [readings, measuredHalfWaveRef]
+  );
   const resultUnlocked = useMemo(
     () => isFullWaveResultUnlocked(summary),
     [summary]
@@ -952,7 +980,7 @@ export const FullWaveRectifierPage: React.FC<FullWaveRectifierPageProps> = ({
                 : '—',
             subValue:
               resultUnlocked && summary.rippleErrorPercent !== null && summary.unlockedGroup
-                ? `Ideal = ${(summary.unlockedGroup.filterOn ? IDEAL_FW_RIPPLE_FILTERED : IDEAL_FW_RIPPLE_UNFILTERED).toFixed(3)} · Error = ${summary.rippleErrorPercent.toFixed(2)}%`
+                ? `Ref γ_ref = ${(summary.unlockedGroup.filterOn ? IDEAL_FW_RIPPLE_FILTERED : IDEAL_FW_RIPPLE_UNFILTERED).toFixed(3)} · |γ − γ_ref|/γ_ref = ${summary.rippleErrorPercent.toFixed(2)}%`
                 : undefined,
             tone: 'amber',
             testId: 'fw-result-ripple',
@@ -965,7 +993,7 @@ export const FullWaveRectifierPage: React.FC<FullWaveRectifierPageProps> = ({
                 : '—',
             subValue:
               resultUnlocked && summary.efficiencyErrorPercent !== null
-                ? `Ideal Max = ${IDEAL_FW_EFFICIENCY_PERCENT.toFixed(1)}% · Error = ${summary.efficiencyErrorPercent.toFixed(2)}%`
+                ? `Ref η_ref = ${IDEAL_FW_EFFICIENCY_PERCENT.toFixed(1)}% · |η − η_ref|/η_ref = ${summary.efficiencyErrorPercent.toFixed(2)}%`
                 : undefined,
             tone: 'emerald',
             testId: 'fw-result-efficiency',
@@ -993,19 +1021,33 @@ export const FullWaveRectifierPage: React.FC<FullWaveRectifierPageProps> = ({
           summary.halfWaveComparison ? (
             <div className="space-y-3" data-testid="fw-hw-comparison">
               <p>
-                <strong>Result Summary ({getTopologyLabel(summary.unlockedGroup.topology)}, Filter {summary.unlockedGroup.filterOn ? 'ON' : 'OFF'}):</strong> Across {summary.distinctBestGroupCount} distinct AC input voltages, V_dc increased linearly with slope <strong>{(summary.slopeVdcPerVrms ?? 0).toFixed(3)} V/V</strong>, giving mean ripple factor <strong>γ = {summary.meanRippleFactor.toFixed(3)}</strong> (error {(summary.rippleErrorPercent ?? 0).toFixed(2)}%) and mean rectification efficiency <strong>η = {summary.meanEfficiencyPercent.toFixed(1)}%</strong>.
+                <strong>Result Summary ({getTopologyLabel(summary.unlockedGroup.topology)}, Filter {summary.unlockedGroup.filterOn ? 'ON' : 'OFF'}):</strong> Across {summary.distinctBestGroupCount} distinct AC input voltages, V_dc increased linearly with slope <strong>{(summary.slopeVdcPerVrms ?? 0).toFixed(3)} V/V</strong>, giving mean ripple factor <strong>γ = {summary.meanRippleFactor.toFixed(3)}</strong> (percentage error |γ − γ_ref| / γ_ref × 100% = {(summary.rippleErrorPercent ?? 0).toFixed(2)}%) and mean rectification efficiency <strong>η = {summary.meanEfficiencyPercent.toFixed(1)}%</strong>.
               </p>
               <div className="rounded-lg border border-slate-700/80 bg-slate-950/75 p-3">
-                <div className="text-xs font-mono font-semibold text-sky-300 mb-2">
-                  Full-Wave vs Half-Wave Rectifier Comparison (From Your Measurements)
+                <div
+                  className="text-xs font-mono font-semibold text-sky-300 mb-1"
+                  data-testid="fw-hw-comparison-heading"
+                >
+                  {summary.halfWaveComparison.source === 'measured'
+                    ? `Full-Wave vs Measured Half-Wave Rectifier (${summary.halfWaveComparison.hwReadingsCount} Saved Half-Wave Readings)`
+                    : 'Full-Wave (Measured) vs Ideal Theoretical Half-Wave Reference'}
                 </div>
+                {summary.halfWaveComparison.source === 'ideal-theoretical' && (
+                  <p className="text-[11px] text-slate-400 mb-2">
+                    No matching saved Half-Wave readings found for Filter {summary.unlockedGroup.filterOn ? 'ON' : 'OFF'}; comparing against the Ideal Theoretical Half-Wave Reference. Complete the Half-Wave Rectifier lab in the same filter mode to compare against your own measurements.
+                  </p>
+                )}
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs font-mono border-collapse">
                     <thead>
                       <tr className="border-b border-slate-800 text-slate-400">
                         <th className="py-1.5 pr-3">Parameter</th>
                         <th className="py-1.5 pr-3 text-emerald-300">Full-Wave (Measured)</th>
-                        <th className="py-1.5 pr-3 text-amber-300">Half-Wave (Ref)</th>
+                        <th className="py-1.5 pr-3 text-amber-300">
+                          {summary.halfWaveComparison.source === 'measured'
+                            ? 'Half-Wave (Your Measured)'
+                            : 'Ideal Theoretical Half-Wave Reference'}
+                        </th>
                         <th className="py-1.5">Advantage</th>
                       </tr>
                     </thead>

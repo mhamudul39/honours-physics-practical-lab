@@ -26,8 +26,11 @@ import {
   MAX_SLIDER_IB_UA,
   MAX_SLIDER_VCE_V,
   MAX_VBE_V,
+  MIN_CONDUCTING_INPUT_POINTS,
   MIN_DISTINCT_IB_VALUES,
+  MIN_DISTINCT_OUTPUT_VCE_VALUES,
   MIN_IB_UA,
+  MIN_INPUT_READINGS,
   MIN_VBE_V,
   MIN_VCE_V,
   OUTPUT_IB_PRESETS_UA,
@@ -218,15 +221,14 @@ export const TransistorCharacteristicsPage: React.FC<
     if (!summary.unlocked || summary.meanBetaDc === null) {
       return [
         {
-          title: 'Step 1 — Record Output Characteristics Across ≥ 3 Distinct I_B Values',
-          expression: `β_dc = I_C / I_B (active region: V_CE ≥ 1.0 V). Current progress: ${summary.distinctActiveIbCount} of ${MIN_DISTINCT_IB_VALUES} distinct base currents I_B recorded (${summary.outputCount} output, ${summary.inputCount} input readings total).`,
-          result: `${summary.distinctActiveIbCount}/${MIN_DISTINCT_IB_VALUES} distinct I_B`,
+          title: 'Step 1 — Output Family Curves (≥ 3 Distinct Active I_B + V_CE Sweep)',
+          expression: `Active I_B curves: ${summary.distinctActiveIbCount}/${MIN_DISTINCT_IB_VALUES} · Output V_CE sweep: ${summary.distinctOutputVceCount}/${MIN_DISTINCT_OUTPUT_VCE_VALUES} distinct V_CE (${summary.hasOutputVceSweep ? 'sweep complete ✓' : 'include ≥ 1.5 V active V_CE span along one I_B curve'}).`,
+          result: `I_B ${summary.distinctActiveIbCount}/${MIN_DISTINCT_IB_VALUES} · V_CE ${summary.distinctOutputVceCount}/${MIN_DISTINCT_OUTPUT_VCE_VALUES}`,
         },
         {
-          title: 'Step 2 — Calculate AC Current Gain β_ac & Percentage Error',
-          expression:
-            'Switch DC Power ON, select at least 3 distinct base currents (e.g., 20 μA, 40 μA, 60 μA) in Output Mode at V_CE ≥ 1.0 V, and record readings to unlock the full step-by-step calculation.',
-          result: 'Locked until ≥ 3 distinct I_B',
+          title: 'Step 2 — Input Characteristics (I_B vs V_BE) to Unlock β, r_o & r_i',
+          expression: `Switch to Input Characteristics mode and record at least ${MIN_INPUT_READINGS} distinct V_BE points (including ≥ ${MIN_CONDUCTING_INPUT_POINTS} conducting points with I_B ≥ 5 μA). Current: ${summary.distinctInputVbeCount}/${MIN_INPUT_READINGS} V_BE · ${summary.conductingInputCount}/${MIN_CONDUCTING_INPUT_POINTS} conducting.`,
+          result: summary.hasInputCharacteristics ? 'Input complete ✓' : `In ${summary.distinctInputVbeCount}/${MIN_INPUT_READINGS}`,
         },
       ];
     }
@@ -381,7 +383,7 @@ export const TransistorCharacteristicsPage: React.FC<
       value:
         summary.unlocked && summary.meanBetaDc !== null
           ? `${summary.meanBetaDc.toFixed(1)}`
-          : 'Locked (record ≥ 3 distinct I_B)',
+          : `Locked (I_B ${summary.distinctActiveIbCount}/${MIN_DISTINCT_IB_VALUES} · V_CE ${summary.distinctOutputVceCount}/${MIN_DISTINCT_OUTPUT_VCE_VALUES} · In ${summary.distinctInputVbeCount}/${MIN_INPUT_READINGS})`,
     },
     {
       label: 'AC Current Gain (β_ac = ΔI_C / ΔI_B)',
@@ -391,15 +393,15 @@ export const TransistorCharacteristicsPage: React.FC<
           : '—',
     },
     {
-      label: 'Deviation vs Nominal β_0 = 100',
+      label: 'Deviation vs Nominal β_0 = 100 (|β_dc − β_0| / β_0)',
       value:
         summary.unlocked && summary.percentErrorBeta !== null
           ? `${summary.percentErrorBeta.toFixed(2)}%`
           : '—',
     },
     {
-      label: 'Distinct Active I_B Family Curves',
-      value: `${summary.distinctActiveIbCount} (Target ≥ ${MIN_DISTINCT_IB_VALUES})`,
+      label: 'Gating Progress (I_B / V_CE / Input)',
+      value: `I_B ${summary.distinctActiveIbCount}/${MIN_DISTINCT_IB_VALUES} · V_CE ${summary.distinctOutputVceCount}/${MIN_DISTINCT_OUTPUT_VCE_VALUES} · In ${summary.distinctInputVbeCount}/${MIN_INPUT_READINGS}`,
     },
   ];
 
@@ -447,8 +449,8 @@ export const TransistorCharacteristicsPage: React.FC<
             <span className="text-amber-300">
               V_CE {circuitState.vceV.toFixed(1)}V
             </span>
-            <span className="text-slate-400">
-              {summary.distinctActiveIbCount}/{MIN_DISTINCT_IB_VALUES}
+            <span className="text-slate-400" data-testid="ce-mobile-progress">
+              I_B {summary.distinctActiveIbCount}/{MIN_DISTINCT_IB_VALUES} · V_CE {summary.distinctOutputVceCount}/{MIN_DISTINCT_OUTPUT_VCE_VALUES} · In {summary.distinctInputVbeCount}/{MIN_INPUT_READINGS}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -994,9 +996,8 @@ export const TransistorCharacteristicsPage: React.FC<
             {TRANSISTOR_CE_TEXTS.tableHeading}
           </h2>
           <div className="flex items-center gap-3">
-            <span className="text-xs font-mono text-slate-400">
-              {readings.length} saved · {summary.distinctActiveIbCount}/
-              {MIN_DISTINCT_IB_VALUES} distinct I_B
+            <span className="text-xs font-mono text-slate-400" data-testid="ce-table-progress">
+              {readings.length} saved · I_B {summary.distinctActiveIbCount}/{MIN_DISTINCT_IB_VALUES} · V_CE {summary.distinctOutputVceCount}/{MIN_DISTINCT_OUTPUT_VCE_VALUES} · Input {summary.distinctInputVbeCount}/{MIN_INPUT_READINGS}
             </span>
             {readings.length > 0 && (
               <ConfirmClearButton onConfirm={handleClearReadings} />
@@ -1088,10 +1089,15 @@ export const TransistorCharacteristicsPage: React.FC<
 
       {/* Section 6: Result & Percentage Error */}
       <ResultSection
-        readingsCount={summary.distinctActiveIbCount}
-        minReadings={MIN_DISTINCT_IB_VALUES}
+        readingsCount={
+          Math.min(MIN_DISTINCT_IB_VALUES, summary.distinctActiveIbCount) +
+          (summary.hasOutputVceSweep ? 1 : 0) +
+          (summary.hasInputCharacteristics ? 1 : 0)
+        }
+        minReadings={MIN_DISTINCT_IB_VALUES + 2}
         locked={!unlocked}
-        requirementLabel="distinct base currents I_B in the active region (V_CE ≥ 1.0 V)"
+        lockReason={`Complete all 3 CE characteristic requirements: (1) ≥ ${MIN_DISTINCT_IB_VALUES} distinct active I_B curves (${summary.distinctActiveIbCount}/${MIN_DISTINCT_IB_VALUES}), (2) Output V_CE sweep across ≥ ${MIN_DISTINCT_OUTPUT_VCE_VALUES} voltages with ≥ 1.5 V active span (${summary.distinctOutputVceCount}/${MIN_DISTINCT_OUTPUT_VCE_VALUES}${summary.hasOutputVceSweep ? ' ✓' : ''}), and (3) ≥ ${MIN_INPUT_READINGS} Input V_BE points with ≥ ${MIN_CONDUCTING_INPUT_POINTS} conducting (${summary.distinctInputVbeCount}/${MIN_INPUT_READINGS} V_BE, ${summary.conductingInputCount}/${MIN_CONDUCTING_INPUT_POINTS} cond).`}
+        requirementLabel="CE milestones (3 distinct active I_B curves + output V_CE sweep + input characteristics)"
         items={[
           {
             label: 'Mean DC Current Gain (β_dc = I_C / I_B)',
@@ -1101,7 +1107,7 @@ export const TransistorCharacteristicsPage: React.FC<
                 : '—',
             subValue:
               unlocked && summary.percentErrorBeta !== null
-                ? `Nominal β_0 = ${STANDARD_BETA_DC} · Diff = ${summary.percentErrorBeta.toFixed(2)}%`
+                ? `Ref β_0 = ${STANDARD_BETA_DC} · |β_dc − β_0|/β_0 = ${summary.percentErrorBeta.toFixed(2)}%`
                 : undefined,
             tone: 'emerald',
             testId: 'ce-result-beta',
@@ -1120,15 +1126,14 @@ export const TransistorCharacteristicsPage: React.FC<
             testId: 'ce-result-beta-ac',
           },
           {
-            label: 'Recorded Family Curves & Input r_i',
+            label: 'CE Progress & Input Resistance r_i',
             value:
-              summary.inputDynamicResistanceOhm !== null
+              unlocked && summary.inputDynamicResistanceOhm !== null
                 ? `r_i = ${summary.inputDynamicResistanceOhm} Ω`
-                : `${summary.distinctActiveIbCount}/${MIN_DISTINCT_IB_VALUES} distinct I_B`,
-            subValue:
-              unlocked
-                ? `I_B curves: ${summary.distinctActiveIbValues.map((v) => `${v} μA`).join(', ')}`
-                : undefined,
+                : `I_B ${summary.distinctActiveIbCount}/${MIN_DISTINCT_IB_VALUES} · V_CE ${summary.distinctOutputVceCount}/${MIN_DISTINCT_OUTPUT_VCE_VALUES} · In ${summary.distinctInputVbeCount}/${MIN_INPUT_READINGS}`,
+            subValue: unlocked
+              ? `I_B curves: ${summary.distinctActiveIbValues.map((v) => `${v} μA`).join(', ')}`
+              : `Conducting input: ${summary.conductingInputCount}/${MIN_CONDUCTING_INPUT_POINTS}`,
             tone: 'slate',
             testId: 'ce-result-ri',
             alwaysShowValue: true,
@@ -1137,7 +1142,7 @@ export const TransistorCharacteristicsPage: React.FC<
         discussion={
           unlocked && summary.meanBetaDc !== null ? (
             <p>
-              <strong>Result Summary:</strong> Across {summary.distinctActiveIbCount} distinct base currents ({summary.distinctActiveIbValues.map((v) => `${v} μA`).join(', ')}), collector current I_C scaled linearly with I_B in the active region, giving mean DC current gain <strong>β_dc = {summary.meanBetaDc.toFixed(1)}</strong> and AC transfer gain <strong>β_ac = {summary.acBetaFromSlope?.toFixed(1) ?? '—'}</strong> ({(summary.percentErrorBeta ?? 0).toFixed(2)}% deviation from nominal β_0 = {STANDARD_BETA_DC} due to Early base-width modulation).
+              <strong>Result Summary:</strong> Across {summary.distinctActiveIbCount} distinct base currents ({summary.distinctActiveIbValues.map((v) => `${v} μA`).join(', ')}) with an output V_CE sweep ({summary.distinctOutputVceCount} voltages) and input characteristics ({summary.distinctInputVbeCount} V_BE points), collector current I_C scaled linearly with I_B in the active region, giving mean DC current gain <strong>β_dc = {summary.meanBetaDc.toFixed(1)}</strong>, AC transfer gain <strong>β_ac = {summary.acBetaFromSlope?.toFixed(1) ?? '—'}</strong> (deviation |β_dc − β_0| / β_0 × 100% = {(summary.percentErrorBeta ?? 0).toFixed(2)}% vs nominal β_0 = {STANDARD_BETA_DC}), output resistance <strong>r_o = {summary.outputResistanceKOhm?.toFixed(1) ?? '—'} kΩ</strong>, and input dynamic resistance <strong>r_i = {summary.inputDynamicResistanceOhm ?? '—'} Ω</strong>.
             </p>
           ) : undefined
         }

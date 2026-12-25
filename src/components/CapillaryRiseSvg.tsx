@@ -7,6 +7,7 @@ import {
   isMicroscopeAligned,
 } from '../utils/capillaryRise';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 
 interface CapillaryRiseSvgProps {
   radiusMm: number;
@@ -67,9 +68,13 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
     : '↓ Lower microscope to reach meniscus';
 
   return (
+    <ZoomableDiagramFrame
+      title="Surface Tension by Capillary Rise Apparatus"
+      testIdPrefix="capillary-rise-diagram"
+    >
     <svg
       viewBox="0 0 920 450"
-      className="block w-full max-h-[240px] sm:max-h-[345px] md:max-h-none md:min-w-[720px] md:min-h-[395px] h-auto select-none"
+      className="block w-full h-auto select-none"
       data-testid="capillary-rise-svg"
       role="img"
       aria-label="Surface Tension of Water by Capillary Rise Apparatus Setup"
@@ -579,5 +584,6 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
         </g>
       </HighlightGroup>
     </svg>
+    </ZoomableDiagramFrame>
   );
 };

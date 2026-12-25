@@ -5,6 +5,7 @@ interface ZoomableDiagramFrameProps {
   title: string;
   testIdPrefix: string;
   children: React.ReactNode;
+  interactive?: boolean;
 }
 
 /**
@@ -16,6 +17,7 @@ export const ZoomableDiagramFrame: React.FC<ZoomableDiagramFrameProps> = ({
   title,
   testIdPrefix,
   children,
+  interactive = false,
 }) => {
   const [enlarged, setEnlarged] = useState(false);
 
@@ -30,23 +32,42 @@ export const ZoomableDiagramFrame: React.FC<ZoomableDiagramFrameProps> = ({
 
   return (
     <>
-      <div className="w-full rounded-xl border border-slate-800 bg-[#0d1526] p-0.5 sm:p-3 overflow-hidden">
-        <button
-          type="button"
-          onClick={() => setEnlarged(true)}
-          aria-label={`Enlarge ${title}`}
-          data-testid={`${testIdPrefix}-enlarge-trigger`}
-          className="group relative block w-full text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 cursor-zoom-in"
-        >
-          <div className="w-full">{children}</div>
-          <div className="mt-1.5 px-2 pb-1 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400 group-hover:text-sky-300 transition-colors">
-            <span>Tap diagram to enlarge</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-700 bg-slate-900/90 text-slate-300 group-hover:border-sky-500/50 group-hover:text-sky-200">
-              <Maximize2 className="w-3 h-3 shrink-0" aria-hidden="true" />
-              <span>Enlarge</span>
-            </span>
+      <div className="w-full rounded-xl border border-slate-800 bg-[#0d1526] p-0.5 sm:p-2 overflow-hidden">
+        {interactive ? (
+          <div className="w-full">
+            <div className="w-full">{children}</div>
+            <div className="mt-1 px-2 pb-1 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+              <span>Interactive apparatus · Tap Enlarge for full view</span>
+              <button
+                type="button"
+                onClick={() => setEnlarged(true)}
+                aria-label={`Enlarge ${title}`}
+                data-testid={`${testIdPrefix}-enlarge-trigger`}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-700 bg-slate-900/90 text-slate-200 hover:border-sky-500/50 hover:text-sky-200 transition-colors cursor-pointer"
+              >
+                <Maximize2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>Enlarge</span>
+              </button>
+            </div>
           </div>
-        </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setEnlarged(true)}
+            aria-label={`Enlarge ${title}`}
+            data-testid={`${testIdPrefix}-enlarge-trigger`}
+            className="group relative block w-full text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 cursor-zoom-in"
+          >
+            <div className="w-full">{children}</div>
+            <div className="mt-1 px-2 pb-1 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400 group-hover:text-sky-300 transition-colors">
+              <span>Tap diagram to enlarge</span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-700 bg-slate-900/90 text-slate-300 group-hover:border-sky-500/50 group-hover:text-sky-200">
+                <Maximize2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>Enlarge</span>
+              </span>
+            </div>
+          </button>
+        )}
       </div>
 
       {enlarged && (
@@ -77,8 +98,8 @@ export const ZoomableDiagramFrame: React.FC<ZoomableDiagramFrameProps> = ({
                 <span>Close</span>
               </button>
             </div>
-            <div className="p-2 sm:p-4 overflow-auto flex-1 flex items-center justify-center bg-[#0b1120]">
-              <div className="w-full min-w-[340px]">{children}</div>
+            <div className="p-2 sm:p-4 overflow-auto flex-1 bg-[#0b1120]">
+              <div className="w-full min-w-[680px] sm:min-w-full">{children}</div>
             </div>
           </div>
         </div>

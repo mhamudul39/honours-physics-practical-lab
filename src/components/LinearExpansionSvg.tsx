@@ -1,4 +1,5 @@
 import React from 'react';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import {
   LinearExpansionState,
   METAL_MATERIALS,
@@ -52,9 +53,13 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
       : 'GAP OPEN';
 
   return (
+    <ZoomableDiagramFrame
+      title="Linear Expansion Steam Jacket Apparatus"
+      testIdPrefix="le-diagram"
+    >
     <svg
       viewBox="0 0 920 440"
-      className="w-full h-auto block select-none rounded-lg border border-slate-800 bg-[#0b1120]"
+      className="w-full h-auto block select-none bg-[#0b1120]"
       role="img"
       aria-label={`Steam jacket linear expansion apparatus with ${material.name} rod of length ${state.rodLengthCm} cm heated to ${state.finalTempC}°C`}
       data-testid="le-apparatus-svg"
@@ -860,5 +865,6 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
         </text>
       </g>
     </svg>
+    </ZoomableDiagramFrame>
   );
 };

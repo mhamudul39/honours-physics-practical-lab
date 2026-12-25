@@ -922,12 +922,15 @@ export const PlatinumThermometerPage: React.FC<PlatinumThermometerPageProps> = (
         </div>
       )}
       <ResultSection
-        readingsCount={
-          hasEnoughDistinctKnown
-            ? distinctBathCount
-            : Math.min(distinctBathCount, MIN_READINGS_FOR_RESULT - 1)
-        }
+        readingsCount={distinctBathCount}
         minReadings={MIN_READINGS_FOR_RESULT}
+        locked={!resultUnlocked}
+        lockReason={
+          !hasEnoughDistinctKnown
+            ? `Recorded ${distinctBathCount} bath(s), but at least two known reference bath temperatures (e.g., Ice Point 0°C and Steam Point 100°C) are required to unlock α and t.`
+            : `Record at least ${MIN_READINGS_FOR_RESULT} distinct bath readings (current: ${distinctBathCount}/${MIN_READINGS_FOR_RESULT}) to unlock α and t.`
+        }
+        requirementLabel="distinct bath readings (including at least 2 known reference baths)"
         items={[
           {
             label: 'Temperature Coefficient α',
@@ -965,7 +968,7 @@ export const PlatinumThermometerPage: React.FC<PlatinumThermometerPageProps> = (
                 : '—',
             subValue:
               resultUnlocked
-                ? `(Standard α₀ ≈ ${summary.standardAlpha} °C⁻¹)`
+                ? `(vs standard Pt α₀ = ${summary.standardAlpha} °C⁻¹: |α − α₀| / α₀ × 100)`
                 : undefined,
             tone: 'emerald',
             testId: 'prt-result-error',

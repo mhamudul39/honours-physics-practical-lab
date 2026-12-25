@@ -64,6 +64,14 @@ export interface FullWaveValidation {
   reason?: string;
 }
 
+export interface MeasuredHalfWaveReference {
+  filterOn: boolean;
+  rippleFactor: number;
+  efficiencyPercent: number;
+  slopeVdcPerVrms?: number | null;
+  readingsCount: number;
+}
+
 export interface FullWaveSummary {
   totalCount: number;
   distinctBestGroupCount: number;
@@ -77,6 +85,8 @@ export interface FullWaveSummary {
   efficiencyErrorPercent: number | null;
   /** Half-Wave comparison metrics (strictly null before unlock!) */
   halfWaveComparison: {
+    source: 'measured' | 'ideal-theoretical';
+    hwReadingsCount?: number;
     fwSlopeVsHwRatio: number;
     hwRefRipple: number;
     hwRefEfficiencyPercent: number;
@@ -397,7 +407,10 @@ function fitLinearVdc(
  * Computes full-wave rectifier summary and Half-Wave comparison.
  * Strictly locked until >= 3 distinct AC input voltages exist in the same (topology, filterOn) group.
  */
-export function computeFullWaveSummary(readings: FullWaveReading[]): FullWaveSummary {
+export function computeFullWaveSummary(
+  readings: FullWaveReading[],
+  measuredHalfWave?: MeasuredHalfWaveReference | null
+): FullWaveSummary {
   const groups: Array<{
     topology: FullWaveTopology;
     filterOn: boolean;
@@ -462,13 +475,30 @@ export function computeFullWaveSummary(readings: FullWaveReading[]): FullWaveSum
     ? (Math.abs(meanEff - IDEAL_FW_EFFICIENCY_PERCENT) / IDEAL_FW_EFFICIENCY_PERCENT) * 100
     : null;
 
-  const hwRefRipple = bestGroup.filterOn
-    ? IDEAL_HW_RIPPLE_FILTERED
+  // Use actual measured Half-Wave data when unlocked in the same filter mode; otherwise label Ideal Theoretical Reference
+  const useMeasuredHw =
+    measuredHalfWave != null &&
+    measuredHalfWave.filterOn === bestGroup.filterOn &&
+    measuredHalfWave.rippleFactor > 0 &&
+    measuredHalfWave.efficiencyPercent > 0;
+
+  const hwRefRipple = useMeasuredHw
+    ? measuredHalfWave.rippleFactor
+    : bestGroup.filterOn
+    ? IDEAL_FW_RIPPLE_FILTERED
     : IDEAL_HW_RIPPLE_UNFILTERED;
+  const hwRefEfficiencyPercent = useMeasuredHw
+    ? measuredHalfWave.efficiencyPercent
+    : IDEAL_HW_EFFICIENCY_PERCENT;
+  const hwRefSlope =
+    useMeasuredHw && measuredHalfWave.slopeVdcPerVrms && measuredHalfWave.slopeVdcPerVrms > 0
+      ? measuredHalfWave.slopeVdcPerVrms
+      : IDEAL_HW_SLOPE_VDC_PER_VRMS;
+
   const rippleReductionVsHwPercent =
     ((hwRefRipple - meanRipple) / hwRefRipple) * 100;
-  const efficiencyGainVsHwFactor = meanEff / IDEAL_HW_EFFICIENCY_PERCENT;
-  const fwSlopeVsHwRatio = fit ? fit.slope / IDEAL_HW_SLOPE_VDC_PER_VRMS : 2.0;
+  const efficiencyGainVsHwFactor = meanEff / hwRefEfficiencyPercent;
+  const fwSlopeVsHwRatio = fit ? fit.slope / hwRefSlope : 2.0;
 
   return {
     totalCount: readings.length,
@@ -486,9 +516,11 @@ export function computeFullWaveSummary(readings: FullWaveReading[]): FullWaveSum
     efficiencyErrorPercent:
       efficiencyErrorPercent !== null ? roundTo(efficiencyErrorPercent, 2) : null,
     halfWaveComparison: {
+      source: useMeasuredHw ? 'measured' : 'ideal-theoretical',
+      hwReadingsCount: useMeasuredHw ? measuredHalfWave.readingsCount : undefined,
       fwSlopeVsHwRatio: roundTo(fwSlopeVsHwRatio, 2),
       hwRefRipple: roundTo(hwRefRipple, 3),
-      hwRefEfficiencyPercent: IDEAL_HW_EFFICIENCY_PERCENT,
+      hwRefEfficiencyPercent: roundTo(hwRefEfficiencyPercent, 1),
       rippleReductionVsHwPercent: roundTo(rippleReductionVsHwPercent, 1),
       efficiencyGainVsHwFactor: roundTo(efficiencyGainVsHwFactor, 2),
     },

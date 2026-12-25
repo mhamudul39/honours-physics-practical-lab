@@ -17,6 +17,7 @@ interface PrismRefractiveSvgProps {
   alignedLeft: boolean;
   alignedRight: boolean;
   measuredADeg: number;
+  recordedADeg?: number | null;
 }
 
 /**
@@ -34,7 +35,9 @@ export const PrismRefractiveSvg: React.FC<PrismRefractiveSvgProps> = ({
   alignedLeft,
   alignedRight,
   measuredADeg,
+  recordedADeg = null,
 }) => {
+  const bothFacesAligned = lampOn && alignedLeft && alignedRight;
   const beamColor = source.hexColor;
   const cx = 335;
   const cy = 192;
@@ -90,7 +93,9 @@ export const PrismRefractiveSvg: React.FC<PrismRefractiveSvgProps> = ({
           {!lampOn
             ? 'LAMP OFF (0.0°)'
             : step === 'prism-angle'
-            ? `2A = 120.0° · A = ${measuredADeg.toFixed(1)}°`
+            ? bothFacesAligned
+              ? `2A = ${(measuredADeg * 2).toFixed(1)}° · A = ${measuredADeg.toFixed(1)}°`
+              : 'ALIGN T₁ & T₂ TO FIND A'
             : isNearMinDev
             ? `NEAR D_m · δ = ${deviationDeg.toFixed(2)}°`
             : `i = ${incidenceDeg.toFixed(1)}° · δ = ${deviationDeg.toFixed(2)}°`}
@@ -188,7 +193,7 @@ export const PrismRefractiveSvg: React.FC<PrismRefractiveSvgProps> = ({
                   strokeWidth="2.6"
                 />
                 <text x="0" y="-52" textAnchor="middle" fill="#fde68a" fontSize="14" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
-                  A = 60°
+                  {recordedADeg !== null ? `A = ${recordedADeg.toFixed(1)}°` : 'Apex Angle A'}
                 </text>
               </g>
             )}
@@ -249,7 +254,7 @@ export const PrismRefractiveSvg: React.FC<PrismRefractiveSvgProps> = ({
                   2A = |T₂ − T₁|
                 </text>
                 <text x="581" y="226" textAnchor="middle" fill="#34d399" fontSize="14.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
-                  A = {lampOn ? `${measuredADeg.toFixed(1)}°` : '—'}
+                  A = {bothFacesAligned ? `${measuredADeg.toFixed(1)}°` : '—'}
                 </text>
               </g>
             )}

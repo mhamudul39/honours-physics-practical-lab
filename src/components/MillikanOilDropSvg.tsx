@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import {
   MILLIKAN_CONSTANTS,
   MILLIKAN_DROPS,
@@ -75,7 +76,10 @@ export const MillikanOilDropSvg: React.FC<MillikanOilDropSvgProps> = ({
   const wireColor = state.fieldOn ? '#38bdf8' : '#475569';
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0d1526] p-3 sm:p-4 overflow-hidden">
+    <ZoomableDiagramFrame
+      title="Millikan Oil Drop Apparatus"
+      testIdPrefix="millikan-diagram"
+    >
       <svg
         viewBox="0 0 920 484"
         className="w-full h-auto block select-none"
@@ -656,6 +660,6 @@ export const MillikanOilDropSvg: React.FC<MillikanOilDropSvgProps> = ({
           </g>
         </HighlightGroup>
       </svg>
-    </div>
+    </ZoomableDiagramFrame>
   );
 };

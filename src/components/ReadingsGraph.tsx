@@ -37,7 +37,7 @@ interface ReadingsGraphProps {
   revealTrueX?: boolean;
 }
 
-type GraphMode = 'SL' | 'XL' | 'X';
+type GraphMode = 'SL' | 'XL';
 
 interface CustomTooltipPayloadItem {
   payload?: MergedSLPoint | ReadingScatterPoint;
@@ -177,7 +177,7 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
     ? TRUE_UNKNOWN_RESISTANCE_OHM
     : (visibleAverageX ?? 10);
 
-  const { byIndex, byLength } = useMemo(
+  const { byLength } = useMemo(
     () => buildReadingPoints(readings, refXForScale, visibleAverageX),
     [readings, refXForScale, visibleAverageX]
   );
@@ -300,9 +300,7 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
   const chartTitle =
     mode === 'SL'
       ? 'Graph: Known Resistance S (Ω) vs Balance Length ℓ (cm)'
-      : mode === 'XL'
-      ? 'Graph: Unknown Resistance X (Ω) vs Balance Length ℓ (cm)'
-      : 'Graph: Unknown Resistance X (Ω) per Reading';
+      : 'Graph: Unknown Resistance X (Ω) vs Balance Length ℓ (cm)';
 
   return (
     <div
@@ -331,7 +329,6 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
             {([
               ['SL', 'S vs ℓ'],
               ['XL', 'X vs ℓ'],
-              ['X', 'X / #'],
             ] as const).map(([key, label]) => (
               <button
                 key={key}
@@ -494,7 +491,7 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
                 />
               )}
             </ComposedChart>
-          ) : mode === 'XL' ? (
+          ) : (
             <ComposedChart
               data={byLength}
               margin={{ top: 14, right: 20, left: 16, bottom: 26 }}
@@ -558,83 +555,11 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
                 />
               )}
               <Line
-                type="monotone"
+                type="linear"
                 dataKey="x"
                 name="X (Ω)"
-                stroke="#f59e0b"
-                strokeWidth={2}
-                dot={{ r: 5.5, fill: '#f59e0b', stroke: '#0b1120', strokeWidth: 2 }}
-                activeDot={{ r: 8, fill: '#fbbf24', stroke: '#0b1120', strokeWidth: 2 }}
-                isAnimationActive={false}
-              />
-            </ComposedChart>
-          ) : (
-            <ComposedChart
-              data={byIndex}
-              margin={{ top: 14, right: 20, left: 16, bottom: 26 }}
-            >
-              <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />
-              <XAxis
-                dataKey="label"
-                padding={{ left: 26, right: 26 }}
-                interval={0}
-                tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
-                stroke="#475569"
-                label={{
-                  value: 'Reading #',
-                  position: 'insideBottom',
-                  offset: -14,
-                  fill: '#94a3b8',
-                  fontSize: 11,
-                  fontFamily: 'IBM Plex Mono, monospace',
-                }}
-              />
-              <YAxis
-                type="number"
-                domain={[xYDomain.min, xYDomain.max]}
-                ticks={xYTicks}
-                interval={0}
-                tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
-                stroke="#475569"
-                width={58}
-                tickFormatter={(v: number) => Number(v).toFixed(1)}
-                label={{
-                  value: 'Unknown Resistance X (Ω)',
-                  angle: -90,
-                  position: 'insideLeft',
-                  style: { textAnchor: 'middle' },
-                  offset: -2,
-                  fill: '#94a3b8',
-                  fontSize: 11,
-                  fontFamily: 'IBM Plex Mono, monospace',
-                }}
-              />
-              <Tooltip
-                cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }}
-                content={<ChartTooltip mode="X" averageX={visibleAverageX} revealTrueX={revealTrueX} />}
-              />
-              {revealTrueX && (
-                <ReferenceLine
-                  y={TRUE_UNKNOWN_RESISTANCE_OHM}
-                  stroke="#38bdf8"
-                  strokeDasharray="5 4"
-                  strokeWidth={1.6}
-                />
-              )}
-              {revealTrueX && visibleAverageX !== null && (
-                <ReferenceLine
-                  y={visibleAverageX}
-                  stroke="#10b981"
-                  strokeDasharray="6 3"
-                  strokeWidth={1.8}
-                />
-              )}
-              <Line
-                type="monotone"
-                dataKey="x"
-                name="X (Ω)"
-                stroke="#f59e0b"
-                strokeWidth={2}
+                stroke="transparent"
+                strokeWidth={0}
                 dot={{ r: 5.5, fill: '#f59e0b', stroke: '#0b1120', strokeWidth: 2 }}
                 activeDot={{ r: 8, fill: '#fbbf24', stroke: '#0b1120', strokeWidth: 2 }}
                 isAnimationActive={false}

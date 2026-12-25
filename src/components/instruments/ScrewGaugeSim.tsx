@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from '../ExperimentShell';
+import { ZoomableDiagramFrame } from '../ZoomableDiagramFrame';
 import {
   SCREW_OBJECTS,
   ScrewGaugeBreakdown,
@@ -42,10 +43,13 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
   const zeroShiftPx = reading.zeroErrorDiv * 3.8;
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0d1424] overflow-hidden">
+    <ZoomableDiagramFrame
+      title="Screw Gauge Micrometer"
+      testIdPrefix="screw-gauge-diagram"
+    >
       <svg
         viewBox="0 0 920 330"
-        className="block w-full max-h-[220px] sm:max-h-[320px] md:max-h-none h-auto select-none"
+        className="block w-full h-auto select-none"
         role="img"
         aria-label="Screw Gauge Micrometer simulation"
       >
@@ -258,6 +262,6 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
           </g>
         </HighlightGroup>
       </svg>
-    </div>
+    </ZoomableDiagramFrame>
   );
 };

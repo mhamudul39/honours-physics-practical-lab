@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -23,7 +23,9 @@ import {
   POTENTIOMETER_GRADIENT_MV_PER_CM,
   POTENTIOMETER_LENGTH_CM,
   SEEBECK_REF_TEMP_C,
+  THERMO_EMF_MODEL_VERSION,
   ThermoEmfReading,
+  areStoredThermoEmfReadingsCompatible,
   calculateThermoEmfMv,
   clamp,
   computeThermoEmfSummary,
@@ -46,7 +48,10 @@ import { GenericLabReportModal } from '../components/GenericLabReportModal';
 import { ConfirmClearButton } from '../components/ConfirmClearButton';
 import { LocalSaveNote } from '../components/LocalSaveNote';
 import { NoiseNotice } from '../components/NoiseNotice';
-import { getNextReadingSeq } from '../utils/experimentStorage';
+import {
+  getNextReadingSeq,
+  readExperimentEnvelope,
+} from '../utils/experimentStorage';
 import {
   loadInitialSettings,
   useExperimentReadings,
@@ -71,6 +76,7 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
         coldJunctionInIce: true,
         instrumentMode: 'millivoltmeter' as InstrumentMode,
         jockeyPosCm: 20.0,
+        modelVersion: '' as string,
       }),
     []
   );
@@ -88,17 +94,36 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
 
   const [readings, setReadings, clearReadings] =
     useExperimentReadings<ThermoEmfReading>(SLUG);
+  const [modelResetNotice, setModelResetNotice] = useState<string | null>(null);
+  const nextSeqRef = useRef<number>(getNextReadingSeq(readings));
+
+  // Version-check saved readings on load: clear stale/pre-fix readings cleanly
+  useEffect(() => {
+    const env = readExperimentEnvelope<ThermoEmfReading>(SLUG);
+    const savedVersion = initialSettings.modelVersion || env?.settings?.modelVersion;
+    if (
+      readings.length > 0 &&
+      !areStoredThermoEmfReadingsCompatible(readings, savedVersion)
+    ) {
+      clearReadings();
+      nextSeqRef.current = 1;
+      setModelResetNotice(
+        'Previously saved readings were cleared because they did not match the current Copper–Constantan thermocouple model. Please record fresh readings.'
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   usePersistExperimentSettings(SLUG, {
     hotTempC,
     coldJunctionInIce,
     instrumentMode,
     jockeyPosCm,
+    modelVersion: THERMO_EMF_MODEL_VERSION,
   });
 
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
-  const nextSeqRef = useRef<number>(getNextReadingSeq(readings));
 
   const state = useMemo(
     () =>
@@ -477,6 +502,26 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
         </MobileStickyBar>
       }
     >
+      {modelResetNotice && (
+        <div
+          role="status"
+          data-testid="te-model-version-notice"
+          className="flex items-start justify-between gap-3 rounded-xl border border-amber-500/45 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-200 leading-relaxed"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{modelResetNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setModelResetNotice(null)}
+            className="shrink-0 text-xs font-medium text-amber-300 hover:text-amber-100 underline cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Section 1: Labelled Apparatus Setup */}
       <section id="apparatus" className="scroll-mt-20 space-y-2 md:space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -906,6 +951,9 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
       <ResultSection
         readingsCount={summary.distinctTempCount}
         minReadings={MIN_READINGS_FOR_RESULT}
+        locked={!resultUnlocked}
+        lockReason={`Record readings at ${MIN_READINGS_FOR_RESULT} or more distinct hot junction temperatures (current: ${summary.distinctTempCount}/${MIN_READINGS_FOR_RESULT}) to unlock S(100°C).`}
+        requirementLabel="distinct hot-junction temperatures"
         items={[
           {
             label: 'Seebeck Coeff S(100°C)',
@@ -941,7 +989,7 @@ export const ThermoEmfPage: React.FC<ThermoEmfPageProps> = ({ onBackHome }) => {
                 : '—',
             subValue:
               resultUnlocked
-                ? `(Standard S₀ ≈ ${summary.standardSeebeck100UvPerC.toFixed(1)} μV/°C)`
+                ? `(vs standard S₀ = ${summary.standardSeebeck100UvPerC.toFixed(1)} μV/°C: |S − S₀| / S₀ × 100)`
                 : undefined,
             tone: 'emerald',
             testId: 'te-result-error',

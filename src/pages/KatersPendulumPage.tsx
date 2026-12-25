@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ZoomableDiagramFrame } from '../components/ZoomableDiagramFrame';
 import { FlipVertical2, Pause, Play, Plus, RotateCcw, Timer, Trash2 } from 'lucide-react';
 import {
   KATERS_REPORT,
@@ -516,11 +517,13 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="md:overflow-x-auto">
+        <ZoomableDiagramFrame
+          title="Kater's Reversible Pendulum Apparatus"
+          testIdPrefix="katers-diagram"
+        >
             <svg
               viewBox="0 0 900 470"
-              className="block w-full max-h-[215px] sm:max-h-[340px] md:max-h-none md:min-w-[700px] md:min-h-[400px] h-auto select-none"
+              className="block w-full h-auto select-none"
               data-testid="katers-svg"
               role="img"
               aria-label={KATERS_TEXTS.apparatusHeading}
@@ -739,8 +742,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
               </g>
               </HighlightGroup>
             </svg>
-          </div>
-        </div>
+        </ZoomableDiagramFrame>
       </section>
 
       {/* Section 2: Interactive Controls */}
@@ -1079,6 +1081,9 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
           {
             label: 'Error (%)',
             value: resultUnlocked && summary.percentError !== null ? `${summary.percentError.toFixed(2)}%` : '—',
+            subValue: resultUnlocked
+              ? `(vs standard g₀ = ${TRUE_G_MS2.toFixed(2)} m/s²: |g − g₀| / g₀ × 100)`
+              : undefined,
             tone: 'emerald',
           },
           {

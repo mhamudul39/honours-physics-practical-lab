@@ -538,7 +538,7 @@ export function computeMillikanSummary(
   const smallestStepE19 = roundTo(Math.min(...stepSizesE19), 3);
   const elementaryChargeFromStepC = smallestStepE19 * 1e-19;
 
-  // Infer integer charge multiple n_i = round(q_i / e_step) for each reading
+  // Infer integer charge multiple n_i = round(q_i / Δq_min) for each drop and compute primary e = mean(q_i / n_i)
   const inferredMultiples: Record<string, number> = {};
   let sumQOverN = 0;
   for (const r of distinctReadings) {
@@ -547,9 +547,11 @@ export function computeMillikanSummary(
     sumQOverN += r.chargeE19 / n;
   }
   const meanElementaryChargeE19 = roundTo(sumQOverN / distinctCount, 3);
+  const meanElementaryChargeC = meanElementaryChargeE19 * 1e-19;
 
+  // Percentage error computed from primary experimental value e = mean(q/n) against standard e₀
   const percentError = roundTo(
-    (Math.abs(elementaryChargeFromStepC - standardEC) / standardEC) * 100,
+    (Math.abs(meanElementaryChargeC - standardEC) / standardEC) * 100,
     2
   );
 
@@ -570,6 +572,6 @@ export function computeMillikanSummary(
 export function isMillikanResultUnlocked(summary: MillikanSummary): boolean {
   return (
     summary.distinctCount >= MIN_DROPS_FOR_MILLIKAN &&
-    summary.elementaryChargeFromStepC !== null
+    summary.meanElementaryChargeE19 !== null
   );
 }

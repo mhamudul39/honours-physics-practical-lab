@@ -503,7 +503,7 @@ export const DispersivePowerPrismPage: React.FC<DispersivePowerPrismPageProps> =
                   {!lampOn
                     ? 'Switch Lamp ON to observe turning point'
                     : atMinDeviation
-                    ? `Minimum Deviation Turning Point Reached (i_m ≈ ${trueIm.toFixed(1)}°) ✓`
+                    ? 'Minimum Deviation Turning Point Reached ✓'
                     : incidenceDeg < trueIm
                     ? 'Rotate table clockwise (increase i) toward minimum deviation →'
                     : '← Rotate table counter-clockwise (decrease i) toward minimum deviation'}
@@ -687,10 +687,15 @@ export const DispersivePowerPrismPage: React.FC<DispersivePowerPrismPageProps> =
 
       {/* Section 6: Result & Percentage Error */}
       <ResultSection
-        readingsCount={summary.distinctColourCount}
+        readingsCount={
+          (summary.hasRed ? 1 : 0) +
+          (summary.hasYellow ? 1 : 0) +
+          (summary.hasViolet ? 1 : 0)
+        }
         minReadings={MIN_DISPERSION_COLOURS}
         locked={!unlocked}
-        requirementLabel="distinct spectral lines including Red, Yellow, and Violet"
+        lockReason={`Record Red, Yellow, and Violet spectral lines to compute ω = (μ_v − μ_r)/(μ_y − 1) (recorded: Red ${summary.hasRed ? '✓' : '✗'} · Yellow ${summary.hasYellow ? '✓' : '✗'} · Violet ${summary.hasViolet ? '✓' : '✗'}).`}
+        requirementLabel="required spectral lines (Red, Yellow, and Violet)"
         items={[
           {
             label: 'Dispersive Power ω = (μ_v − μ_r)/(μ_y − 1)',
@@ -700,7 +705,7 @@ export const DispersivePowerPrismPage: React.FC<DispersivePowerPrismPageProps> =
                 : '—',
             subValue:
               unlocked && summary.percentErrorOmega !== null
-                ? `Standard ω = ${summary.omegaStandard.toFixed(4)} · Error = ${summary.percentErrorOmega.toFixed(2)}%`
+                ? `Ref ω_ref = ${summary.omegaStandard.toFixed(4)} · |ω − ω_ref|/ω_ref = ${summary.percentErrorOmega.toFixed(2)}%`
                 : undefined,
             tone: 'emerald',
             testId: 'disp-result-omega',
@@ -739,7 +744,7 @@ export const DispersivePowerPrismPage: React.FC<DispersivePowerPrismPageProps> =
               <strong>μ_r = {summary.muRed?.toFixed(4)}</strong> (656.3 nm),{' '}
               <strong>μ_y = {summary.muYellow?.toFixed(4)}</strong> (589.3 nm), and{' '}
               <strong>μ_v = {summary.muViolet?.toFixed(4)}</strong> (435.8 nm), giving a dispersive power of{' '}
-              <strong>ω = {summary.omegaMeasured.toFixed(4)}</strong> ({summary.percentErrorOmega?.toFixed(2)}% error from standard {summary.omegaStandard.toFixed(4)}).
+              <strong>ω = {summary.omegaMeasured.toFixed(4)}</strong> (percentage error |ω − ω_ref| / ω_ref × 100% = {summary.percentErrorOmega?.toFixed(2)}% vs standard reference ω_ref = {summary.omegaStandard.toFixed(4)}).
             </p>
           ) : undefined
         }

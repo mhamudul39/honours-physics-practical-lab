@@ -125,8 +125,14 @@ test('result stays locked until 5 distinct drops, then recovers e = 1.602e-19 C 
   const summary5 = computeMillikanSummary(readings);
   assert.equal(summary5.distinctCount, MIN_DROPS_FOR_MILLIKAN);
   assert.equal(isMillikanResultUnlocked(summary5), true);
+  assert.ok(summary5.meanElementaryChargeE19 !== null);
   assert.ok(summary5.elementaryChargeFromStepC !== null);
   assert.ok(summary5.percentError !== null && summary5.percentError < 1.5, `Expected <1.5% error, got ${summary5.percentError}%`);
+  const expectedErrFromMean =
+    (Math.abs(summary5.meanElementaryChargeE19 * 1e-19 - MILLIKAN_CONSTANTS.standardElementaryChargeC) /
+      MILLIKAN_CONSTANTS.standardElementaryChargeC) *
+    100;
+  assert.ok(Math.abs(summary5.percentError - expectedErrFromMean) < 0.02);
   assert.equal(summary5.standardEC, MILLIKAN_CONSTANTS.standardElementaryChargeC);
   assert.equal(summary5.inferredMultiples['r-1'], MILLIKAN_DROPS['drop-1'].trueChargeN);
   assert.equal(summary5.inferredMultiples['r-3'], MILLIKAN_DROPS['drop-3'].trueChargeN);

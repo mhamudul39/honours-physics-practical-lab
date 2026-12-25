@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from '../ExperimentShell';
+import { ZoomableDiagramFrame } from '../ZoomableDiagramFrame';
 import {
   AVO_CIRCUITS,
   AvoCircuitId,
@@ -12,6 +13,7 @@ import {
 interface AvoMeterSimProps {
   mode: AvoMode;
   rangeLabel: string;
+  leastCountLabel: string;
   circuitId: AvoCircuitId;
   overrideCircuit?: AvoCircuitSpec;
   hideReading?: boolean;
@@ -36,6 +38,7 @@ const OHM_DIAL_MARKS: Array<{ label: string; value: number; major: boolean }> = 
 export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
   mode,
   rangeLabel,
+  leastCountLabel,
   circuitId,
   overrideCircuit,
   hideReading = false,
@@ -52,10 +55,13 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
   const needleColor = isDanger ? '#ef4444' : reading.isOptimalRange ? '#10b981' : '#f59e0b';
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0d1424] overflow-hidden">
+    <ZoomableDiagramFrame
+      title="Analog AVO Meter"
+      testIdPrefix="avo-meter-diagram"
+    >
       <svg
         viewBox="0 0 920 330"
-        className="block w-full max-h-[220px] sm:max-h-[320px] md:max-h-none h-auto select-none"
+        className="block w-full h-auto select-none"
         role="img"
         aria-label="Analog AVO Meter simulation"
       >
@@ -124,19 +130,28 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
                     );
                   })}
 
-                  {/* Linear V / A scale arc */}
+                  {/* Linear V / A scale arc (50 fine divisions matching per-range LC) */}
                   <path d={arcPath(112)} fill="none" stroke="#0f172a" strokeWidth="2" />
-                  {[0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0].map((f) => {
-                    const isMajor = Math.round(f * 10) % 2 === 0;
-                    const p1 = polar(isMajor ? 104 : 107, f);
+                  {Array.from({ length: 51 }, (_, idx) => {
+                    const f = idx / 50;
+                    const isMajor = idx % 10 === 0;
+                    const isMid = idx % 5 === 0 && !isMajor;
+                    const p1 = polar(isMajor ? 102 : isMid ? 105 : 108, f);
                     const p2 = polar(114, f);
-                    const tp = polar(92, f);
+                    const tp = polar(90, f);
                     return (
-                      <g key={f}>
-                        <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="#0f172a" strokeWidth={isMajor ? 1.6 : 1} />
+                      <g key={idx}>
+                        <line
+                          x1={p1.x}
+                          y1={p1.y}
+                          x2={p2.x}
+                          y2={p2.y}
+                          stroke="#0f172a"
+                          strokeWidth={isMajor ? 1.6 : isMid ? 1.1 : 0.75}
+                        />
                         {isMajor && (
                           <text x={tp.x} y={tp.y + 3} textAnchor="middle" fill="#0f172a" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                            {Math.round(f * 10)}
+                            {idx / 5}
                           </text>
                         )}
                       </g>
@@ -146,9 +161,12 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
                   {/* Anti-parallax mirror strip */}
                   <path d={arcPath(74)} fill="none" stroke="#cbd5e1" strokeWidth="6" />
 
-                  {/* Dial mode badge inside top-left corner */}
-                  <text x="80" y="56" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                  {/* Dial mode & least count badge inside top corners */}
+                  <text x="80" y="55" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                     {mode} · {rangeLabel} {isDanger ? '⚠' : !zeroAdjusted ? '· ZERO ERR' : ''}
+                  </text>
+                  <text x="510" y="55" textAnchor="end" fill="#0369a1" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                    LC: {leastCountLabel}
                   </text>
 
                   {/* Moving Needle clipped strictly inside dial window */}
@@ -282,6 +300,6 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
           </g>
         </HighlightGroup>
       </svg>
-    </div>
+    </ZoomableDiagramFrame>
   );
 };

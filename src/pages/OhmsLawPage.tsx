@@ -69,7 +69,6 @@ export const OhmsLawPage: React.FC<OhmsLawPageProps> = ({ onBackHome }) => {
       loadInitialSettings(SLUG, {
         resistorId: 'coil-b' as OhmResistorId,
         rheostatOhm: RHEOSTAT_LIMITS_OHM.default as number,
-        keyClosed: true,
       }),
     []
   );
@@ -80,7 +79,8 @@ export const OhmsLawPage: React.FC<OhmsLawPageProps> = ({ onBackHome }) => {
   const [rheostatOhm, setRheostatOhm] = useState<number>(
     initialSettings.rheostatOhm
   );
-  const [keyClosed, setKeyClosed] = useState<boolean>(initialSettings.keyClosed);
+  // Plug key always starts OPEN for circuit safety, including after reload
+  const [keyClosed, setKeyClosed] = useState<boolean>(false);
 
   const [readings, setReadings, clearReadings] =
     useExperimentReadings<OhmReading>(SLUG);
@@ -88,7 +88,6 @@ export const OhmsLawPage: React.FC<OhmsLawPageProps> = ({ onBackHome }) => {
   usePersistExperimentSettings(SLUG, {
     resistorId,
     rheostatOhm,
-    keyClosed,
   });
 
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
@@ -676,7 +675,7 @@ export const OhmsLawPage: React.FC<OhmsLawPageProps> = ({ onBackHome }) => {
               data-testid="ohm-data-table"
             >
               <thead>
-                <tr className="border-b border-slate-800 bg-[#0d1526] text-[11px] sm:text-xs font-mono uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-slate-800 bg-[#0d1526] text-[11px] sm:text-xs font-mono tracking-wider text-slate-400">
                   <th className="py-2.5 px-3">#</th>
                   <th className="py-2.5 px-3">Resistor</th>
                   <th className="py-2.5 px-3">Rheostat R_h (Ω)</th>

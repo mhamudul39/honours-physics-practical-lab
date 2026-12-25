@@ -23,7 +23,7 @@ export interface FlywheelPhysicsRun {
   coastTimeS: number;
   /** Exact geometric unwind revolutions h / (2 pi r) */
   n1ExactRevs: number;
-  /** Whole revolutions counted during weight descent (integer) */
+  /** Geometric unwind revolutions h / (2 pi r) rounded to 2 decimals (10.61) */
   n1Revs: number;
   n2Revs: number;
 }
@@ -114,7 +114,7 @@ export function simulateFlywheelRun(
   const trueFallTimeS = Math.sqrt((2 * FALL_HEIGHT_M) / linearAccel);
   const omegaMaxRadS = alpha1RadS2 * trueFallTimeS;
   const n1ExactRevs = FALL_HEIGHT_M / (2 * Math.PI * AXLE_RADIUS_M);
-  const n1Revs = Math.round(n1ExactRevs);
+  const n1Revs = roundTo(n1ExactRevs, 2);
 
   const alpha2RadS2 = effectiveFrictionTorqueNm / momentOfInertiaKgM2;
   const coastTimeS = omegaMaxRadS / alpha2RadS2;
@@ -178,7 +178,7 @@ export function sampleN2ErrorRevs(
   n2Revs: number = 30,
   rng: () => number = Math.random
 ): number {
-  const n1Revs = Math.round(FALL_HEIGHT_M / (2 * Math.PI * AXLE_RADIUS_M));
+  const n1Revs = FALL_HEIGHT_M / (2 * Math.PI * AXLE_RADIUS_M);
   const maxByErrorBudget = (0.0018 * n2Revs * (n1Revs + n2Revs)) / n1Revs;
   const maxErr = Math.min(3.0, n2Revs * 0.01, maxByErrorBudget);
   if (maxErr < 0.1) return 0;
@@ -197,9 +197,9 @@ export function createFlywheelReading(
   n2Revs: number
 ): FlywheelReading {
   const t = roundTo(Math.max(0.5, measuredFallTimeS), 2);
-  const n1 = Math.max(1, Math.round(n1Revs));
+  const n1 = roundTo(Math.max(0.01, n1Revs), 2);
   const n2 = roundTo(Math.max(0.5, n2Revs), 1);
-  const calculatedI = calculateMomentOfInertia(massKg, t, n1, n2);
+  const calculatedI = roundTo(calculateMomentOfInertia(massKg, t, n1, n2), 5);
   return {
     id,
     index,
@@ -218,8 +218,8 @@ export function computeFlywheelSummary(
   if (readings.length === 0) {
     return { count: 0, averageI: null, percentError: null };
   }
-  const sum = readings.reduce((acc, r) => acc + r.calculatedI, 0);
-  const averageI = sum / readings.length;
-  const percentError = (Math.abs(averageI - trueI) / trueI) * 100;
+  const sum = readings.reduce((acc, r) => acc + roundTo(r.calculatedI, 5), 0);
+  const averageI = roundTo(sum / readings.length, 5);
+  const percentError = roundTo((Math.abs(averageI - trueI) / trueI) * 100, 2);
   return { count: readings.length, averageI, percentError };
 }

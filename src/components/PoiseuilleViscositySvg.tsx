@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import {
   FlowRegimeStatus,
   LENGTH_LIMITS_CM,
@@ -131,6 +132,10 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
   const yBracketMid = (ySurface + yCap) / 2;
 
   return (
+    <ZoomableDiagramFrame
+      title="Poiseuille Capillary Viscosity Apparatus"
+      testIdPrefix="poiseuille-diagram"
+    >
     <svg
       viewBox="0 0 920 450"
       className="w-full h-auto block select-none"
@@ -759,5 +764,6 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
         </text>
       </HighlightGroup>
     </svg>
+    </ZoomableDiagramFrame>
   );
 };

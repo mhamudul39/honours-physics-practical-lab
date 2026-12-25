@@ -74,7 +74,6 @@ export const ZenerDiodePage: React.FC<ZenerDiodePageProps> = ({
     () =>
       loadInitialSettings(SLUG, {
         biasMode: 'reverse' as ZenerBiasMode,
-        powerOn: true,
         rheostatFraction: 2.0 / REVERSE_SUPPLY_MAX_V,
       }),
     []
@@ -83,7 +82,8 @@ export const ZenerDiodePage: React.FC<ZenerDiodePageProps> = ({
   const [biasMode, setBiasMode] = useState<ZenerBiasMode>(
     initialSettings.biasMode
   );
-  const [powerOn, setPowerOn] = useState<boolean>(initialSettings.powerOn);
+  // Circuit always starts with DC power OFF (including after reload)
+  const [powerOn, setPowerOn] = useState<boolean>(false);
   const [rheostatFraction, setRheostatFraction] = useState<number>(
     clamp(initialSettings.rheostatFraction, 0, 1)
   );
@@ -100,10 +100,9 @@ export const ZenerDiodePage: React.FC<ZenerDiodePageProps> = ({
   const persistedSettings = useMemo(
     () => ({
       biasMode,
-      powerOn,
       rheostatFraction,
     }),
-    [biasMode, powerOn, rheostatFraction]
+    [biasMode, rheostatFraction]
   );
   usePersistExperimentSettings(SLUG, persistedSettings);
 
@@ -422,14 +421,14 @@ export const ZenerDiodePage: React.FC<ZenerDiodePageProps> = ({
         value:
           resultUnlocked && summary.zenerVoltageV !== null
             ? `${summary.zenerVoltageV.toFixed(3)} V`
-            : `Locked (${summary.distinctReverseCount}/${MIN_REVERSE_READINGS} reverse)`,
+            : `Locked (${summary.distinctReverseCount}/${MIN_REVERSE_READINGS} Rev · ${summary.breakdownReverseCount}/${MIN_BREAKDOWN_POINTS} Brk)`,
       },
       {
         label: 'Dynamic Zener Resistance (r_z = ΔV/ΔI)',
         value:
           resultUnlocked && summary.dynamicZenerResistanceOhm !== null
             ? `${summary.dynamicZenerResistanceOhm.toFixed(2)} Ω`
-            : `Locked until ≥ ${MIN_REVERSE_READINGS} reverse readings`,
+            : `Locked (${summary.distinctReverseCount}/${MIN_REVERSE_READINGS} Rev · ${summary.breakdownReverseCount}/${MIN_BREAKDOWN_POINTS} Brk)`,
       },
       {
         label: resultUnlocked
@@ -508,8 +507,8 @@ export const ZenerDiodePage: React.FC<ZenerDiodePageProps> = ({
             >
               {circuitState.powerMw.toFixed(0)}/{MAX_SAFE_POWER_MW} mW
             </span>
-            <span className="text-slate-400">
-              Rev {summary.distinctReverseCount}/{MIN_REVERSE_READINGS}
+            <span className="text-slate-400" data-testid="zd-mobile-progress">
+              Rev {summary.distinctReverseCount}/{MIN_REVERSE_READINGS} · Brk {summary.breakdownReverseCount}/{MIN_BREAKDOWN_POINTS}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -1049,6 +1048,7 @@ export const ZenerDiodePage: React.FC<ZenerDiodePageProps> = ({
         readingsCount={summary.distinctReverseCount}
         minReadings={MIN_REVERSE_READINGS}
         locked={!resultUnlocked}
+        lockReason={`Record at least ${MIN_BREAKDOWN_POINTS} reverse breakdown points with I_r ≥ ${BREAKDOWN_CURRENT_THRESHOLD_MA.toFixed(0)} mA (current: ${summary.distinctReverseCount}/${MIN_REVERSE_READINGS} reverse · ${summary.breakdownReverseCount}/${MIN_BREAKDOWN_POINTS} breakdown) to fit the breakdown tangent and unlock V_Z.`}
         requirementLabel="distinct reverse readings (including ≥ 2 breakdown points ≥ 5 mA)"
         items={[
           {
@@ -1059,7 +1059,7 @@ export const ZenerDiodePage: React.FC<ZenerDiodePageProps> = ({
                 : '—',
             subValue:
               resultUnlocked && summary.zenerErrorPercent !== null
-                ? `Standard = ${STANDARD_ZENER_VOLTAGE_V.toFixed(2)} V · Error = ${summary.zenerErrorPercent.toFixed(2)}%`
+                ? `Ref V_ref = ${STANDARD_ZENER_VOLTAGE_V.toFixed(2)} V · Error = |V_Z − V_ref| / V_ref = ${summary.zenerErrorPercent.toFixed(2)}%`
                 : undefined,
             tone: 'amber',
             testId: 'zd-result-vz',
@@ -1078,12 +1078,12 @@ export const ZenerDiodePage: React.FC<ZenerDiodePageProps> = ({
             testId: 'zd-result-rz',
           },
           {
-            label: 'Reverse / Forward Readings',
-            value: `${summary.distinctReverseCount}/${MIN_REVERSE_READINGS} Rev · ${summary.distinctForwardCount} Fwd`,
+            label: 'Reverse & Breakdown Progress',
+            value: `${summary.distinctReverseCount}/${MIN_REVERSE_READINGS} Rev · ${summary.breakdownReverseCount}/${MIN_BREAKDOWN_POINTS} Brk`,
             subValue:
               resultUnlocked && summary.forwardKneeVoltageV !== null
-                ? `Forward Knee V_f ≈ ${summary.forwardKneeVoltageV.toFixed(2)} V`
-                : undefined,
+                ? `${summary.distinctForwardCount} Fwd · Forward Knee V_f ≈ ${summary.forwardKneeVoltageV.toFixed(2)} V`
+                : `${summary.distinctForwardCount} Fwd recorded`,
             tone: 'slate',
             testId: 'zd-result-count',
             alwaysShowValue: true,
@@ -1095,7 +1095,7 @@ export const ZenerDiodePage: React.FC<ZenerDiodePageProps> = ({
           summary.dynamicZenerResistanceOhm !== null &&
           summary.zenerErrorPercent !== null ? (
             <p>
-              <strong>Result Summary:</strong> From {summary.distinctReverseCount} distinct reverse-bias readings, the silicon Zener diode blocks current below breakdown and then clamps voltage tightly at experimental breakdown voltage <strong>V_Z = {summary.zenerVoltageV.toFixed(3)} V</strong> (percentage error {summary.zenerErrorPercent.toFixed(2)}% vs standard {STANDARD_ZENER_VOLTAGE_V.toFixed(2)} V) with low dynamic resistance <strong>r_z = {summary.dynamicZenerResistanceOhm.toFixed(2)} Ω</strong>, confirming its suitability as a voltage regulator within the {MAX_SAFE_POWER_MW} mW power rating.
+              <strong>Result Summary:</strong> From {summary.distinctReverseCount} distinct reverse-bias readings ({summary.breakdownReverseCount} breakdown points with I_r ≥ {BREAKDOWN_CURRENT_THRESHOLD_MA.toFixed(0)} mA), the silicon Zener diode blocks current below breakdown and then clamps voltage tightly at experimental breakdown voltage <strong>V_Z = {summary.zenerVoltageV.toFixed(3)} V</strong> (percentage error |V_Z − V_ref| / V_ref × 100% = {summary.zenerErrorPercent.toFixed(2)}% against standard reference V_ref = {STANDARD_ZENER_VOLTAGE_V.toFixed(2)} V) with low dynamic resistance <strong>r_z = {summary.dynamicZenerResistanceOhm.toFixed(2)} Ω</strong>, confirming its suitability as a voltage regulator within the {MAX_SAFE_POWER_MW} mW power rating.
               {summary.forwardKneeVoltageV !== null
                 ? ` In forward bias (${summary.distinctForwardCount} distinct readings), it conducted like a standard silicon diode with knee voltage V_f(knee) = ${summary.forwardKneeVoltageV.toFixed(3)} V.`
                 : ''}

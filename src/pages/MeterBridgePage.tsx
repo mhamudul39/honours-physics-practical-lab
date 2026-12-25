@@ -58,16 +58,16 @@ export const MeterBridgePage: React.FC<MeterBridgePageProps> = ({
       loadInitialSettings('meter-bridge', {
         knownS: 10,
         jockeyL: 35.0,
-        keyClosed: true,
       }),
     []
   );
   const [knownS, setKnownS] = useState<number>(initialSettings.knownS);
   const [jockeyL, setJockeyL] = useState<number>(initialSettings.jockeyL);
-  const [keyClosed, setKeyClosed] = useState<boolean>(initialSettings.keyClosed);
+  // Plug key always starts OPEN for circuit safety, including after reload
+  const [keyClosed, setKeyClosed] = useState<boolean>(false);
   const [readings, setReadings, clearStoredReadings] =
     useExperimentReadings<BridgeReading>('meter-bridge');
-  usePersistExperimentSettings('meter-bridge', { knownS, jockeyL, keyClosed });
+  usePersistExperimentSettings('meter-bridge', { knownS, jockeyL });
   const [reportOpen, setReportOpen] = useState<boolean>(false);
   const nextSeqRef = useRef<number>(getNextReadingSeq(readings));
   const [lastAddedHint, setLastAddedHint] = useState<string | null>(null);

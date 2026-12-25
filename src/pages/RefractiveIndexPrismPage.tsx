@@ -450,6 +450,7 @@ export const RefractiveIndexPrismPage: React.FC<RefractiveIndexPrismPageProps> =
           alignedLeft={alignedLeft}
           alignedRight={alignedRight}
           measuredADeg={reflectionReadout.measuredADeg}
+          recordedADeg={summary.meanPrismAngleDeg}
         />
       </section>
 
@@ -705,7 +706,11 @@ export const RefractiveIndexPrismPage: React.FC<RefractiveIndexPrismPageProps> =
                         {lampOn && alignedLeft && alignedRight ? `${reflectionReadout.measuredADeg.toFixed(2)}°` : 'Align T₁ & T₂'}
                       </div>
                     </div>
-                    <span className="text-xs font-mono text-slate-400">2A = 120.0°</span>
+                    <span className="text-xs font-mono text-slate-400">
+                      {lampOn && alignedLeft && alignedRight
+                        ? `2A = ${reflectionReadout.angle2ADeg.toFixed(1)}°`
+                        : '2A = —'}
+                    </span>
                   </div>
                 </div>
               ) : (
@@ -730,7 +735,7 @@ export const RefractiveIndexPrismPage: React.FC<RefractiveIndexPrismPageProps> =
                       </div>
                     </div>
                     <span className="text-xs font-mono text-slate-400">
-                      Min near {trueIm.toFixed(1)}° ({trueDm.toFixed(1)}°)
+                      {lampOn ? 'Sweep i to locate turning point D_m' : 'Switch lamp ON'}
                     </span>
                   </div>
                 </div>
@@ -913,17 +918,25 @@ export const RefractiveIndexPrismPage: React.FC<RefractiveIndexPrismPageProps> =
 
       {/* Section 6: Result & Percentage Error */}
       <ResultSection
-        readingsCount={summary.angleTrialsCount > 0 ? summary.distinctIncidenceCount : 0}
-        minReadings={MIN_PRISM_DEVIATION_READINGS}
+        readingsCount={
+          Math.min(1, summary.angleTrialsCount) +
+          Math.min(MIN_PRISM_DEVIATION_READINGS, summary.distinctIncidenceCount)
+        }
+        minReadings={1 + MIN_PRISM_DEVIATION_READINGS}
         locked={!unlocked}
-        requirementLabel="Prism Angle A (Step 1) + 3 distinct incidence angles (Step 2)"
+        lockReason={
+          summary.angleTrialsCount === 0
+            ? `Complete Step 1 (measure Prism Angle A) in addition to Step 2 deviation readings (current: Angle A 0/1 · Deviation ${summary.distinctIncidenceCount}/${MIN_PRISM_DEVIATION_READINGS}).`
+            : `Record at least ${MIN_PRISM_DEVIATION_READINGS} distinct incidence angles in Step 2 (current: Angle A ${summary.angleTrialsCount}/1 · Deviation ${summary.distinctIncidenceCount}/${MIN_PRISM_DEVIATION_READINGS}).`
+        }
+        requirementLabel="required measurements (1 Prism Angle A in Step 1 + 3 distinct incidence angles in Step 2)"
         items={[
           {
             label: `Refractive Index μ (${source.labelShort})`,
             value: unlocked && summary.measuredMu !== null ? summary.measuredMu.toFixed(4) : '—',
             subValue:
               unlocked && summary.percentErrorMu !== null
-                ? `Standard μ = ${summary.standardMu.toFixed(4)} · Error = ${summary.percentErrorMu.toFixed(2)}%`
+                ? `Ref μ_ref = ${summary.standardMu.toFixed(4)} · |μ − μ_ref|/μ_ref = ${summary.percentErrorMu.toFixed(2)}%`
                 : undefined,
             tone: 'emerald',
             testId: 'prism-result-mu',
@@ -936,7 +949,7 @@ export const RefractiveIndexPrismPage: React.FC<RefractiveIndexPrismPageProps> =
                 : '—',
             subValue:
               unlocked && summary.minDevIncidenceDeg !== null
-                ? `Occurs at incidence i_m = ${summary.minDevIncidenceDeg.toFixed(1)}°`
+                ? `Occurs at i_m = (A + D_m)/2 = ${summary.minDevIncidenceDeg.toFixed(2)}°`
                 : undefined,
             tone: 'amber',
             testId: 'prism-result-dm',
@@ -946,11 +959,11 @@ export const RefractiveIndexPrismPage: React.FC<RefractiveIndexPrismPageProps> =
             value:
               summary.meanPrismAngleDeg !== null
                 ? `${summary.meanPrismAngleDeg.toFixed(2)}°`
-                : '—',
+                : '0/1 logged',
             subValue:
               summary.angleTrialsCount > 0
-                ? `From ${summary.angleTrialsCount} reflection trial(s)`
-                : 'Measure in Step 1',
+                ? `${summary.angleTrialsCount} A trial(s) · ${summary.distinctIncidenceCount}/${MIN_PRISM_DEVIATION_READINGS} dev angles`
+                : `Step 1 pending · ${summary.distinctIncidenceCount}/${MIN_PRISM_DEVIATION_READINGS} dev angles`,
             tone: 'slate',
             testId: 'prism-result-a',
             alwaysShowValue: true,
@@ -960,9 +973,9 @@ export const RefractiveIndexPrismPage: React.FC<RefractiveIndexPrismPageProps> =
           unlocked && summary.measuredMu !== null ? (
             <p>
               <strong>Result Summary:</strong> From the reflection method (Step 1), the prism angle is{' '}
-              <strong>A = {summary.meanPrismAngleDeg?.toFixed(2)}°</strong>. From the δ vs i curve for {source.sourceName} (Step 2), minimum deviation is{' '}
-              <strong>D_m = {summary.minDeviationDeg?.toFixed(2)}°</strong>, yielding refractive index{' '}
-              <strong>μ = {summary.measuredMu.toFixed(4)}</strong> for {PRISM_GLASS_NAME} ({summary.percentErrorMu?.toFixed(2)}% difference from standard {summary.standardMu.toFixed(4)}).
+              <strong>A = {summary.meanPrismAngleDeg?.toFixed(2)}°</strong>. From the Snell&apos;s-law δ vs i curve for {source.sourceName} (Step 2), minimum deviation is{' '}
+              <strong>D_m = {summary.minDeviationDeg?.toFixed(2)}°</strong> at symmetric incidence <strong>i_m = (A + D_m)/2 = {summary.minDevIncidenceDeg?.toFixed(2)}°</strong>, yielding refractive index{' '}
+              <strong>μ = {summary.measuredMu.toFixed(4)}</strong> for {PRISM_GLASS_NAME} (percentage error |μ − μ_ref| / μ_ref × 100% = {summary.percentErrorMu?.toFixed(2)}% vs standard reference μ_ref = {summary.standardMu.toFixed(4)}).
             </p>
           ) : undefined
         }

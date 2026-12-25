@@ -3123,11 +3123,11 @@ export const SPECTROMETER_SETUP_REPORT: LabReportContent = {
 
 export const PRISM_REFRACTIVE_TEXTS = {
   title: 'Refractive Index of a Prism',
-  subtitle: '60° Dense Flint Glass Prism · Reflection Method for Angle A · Minimum Deviation D_m · μ',
+  subtitle: 'Dense Flint Glass Prism · Reflection Method for Angle A · Minimum Deviation D_m · μ',
   objective:
-    'Determine the refracting angle A of a 60° Dense Flint Glass triangular prism by the reflection method (2A = |T₂ − T₁|), measure its angle of minimum deviation D_m for monochromatic light across at least three distinct angles of incidence, and compute the refractive index μ = sin((A + D_m) / 2) / sin(A / 2).',
+    'Determine the refracting angle A of a Dense Flint Glass triangular prism by the reflection method (2A = |T₂ − T₁|), measure its angle of minimum deviation D_m for monochromatic light across at least three distinct angles of incidence, and compute the refractive index μ = sin((A + D_m) / 2) / sin(A / 2).',
   apparatusHeading:
-    'Labelled Apparatus Setup (Monochromatic Lamp, Collimator, Levelled Prism Table, 60° Glass Prism, Telescope & Vernier Scale)',
+    'Labelled Apparatus Setup (Monochromatic Lamp, Collimator, Levelled Prism Table, Glass Prism, Telescope & Vernier Scale)',
   tableHeading: 'Observation Table (Step 1: Prism Angle A & Step 2: Incidence i vs Deviation δ)',
   vivaHeading: 'Viva Questions & Answers (Refractive Index of a Prism)',
   addReadingButton: 'Add Reading',
@@ -3187,7 +3187,7 @@ export const PRISM_REFRACTIVE_VIVA: VivaItem[] = [
 
 export const PRISM_REFRACTIVE_REPORT: LabReportContent = {
   objective:
-    'To determine the refracting angle A of a 60° Dense Flint Glass prism by the reflection method, measure its minimum deviation D_m for monochromatic light across at least three distinct angles of incidence, and calculate the refractive index μ of the prism material.',
+    'To determine the refracting angle A of a Dense Flint Glass triangular prism by the reflection method, measure its minimum deviation D_m for monochromatic light across at least three distinct angles of incidence, and calculate the refractive index μ of the prism material.',
   theory: [
     'In Step 1 (Reflection Method), parallel light from the collimator strikes the refracting edge A of the prism and reflects from both polished faces at telescope angles T₁ and T₂. By the law of reflection, the angular separation between the two reflected beams equals twice the prism angle: 2A = |T₂ − T₁|, so A = |T₂ − T₁| / 2.',
     'In Step 2 (Minimum Deviation Method), monochromatic light enters one polished face at incidence angle i and emerges from the second face bent through deviation angle δ = i + e − A. Plotting δ against i yields a U-shaped curve with a unique minimum D_m where the ray passes symmetrically inside the prism (i = e and r₁ = r₂ = A / 2).',
@@ -3196,7 +3196,7 @@ export const PRISM_REFRACTIVE_REPORT: LabReportContent = {
   formula: 'A = |T₂ − T₁| / 2  |  δ = i + e − A  |  μ = sin((A + D_m) / 2) / sin(A / 2)',
   apparatus: [
     'Adjusted optical prism spectrometer with 1′ circular vernier scale',
-    '60° Dense Flint Glass equilateral prism with two polished faces and one frosted base',
+    'Dense Flint Glass triangular prism with two polished faces and one frosted base',
     'Monochromatic light source (Sodium Yellow 589.3 nm or selectable spectral line)',
     'Spirit level and magnifying glass for vernier readings',
   ],

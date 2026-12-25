@@ -976,12 +976,15 @@ export const ThermocoupleNeutralPage: React.FC<ThermocoupleNeutralPageProps> = (
         </div>
       )}
       <ResultSection
-        readingsCount={
-          resultUnlocked
-            ? readings.length
-            : Math.min(readings.length, MIN_READINGS_FOR_NEUTRAL - 1)
-        }
+        readingsCount={summary.distinctTempCount}
         minReadings={MIN_READINGS_FOR_NEUTRAL}
+        locked={!resultUnlocked}
+        lockReason={
+          summary.distinctTempCount < MIN_READINGS_FOR_NEUTRAL
+            ? `Record at least ${MIN_READINGS_FOR_NEUTRAL} distinct hot-junction temperatures including points beyond the peak (current: ${summary.distinctTempCount}/${MIN_READINGS_FOR_NEUTRAL}).`
+            : `Recorded ${summary.distinctTempCount} distinct temperatures, but still missing points strictly beyond the peak where E decreases (e.g., 300°C, 350°C, 400°C).`
+        }
+        requirementLabel="distinct temperatures (including points beyond the peak)"
         items={[
           {
             label: 'Neutral Temp (tₙ)',
@@ -1017,7 +1020,7 @@ export const ThermocoupleNeutralPage: React.FC<ThermocoupleNeutralPageProps> = (
                 : '—',
             subValue:
               resultUnlocked
-                ? `(Standard tₙ₀ ≈ ${summary.standardNeutralTempC.toFixed(0)}°C)`
+                ? `(vs standard Cu–Fe tₙ₀ = ${summary.standardNeutralTempC.toFixed(0)}°C: |tₙ − tₙ₀| / tₙ₀ × 100)`
                 : undefined,
             tone: 'emerald',
             testId: 'cnt-result-error',

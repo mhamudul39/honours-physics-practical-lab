@@ -41,6 +41,7 @@ import {
   generateCalipersPractice,
   generateScrewPractice,
   generateSpherometerPractice,
+  getDefaultAvoSettingForCircuit,
   roundTo,
   screwObservedForObject,
 } from '../utils/measuringInstruments';
@@ -169,12 +170,25 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   const [spCheck, setSpCheck] = useState<PracticeCheckResult | null>(null);
   const [spValErr, setSpValErr] = useState<string | null>(null);
 
-  // Tab 4: AVO Meter state + Practice Mode
-  const [avoMode, setAvoMode] = useState<AvoMode>(initialSettings.avoMode);
-  const [avoRangeId, setAvoRangeId] = useState<string>(initialSettings.avoRangeId);
+  // Tab 4: AVO Meter state + Practice Mode (always opens in matching mode for selected circuit)
   const [avoCircuitId, setAvoCircuitId] = useState<AvoCircuitId>(
     initialSettings.avoCircuitId
   );
+  const initialAvoMatch = useMemo(() => {
+    const circuit =
+      AVO_CIRCUITS.find((c) => c.id === initialSettings.avoCircuitId) ?? AVO_CIRCUITS[0];
+    if (initialSettings.avoMode === circuit.expectedMode) {
+      const validRange = AVO_RANGES[initialSettings.avoMode].some(
+        (r) => r.id === initialSettings.avoRangeId
+      );
+      if (validRange) {
+        return { mode: initialSettings.avoMode, rangeId: initialSettings.avoRangeId };
+      }
+    }
+    return getDefaultAvoSettingForCircuit(circuit.id);
+  }, [initialSettings]);
+  const [avoMode, setAvoMode] = useState<AvoMode>(initialAvoMatch.mode);
+  const [avoRangeId, setAvoRangeId] = useState<string>(initialAvoMatch.rangeId);
   const [avoLiveOhm, setAvoLiveOhm] = useState<boolean>(false);
   const [avoZeroAdj, setAvoZeroAdj] = useState<boolean>(true);
   const [avoPractice, setAvoPractice] = useState<boolean>(false);
@@ -443,8 +457,12 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
   };
 
   const selectAvoCircuit = (id: AvoCircuitId) => {
+    const matched = getDefaultAvoSettingForCircuit(id);
     setAvoPractice(false);
     setAvoCircuitId(id);
+    setAvoMode(matched.mode);
+    setAvoRangeId(matched.rangeId);
+    if (matched.mode !== 'OHM') setAvoLiveOhm(false);
     setAvoCheck(null);
     setAvoValErr(null);
     setWarningMsg(null);
@@ -781,17 +799,22 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
           <span className="text-xs font-mono text-amber-300 font-semibold tabular-nums shrink-0">
             {calHidePractice ? 'Practice (?)' : `${calReading.correctedCm.toFixed(2)} cm`}
           </span>
-          <input
-            type="range"
-            min={0}
-            max={5.8}
-            step={0.01}
-            disabled={calHidePractice}
-            value={calJawCm}
-            aria-label="Vernier jaw position cm"
-            onChange={(e) => handleCalJawChange(parseFloat(e.target.value))}
-            className="lab-slider flex-1 min-w-0 cursor-pointer disabled:opacity-40"
-          />
+          {calHidePractice ? (
+            <span className="text-[11px] font-mono text-slate-400 truncate">
+              Read Vernier scale above &amp; check answer
+            </span>
+          ) : (
+            <input
+              type="range"
+              min={0}
+              max={5.8}
+              step={0.01}
+              value={calJawCm}
+              aria-label="Vernier jaw position cm"
+              onChange={(e) => handleCalJawChange(parseFloat(e.target.value))}
+              className="lab-slider flex-1 min-w-0 cursor-pointer"
+            />
+          )}
         </div>
       )}
       {activeTab === 'screw-gauge' && (
@@ -799,17 +822,22 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
           <span className="text-xs font-mono text-amber-300 font-semibold tabular-nums shrink-0">
             {sgHidePractice ? 'Practice (?)' : `${sgReading.correctedMm.toFixed(2)} mm`}
           </span>
-          <input
-            type="range"
-            min={0}
-            max={4.8}
-            step={0.01}
-            disabled={sgHidePractice}
-            value={sgPosMm}
-            aria-label="Screw gauge thimble position mm"
-            onChange={(e) => handleSgPosChange(parseFloat(e.target.value))}
-            className="lab-slider flex-1 min-w-0 cursor-pointer disabled:opacity-40"
-          />
+          {sgHidePractice ? (
+            <span className="text-[11px] font-mono text-slate-400 truncate">
+              Read sleeve &amp; thimble above &amp; check answer
+            </span>
+          ) : (
+            <input
+              type="range"
+              min={0}
+              max={4.8}
+              step={0.01}
+              value={sgPosMm}
+              aria-label="Screw gauge thimble position mm"
+              onChange={(e) => handleSgPosChange(parseFloat(e.target.value))}
+              className="lab-slider flex-1 min-w-0 cursor-pointer"
+            />
+          )}
         </div>
       )}
       {activeTab === 'spherometer' && (
@@ -817,22 +845,27 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
           <span className="text-xs font-mono text-amber-300 font-semibold tabular-nums shrink-0">
             h:{spReading.hMm.toFixed(2)}mm
           </span>
-          <input
-            type="range"
-            min={0}
-            max={4.5}
-            step={0.01}
-            value={activeSpHMm}
-            aria-label="Spherometer height h mm"
-            disabled={spPractice}
-            onChange={(e) => handleSpHChange(parseFloat(e.target.value))}
-            className="lab-slider flex-1 min-w-0 cursor-pointer"
-          />
+          {spPractice ? (
+            <span className="text-[11px] font-mono text-slate-400 truncate">
+              Compute R from d &amp; h above
+            </span>
+          ) : (
+            <input
+              type="range"
+              min={0}
+              max={4.5}
+              step={0.01}
+              value={activeSpHMm}
+              aria-label="Spherometer height h mm"
+              onChange={(e) => handleSpHChange(parseFloat(e.target.value))}
+              className="lab-slider flex-1 min-w-0 cursor-pointer"
+            />
+          )}
         </div>
       )}
       {activeTab === 'avo-meter' && (
         <div className="flex items-center justify-between gap-2 text-xs font-mono tabular-nums">
-          <span className="text-sky-300 font-semibold">{avoMode} · {activeAvoRange.label}</span>
+          <span className="text-sky-300 font-semibold">{avoMode} · {activeAvoRange.label} ({activeAvoRange.leastCountLabel})</span>
           <span className={avoReading.warning !== 'none' ? 'text-red-400 font-semibold' : 'text-emerald-400 font-semibold'}>
             {avoHidePractice ? 'Practice (?)' : avoReading.displayedText}
           </span>
@@ -887,16 +920,16 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
             `${r.pctError.toFixed(2)}%`,
           ])}
           graph={{
-            title: 'Measurement Percentage Error (%) by Reading #',
-            xLabel: 'Reading Number (#)',
-            yLabel: 'Error (%)',
-            emptyNote: 'Add readings to display the percentage error graph here.',
+            title: 'Recorded Measurement vs Reference Value (Scatter)',
+            xLabel: 'Reference Value',
+            yLabel: 'Measured Value',
+            emptyNote: 'Add readings to display the measurement accuracy scatter plot here.',
             series: [
               {
-                name: 'Error (%)',
-                kind: 'line',
+                name: 'Measured vs Reference',
+                kind: 'scatter',
                 color: '#0f172a',
-                points: readings.map((r) => ({ x: r.index, y: r.pctError })),
+                points: readings.map((r) => ({ x: r.trueValue, y: r.readingValue })),
               },
             ],
           }}
@@ -964,6 +997,7 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
           <AvoMeterSim
             mode={avoMode}
             rangeLabel={activeAvoRange.label}
+            leastCountLabel={activeAvoRange.leastCountLabel}
             circuitId={avoCircuitId}
             overrideCircuit={avoPractice ? avoPracticeTarget.circuit : undefined}
             hideReading={avoHidePractice}
@@ -1003,16 +1037,24 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                       {calHidePractice ? '?? cm' : `${calJawCm.toFixed(2)} cm`}
                     </span>
                   </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={5.8}
-                    step={0.01}
-                    disabled={calHidePractice}
-                    value={calJawCm}
-                    onChange={(e) => handleCalJawChange(parseFloat(e.target.value))}
-                    className="lab-slider w-full cursor-pointer disabled:opacity-40"
-                  />
+                  {calHidePractice ? (
+                    <div
+                      data-testid="cal-practice-slider-hidden"
+                      className="rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2 text-xs font-mono text-slate-400"
+                    >
+                      Jaw locked in Practice Mode — read the main &amp; vernier scales on the diagram above.
+                    </div>
+                  ) : (
+                    <input
+                      type="range"
+                      min={0}
+                      max={5.8}
+                      step={0.01}
+                      value={calJawCm}
+                      onChange={(e) => handleCalJawChange(parseFloat(e.target.value))}
+                      className="lab-slider w-full cursor-pointer"
+                    />
+                  )}
                 </div>
 
                 <div className="space-y-1.5">
@@ -1113,16 +1155,24 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                       {sgHidePractice ? '?? mm' : `${sgPosMm.toFixed(2)} mm`}
                     </span>
                   </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={4.8}
-                    step={0.01}
-                    disabled={sgHidePractice}
-                    value={sgPosMm}
-                    onChange={(e) => handleSgPosChange(parseFloat(e.target.value))}
-                    className="lab-slider w-full cursor-pointer disabled:opacity-40"
-                  />
+                  {sgHidePractice ? (
+                    <div
+                      data-testid="sg-practice-slider-hidden"
+                      className="rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2 text-xs font-mono text-slate-400"
+                    >
+                      Thimble locked in Practice Mode — read the sleeve &amp; circular scale on the diagram above.
+                    </div>
+                  ) : (
+                    <input
+                      type="range"
+                      min={0}
+                      max={4.8}
+                      step={0.01}
+                      value={sgPosMm}
+                      onChange={(e) => handleSgPosChange(parseFloat(e.target.value))}
+                      className="lab-slider w-full cursor-pointer"
+                    />
+                  )}
                 </div>
 
                 <div className="space-y-1.5">
@@ -1337,7 +1387,15 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-[15px] md:text-sm text-slate-200 font-medium">Range</div>
+                  <div className="flex items-center justify-between gap-2 text-[15px] md:text-sm">
+                    <span className="text-slate-200 font-medium">Range</span>
+                    <span
+                      data-testid="avo-range-lc"
+                      className="text-xs font-mono text-sky-300"
+                    >
+                      LC: {activeAvoRange.leastCountLabel}
+                    </span>
+                  </div>
                   <div className="grid grid-cols-3 gap-2">
                     {avoRangeList.map((r) => (
                       <button
@@ -1349,13 +1407,16 @@ export const MeasuringInstrumentsPage: React.FC<MeasuringInstrumentsPageProps> =
                           setAvoValErr(null);
                           setWarningMsg(null);
                         }}
-                        className={`min-h-[44px] md:min-h-0 px-2 py-2 text-xs font-medium rounded-lg border cursor-pointer ${
+                        className={`min-h-[44px] md:min-h-0 px-2 py-2 text-xs font-medium rounded-lg border cursor-pointer flex flex-col items-center justify-center leading-tight ${
                           activeAvoRange.id === r.id
                             ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
                             : 'bg-slate-900 border-slate-700 text-slate-300'
                         }`}
                       >
-                        {r.label}
+                        <span>{r.label}</span>
+                        <span className="text-[10px] font-mono opacity-80 mt-0.5">
+                          {r.leastCountLabel.replace('Non-linear ', '')}
+                        </span>
                       </button>
                     ))}
                   </div>

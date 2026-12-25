@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ZoomableDiagramFrame } from '../components/ZoomableDiagramFrame';
 import { AlertTriangle, Flame, Pause, Play, Plus, RotateCcw, Snowflake, Trash2 } from 'lucide-react';
 import {
   LEES_REPORT,
@@ -533,11 +534,13 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="md:overflow-x-auto">
+        <ZoomableDiagramFrame
+          title="Lee's Disc Thermal Conductivity Apparatus"
+          testIdPrefix="lees-diagram"
+        >
             <svg
               viewBox="0 0 920 460"
-              className="block w-full max-h-[215px] sm:max-h-[340px] md:max-h-none md:min-w-[720px] md:min-h-[400px] h-auto select-none"
+              className="block w-full h-auto select-none"
               data-testid="lees-svg"
               role="img"
               aria-label={
@@ -755,8 +758,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                 m = {LEES_DISC_MASS_KG} kg · s = {LEES_BRASS_SPEC_HEAT} J/(kg·K) · r = {(LEES_RADIUS_M * 100).toFixed(1)} cm · d = {(LEES_SAMPLE_THICKNESS_M * 1000).toFixed(1)} mm · A = {(LEES_AREA_M2 * 1e4).toFixed(1)} cm²
               </text>
             </svg>
-          </div>
-        </div>
+        </ZoomableDiagramFrame>
       </section>
 
       {/* Section 2: Interactive Controls */}
@@ -1145,6 +1147,9 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
           {
             label: 'Error (%)',
             value: resultUnlocked && summary.percentError !== null ? `${summary.percentError.toFixed(2)}%` : '—',
+            subValue: resultUnlocked
+              ? `(vs ebonite K₀ = ${TRUE_K_WMK.toFixed(4)} W/(m·K): |K − K₀| / K₀ × 100)`
+              : undefined,
             tone: 'emerald',
           },
           {

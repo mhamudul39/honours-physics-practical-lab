@@ -70,7 +70,6 @@ export const KirchhoffsLawsPage: React.FC<KirchhoffsLawsPageProps> = ({
         r1Ohm: DEFAULT_KIRCHHOFF_SETTINGS.r1Ohm as number,
         r2Ohm: DEFAULT_KIRCHHOFF_SETTINGS.r2Ohm as number,
         r3Ohm: DEFAULT_KIRCHHOFF_SETTINGS.r3Ohm as number,
-        keyClosed: DEFAULT_KIRCHHOFF_SETTINGS.keyClosed as boolean,
       }),
     []
   );
@@ -80,7 +79,8 @@ export const KirchhoffsLawsPage: React.FC<KirchhoffsLawsPageProps> = ({
   const [r1Ohm, setR1Ohm] = useState<number>(initialSettings.r1Ohm);
   const [r2Ohm, setR2Ohm] = useState<number>(initialSettings.r2Ohm);
   const [r3Ohm, setR3Ohm] = useState<number>(initialSettings.r3Ohm);
-  const [keyClosed, setKeyClosed] = useState<boolean>(initialSettings.keyClosed);
+  // Circuit switch always starts OPEN for lab safety, including after reload
+  const [keyClosed, setKeyClosed] = useState<boolean>(false);
 
   const [readings, setReadings, clearReadings] =
     useExperimentReadings<KirchhoffReading>(SLUG);
@@ -91,7 +91,6 @@ export const KirchhoffsLawsPage: React.FC<KirchhoffsLawsPageProps> = ({
     r1Ohm,
     r2Ohm,
     r3Ohm,
-    keyClosed,
   });
 
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
@@ -130,7 +129,7 @@ export const KirchhoffsLawsPage: React.FC<KirchhoffsLawsPageProps> = ({
     setR1Ohm(DEFAULT_KIRCHHOFF_SETTINGS.r1Ohm);
     setR2Ohm(DEFAULT_KIRCHHOFF_SETTINGS.r2Ohm);
     setR3Ohm(DEFAULT_KIRCHHOFF_SETTINGS.r3Ohm);
-    setKeyClosed(DEFAULT_KIRCHHOFF_SETTINGS.keyClosed);
+    setKeyClosed(false);
     setWarningMsg(null);
   };
 
@@ -782,7 +781,7 @@ export const KirchhoffsLawsPage: React.FC<KirchhoffsLawsPageProps> = ({
               data-testid="kl-data-table"
             >
               <thead>
-                <tr className="border-b border-slate-800 bg-[#0d1526] text-[11px] sm:text-xs font-mono uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-slate-800 bg-[#0d1526] text-[11px] sm:text-xs font-mono tracking-wider text-slate-400">
                   <th className="py-2.5 px-3">#</th>
                   <th className="py-2.5 px-3">Setting (E₁, E₂ | R₁, R₂, R₃)</th>
                   <th className="py-2.5 px-3">I₁ (A)</th>

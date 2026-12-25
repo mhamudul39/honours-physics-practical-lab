@@ -8,6 +8,7 @@ import {
   isMicroscopeAligned,
 } from '../utils/quinckeMercury';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 
 interface QuinckeMercurySvgProps {
   diameterCm: number;
@@ -89,9 +90,13 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
     : '#f59e0b';
 
   return (
+    <ZoomableDiagramFrame
+      title="Surface Tension of Mercury by Quincke's Method Apparatus"
+      testIdPrefix="quincke-mercury-diagram"
+    >
     <svg
       viewBox="0 0 920 450"
-      className="block w-full max-h-[240px] sm:max-h-[345px] md:max-h-none md:min-w-[720px] md:min-h-[395px] h-auto select-none"
+      className="block w-full h-auto select-none"
       data-testid="quincke-mercury-svg"
       role="img"
       aria-label="Surface Tension of Mercury by Quincke's Method Apparatus Setup"
@@ -571,5 +576,6 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
         </g>
       </HighlightGroup>
     </svg>
+    </ZoomableDiagramFrame>
   );
 };

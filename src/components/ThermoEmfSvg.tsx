@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import {
   HOT_TEMP_LIMITS_C,
   InstrumentMode,
@@ -119,6 +120,10 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
     : 'Steady reading — click Add Reading';
 
   return (
+    <ZoomableDiagramFrame
+      title="Thermocouple Thermo-EMF Apparatus"
+      testIdPrefix="thermo-emf-diagram"
+    >
     <svg
       viewBox="0 0 920 450"
       className="w-full h-auto block select-none"
@@ -1193,5 +1198,6 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
         </text>
       </g>
     </svg>
+    </ZoomableDiagramFrame>
   );
 };

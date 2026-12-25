@@ -4677,10 +4677,10 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
       {
         id: 'prism-glass-prism',
         partKey: 'glassPrism',
-        banglaName: '60° Dense Flint Glass Triangular Prism',
-        englishName: '60° Dense Flint Glass Triangular Prism',
+        banglaName: 'Dense Flint Glass Triangular Prism',
+        englishName: 'Dense Flint Glass Triangular Prism',
         whatItDoes:
-          'Has two optically polished refracting faces meeting at refracting angle A ≈ 60° and one frosted ground-glass base. It reflects parallel rays in Step 1 and refracts them by deviation δ in Step 2.',
+          'Has two optically polished refracting faces meeting at an unknown refracting angle A and one frosted ground-glass base. It reflects parallel rays in Step 1 and refracts them by deviation δ in Step 2.',
         howToUse:
           'In Step 1, point the apex A directly toward the collimator so the beam splits equally across both polished faces. In Step 2, orient one polished face toward the collimator so light enters, refracts inside, and exits the opposite polished face.',
         commonMistakes:
@@ -4729,7 +4729,7 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
         stepNumber: 2,
         title: 'Step 1 (Prism Angle A): Point prism apex toward the collimator',
         instruction:
-          'Place the 60° flint glass prism at the centre of the table with its refracting apex A pointing straight at the collimator and its frosted base facing away, splitting the parallel beam evenly across both polished faces. Clamp the prism table fixed.',
+          'Place the flint glass prism at the centre of the table with its refracting apex A pointing straight at the collimator and its frosted base facing away, splitting the parallel beam evenly across both polished faces. Clamp the prism table fixed.',
         highlightPartKey: 'glassPrism',
       },
       {

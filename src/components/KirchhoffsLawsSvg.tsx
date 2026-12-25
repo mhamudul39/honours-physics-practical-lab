@@ -1,5 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
+import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import { KirchhoffCircuitState } from '../utils/kirchhoffsLaws';
 
 interface KirchhoffsLawsSvgProps {
@@ -85,7 +86,10 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
   const keyMid = (keyStart + keyEnd) / 2; // 295
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0d1526] p-2.5 sm:p-4 overflow-hidden">
+    <ZoomableDiagramFrame
+      title="Kirchhoff's Laws Two-Loop Circuit"
+      testIdPrefix="kirchhoff-diagram"
+    >
       <svg
         viewBox="0 0 920 470"
         className="w-full h-auto block"
@@ -834,6 +838,6 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
           Series ammeters A₁, A₂, A₃ measure branch currents · High-resistance voltmeter reads parallel drops V₁, V₂, V₃ across R₁, R₂, R₃
         </text>
       </svg>
-    </div>
+    </ZoomableDiagramFrame>
   );
 };

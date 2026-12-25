@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ZoomableDiagramFrame } from '../components/ZoomableDiagramFrame';
 import { AlertTriangle, Play, Plus, RotateCcw, Square, Trash2 } from 'lucide-react';
 import {
   FLYWHEEL_REPORT,
@@ -136,7 +137,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     () =>
       readings.map((r) => ({
         title: `Reading #${r.index} (m = ${formatMassKg(r.massKg)} kg)`,
-        expression: `I = ${formatMassKg(r.massKg)} × (${AXLE_RADIUS_M})² × (9.81×${r.fallTimeS.toFixed(2)}² / (2×${FALL_HEIGHT_M}) − 1) × [${r.n2.toFixed(1)} / (${Math.round(r.n1)} + ${r.n2.toFixed(1)})]`,
+        expression: `n₁ = h/(2πr) = ${FALL_HEIGHT_M}/(2π×${AXLE_RADIUS_M}) = ${r.n1.toFixed(2)} · I = ${formatMassKg(r.massKg)} × (${AXLE_RADIUS_M})² × (9.81×${r.fallTimeS.toFixed(2)}² / (2×${FALL_HEIGHT_M}) − 1) × [${r.n2.toFixed(1)} / (${r.n1.toFixed(2)} + ${r.n2.toFixed(1)})]`,
         result: `I = ${r.calculatedI.toFixed(5)} kg·m²`,
       })),
     [readings]
@@ -148,8 +149,8 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     }
     const vals = readings.map((r) => r.calculatedI.toFixed(5)).join(' + ');
     return [
-      `Average I = (${vals}) / ${readings.length} = ${summary.averageI.toFixed(5)} kg·m²`,
-      `Error (%) = |${summary.averageI.toFixed(5)} − ${TRUE_I_KGM2.toFixed(3)}| / ${TRUE_I_KGM2.toFixed(3)} × 100 = ${summary.percentError.toFixed(2)}%`,
+      `Mean I = (${vals}) / ${readings.length} = ${summary.averageI.toFixed(5)} kg·m²`,
+      `Percentage Error (vs standard reference I₀ = ${TRUE_I_KGM2.toFixed(3)} kg·m²) = |${summary.averageI.toFixed(5)} − ${TRUE_I_KGM2.toFixed(3)}| / ${TRUE_I_KGM2.toFixed(3)} × 100 = ${summary.percentError.toFixed(2)}%`,
     ];
   }, [readings, summary, resultUnlocked]);
 
@@ -345,7 +346,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         const displayT = u >= 1 ? measuredT : u * measuredT;
         const angleRad = 0.5 * r.alpha1RadS2 * simT * simT;
         const angleDeg = (angleRad * 180) / Math.PI;
-        const n1WholeNow = Math.min(r.n1Revs, Math.floor(angleRad / (2 * Math.PI)));
+        const n1Now = Math.min(r.n1Revs, roundTo(angleRad / (2 * Math.PI), 2));
         const dropPx = u * u * fallDistPx;
 
         st.wheelDeg = angleDeg;
@@ -355,9 +356,9 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         st.weightOpacity = 1;
         applySvgVisualsFromRef();
 
-        if (n1WholeNow !== st.lastN1) {
-          st.lastN1 = n1WholeNow;
-          setLiveN1(n1WholeNow);
+        if (Math.abs(n1Now - st.lastN1) >= 0.05) {
+          st.lastN1 = n1Now;
+          setLiveN1(n1Now);
         }
         if (now - st.lastUiSyncMs >= 50) {
           st.lastUiSyncMs = now;
@@ -373,13 +374,13 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           st.coilOpacity = 0;
           st.threadOpacity = 0.28;
           st.weightOpacity = 0.82;
-          st.lastN1 = Math.round(r.n1Revs);
+          st.lastN1 = r.n1Revs;
           st.lastUiSyncMs = now;
           applySvgVisualsFromRef();
           setPhase('coasting');
           setLiveTimeText(`${measuredT.toFixed(2)} s`);
           setLiveTimeLocked(true);
-          setLiveN1(Math.round(r.n1Revs));
+          setLiveN1(r.n1Revs);
           setLivePhaseLabel('LOCKED · COASTING');
         }
       } else if (st.phase === 'coasting') {
@@ -403,9 +404,9 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         if (u >= 1) {
           st.running = false;
           st.phase = 'stopped';
-          const n1Final = Math.round(r.n1Revs);
+          const n1Final = r.n1Revs;
           const n2Final = measuredN2;
-          const calcI = calculateMomentOfInertia(r.massKg, measuredT, n1Final, n2Final);
+          const calcI = roundTo(calculateMomentOfInertia(r.massKg, measuredT, n1Final, n2Final), 5);
           setPhase('stopped');
           setLivePhaseLabel('DONE');
           setLiveN1(n1Final);
@@ -479,13 +480,13 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     );
   };
 
-  // Graph: I (kg·m²) per reading — auto-scaled strictly from student readings (never leaks true I)
+  // Graph: Moment of Inertia I (kg·m²) vs Hanging Mass m (kg) scatter plot
   const GW = 540;
   const GH = 250;
-  const padL = 62;
+  const padL = 64;
   const padR = 20;
   const padT = 22;
-  const padB = 42;
+  const padB = 44;
   const plotW = GW - padL - padR;
   const plotH = GH - padT - padB;
   const allPlotI =
@@ -506,9 +507,17 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
   const iMin = yAxis.min;
   const iMax = yAxis.max;
   const yTicks = yAxis.ticks;
-  const maxIdx = Math.max(5, readings.length);
-  const xToPx = (idx: number) =>
-    padL + (maxIdx === 1 ? plotW / 2 : ((idx - 0.5) / maxIdx) * plotW);
+
+  const maxRecordedMass = readings.length > 0 ? Math.max(...readings.map((r) => r.massKg)) : 2.5;
+  const xAxis = buildAlignedAxis(0, Math.max(3.0, maxRecordedMass), 6, {
+    clampMinZero: true,
+    fixedStep: 0.5,
+  });
+  const mMin = xAxis.min;
+  const mMax = xAxis.max;
+  const xTicks = xAxis.ticks;
+  const xToPx = (m: number) =>
+    padL + ((clamp(m, mMin, mMax) - mMin) / Math.max(0.5, mMax - mMin)) * plotW;
   const yToPx = (val: number) =>
     padT + plotH - ((clamp(val, iMin, iMax) - iMin) / Math.max(0.001, iMax - iMin)) * plotH;
 
@@ -543,7 +552,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
             r.index,
             formatMassKg(r.massKg),
             r.fallTimeS.toFixed(2),
-            String(Math.round(r.n1)),
+            r.n1.toFixed(2),
             r.n2.toFixed(1),
             r.calculatedI.toFixed(5),
           ])}
@@ -608,7 +617,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
               t:<strong className={liveTimeLocked ? 'text-emerald-400' : 'text-amber-400'}>{liveTimeText.replace(' ', '')}</strong>
             </span>
             <span className="text-slate-300">
-              n₁:<strong className="text-sky-300">{liveN1}</strong>
+              n₁:<strong className="text-sky-300">{liveN1.toFixed(2)}</strong>
             </span>
             <span className="text-slate-300">
               n₂:<strong className="text-emerald-400">{liveN2Text}</strong>
@@ -673,11 +682,13 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="md:overflow-x-auto">
+        <ZoomableDiagramFrame
+          title="Flywheel Moment of Inertia Apparatus"
+          testIdPrefix="flywheel-diagram"
+        >
             <svg
               viewBox="0 0 920 460"
-              className="block w-full max-h-[215px] sm:max-h-[340px] md:max-h-none md:min-w-[740px] md:min-h-[400px] h-auto select-none"
+              className="block w-full h-auto select-none"
               data-testid="flywheel-svg"
               role="img"
               aria-label={FLYWHEEL_TEXTS.apparatusHeading}
@@ -927,8 +938,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 </text>
               </g>
             </svg>
-          </div>
-        </div>
+        </ZoomableDiagramFrame>
       </section>
 
       {/* Section 2: Interactive Controls */}
@@ -1034,7 +1044,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 data-testid="fw-live-n1"
                 className="text-base md:text-lg font-mono font-semibold text-sky-300 tabular-nums mt-0.5"
               >
-                {liveN1}
+                {liveN1.toFixed(2)}
               </div>
             </div>
             <div>
@@ -1054,7 +1064,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           {measuredResult && (
             <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 md:px-4 py-2 md:py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
               <span className="text-emerald-200">
-                t = {measuredResult.fallTimeS.toFixed(2)} s · n₁ = {Math.round(measuredResult.n1)} · n₂ = {measuredResult.n2.toFixed(1)}
+                t = {measuredResult.fallTimeS.toFixed(2)} s · n₁ = {measuredResult.n1.toFixed(2)} · n₂ = {measuredResult.n2.toFixed(1)}
               </span>
               <strong className="text-amber-300">
                 I = {measuredResult.calculatedI.toFixed(5)} kg·m²
@@ -1182,10 +1192,10 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                       <td className="py-2.5 px-2 sm:py-3 sm:px-4 text-sky-300">
                         {r.fallTimeS.toFixed(2)}
                         <div className="sm:hidden text-[10px] text-slate-400">
-                          {Math.round(r.n1)}/{r.n2.toFixed(0)}
+                          n₁:{r.n1.toFixed(2)} · n₂:{r.n2.toFixed(1)}
                         </div>
                       </td>
-                      <td className="hidden sm:table-cell py-3 px-4 text-slate-300">{Math.round(r.n1)}</td>
+                      <td className="hidden sm:table-cell py-3 px-4 text-slate-300">{r.n1.toFixed(2)}</td>
                       <td className="hidden sm:table-cell py-3 px-4 text-emerald-300">{r.n2.toFixed(1)}</td>
                       <td className="py-2.5 px-2 sm:py-3 sm:px-4 font-semibold text-amber-400">{r.calculatedI.toFixed(5)}</td>
                       <td className="py-2 px-1 sm:py-3 sm:px-4 text-right">
@@ -1207,14 +1217,25 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         </div>
       </section>
 
-      {/* Section 4: Live Zoomed Graph (I per reading) */}
+      {/* Section 4: Live Scatter Graph (I vs Hanging Mass m) */}
       <section id="graph" className="scroll-mt-20">
         <div className="rounded-xl border border-slate-800 bg-[#111827] p-5 flex flex-col justify-between gap-3">
-          <h3 className="text-sm font-semibold text-slate-200">
-            Graph: Moment of Inertia I (kg·m²) per Reading
-          </h3>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-200">
+              Graph: Moment of Inertia I (kg·m²) vs Hanging Mass m (kg)
+            </h3>
+            <span className="text-[11px] font-mono text-slate-400">
+              Repeat determinations (scatter — I is independent of mass m)
+            </span>
+          </div>
           <div className="rounded-lg bg-[#0b1120] border border-slate-800/80 p-2">
-            <svg viewBox={`0 0 ${GW} ${GH}`} className="w-full h-auto block" role="img" aria-label="Moment of inertia I per reading graph">
+            <svg
+              viewBox={`0 0 ${GW} ${GH}`}
+              className="w-full h-auto block"
+              role="img"
+              aria-label="Moment of inertia I versus hanging mass m scatter graph"
+              data-testid="fw-graph-svg"
+            >
               {yTicks.map((val) => (
                 <g key={val.toFixed(4)}>
                   <line x1={padL} y1={yToPx(val)} x2={GW - padR} y2={yToPx(val)} stroke="#1e293b" strokeWidth="1" />
@@ -1223,18 +1244,18 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                   </text>
                 </g>
               ))}
-              {Array.from({ length: maxIdx }).map((_, i) => (
-                <g key={i}>
-                  <line x1={xToPx(i + 1)} y1={padT} x2={xToPx(i + 1)} y2={padT + plotH} stroke="#1e293b" strokeWidth="1" />
-                  <text x={xToPx(i + 1)} y={padT + plotH + 16} textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
-                    #{i + 1}
+              {xTicks.map((mVal) => (
+                <g key={mVal.toFixed(2)}>
+                  <line x1={xToPx(mVal)} y1={padT} x2={xToPx(mVal)} y2={padT + plotH} stroke="#1e293b" strokeWidth="1" />
+                  <text x={xToPx(mVal)} y={padT + plotH + 16} textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
+                    {mVal.toFixed(1)}
                   </text>
                 </g>
               ))}
               <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#475569" strokeWidth="1.2" />
               <line x1={padL} y1={padT + plotH} x2={GW - padR} y2={padT + plotH} stroke="#475569" strokeWidth="1.2" />
               <text x={padL + plotW / 2} y={GH - 8} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
-                Reading #
+                Hanging Mass m (kg)
               </text>
               <text x={15} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 15 ${padT + plotH / 2})`}>
                 I (kg·m²)
@@ -1267,24 +1288,13 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 />
               )}
 
-              {/* Connected readings polyline */}
-              {readings.length > 1 && (
-                <polyline
-                  fill="none"
-                  stroke="#f59e0b"
-                  strokeOpacity="0.6"
-                  strokeWidth="2"
-                  points={readings
-                    .map((r) => `${xToPx(r.index).toFixed(1)},${yToPx(r.calculatedI).toFixed(1)}`)
-                    .join(' ')}
-                />
-              )}
+              {/* Scatter points for independent mass trials (no connecting polyline) */}
               {readings.map((r) => (
                 <circle
                   key={r.id}
-                  cx={xToPx(r.index)}
+                  cx={xToPx(r.massKg)}
                   cy={yToPx(r.calculatedI)}
-                  r="5"
+                  r="5.2"
                   fill="#f59e0b"
                   stroke="#0b1120"
                   strokeWidth="1.8"
@@ -1295,7 +1305,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-400">
             <span className="inline-flex items-center gap-1.5 text-amber-300">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-              Recorded I
+              Measured I (scatter)
             </span>
             {resultUnlocked && summary.averageI !== null && (
               <span className="inline-flex items-center gap-1.5 text-emerald-300">
@@ -1338,10 +1348,11 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         ]}
         discussion={
           <span>
-            <strong className="text-slate-100">Discussion:</strong> Standard moment of inertia of the flywheel is{' '}
-            <span className="font-mono text-sky-300">I₀ = {TRUE_I_KGM2.toFixed(3)} kg·m²</span>. Your measured average is{' '}
-            <span className="font-mono text-amber-300">{summary.averageI?.toFixed(5)} kg·m²</span> with an error of{' '}
-            <span className="font-mono text-emerald-300">{summary.percentError?.toFixed(2)}%</span>.
+            <strong className="text-slate-100">Discussion:</strong> Standard reference moment of inertia is{' '}
+            <span className="font-mono text-sky-300">I₀ = {TRUE_I_KGM2.toFixed(3)} kg·m²</span>. Your measured mean is{' '}
+            <span className="font-mono text-amber-300">{summary.averageI?.toFixed(5)} kg·m²</span> with percentage error{' '}
+            <span className="font-mono text-emerald-300">{summary.percentError?.toFixed(2)}%</span>{' '}
+            (computed as <span className="font-mono text-slate-300">|I − I₀| / I₀ × 100%</span> using reference <span className="font-mono text-slate-300">I₀ = {TRUE_I_KGM2.toFixed(3)} kg·m²</span>).
           </span>
         }
       />

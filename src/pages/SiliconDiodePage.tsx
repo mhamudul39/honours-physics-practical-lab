@@ -71,7 +71,6 @@ export const SiliconDiodePage: React.FC<SiliconDiodePageProps> = ({
     () =>
       loadInitialSettings(SLUG, {
         biasMode: 'forward' as DiodeBiasMode,
-        powerOn: true,
         rheostatFraction: 0.25 / FORWARD_SUPPLY_MAX_V,
       }),
     []
@@ -80,7 +79,8 @@ export const SiliconDiodePage: React.FC<SiliconDiodePageProps> = ({
   const [biasMode, setBiasMode] = useState<DiodeBiasMode>(
     initialSettings.biasMode
   );
-  const [powerOn, setPowerOn] = useState<boolean>(initialSettings.powerOn);
+  // Circuit always starts with DC power OFF (including after reload)
+  const [powerOn, setPowerOn] = useState<boolean>(false);
   const [rheostatFraction, setRheostatFraction] = useState<number>(
     clamp(initialSettings.rheostatFraction, 0, 1)
   );
@@ -100,10 +100,9 @@ export const SiliconDiodePage: React.FC<SiliconDiodePageProps> = ({
   const persistedSettings = useMemo(
     () => ({
       biasMode,
-      powerOn,
       rheostatFraction,
     }),
-    [biasMode, powerOn, rheostatFraction]
+    [biasMode, rheostatFraction]
   );
   usePersistExperimentSettings(SLUG, persistedSettings);
 
@@ -384,14 +383,14 @@ export const SiliconDiodePage: React.FC<SiliconDiodePageProps> = ({
         value:
           resultUnlocked && summary.kneeVoltageV !== null
             ? `${summary.kneeVoltageV.toFixed(3)} V`
-            : `Locked (${summary.distinctForwardCount}/${MIN_FORWARD_READINGS} forward)`,
+            : `Locked (${summary.distinctForwardCount}/${MIN_FORWARD_READINGS} Fwd · ${summary.conductingForwardCount}/${MIN_CONDUCTING_POINTS} Cond)`,
       },
       {
         label: 'Dynamic Forward Resistance (r_d = ΔV/ΔI)',
         value:
           resultUnlocked && summary.dynamicResistanceOhm !== null
             ? `${summary.dynamicResistanceOhm.toFixed(2)} Ω`
-            : 'Locked until ≥ 5 forward readings',
+            : `Locked (${summary.distinctForwardCount}/${MIN_FORWARD_READINGS} Fwd · ${summary.conductingForwardCount}/${MIN_CONDUCTING_POINTS} Cond)`,
       },
       {
         label: 'Percentage Error vs Standard Si (0.70 V)',
@@ -459,8 +458,8 @@ export const SiliconDiodePage: React.FC<SiliconDiodePageProps> = ({
                   : `${circuitState.reverseCurrentUa.toFixed(2)} μA`
                 : '0'}
             </span>
-            <span className="text-slate-400">
-              Fwd {summary.distinctForwardCount}/{MIN_FORWARD_READINGS}
+            <span className="text-slate-400" data-testid="sd-mobile-progress">
+              Fwd {summary.distinctForwardCount}/{MIN_FORWARD_READINGS} · Cond {summary.conductingForwardCount}/{MIN_CONDUCTING_POINTS}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -955,6 +954,7 @@ export const SiliconDiodePage: React.FC<SiliconDiodePageProps> = ({
         readingsCount={summary.distinctForwardCount}
         minReadings={MIN_FORWARD_READINGS}
         locked={!resultUnlocked}
+        lockReason={`Record at least ${MIN_CONDUCTING_POINTS} conducting forward points with I_f ≥ ${CONDUCTING_CURRENT_THRESHOLD_MA.toFixed(0)} mA (current: ${summary.distinctForwardCount}/${MIN_FORWARD_READINGS} forward · ${summary.conductingForwardCount}/${MIN_CONDUCTING_POINTS} conducting) to fit the linear slope and unlock V_knee.`}
         requirementLabel="distinct forward readings (including ≥ 2 conducting points ≥ 5 mA)"
         items={[
           {
@@ -965,7 +965,7 @@ export const SiliconDiodePage: React.FC<SiliconDiodePageProps> = ({
                 : '—',
             subValue:
               resultUnlocked && summary.kneeErrorPercent !== null
-                ? `Standard Si = ${STANDARD_SI_KNEE_V.toFixed(2)} V · Error = ${summary.kneeErrorPercent.toFixed(2)}%`
+                ? `Ref V_ref = ${STANDARD_SI_KNEE_V.toFixed(2)} V · Error = |V_knee − V_ref| / V_ref = ${summary.kneeErrorPercent.toFixed(2)}%`
                 : undefined,
             tone: 'amber',
             testId: 'sd-result-knee',
@@ -984,12 +984,12 @@ export const SiliconDiodePage: React.FC<SiliconDiodePageProps> = ({
             testId: 'sd-result-rd',
           },
           {
-            label: 'Forward / Reverse Readings',
-            value: `${summary.distinctForwardCount}/${MIN_FORWARD_READINGS} Fwd · ${summary.distinctReverseCount} Rev`,
+            label: 'Forward & Conducting Progress',
+            value: `${summary.distinctForwardCount}/${MIN_FORWARD_READINGS} Fwd · ${summary.conductingForwardCount}/${MIN_CONDUCTING_POINTS} Cond`,
             subValue:
               summary.meanReverseCurrentUa !== null
-                ? `Mean Reverse I_r = ${summary.meanReverseCurrentUa.toFixed(2)} μA`
-                : undefined,
+                ? `${summary.distinctReverseCount} Rev · Mean I_r = ${summary.meanReverseCurrentUa.toFixed(2)} μA`
+                : `${summary.distinctReverseCount} Rev recorded`,
             tone: 'slate',
             testId: 'sd-result-count',
             alwaysShowValue: true,
@@ -1001,7 +1001,7 @@ export const SiliconDiodePage: React.FC<SiliconDiodePageProps> = ({
           summary.dynamicResistanceOhm !== null &&
           summary.kneeErrorPercent !== null ? (
             <p>
-              <strong>Result Summary:</strong> From {summary.distinctForwardCount} distinct forward-bias readings, the silicon p-n junction diode exhibits negligible current below the cut-in barrier followed by steep linear conduction with experimental knee voltage <strong>V_knee = {summary.kneeVoltageV.toFixed(3)} V</strong> (percentage error {summary.kneeErrorPercent.toFixed(2)}% vs standard silicon {STANDARD_SI_KNEE_V.toFixed(2)} V) and dynamic resistance <strong>r_d = {summary.dynamicResistanceOhm.toFixed(2)} Ω</strong>.
+              <strong>Result Summary:</strong> From {summary.distinctForwardCount} distinct forward-bias readings ({summary.conductingForwardCount} conducting points with I_f ≥ {CONDUCTING_CURRENT_THRESHOLD_MA.toFixed(0)} mA), the silicon p-n junction diode exhibits negligible current below the cut-in barrier followed by steep linear conduction with experimental knee voltage <strong>V_knee = {summary.kneeVoltageV.toFixed(3)} V</strong> (percentage error |V_knee − V_ref| / V_ref × 100% = {summary.kneeErrorPercent.toFixed(2)}% against standard silicon reference V_ref = {STANDARD_SI_KNEE_V.toFixed(2)} V) and dynamic resistance <strong>r_d = {summary.dynamicResistanceOhm.toFixed(2)} Ω</strong>.
               {summary.meanReverseCurrentUa !== null
                 ? ` Under reverse bias (${summary.distinctReverseCount} reading${summary.distinctReverseCount === 1 ? '' : 's'}), the mean saturation current remained tiny at ${summary.meanReverseCurrentUa.toFixed(2)} μA.`
                 : ''}

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ZoomableDiagramFrame } from '../components/ZoomableDiagramFrame';
 import { AlertTriangle, Minus, Plus, RotateCw, Timer, Trash2 } from 'lucide-react';
 import {
   SEARLES_REPORT,
@@ -530,11 +531,13 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="md:overflow-x-auto">
+        <ZoomableDiagramFrame
+          title="Searle's Elastic Constants Apparatus"
+          testIdPrefix="searles-diagram"
+        >
             <svg
               viewBox="0 0 920 460"
-              className="block w-full max-h-[215px] sm:max-h-[340px] md:max-h-none md:min-w-[720px] md:min-h-[400px] h-auto select-none"
+              className="block w-full h-auto select-none"
               data-testid="searles-svg"
               role="img"
               aria-label={SEARLES_TEXTS.apparatusHeading}
@@ -738,8 +741,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                 </text>
               </g>
             </svg>
-          </div>
-        </div>
+        </ZoomableDiagramFrame>
       </section>
 
       {/* Section 2: Interactive Controls */}
@@ -1262,11 +1264,12 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
       <ResultSection
         readingsCount={distinctLoadCount}
         minReadings={MIN_READINGS_FOR_RESULT}
+        requirementLabel="distinct added loads (for Y)"
         items={[
           {
             label: 'Young’s Modulus Y',
             value: resultUnlocked && summary.averageYPa !== null ? formatSciPa(summary.averageYPa) : '—',
-            subValue: resultUnlocked && summary.percentError !== null ? `(${summary.percentError.toFixed(2)}% err)` : undefined,
+            subValue: resultUnlocked && summary.percentError !== null ? `(${summary.percentError.toFixed(2)}% vs Y₀ = ${formatSciPa(TRUE_Y_PA)})` : undefined,
             tone: 'amber',
           },
           {
@@ -1274,8 +1277,8 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             value: torsionUnlocked && elasticSummary.averageEtaPa !== null ? formatSciPa(elasticSummary.averageEtaPa) : '—',
             subValue:
               torsionUnlocked && elasticSummary.etaPercentError !== null
-                ? `(${elasticSummary.etaPercentError.toFixed(2)}% err)`
-                : `Take ${MIN_READINGS_FOR_RESULT} torsion lengths`,
+                ? `(${elasticSummary.etaPercentError.toFixed(2)}% vs η₀ = ${formatSciPa(TRUE_ETA_PA)})`
+                : `Take ${MIN_READINGS_FOR_RESULT} distinct torsion lengths`,
             tone: 'emerald',
           },
           {
@@ -1283,8 +1286,8 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
             value: resultUnlocked && torsionUnlocked && elasticSummary.poissonSigma !== null ? elasticSummary.poissonSigma.toFixed(3) : '—',
             subValue:
               resultUnlocked && torsionUnlocked && elasticSummary.sigmaPercentError !== null
-                ? `(${elasticSummary.sigmaPercentError.toFixed(2)}% err)`
-                : 'From Y and η',
+                ? `(${elasticSummary.sigmaPercentError.toFixed(2)}% vs σ₀ = ${TRUE_POISSON_SIGMA.toFixed(2)})`
+                : 'Requires both Y and η unlocked',
             tone: 'sky',
           },
         ]}

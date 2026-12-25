@@ -92,6 +92,12 @@ test('Refractive Index lab requires lamp ON, prism angle A, and >=3 distinct inc
   const summary = computePrismRefractiveSummary(angleTrials, devReadings, 'yellow');
   assert.equal(summary.unlocked, true);
   assert.ok(summary.measuredMu !== null && Math.abs(summary.measuredMu - muTrue) < 0.01);
+  assert.ok(summary.minDeviationDeg !== null && summary.minDevIncidenceDeg !== null && summary.meanPrismAngleDeg !== null);
+  const expectedIm = (summary.meanPrismAngleDeg + summary.minDeviationDeg) / 2;
+  assert.ok(
+    Math.abs(summary.minDevIncidenceDeg - expectedIm) < 0.05,
+    `Expected exact i_m = (A + D_m)/2 (${expectedIm.toFixed(2)}°), got ${summary.minDevIncidenceDeg.toFixed(2)}°`
+  );
 });
 
 test('Dispersive Power lab requires lamp ON, min deviation lock, >=3 distinct colours (Red, Yellow, Violet), and computes omega', () => {

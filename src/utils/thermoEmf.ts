@@ -1,3 +1,6 @@
+/** Storage schema/model version for Copper–Constantan (Type T) thermo-emf physics. */
+export const THERMO_EMF_MODEL_VERSION = 'cu-const-v2';
+
 /** Standard Copper–Constantan (Type T) linear Seebeck coefficient a₀ at 0°C (mV/°C = 38.8 μV/°C). */
 export const STANDARD_SEEBECK_A_MV_PER_C = 0.0388;
 
@@ -69,6 +72,7 @@ export interface ThermoEmfReading {
   measuredEmfMv: number;
   /** Secant thermoelectric power E / t (μV/°C) */
   secantSeebeckUvPerC: number;
+  modelVersion?: string;
 }
 
 export interface ThermoEmfValidationResult {
@@ -262,7 +266,56 @@ export function createThermoEmfReading(
     balanceLengthCm,
     measuredEmfMv,
     secantSeebeckUvPerC,
+    modelVersion: THERMO_EMF_MODEL_VERSION,
   };
+}
+
+/**
+ * Checks whether a single saved reading is physically compatible with the
+ * Copper–Constantan (Type T) thermo-emf model E(t) = 0.0388t + 0.000038t² mV.
+ * Rejects unversioned/stale readings or values outside ±0.35 mV of the model curve.
+ */
+export function isThermoEmfReadingCompatible(
+  reading: Partial<ThermoEmfReading> | null | undefined
+): boolean {
+  if (!reading || typeof reading !== 'object') return false;
+  if (reading.modelVersion !== THERMO_EMF_MODEL_VERSION) return false;
+  if (
+    typeof reading.hotTempC !== 'number' ||
+    !Number.isFinite(reading.hotTempC) ||
+    reading.hotTempC < 0 ||
+    reading.hotTempC > HOT_TEMP_LIMITS_C.max
+  ) {
+    return false;
+  }
+  if (
+    typeof reading.measuredEmfMv !== 'number' ||
+    !Number.isFinite(reading.measuredEmfMv) ||
+    reading.measuredEmfMv < 0
+  ) {
+    return false;
+  }
+  const coldT =
+    typeof reading.coldTempC === 'number' && Number.isFinite(reading.coldTempC)
+      ? reading.coldTempC
+      : ICE_BATH_TEMP_C;
+  const expectedMv = Math.max(
+    0,
+    calculateThermoEmfMv(reading.hotTempC) - calculateThermoEmfMv(coldT)
+  );
+  return Math.abs(reading.measuredEmfMv - expectedMv) <= 0.35;
+}
+
+/**
+ * Returns true if stored readings & stored envelope version match the current Copper–Constantan model.
+ */
+export function areStoredThermoEmfReadingsCompatible(
+  readings: ThermoEmfReading[],
+  storedModelVersion?: unknown
+): boolean {
+  if (readings.length === 0) return true;
+  if (storedModelVersion !== THERMO_EMF_MODEL_VERSION) return false;
+  return readings.every((r) => isThermoEmfReadingCompatible(r));
 }
 
 /**
