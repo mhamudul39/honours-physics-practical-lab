@@ -2499,6 +2499,832 @@ export const SILICON_DIODE_REPORT: LabReportContent = {
   ],
 };
 
+export const ZENER_DIODE_TEXTS = {
+  title: 'V-I Characteristics of a Zener Diode',
+  subtitle: 'Reverse Zener Breakdown · Voltage Regulation · Forward Bias & Dynamic Resistance',
+  objective:
+    'Study the forward and reverse current-voltage (V-I) characteristics of a silicon Zener diode using a rheostat potential divider and series protection resistor, determine the Zener breakdown voltage V_Z and dynamic breakdown resistance r_z = ΔV/ΔI from at least five distinct reverse readings, and verify safe operation within the power rating.',
+  apparatusHeading:
+    'Labelled Apparatus Setup (DC Supply, Rheostat Potential Divider, 100 Ω Protection Resistor, Zener Diode, Voltmeter & Milliammeter)',
+  tableHeading: 'Observation Table (Reverse Breakdown V_r, I_r & Forward Bias V_f, I_f in mA)',
+  vivaHeading: 'Viva Questions & Answers (V-I Characteristics of a Zener Diode)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const ZENER_DIODE_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'What is a Zener diode, and how does it differ from an ordinary silicon p-n junction diode?',
+    answer:
+      'A Zener diode is a heavily doped silicon p-n junction engineered with a very narrow depletion layer so that it undergoes sharp, reversible, non-destructive reverse breakdown at a precise Zener voltage V_Z (such as 5.1 V). Ordinary diodes are lightly doped and are usually damaged if driven into reverse breakdown.',
+  },
+  {
+    id: 2,
+    question: 'How does a Zener diode behave in forward bias versus reverse bias?',
+    answer:
+      'In forward bias, a Zener diode behaves just like an ordinary silicon diode with a forward knee voltage of about 0.7 V. In reverse bias, it blocks current cleanly until the applied voltage reaches V_Z, after which reverse current rises sharply while the voltage across the diode stays nearly constant.',
+  },
+  {
+    id: 3,
+    question: 'What is the physical mechanism behind Zener breakdown near 5.1 V?',
+    answer:
+      'Because the p and n regions are heavily doped, the depletion layer is extremely thin. Around 5 V reverse bias, the electric field across this thin barrier becomes intense enough (~10⁶ V/cm) to pull valence electrons directly across the band gap by quantum tunneling (Zener effect), producing a steep rise in reverse current.',
+  },
+  {
+    id: 4,
+    question: 'Why must a series current-limiting resistor always be used with a Zener diode in reverse breakdown?',
+    answer:
+      'Once breakdown starts, the Zener diode clamps the voltage near V_Z and its dynamic resistance drops to only a few ohms. The series resistor R_s absorbs the remaining voltage (V_tap − V_Z) and limits current I_r = (V_tap − V_Z) / R_s so power dissipation P = V_Z × I_r never exceeds the diode power rating.',
+  },
+  {
+    id: 5,
+    question: 'What is the maximum power rating precaution for a Zener diode, and how do you calculate maximum safe current?',
+    answer:
+      'Every Zener diode has a maximum allowable power dissipation P_max (for example 400–500 mW). Since P = V_Z × I_Z, the maximum safe current is I_Z(max) = P_max / V_Z (about 78 mA for a 400 mW, 5.1 V Zener). Exceeding P_max overheats and permanently destroys the junction.',
+  },
+  {
+    id: 6,
+    question: 'What is dynamic Zener resistance r_z, and why should a good voltage regulator have a very small r_z?',
+    answer:
+      'Dynamic Zener resistance r_z = ΔV_r / ΔI_r is the inverse slope of the steep linear breakdown line on the I–V graph. A smaller r_z means the diode voltage changes by a tiny amount even when reverse current varies widely, giving tighter voltage regulation.',
+  },
+  {
+    id: 7,
+    question: 'Why is a Zener diode widely used as a DC voltage regulator?',
+    answer:
+      'In the reverse breakdown region, the voltage across the Zener diode remains nearly constant at V_Z over a wide range of currents. Placing a load in parallel with a reverse-biased Zener diode (fed through a series resistor) keeps the load voltage steady even if input voltage or load current fluctuates.',
+  },
+  {
+    id: 8,
+    question: 'What is the difference between Zener breakdown and avalanche breakdown?',
+    answer:
+      'Zener breakdown occurs in heavily doped junctions at lower reverse voltages (below ~5–6 V) via direct quantum tunneling across a thin depletion layer, and has a negative temperature coefficient. Avalanche breakdown dominates above ~6 V in more lightly doped junctions through impact ionization (carrier multiplication), and has a positive temperature coefficient.',
+  },
+];
+
+export const ZENER_DIODE_REPORT: LabReportContent = {
+  objective:
+    'To plot the forward and reverse V-I characteristics of a silicon Zener diode using a rheostat potential divider and series protection resistor, determine the Zener breakdown voltage V_Z and dynamic resistance r_z = ΔV/ΔI from at least five distinct reverse readings, and verify safe power dissipation.',
+  theory: [
+    'A Zener diode is a heavily doped silicon p-n junction designed specifically to operate reliably in the reverse breakdown region. In forward bias, it conducts just like a conventional silicon diode with a forward cut-in (knee) voltage near 0.7 V.',
+    'In reverse bias, current stays practically zero until the applied voltage reaches the Zener breakdown voltage V_Z (nominally 5.1 V for a 1N4733A diode). Beyond V_Z, strong electric fields across the narrow depletion layer trigger sharp breakdown conduction while clamping the terminal voltage nearly constant.',
+    'From the steep linear portion of the reverse breakdown I–V curve, extrapolating the tangent line back to I = 0 gives the experimental Zener breakdown voltage V_Z, and its inverse slope gives the dynamic breakdown resistance r_z = ΔV / ΔI. Throughout breakdown, diode power dissipation P = V_r × I_r must stay strictly below the maximum power rating P_max.',
+  ],
+  formula: 'r_z = ΔV / ΔI  |  V_Z = breakdown V-intercept  |  P = V × I ≤ P_max',
+  apparatus: [
+    'Silicon Zener diode (1N4733A, nominal 5.1 V, 400 mW safe lab rating) with marked cathode band',
+    'Regulated DC Power Supply (0–14.5 V reverse / 0–6.5 V forward) with Power Key (K)',
+    'Rheostat wired as a 3-terminal potential divider (potentiometer) for fine voltage control',
+    'Series current-limiting protection resistor R_s = 100 Ω',
+    'DC Voltmeter connected strictly in parallel across the Zener diode terminals',
+    'DC Milliammeter (0–100 mA) wired strictly in series with the diode branch',
+  ],
+  procedure: [
+    'Identify the cathode band (N-side) and anode (P-side) of the Zener diode. With the power key OFF, wire the DC supply across the two fixed terminals of the rheostat potential divider.',
+    'Connect the rheostat wiper through the 100 Ω series protection resistor and milliammeter (mA) to the Zener cathode (N), returning the anode (P) to the negative terminal (reverse bias).',
+    'Connect the DC voltmeter strictly in parallel directly across the Zener diode terminals.',
+    'Move the rheostat wiper to 0.00 V, verify polarity carefully, and close the DC power key.',
+    'Increase the reverse voltage smoothly from 0 V upward, taking at least 5 distinct reverse readings spanning both the flat pre-breakdown region and the steep breakdown region (I_r ≥ 5 mA), while strictly keeping power P = V_r × I_r ≤ 400 mW.',
+    'Return the rheostat wiper to 0.00 V, switch the power key OFF, and reverse the Zener diode polarity for forward bias (Anode P to +, Cathode N to −).',
+    'Close the power key and record forward-bias readings (V_f, I_f) across the forward knee region to verify normal silicon diode conduction.',
+    'Plot I versus V on both sides (Quadrant I forward and Quadrant III reverse). Find Zener breakdown voltage V_Z from the breakdown tangent intercept and compute dynamic resistance r_z = ΔV / ΔI.',
+  ],
+  discussion: [
+    'The bipolar I–V graph clearly displays two distinct regimes: normal silicon forward conduction above ~0.7 V in Quadrant I, and sharp, stable Zener breakdown near 5.1 V in Quadrant III.',
+    'Because the dynamic breakdown resistance r_z = ΔV / ΔI is very small (~10 Ω), the voltage across the Zener diode changes very little across a large change in reverse current — confirming its suitability as a voltage regulator.',
+    'Maintaining the 100 Ω series resistor and keeping P = V × I strictly below 400 mW protects the diode from thermal runaway.',
+  ],
+  precautions: [
+    'NEVER EXCEED THE MAXIMUM POWER RATING: Monitor P = V × I continuously and never let Zener power dissipation exceed the safe 400 mW limit, or the diode will overheat and burn out.',
+    'ALWAYS USE A SERIES PROTECTION RESISTOR: Keep the 100 Ω resistor strictly in series with the Zener diode at all times so reverse breakdown current remains controlled.',
+    'CHECK POLARITY BEFORE SWITCHING POWER ON: Confirm cathode (N) faces positive (+) in reverse breakdown mode and anode (P) faces positive (+) in forward bias mode, with matching meter polarities.',
+    'START RHEOSTAT WIPER AT ZERO: Always return the rheostat potential divider to 0.00 V before closing the key or switching between reverse and forward bias.',
+    'CONNECT VOLTMETER DIRECTLY ACROSS THE DIODE: Place voltmeter leads directly across the Zener diode terminals alone (never across R_s) so V_Z readings are accurate.',
+    'INCREASE VOLTAGE IN FINE STEPS NEAR BREAKDOWN: Once voltage approaches the breakdown cliff, advance the rheostat very gently because current rises steeply for tiny increases in tap voltage.',
+  ],
+};
+
+export const HALF_WAVE_TEXTS = {
+  title: 'Half-Wave Rectifier',
+  subtitle: 'Single Silicon Diode · Dual-Trace Oscilloscope · Capacitor Filter · Ripple Factor & Efficiency',
+  objective:
+    'Observe AC-to-pulsating-DC conversion in a single-diode half-wave rectifier with and without a shunt capacitor filter, measure DC output voltage V_dc, ripple factor γ, and rectification efficiency η across at least three distinct AC input voltages, and plot V_dc versus AC input voltage.',
+  apparatusHeading:
+    'Labelled Apparatus Setup (AC Transformer, Power Switch S1, Silicon Diode D1, 100 μF Filter Capacitor, 1.0 kΩ Load & CRO/DMM)',
+  tableHeading: 'Observation Table (Half-Wave Rectifier — V_in, V_dc, AC Ripple, γ & Efficiency η)',
+  vivaHeading: 'Viva Questions & Answers (Half-Wave Rectifier)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const HALF_WAVE_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'What is a half-wave rectifier, and why does only half of the AC cycle appear across the load?',
+    answer:
+      'A half-wave rectifier uses a single p-n junction diode in series with a load resistor to convert sinusoidal AC into pulsating DC. The diode is forward-biased and conducts during the positive half-cycle, while during the negative half-cycle it is reverse-biased and blocks current completely.',
+  },
+  {
+    id: 2,
+    question: 'What is the ripple factor γ, and what is its ideal value for an unfiltered half-wave rectifier?',
+    answer:
+      'The ripple factor γ = V_r(rms) / V_dc = √((V_rms(out) / V_dc)² − 1) measures how much unwanted AC fluctuation remains relative to the useful DC output. For an ideal unfiltered half-wave rectifier, V_rms = V_p/2 and V_dc = V_p/π, giving γ = √((π/2)² − 1) ≈ 1.21.',
+  },
+  {
+    id: 3,
+    question: 'What is the maximum theoretical rectification efficiency η of a half-wave rectifier, and why is it low?',
+    answer:
+      'The maximum theoretical efficiency is η = (P_dc / P_ac) × 100% = (4 / π²) × 100% ≈ 40.6%. It is low because the diode blocks the entire negative half-cycle of input power and much of the remaining output power is still AC ripple rather than steady DC.',
+  },
+  {
+    id: 4,
+    question: 'How does connecting a shunt capacitor filter across the load reduce ripple and increase V_dc?',
+    answer:
+      'During the positive peak, the diode charges the capacitor nearly up to V_p. Once the AC input drops below the capacitor voltage, the diode turns off and the capacitor slowly discharges through the load resistor R_L with time constant τ = R_L C, filling the zero-volt gaps, raising V_dc close to V_p, and sharply lowering γ.',
+  },
+  {
+    id: 5,
+    question: 'What is the fundamental ripple frequency of a half-wave rectifier powered by a 50 Hz AC mains supply?',
+    answer:
+      'Because only one positive pulse reaches the load during each complete input cycle, the output ripple frequency equals the input AC frequency: f_ripple = f_in = 50 Hz.',
+  },
+  {
+    id: 6,
+    question: 'What is Peak Inverse Voltage (PIV) for a half-wave rectifier diode, and why does it matter?',
+    answer:
+      'Peak Inverse Voltage is the maximum reverse voltage the diode must safely withstand during the non-conducting negative half-cycle. For an unfiltered half-wave rectifier, PIV = V_m (and with a capacitor filter charged to V_m, PIV rises up to 2 V_m); choosing a diode with a lower rating causes reverse breakdown.',
+  },
+  {
+    id: 7,
+    question: 'Why is the measured output peak slightly smaller than the transformer secondary peak V_m = √2 V_in?',
+    answer:
+      'A silicon diode requires roughly 0.7 V to overcome its internal potential barrier before conducting, plus a small voltage drop across its forward dynamic resistance r_f. Therefore the load peak is approximately V_p ≈ V_m − 0.7 V.',
+  },
+  {
+    id: 8,
+    question: 'Why must you observe polarity carefully when connecting an electrolytic filter capacitor?',
+    answer:
+      'Electrolytic capacitors use a thin oxide dielectric layer formed only for one voltage polarity. Connecting the positive terminal to negative voltage destroys the dielectric, causing heavy reverse leakage current, heating, and possible rupture.',
+  },
+];
+
+export const HALF_WAVE_REPORT: LabReportContent = {
+  objective:
+    'To construct a single-diode half-wave rectifier, observe input and output waveforms on a dual-trace oscilloscope with and without a 100 μF shunt capacitor filter, measure V_dc, ripple factor γ, and efficiency η across at least three distinct AC input voltages, and plot V_dc versus AC input voltage.',
+  theory: [
+    'A half-wave rectifier converts alternating current (AC) into unidirectional pulsating direct current (DC) using one silicon p-n junction diode D1 in series with load resistor R_L. During each positive half-cycle where v_in(t) exceeds the silicon knee (~0.7 V), D1 conducts and delivers current through R_L; during each negative half-cycle, D1 blocks current so v_out(t) = 0.',
+    'For an unfiltered half-wave pulse of peak amplitude V_p = V_m − V_γ, the average DC voltage is V_dc = V_p / π and the total RMS output voltage is V_rms(out) = V_p / 2. The AC ripple component is V_r(rms) = √(V_rms(out)² − V_dc²), giving an ideal ripple factor γ = V_r(rms) / V_dc ≈ 1.21 and ideal rectification efficiency η = (P_dc / P_ac) × 100% ≈ 40.6%.',
+    'Adding a shunt electrolytic capacitor C across R_L stores energy near each positive peak and discharges exponentially (τ = R_L C) through R_L during the non-conducting interval. This raises V_dc toward V_p and reduces ripple factor roughly to γ ≈ 1 / (2√3 f R_L C).',
+  ],
+  formula: 'V_dc = V_p / π  |  V_r(rms) = √(V_rms² − V_dc²)  |  γ = V_r(rms) / V_dc  |  η = (P_dc / P_ac) × 100%',
+  apparatus: [
+    'Step-down AC transformer supply (3–15 V RMS, 50 Hz) with AC mains power switch S1',
+    'Silicon rectifier diode (1N4007, V_γ ≈ 0.7 V)',
+    'Load resistor R_L = 1.0 kΩ',
+    'Switchable electrolytic filter capacitor C = 100 μF (polarized)',
+    'Dual-trace Cathode-Ray / Digital Storage Oscilloscope (CRO/DSO)',
+    'Digital Multimeter (DC V and AC V ranges) and connecting leads',
+  ],
+  procedure: [
+    'Keep the AC power switch OFF. Connect the step-down transformer secondary, silicon diode D1 (cathode band toward output), and load resistor R_L = 1.0 kΩ in series.',
+    'Ensure the 100 μF capacitor filter switch is OPEN (OFF). Connect oscilloscope Channel 1 across the transformer secondary and Channel 2 across R_L with a shared common ground clip.',
+    'Select an initial AC input voltage (e.g. 4.0 V RMS), verify polarity, and close the AC power switch S1.',
+    'Observe the dual-trace oscilloscope showing full sine input on CH1 and positive half-wave pulses (50 Hz) on CH2.',
+    'Measure DC output voltage V_dc and AC ripple voltage V_r(rms) across R_L, then compute ripple factor γ = V_r(rms) / V_dc and rectification efficiency η.',
+    'Repeat measurements for at least three distinct AC input voltages (e.g. 4.0 V, 8.0 V, 12.0 V RMS) without duplicating settings.',
+    'Close the 100 μF capacitor filter switch across R_L, observe how the waveform smooths out and V_dc rises while ripple plunges, and record filtered readings for comparison.',
+    'Plot V_dc versus AC input voltage V_in (RMS), evaluate mean ripple factor, efficiency, and percentage errors, then switch AC power OFF.',
+  ],
+  discussion: [
+    'In unfiltered half-wave operation, DC output voltage V_dc rises linearly with AC input voltage V_in (offset slightly by the ~0.7 V silicon diode threshold), while ripple factor stays close to the theoretical 1.21 and efficiency remains just under 40.6% due to diode forward resistance.',
+    'Connecting the 100 μF shunt capacitor filter dramatically smooths the 50 Hz pulsating output, cutting ripple factor by more than 90% and lifting V_dc close to the peak input voltage.',
+  ],
+  precautions: [
+    'ALWAYS START WITH AC POWER OFF: Keep mains power switch S1 OFF while building the circuit, checking diode orientation, or connecting the capacitor.',
+    'CHECK DIODE AND CAPACITOR POLARITY: Ensure the diode cathode band faces the positive output rail and the electrolytic capacitor (+) lead connects strictly to the positive node.',
+    'USE COMMON OSCILLOSCOPE GROUND: Connect both Channel 1 and Channel 2 ground clips to the exact same bottom return node to avoid shorting out the diode.',
+    'DO NOT EXCEED DIODE PIV OR CAPACITOR VOLTAGE RATING: Keep secondary peak voltage well below the voltage ratings of both the 1N4007 diode and the electrolytic capacitor.',
+    'DISCHARGE THE FILTER CAPACITOR BEFORE DISMANTLING: Switch AC power OFF and let the 100 μF capacitor discharge through R_L before disconnecting leads.',
+  ],
+};
+
+export const FULL_WAVE_TEXTS = {
+  title: 'Full-Wave Rectifier',
+  subtitle: 'Centre-Tapped & 4-Diode Bridge · Dual-Trace Oscilloscope · Capacitor Filter · Comparison with Half-Wave',
+  objective:
+    'Study AC-to-DC conversion in both Centre-Tapped (2-diode) and Bridge (4-diode) full-wave rectifiers with selectable shunt capacitor filter, measure V_dc, ripple factor γ, and rectification efficiency η across at least three distinct AC input voltages, plot V_dc versus AC input voltage, and compare performance with a half-wave rectifier.',
+  apparatusHeading:
+    'Labelled Apparatus Setup (AC Transformer, Power Switch S1, Centre-Tap / Bridge Diodes, 100 μF Filter Capacitor, 1.0 kΩ Load & CRO/DMM)',
+  tableHeading: 'Observation Table (Full-Wave Rectifier — Topology, Filter C, V_in, V_dc, Ripple γ & Efficiency η)',
+  vivaHeading: 'Viva Questions & Answers (Full-Wave Rectifier)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const FULL_WAVE_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'How does a full-wave rectifier differ from a half-wave rectifier in utilizing the AC input cycle?',
+    answer:
+      'A half-wave rectifier discards the entire negative half-cycle, delivering only one pulse per AC period (50 Hz). A full-wave rectifier steers current through the load in the same direction during BOTH positive and negative half-cycles, producing two pulses per AC period (100 Hz) and roughly doubling DC output voltage and efficiency.',
+  },
+  {
+    id: 2,
+    question: 'What are the ideal unfiltered ripple factor γ and maximum efficiency η of a full-wave rectifier compared with half-wave?',
+    answer:
+      'For an ideal unfiltered full-wave rectifier, V_dc = 2 V_p / π and V_rms = V_p / √2, giving ripple factor γ = √((π / 2√2)² − 1) ≈ 0.482 (less than half of half-wave’s 1.21) and maximum efficiency η = (8 / π²) × 100% ≈ 81.2% (double half-wave’s 40.6%).',
+  },
+  {
+    id: 3,
+    question: 'Compare the Centre-Tapped (2-diode) rectifier and the Bridge (4-diode) rectifier.',
+    answer:
+      'A centre-tapped rectifier uses only 2 diodes (so only 1 diode forward drop of ~0.7 V occurs per half-cycle), but it requires a bulkier, costlier centre-tapped transformer and each diode must withstand PIV = 2 V_m. A bridge rectifier uses 4 diodes (2 in series per half-cycle, ~1.4 V total drop), needs no centre-tap transformer, uses the full secondary winding, and requires only half the Peak Inverse Voltage (PIV = V_m).',
+  },
+  {
+    id: 4,
+    question: 'Why is the output ripple frequency of a 50 Hz full-wave rectifier equal to 100 Hz?',
+    answer:
+      'Because both the positive and negative half-cycles of the 50 Hz AC waveform produce identical positive pulses across the load resistor, repeating twice every 20 ms input period — so T_ripple = 10 ms and f_ripple = 2f = 100 Hz.',
+  },
+  {
+    id: 5,
+    question: 'Why is a full-wave rectifier much easier to filter with a capacitor than a half-wave rectifier?',
+    answer:
+      'Because the capacitor is recharged twice as often (every 10 ms at 100 Hz instead of every 20 ms at 50 Hz). Having half the discharge interval between charging peaks cuts peak-to-peak ripple and ripple factor roughly in half for the exact same capacitor C and load resistor R_L.',
+  },
+  {
+    id: 6,
+    question: 'Why is V_dc slightly lower in a 4-diode Bridge rectifier than in a 2-diode Centre-Tapped rectifier for the same RMS voltage?',
+    answer:
+      'In a bridge rectifier, current must pass through TWO silicon diodes in series during every half-cycle (D1 + D4 on the positive half, D2 + D3 on the negative half), losing ~1.4 V instead of ~0.7 V in a centre-tapped circuit.',
+  },
+  {
+    id: 7,
+    question: 'What is the Peak Inverse Voltage (PIV) rating needed for diodes in Centre-Tapped vs Bridge rectifiers?',
+    answer:
+      'In a centre-tapped full-wave rectifier, the non-conducting diode sees the full end-to-end secondary voltage, so PIV = 2 V_m. In a bridge rectifier, each reverse-biased diode sees only the secondary peak voltage, so PIV = V_m — making bridge circuits safer at higher voltages.',
+  },
+  {
+    id: 8,
+    question: 'What happens if one diode in a 4-diode bridge rectifier opens (burns out) or is installed backwards?',
+    answer:
+      'If one diode fails open, one half-cycle path breaks and the circuit degrades into a half-wave rectifier (50 Hz pulses, half V_dc, higher ripple). If one diode is installed backwards, it forms a direct short circuit across the transformer secondary during one half-cycle, blowing the diode or fuse.',
+  },
+];
+
+export const FULL_WAVE_REPORT: LabReportContent = {
+  objective:
+    'To assemble and compare Centre-Tapped (2-diode) and Bridge (4-diode) full-wave rectifiers on a dual-trace oscilloscope with and without a 100 μF shunt capacitor filter, measure V_dc, ripple factor γ, and efficiency η across at least three distinct AC input voltages, plot V_dc versus input voltage, and compare performance against a half-wave rectifier.',
+  theory: [
+    'A full-wave rectifier converts both positive and negative half-cycles of an AC sine wave into unidirectional pulses across load resistor R_L, doubling the output ripple frequency to f_ripple = 2f = 100 Hz. It can be built either as a 2-diode Centre-Tapped circuit (1 diode drop ~0.7 V, PIV = 2 V_m) or a 4-diode Bridge circuit (2 series diode drops ~1.4 V, standard transformer, PIV = V_m).',
+    'For an unfiltered full-wave output of peak V_p, the average DC voltage is V_dc = 2 V_p / π (double half-wave) and the RMS output voltage is V_rms(out) = V_p / √2. This yields an ideal ripple factor γ = √((V_rms / V_dc)² − 1) ≈ 0.482 and ideal rectification efficiency η = (P_dc / P_ac) × 100% ≈ 81.2% (double half-wave).',
+    'Adding a shunt electrolytic capacitor C = 100 μF across R_L charges every 10 ms (100 Hz), halving the discharge duration compared with half-wave filtering and reducing ripple roughly to γ ≈ 1 / (4√3 f R_L C) ≈ 0.029.',
+  ],
+  formula: 'V_dc = 2 V_p / π  |  V_r(rms) = √(V_rms² − V_dc²)  |  γ = V_r(rms) / V_dc  |  η = (P_dc / P_ac) × 100%',
+  apparatus: [
+    'Step-down AC transformer supply (3–15 V RMS, 50 Hz, Centre-Tapped or Standard) with AC mains power switch S1',
+    'Four matched silicon rectifier diodes (1N4007, V_γ ≈ 0.7 V)',
+    'Load resistor R_L = 1.0 kΩ',
+    'Switchable electrolytic filter capacitor C = 100 μF (polarized)',
+    'Dual-trace Cathode-Ray / Digital Storage Oscilloscope (CRO/DSO)',
+    'Digital Multimeter (DC V and AC V ranges) and connecting leads',
+  ],
+  procedure: [
+    'Keep AC power switch S1 OFF. Wire either the 2-diode Centre-Tapped rectifier or the 4-diode Bridge rectifier, verifying every diode cathode band orientation carefully.',
+    'Connect load resistor R_L = 1.0 kΩ across the DC (+) and (−) output rails with the 100 μF filter capacitor switch OPEN (OFF).',
+    'Select an initial AC input voltage (e.g. 4.0 V RMS), verify polarity, and close AC power switch S1.',
+    'Observe the dual-trace oscilloscope showing the 50 Hz sinusoidal input and continuous 100 Hz full-wave rectified pulses across R_L.',
+    'Measure DC output voltage V_dc and AC ripple voltage V_r(rms), then compute ripple factor γ = V_r(rms) / V_dc and rectification efficiency η.',
+    'Repeat across at least three distinct AC input voltages (e.g. 4.0 V, 8.0 V, 12.0 V RMS) in the same topology without duplicating settings.',
+    'Switch the 100 μF shunt capacitor filter ON to observe very smooth DC output and halved ripple, and test both Centre-Tapped and Bridge configurations to observe the 1× vs 2× diode drop.',
+    'Plot V_dc versus AC input voltage V_in (RMS), verify mean ripple factor and efficiency against ideal full-wave values, compare with half-wave results, and switch AC power OFF.',
+  ],
+  discussion: [
+    'Full-wave rectification approximately doubles both DC output voltage V_dc and rectification efficiency η (~80% vs ~40%) while cutting unfiltered ripple factor by more than half (~0.48 vs ~1.21) compared with a half-wave rectifier.',
+    'Bridge rectification eliminates the need for a centre-tapped transformer at the small cost of an extra ~0.7 V series diode drop, while the 100 Hz pulse rate makes shunt capacitor filtering twice as effective.',
+  ],
+  precautions: [
+    'ALWAYS START WITH AC POWER OFF: Keep mains power switch S1 OFF whenever wiring diodes, switching between Centre-Tapped and Bridge topologies, or connecting the capacitor.',
+    'VERIFY ALL BRIDGE DIODE ORIENTATIONS: Even a single reversed diode in a 4-diode bridge shorts the transformer secondary during one half-cycle.',
+    'OBSERVE ELECTROLYTIC CAPACITOR POLARITY: Always connect the (+) terminal of the 100 μF capacitor to the positive DC output rail and (−) to the DC return rail.',
+    'AVOID OSCILLOSCOPE GROUND SHORT IN BRIDGE MODE: Never clip both grounded oscilloscope probe leads to different bridge nodes; reference the load cleanly.',
+    'DISCHARGE THE FILTER CAPACITOR BEFORE DISMANTLING: Switch AC power OFF and allow the 100 μF capacitor to discharge through R_L before removing leads.',
+  ],
+};
+
+export const TRANSISTOR_CE_TEXTS = {
+  title: 'Transistor Characteristics (CE Configuration)',
+  subtitle: 'NPN Bipolar Junction Transistor · Input (I_B vs V_BE) · Output Family (I_C vs V_CE) · Current Gain β',
+  objective:
+    'Study the input characteristics (I_B vs V_BE) and output characteristic family curves (I_C vs V_CE) of a silicon NPN transistor in Common-Emitter (CE) configuration across at least three distinct base currents I_B, and determine its DC current gain β_dc = I_C / I_B and AC current gain β_ac = ΔI_C / ΔI_B safely within maximum device ratings.',
+  apparatusHeading:
+    'Labelled Apparatus Setup (DC Switch S1, Base Supply V_BB, μA Meter, Silicon NPN Transistor, mA Meter & Collector Supply V_CC)',
+  tableHeading: 'Observation Table (CE Input & Output Characteristics: V_BE, I_B, V_CE, I_C & β)',
+  vivaHeading: 'Viva Questions & Answers (Transistor Characteristics — CE Configuration)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const TRANSISTOR_CE_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'Why is the Common-Emitter (CE) configuration the most widely used transistor configuration?',
+    answer:
+      'In the Common-Emitter configuration, the transistor provides both high current gain (β ≈ 50–300) and high voltage gain simultaneously, resulting in the highest power gain among CE, CB, and CC configurations along with convenient moderate input and output resistances.',
+  },
+  {
+    id: 2,
+    question: 'How are the two p-n junctions of an NPN transistor biased in the active region?',
+    answer:
+      'For active-region amplification, the Base-Emitter (B-E) junction is forward biased (V_BE ≈ 0.65–0.75 V for silicon) and the Collector-Base (C-B) junction is reverse biased (V_CE > V_BE). Electrons injected from the emitter diffuse across the thin base and are swept into the collector.',
+  },
+  {
+    id: 3,
+    question: 'What are the three distinct operating regions visible on the CE output characteristic curves?',
+    answer:
+      'The three regions are: (1) Cutoff region (I_B = 0, I_C ≈ I_CEO ≈ 0, both junctions reverse biased), (2) Saturation region (V_CE < 0.3–0.5 V, both junctions forward biased, I_C rises steeply with V_CE), and (3) Active region (V_CE ≥ 1 V, I_C is nearly flat and proportional to I_B as I_C ≈ β·I_B).',
+  },
+  {
+    id: 4,
+    question: 'Define DC current gain β_dc and AC current gain β_ac, and state how unit conversion affects the formula.',
+    answer:
+      'DC current gain is β_dc = I_C / I_B at a steady active operating point, while AC current gain is β_ac = ΔI_C / ΔI_B at constant V_CE. Because I_C is measured in milliamperes (mA) and I_B in microamperes (μA), you must convert I_B to mA (divide μA by 1000) before dividing, otherwise β will be off by a factor of 1000.',
+  },
+  {
+    id: 5,
+    question: 'Why do the CE output characteristic curves slope slightly upward as V_CE increases in the active region?',
+    answer:
+      'This gentle upward tilt is caused by the Early effect (base-width modulation). Increasing V_CE widens the reverse-biased collector-base depletion layer, narrowing the effective base width. Less recombination occurs in the narrower base, so I_C rises slightly with V_CE as I_C = β_0 I_B (1 + V_CE / V_A).',
+  },
+  {
+    id: 6,
+    question: 'Why does the CE input characteristic curve (I_B vs V_BE) look like a forward-biased silicon diode curve?',
+    answer:
+      'Because the input circuit of a Common-Emitter transistor is literally the forward-biased Base-Emitter p-n junction. Below the silicon knee voltage (~0.6 V), I_B is negligible; above ~0.65 V, I_B rises exponentially with V_BE.',
+  },
+  {
+    id: 7,
+    question: 'Why must you never exceed the maximum collector current I_C(max) and collector-emitter voltage V_CE(max) ratings?',
+    answer:
+      'Exceeding V_CE(max) can trigger destructive collector-emitter avalanche breakdown, while exceeding I_C(max) or maximum collector power dissipation P_C(max) = V_CE × I_C overheats the semiconductor junction (thermal runaway) and permanently destroys the transistor.',
+  },
+  {
+    id: 8,
+    question: 'How is the CE current gain β related to the Common-Base current gain α?',
+    answer:
+      'Since emitter current I_E = I_B + I_C, the two current gains satisfy β = α / (1 − α) and α = β / (β + 1). For example, when β = 100, α = 100 / 101 ≈ 0.990.',
+  },
+];
+
+export const TRANSISTOR_CE_REPORT: LabReportContent = {
+  objective:
+    'To plot the input characteristics (I_B vs V_BE) and output characteristic family curves (I_C vs V_CE) of a silicon NPN bipolar junction transistor in Common-Emitter (CE) configuration across at least three distinct base currents I_B, and determine its DC and AC current gain β safely within maximum device ratings.',
+  theory: [
+    'In the Common-Emitter (CE) configuration of a silicon NPN transistor, the emitter terminal is connected to the common reference (ground) shared by both the input (base-emitter) loop and the output (collector-emitter) loop.',
+    'The input characteristics plot base current I_B (μA) against forward base-emitter voltage V_BE (V) at constant V_CE. Because the B-E junction is a forward-biased silicon p-n junction, current stays negligible below ~0.6 V and increases steeply past the knee voltage (~0.65–0.70 V), yielding dynamic input resistance r_i = ΔV_BE / ΔI_B.',
+    'The output characteristics plot collector current I_C (mA) against collector-emitter voltage V_CE (V) for a family of constant base currents I_B (e.g., 20, 40, 60, 80 μA). Beyond the saturation knee (V_CE ≈ 0.2–0.5 V), the transistor enters the active region where I_C ≈ β_0 · I_B · (1 + V_CE / V_A). The DC current gain is β_dc = I_C / I_B, the AC current gain is β_ac = ΔI_C / ΔI_B, and the output dynamic resistance is r_o = ΔV_CE / ΔI_C.',
+  ],
+  formula: 'β_dc = I_C / I_B  |  β_ac = ΔI_C / ΔI_B  |  r_i = ΔV_BE / ΔI_B  |  r_o = ΔV_CE / ΔI_C  |  P_C = V_CE × I_C',
+  apparatus: [
+    'Silicon NPN bipolar junction transistor (BC547 / 2N2222 class, β_0 ≈ 100)',
+    'Dual regulated DC power supplies: Base supply V_BB (with fine rheostat) and Collector supply V_CC (0–12 V)',
+    'Dual DC power switch (Key S1)',
+    'DC Microammeter (0–150 μA) in series with Base and DC Voltmeter (0–1 V) across B-E',
+    'DC Milliammeter (0–15 mA) in series with Collector and DC Voltmeter (0–12 V) across C-E',
+    'Connecting wires and breadboard / experimental kit',
+  ],
+  procedure: [
+    'Keep DC power switch S1 OFF. Identify the Emitter (E), Base (B), and Collector (C) pins of the NPN transistor and wire the Common-Emitter circuit with Emitter grounded.',
+    'Connect the microammeter (μA) in series with the Base, the milliammeter (mA) in series with the Collector, and voltmeters strictly in parallel across B-E and C-E.',
+    'Confirm both DC supplies V_BB and V_CC are at zero and switch Key S1 ON.',
+    'For Input Characteristics: hold V_CE constant (e.g., 5.0 V), vary V_BE smoothly from 0.00 V to 0.76 V, and record base current I_B (μA) at each step.',
+    'For Output Characteristics: set base current I_B to a first steady value (e.g., 20 μA), sweep V_CE from 0.2 V through 10.0 V, and record collector current I_C (mA) at each V_CE.',
+    'Repeat the V_CE sweep for at least two more distinct base currents (such as 40 μA and 60 μA) while strictly keeping V_CE ≤ 12 V and I_C ≤ 15 mA.',
+    'Plot the family of output curves (I_C vs V_CE for each constant I_B) and the input curve (I_B vs V_BE).',
+    'Compute DC current gain β_dc = I_C / I_B and AC current gain β_ac = ΔI_C / ΔI_B in the active region, compare with the nominal transistor specification, and switch Key S1 OFF.',
+  ],
+  discussion: [
+    'The output family curves clearly separate into saturation (V_CE < 0.5 V) and active (V_CE ≥ 1.0 V) regions, with collector current spaced nearly proportionally to base current I_B (confirming β ≈ 100).',
+    'The mild upward slope of each constant-I_B curve in the active region demonstrates the Early effect (base-width modulation), giving a finite high output resistance r_o of tens of kilohms.',
+    'The input characteristic curve closely matches a forward-biased silicon diode with cut-in knee around 0.65 V.',
+  ],
+  precautions: [
+    'NEVER EXCEED MAXIMUM I_C AND V_CE RATINGS: Always keep collector current I_C ≤ 15 mA, collector-emitter voltage V_CE ≤ 12 V, and collector power dissipation P_C = V_CE × I_C ≤ 150 mW to prevent overheating, breakdown, and permanent transistor damage.',
+    'ALWAYS START WITH DC POWER OFF: Keep Key S1 OFF while wiring the transistor or verifying pinout (E, B, C) and return both supply knobs to 0 V before closing S1.',
+    'CHECK POLARITY FOR NPN TRANSISTOR: Ensure both V_BB and V_CC positive terminals bias Base and Collector positively relative to the grounded Emitter.',
+    'USE CORRECT CURRENT METER RANGES: Always use a microammeter (μA) in the Base lead and a milliammeter (mA) in the Collector lead, wired strictly in series.',
+    'KEEP BASE CURRENT CONSTANT DURING OUTPUT SWEEPS: Minor base-width modulation can shift I_B slightly as V_CE rises; maintain steady I_B for each family curve.',
+    'CONVERT μA TO mA BEFORE COMPUTING β: Divide I_B in microamperes by 1000 to express both I_C and I_B in milliamperes before calculating β = I_C / I_B.',
+  ],
+};
+
+export const TRANSISTOR_AMP_TEXTS = {
+  title: 'Transistor Amplifier',
+  subtitle: 'Common-Emitter RC-Coupled Voltage Amplifier · Frequency Response · −3 dB Bandwidth',
+  objective:
+    'Measure the voltage gain A_v = V_out / V_in of a Common-Emitter RC-coupled silicon NPN transistor amplifier across at least five distinct frequencies from low audio to high frequency, observe the 180° phase inversion between input and output, and determine the mid-band gain A_mid and −3 dB bandwidth BW = f_H − f_L.',
+  apparatusHeading:
+    'Labelled Apparatus Setup (Signal Generator, Coupling Capacitors, +12 V DC Supply, Bias Network, BC547 Transistor & Dual-Trace Oscilloscope)',
+  tableHeading: 'Observation Table (Frequency Response: f, V_in, V_out, A_v & Gain in dB)',
+  vivaHeading: 'Viva Questions & Answers (Transistor Amplifier)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const TRANSISTOR_AMP_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'Why does a Common-Emitter (CE) transistor amplifier produce a 180° phase shift between input and output voltages?',
+    answer:
+      'During the positive half-cycle of the input signal, base-emitter voltage and base current increase, which increases collector current I_C. Because V_out = V_CC − I_C R_C, a larger voltage drop across R_C pulls the collector voltage down, producing a negative output half-cycle (180° phase inversion).',
+  },
+  {
+    id: 2,
+    question: 'What is the role of the input and output coupling capacitors (C_in and C_out) in an RC-coupled amplifier?',
+    answer:
+      'Coupling capacitors block DC bias voltages from leaking into the signal generator or load while offering low reactance to AC signals so the audio signal passes cleanly into the base and out of the collector.',
+  },
+  {
+    id: 3,
+    question: 'Why is an emitter bypass capacitor C_E connected in parallel with the emitter resistor R_E?',
+    answer:
+      'Resistor R_E stabilizes the DC Q-point against temperature drift, but if left unbypassed it introduces negative AC feedback that sharply reduces voltage gain. Placing C_E in parallel shorts AC signals to ground around R_E so the amplifier achieves high mid-band voltage gain.',
+  },
+  {
+    id: 4,
+    question: 'Why does the voltage gain of an RC-coupled amplifier drop at very low frequencies?',
+    answer:
+      'Capacitive reactance X_C = 1 / (2πfC) increases as frequency f decreases. At low frequencies, C_in, C_out, and C_E drop a significant share of the AC signal voltage, causing overall gain to fall below the mid-band plateau.',
+  },
+  {
+    id: 5,
+    question: 'Why does the voltage gain fall off at very high frequencies?',
+    answer:
+      'At high frequencies, internal transistor junction capacitances (base-emitter and collector-base Miller capacitance) and stray wiring capacitances act like low-reactance paths to ground, shunting part of the AC signal away and reducing gain.',
+  },
+  {
+    id: 6,
+    question: 'How are the lower cutoff frequency f_L, upper cutoff frequency f_H, and bandwidth BW defined?',
+    answer:
+      'The cutoff (half-power) frequencies f_L and f_H are the frequencies where voltage gain drops to 1 / √2 ≈ 0.707 of the mid-band gain A_mid (a drop of −3 dB, where output power is halved). The amplifier bandwidth is BW = f_H − f_L.',
+  },
+  {
+    id: 7,
+    question: 'Why must the AC input signal amplitude V_in be kept small (for example 10–30 mV)?',
+    answer:
+      'Because the amplifier multiplies V_in by roughly 80×, an input signal that is too large drives the collector voltage toward +12 V (cutoff) or near 0 V (saturation), causing flat-topped waveform clipping and invalid gain readings.',
+  },
+  {
+    id: 8,
+    question: 'Why is voltage-divider biasing (R1, R2, R_E) preferred for a CE amplifier stage?',
+    answer:
+      'Voltage-divider biasing makes the DC operating point (Q-point) nearly independent of variations in transistor current gain β and temperature, keeping the quiescent collector voltage centred near V_CC / 2 for maximum undistorted output swing.',
+  },
+];
+
+export const TRANSISTOR_AMP_REPORT: LabReportContent = {
+  objective:
+    'To study the frequency response of a Common-Emitter RC-coupled silicon NPN transistor amplifier, measure its voltage gain A_v = V_out / V_in across at least five distinct frequencies, observe 180° phase inversion, and determine its mid-band gain A_mid and −3 dB bandwidth BW = f_H − f_L.',
+  theory: [
+    'In a single-stage Common-Emitter (CE) RC-coupled amplifier, voltage-divider resistors R1 and R2 together with emitter resistor R_E establish a stable DC quiescent Q-point in the middle of the active region of the NPN transistor (BC547) powered by +12 V DC.',
+    'A small AC input signal V_in is coupled to the base through capacitor C_in, while emitter bypass capacitor C_E shorts AC signals around R_E for maximum mid-band voltage gain A_v = V_out / V_in (approximately 80 in the mid-band), with a 180° phase inversion between V_in and V_out.',
+    'Across frequency, gain follows a band-pass response: coupling and bypass capacitors cause roll-off below the lower −3 dB cutoff f_L, mid-band gain stays flat near A_mid, and internal junction capacitances cause roll-off above the upper −3 dB cutoff f_H. At both half-power frequencies, A_v = 0.707 × A_mid (−3 dB), and bandwidth is BW = f_H − f_L.',
+  ],
+  formula: 'A_v = V_out / V_in  |  Gain (dB) = 20 log₁₀(A_v)  |  A_(-3 dB) = 0.707 × A_mid  |  BW = f_H − f_L',
+  apparatus: [
+    'Silicon NPN transistor (BC547) in Common-Emitter RC-coupled amplifier circuit',
+    'Voltage-divider bias and load resistors (R1, R2, R_C, R_E) and coupling/bypass capacitors (C_in, C_out, C_E)',
+    'Regulated +12 V DC power supply with power switch S1',
+    'Audio signal generator (20 Hz to 500 kHz, Sine/Triangle wave, 10–40 mV amplitude)',
+    'Dual-trace Cathode Ray Oscilloscope (CRO) for simultaneous V_in and V_out observation',
+  ],
+  procedure: [
+    'Keep DC power switch S1 OFF while inspecting the Common-Emitter RC-coupled amplifier circuit and verifying electrolytic capacitor polarity and transistor pinout.',
+    'Connect the signal generator to the input capacitor C_in and attach oscilloscope Channel 1 to V_in and Channel 2 to V_out with a shared ground clip.',
+    'Set a small undistorted input signal (such as 20 mV peak sine wave at 1 kHz) and switch +12 V DC power ON.',
+    'Confirm clean amplification and 180° phase inversion on the dual-trace oscilloscope without waveform clipping.',
+    'Keep V_in constant and sweep frequency across low-frequency (20–300 Hz), mid-band (1–20 kHz), and high-frequency (60–500 kHz) bands, recording V_in, V_out, and A_v = V_out / V_in at five or more distinct frequencies.',
+    'Plot voltage gain A_v versus frequency on a logarithmic frequency axis, mark the 0.707 × A_mid (−3 dB) line to find f_L, f_H, and bandwidth BW = f_H − f_L, then switch DC power OFF.',
+  ],
+  discussion: [
+    'The measured frequency response confirms three distinct regions: low-frequency roll-off dominated by coupling/bypass capacitors, a flat mid-band plateau near A_mid ≈ 80, and high-frequency roll-off governed by transistor junction capacitances.',
+    'Dual-trace oscilloscope waveforms clearly show the characteristic 180° phase inversion of the Common-Emitter topology whenever the input amplitude stays within linear limits.',
+  ],
+  precautions: [
+    'START WITH DC POWER OFF: Keep switch S1 OFF while checking resistor values, transistor pins, and electrolytic capacitor polarity.',
+    'KEEP INPUT AMPLITUDE SMALL: Use 10–30 mV peak input so the amplified output waveform stays unclipped in the linear active region.',
+    'MAINTAIN CONSTANT V_in ACROSS FREQUENCIES: Re-check the input amplitude on Channel 1 whenever changing generator frequency.',
+    'MATCH UNITS BEFORE DIVIDING: Convert mV and V to the same unit before calculating A_v = V_out / V_in.',
+    'SPAN ALL THREE FREQUENCY BANDS: Take readings across low, mid-band, and high frequencies so both −3 dB cutoff points f_L and f_H are clearly captured.',
+  ],
+};
+
+export const SPECTROMETER_SETUP_TEXTS = {
+  title: 'Spectrometer Setup and Adjustment',
+  subtitle: 'Optical Focusing · Prism Table Levelling · Circular Vernier Reading (VC = 1′)',
+  objective:
+    'Perform the three essential mechanical and optical adjustments of a prism spectrometer—focusing the telescope for parallel rays, focusing the collimator slit, and levelling the prism table—then determine the Vernier Constant (VC = 1′) and practise reading at least three distinct circular vernier angles accurately.',
+  apparatusHeading:
+    'Labelled Apparatus Setup (Collimator & Slit, Levelled Prism Table, Astronomical Telescope & Circular Vernier Scale)',
+  tableHeading: 'Observation Table (Circular Vernier Angle Reading Practice: MSR, VSR, Observed vs True Angle)',
+  vivaHeading: 'Viva Questions & Answers (Spectrometer Setup and Adjustment)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const SPECTROMETER_SETUP_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'What are the three main parts of an optical prism spectrometer?',
+    answer:
+      'The three main parts are: (1) the Collimator, which produces a parallel beam of light from a narrow illuminated slit; (2) the rotatable circular Prism Table, which holds the prism or grating horizontally at the centre; and (3) the rotatable Astronomical Telescope with a circular vernier scale for measuring beam angles.',
+  },
+  {
+    id: 2,
+    question: 'Why must the eyepiece be focused on the cross-wires before focusing the telescope on a distant object?',
+    answer:
+      'Focusing the eyepiece first places the cross-wires at your relaxed viewing distance so they appear razor-sharp. Only then can you move the objective lens to bring the distant image onto the exact same plane as the cross-wires with zero parallax.',
+  },
+  {
+    id: 3,
+    question: 'How do you verify that the collimator is producing parallel rays of light?',
+    answer:
+      'First focus the telescope for parallel rays using a distant object. Then point the telescope straight into the illuminated collimator and adjust only the collimator draw-tube (never the telescope focus) until the vertical slit image is sharpest on the cross-wires with no parallax.',
+  },
+  {
+    id: 4,
+    question: 'What is the Schuster method of optical adjustment?',
+    answer:
+      'When no distant object is available, Schuster’s method uses a prism placed slightly away from minimum deviation. You alternate focusing the telescope for the narrower slit image and the collimator for the wider slit image across two prism positions until both images stay simultaneously sharp.',
+  },
+  {
+    id: 5,
+    question: 'Why must the prism table be levelled carefully with a spirit level?',
+    answer:
+      'If the prism table is tilted, the refracting edge of the prism will not be perpendicular to the horizontal plane of the collimator and telescope, causing refracted spectral lines to tilt or drift vertically out of the telescope field of view.',
+  },
+  {
+    id: 6,
+    question: 'How do you calculate the Vernier Constant (least count) of a standard spectrometer?',
+    answer:
+      'Each main-scale division equals 0.5° = 30 arcminutes (30′), and 30 vernier divisions span 29 main-scale divisions. Therefore Vernier Constant VC = 1 MSD − 1 VSD = 30′ − (29/30)×30′ = 30′ / 30 = 1′ (one arcminute, or 0.0167°).',
+  },
+  {
+    id: 7,
+    question: 'How do you read an angle from the circular main scale and vernier scale?',
+    answer:
+      'Read the last main-scale mark (whole degree or half-degree 30′ mark) immediately before the vernier 0 mark as the Main Scale Reading (MSR). Find which vernier division (0–29) aligns best with any main-scale line (VSR), multiply by VC = 1′, and add: Total Angle = MSR + VSR × 1′.',
+  },
+  {
+    id: 8,
+    question: 'Why does a real spectrometer provide two vernier windows (V₁ and V₂) placed 180° apart?',
+    answer:
+      'Taking readings on two diametrically opposite verniers V₁ and V₂ and averaging their angular differences cancels any error caused by slight eccentricity (off-centre mounting) between the rotation axis and the graduated circular scale.',
+  },
+];
+
+export const SPECTROMETER_SETUP_REPORT: LabReportContent = {
+  objective:
+    'To perform the preliminary optical and mechanical adjustments of a prism spectrometer (eyepiece focus, parallel-ray telescope and collimator alignment, and prism table levelling), verify its Vernier Constant (VC = 1′), and take accurate circular vernier readings at three or more distinct angles.',
+  theory: [
+    'A spectrometer requires strictly parallel rays of light passing horizontally over a level prism table so angular measurements of reflection, refraction, or diffraction are free from parallax and vertical tilt errors.',
+    'The telescope is focused for infinity by first sharpening the cross-wires through the Ramsden eyepiece and then focusing the objective on a distant object. Next, the illuminated collimator slit is focused into the already-focused telescope so the collimator emits parallel light.',
+    'The circular main scale is graduated in 0.5° (30′) steps, and 30 vernier divisions equal 29 main-scale divisions, yielding Vernier Constant VC = 30′ / 30 = 1′ (0.0167°). Every angular reading equals MSR + VSR × VC.',
+  ],
+  formula: 'VC = (1 MSD) / N = 30′ / 30 = 1′ (0.0167°)  |  Total Angle = MSR + (VSR × VC)',
+  apparatus: [
+    'Optical prism spectrometer with collimator, rotatable prism table, and rotatable astronomical telescope',
+    'Graduated 360° circular brass main scale (1 MSD = 30′) with vernier window (30 VSD = 29 MSD, VC = 1′)',
+    'Monochromatic light lamp and narrow adjustable entrance slit',
+    'Bubble spirit level for two-axis prism table levelling',
+    'Magnifying reading glass for vernier coincidence inspection',
+  ],
+  procedure: [
+    'With the lamp OFF, inspect the collimator, prism table, telescope, and circular brass scale, and verify 1 MSD = 30′ and 30 VSD = 29 MSD (VC = 1′).',
+    'Focus the Ramsden eyepiece until the cross-wires look sharp against a soft bright background.',
+    'Aim the telescope at a distant object and adjust the objective focus until the distant image is sharp on the cross-wires with zero parallax.',
+    'Switch the lamp ON, point the telescope straight into the collimator, and slide only the collimator draw-tube until the vertical slit image is razor-sharp.',
+    'Place the spirit level across two prism-table levelling screws to centre the bubble, then turn it 90° toward the third screw to level the table along both perpendicular axes.',
+    'Rotate the telescope to at least three distinct angular positions, determine MSR and best coinciding VSR at each position, compute Observed Angle = MSR + VSR × 1′, compare against the true setting, and switch the lamp OFF.',
+  ],
+  discussion: [
+    'Completing eyepiece focus, telescope parallel-ray focus, collimator alignment, and two-axis spirit-level levelling before taking angular measurements eliminates parallax and tilted spectral lines.',
+    'Plotting observed vernier readings against true angular positions along the y = x line confirms mastery of reading half-degree (30′) main-scale marks and 1′ vernier coincidences.',
+  ],
+  precautions: [
+    'START WITH LAMP OFF: Keep the light source OFF while inspecting optical tubes and setting up the spirit level.',
+    'FOCUS EYEPIECE FIRST: Always sharpen the cross-wires before adjusting the telescope objective or collimator.',
+    'NEVER DISTURB TELESCOPE FOCUS DURING COLLIMATOR ADJUSTMENT: Slide only the collimator tube once the telescope is set for infinity.',
+    'CHECK HALF-DEGREE MARKS CAREFULLY: Always inspect whether the vernier zero has passed the 30′ half-degree mark before adding VSR × 1′.',
+    'LEVEL ALONG TWO PERPENDICULAR AXES: Check the spirit level in two orientations 90° apart so the entire prism table plane is horizontal.',
+  ],
+};
+
+export const PRISM_REFRACTIVE_TEXTS = {
+  title: 'Refractive Index of a Prism',
+  subtitle: '60° Dense Flint Glass Prism · Reflection Method for Angle A · Minimum Deviation D_m · μ',
+  objective:
+    'Determine the refracting angle A of a 60° Dense Flint Glass triangular prism by the reflection method (2A = |T₂ − T₁|), measure its angle of minimum deviation D_m for monochromatic light across at least three distinct angles of incidence, and compute the refractive index μ = sin((A + D_m) / 2) / sin(A / 2).',
+  apparatusHeading:
+    'Labelled Apparatus Setup (Monochromatic Lamp, Collimator, Levelled Prism Table, 60° Glass Prism, Telescope & Vernier Scale)',
+  tableHeading: 'Observation Table (Step 1: Prism Angle A & Step 2: Incidence i vs Deviation δ)',
+  vivaHeading: 'Viva Questions & Answers (Refractive Index of a Prism)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const PRISM_REFRACTIVE_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'Why does the angle between the two reflected beams in Step 1 equal twice the prism angle (2A)?',
+    answer:
+      'When parallel light strikes both polished faces meeting at apex A, geometry of reflection shows that each reflected beam turns away from the incident direction by twice the grazing angle of that face. Summing both sides gives a total angular separation between the two reflected beams of exactly 2A, so A = |T₂ − T₁| / 2.',
+  },
+  {
+    id: 2,
+    question: 'What is the angle of minimum deviation D_m of a glass prism?',
+    answer:
+      'As you vary the angle of incidence i, the angle of deviation δ between incident and emergent rays first decreases, reaches a unique lowest value called minimum deviation D_m, and then increases again. At D_m, the ray travels symmetrically through the prism (i₁ = i₂ and r₁ = r₂ = A / 2).',
+  },
+  {
+    id: 3,
+    question: 'Write the prism refractive index formula and state the condition under which it holds.',
+    answer:
+      'The formula is μ = sin((A + D_m) / 2) / sin(A / 2), where A is the refracting angle of the prism and D_m is the angle of minimum deviation. It holds strictly at the symmetric minimum-deviation position where i₁ = i₂ = (A + D_m) / 2 and r₁ = r₂ = A / 2.',
+  },
+  {
+    id: 4,
+    question: 'How do you recognize the exact minimum deviation position while looking through the spectrometer telescope?',
+    answer:
+      'Follow the refracted slit image with the telescope while steadily rotating the prism table in one direction. The image moves toward smaller deviation, momentarily stops, and then turns back in the opposite direction even though you keep turning the prism the same way. That exact turn-around point is minimum deviation D_m.',
+  },
+  {
+    id: 5,
+    question: 'Why must the prism table remain clamped fixed while taking T₁ and T₂ in Step 1?',
+    answer:
+      'The relation |T₂ − T₁| = 2A assumes both reflections occur from the same stationary prism orientation. If the prism table shifts between reading T₁ and reading T₂, the difference no longer equals 2A.',
+  },
+  {
+    id: 6,
+    question: 'Why do we use a monochromatic light source (such as Sodium Yellow 589.3 nm) instead of white light here?',
+    answer:
+      'White light splits into a wide rainbow band because glass has a slightly different refractive index for every wavelength. A monochromatic lamp produces a single sharp vertical slit line, letting you measure D_m and μ for one well-defined wavelength.',
+  },
+  {
+    id: 7,
+    question: 'How does the deviation curve δ versus incidence angle i behave around minimum deviation?',
+    answer:
+      'The δ vs i graph forms an asymmetric U-shaped curve: it falls steeply on the smaller-incidence side, reaches a smooth rounded bottom at (i_m, D_m), and rises more gradually on the larger-incidence side.',
+  },
+  {
+    id: 8,
+    question: 'Why should you handle the glass prism only by its top and bottom triangular faces?',
+    answer:
+      'Fingerprints or grease on the optically polished rectangular refracting faces scatter light, dim the slit image, and degrade the sharpness needed for accurate cross-wire alignment.',
+  },
+];
+
+export const PRISM_REFRACTIVE_REPORT: LabReportContent = {
+  objective:
+    'To determine the refracting angle A of a 60° Dense Flint Glass prism by the reflection method, measure its minimum deviation D_m for monochromatic light across at least three distinct angles of incidence, and calculate the refractive index μ of the prism material.',
+  theory: [
+    'In Step 1 (Reflection Method), parallel light from the collimator strikes the refracting edge A of the prism and reflects from both polished faces at telescope angles T₁ and T₂. By the law of reflection, the angular separation between the two reflected beams equals twice the prism angle: 2A = |T₂ − T₁|, so A = |T₂ − T₁| / 2.',
+    'In Step 2 (Minimum Deviation Method), monochromatic light enters one polished face at incidence angle i and emerges from the second face bent through deviation angle δ = i + e − A. Plotting δ against i yields a U-shaped curve with a unique minimum D_m where the ray passes symmetrically inside the prism (i = e and r₁ = r₂ = A / 2).',
+    'Applying Snell’s law at minimum deviation yields i_m = (A + D_m) / 2 and r_m = A / 2, giving the refractive index formula μ = sin((A + D_m) / 2) / sin(A / 2).',
+  ],
+  formula: 'A = |T₂ − T₁| / 2  |  δ = i + e − A  |  μ = sin((A + D_m) / 2) / sin(A / 2)',
+  apparatus: [
+    'Adjusted optical prism spectrometer with 1′ circular vernier scale',
+    '60° Dense Flint Glass equilateral prism with two polished faces and one frosted base',
+    'Monochromatic light source (Sodium Yellow 589.3 nm or selectable spectral line)',
+    'Spirit level and magnifying glass for vernier readings',
+  ],
+  procedure: [
+    'Start with the monochromatic lamp OFF, verify that the spectrometer is focused for parallel rays and the prism table is level, then switch the lamp ON and record the direct-ray reading T₀.',
+    'Step 1 (Angle of Prism A): Place the prism centrally with apex A facing the collimator and clamp the prism table fixed. Align the telescope on the left reflected slit image (T₁) and right reflected slit image (T₂), and calculate A = |T₂ − T₁| / 2.',
+    'Step 2 (Minimum Deviation D_m): Turn one polished face toward the collimator so light refracts through the prism.',
+    'Rotate the prism table slowly while tracking the refracted slit image with the telescope until the image pauses and reverses direction at minimum deviation D_m.',
+    'Record deviation δ at three or more distinct angles of incidence i spanning below, near, and above minimum deviation.',
+    'Plot δ versus i with D_m clearly marked, calculate refractive index μ = sin((A + D_m) / 2) / sin(A / 2), compare with the standard flint glass value, and switch the lamp OFF.',
+  ],
+  discussion: [
+    'Separating the experiment cleanly into Step 1 (prism angle A) and Step 2 (minimum deviation D_m) ensures both geometric and optical parameters are measured directly on the same prism.',
+    'The plotted δ vs i curve displays the classic U-shaped minimum at D_m, yielding a Dense Flint Glass refractive index near 1.652 for Sodium Yellow light (589.3 nm).',
+  ],
+  precautions: [
+    'START WITH LAMP OFF: Keep the monochromatic lamp switched OFF while placing or repositioning the glass prism.',
+    'CLAMP THE PRISM TABLE IN STEP 1: Never move the prism between measuring T₁ and T₂.',
+    'HANDLE PRISM BY TOP AND BOTTOM ONLY: Avoid touching the polished refracting faces with bare fingers.',
+    'KEEP THE SLIT NARROW AND VERTICAL: A fine slit lets you centre the cross-wire accurately on both reflected and refracted images.',
+    'VERIFY THE TURN-AROUND POINT FOR D_m: Sweep slightly past minimum deviation on both sides to confirm the exact lowest deviation reading.',
+  ],
+};
+
+export const DISPERSIVE_POWER_TEXTS = {
+  title: 'Dispersive Power of a Prism',
+  subtitle: 'Same 60° Dense Flint Glass Prism · Spectral Lines (Red, Yellow, Green, Blue, Violet) · ω',
+  objective:
+    'Measure the angle of minimum deviation D_m and refractive index μ for Red (656.3 nm), Yellow (589.3 nm), and Violet (435.8 nm) spectral lines (plus optional Green and Blue lines) using the same 60° Dense Flint Glass prism, plot μ against wavelength λ, and determine the dispersive power ω = (μ_v − μ_r) / (μ_y − 1).',
+  apparatusHeading:
+    'Labelled Apparatus Setup (Spectral Discharge Lamp, Collimator, 60° Flint Glass Prism, Spectrum Fan, Telescope & Vernier Scale)',
+  tableHeading: 'Observation Table (Spectral Dispersion: Colour, Wavelength λ, D_m & Refractive Index μ)',
+  vivaHeading: 'Viva Questions & Answers (Dispersive Power of a Prism)',
+  addReadingButton: 'Add Reading',
+  printReportButton: 'Download PDF',
+};
+
+export const DISPERSIVE_POWER_VIVA: VivaItem[] = [
+  {
+    id: 1,
+    question: 'What is dispersion of light, and why does a glass prism disperse white or polychromatic light into colours?',
+    answer:
+      'Dispersion is the splitting of polychromatic light into its component wavelengths. In optical glass, light of shorter wavelength (Violet) travels slightly slower and experiences a higher refractive index than light of longer wavelength (Red), so Violet bends through a larger deviation angle than Red.',
+  },
+  {
+    id: 2,
+    question: 'Define the dispersive power ω of a prism material and write its exact formula.',
+    answer:
+      'Dispersive power ω is the ratio of angular dispersion between two extreme colours (Violet and Red) to the mean deviation (Yellow). In terms of refractive indices, ω = (μ_v − μ_r) / (μ_y − 1), which is a dimensionless property of the glass itself.',
+  },
+  {
+    id: 3,
+    question: 'Does the dispersive power ω depend on the refracting angle A of the prism?',
+    answer:
+      'No. While angular dispersion (D_v − D_r) increases with prism angle A, the mean deviation (D_y) increases in proportion, so dispersive power ω = (μ_v − μ_r) / (μ_y − 1) depends only on the optical material (such as flint glass vs crown glass) and the chosen extreme wavelengths.',
+  },
+  {
+    id: 4,
+    question: 'Why does Dense Flint Glass have a higher dispersive power than Crown Glass?',
+    answer:
+      'Dense Flint Glass contains heavy metal oxides (such as lead or titanium compounds) whose absorption resonances lie closer to the visible violet region. This makes its refractive index change much more rapidly with wavelength (larger Cauchy B constant), producing a wider spectrum and higher ω (≈ 0.058 vs ≈ 0.017–0.032 for crown glass).',
+  },
+  {
+    id: 5,
+    question: 'Why must you re-tune the prism table to minimum deviation separately for each spectral colour?',
+    answer:
+      'Because each wavelength has a different refractive index μ(λ), its symmetric minimum deviation occurs at a slightly different angle of incidence i_m = (A + D_m(λ)) / 2. Re-tuning minimum deviation for each line ensures the exact prism formula applies to every colour.',
+  },
+  {
+    id: 6,
+    question: 'What is Cauchy’s dispersion relation, and what shape does the μ versus λ graph have?',
+    answer:
+      'Cauchy’s equation is μ(λ) = A_c + B_c / λ² (where A_c and B_c are glass constants). Plotting refractive index μ against wavelength λ gives a smooth downward-sloping curve that is steepest at short wavelengths (Violet) and flattens toward long wavelengths (Red).',
+  },
+  {
+    id: 7,
+    question: 'Why is it essential to keep at least four decimal places when calculating μ_r, μ_y, and μ_v?',
+    answer:
+      'The numerator (μ_v − μ_r) is a very small difference (around 0.038 for flint glass). Rounding refractive indices to only two decimal places introduces huge percentage errors in the computed dispersive power ω.',
+  },
+  {
+    id: 8,
+    question: 'How is dispersive power used practically when designing an achromatic lens doublet?',
+    answer:
+      'To cancel colour fringing (chromatic aberration), lens designers pair a converging Crown Glass lens (low ω₁) with a diverging Flint Glass lens (high ω₂) whose focal lengths satisfy ω₁ / f₁ + ω₂ / f₂ = 0, bringing Red and Violet light to the same focus.',
+  },
+];
+
+export const DISPERSIVE_POWER_REPORT: LabReportContent = {
+  objective:
+    'To measure the angle of minimum deviation D_m and refractive index μ for Red (656.3 nm), Yellow (589.3 nm), and Violet (435.8 nm) spectral lines using the same 60° Dense Flint Glass prism, plot μ against wavelength λ, and determine the dispersive power ω = (μ_v − μ_r) / (μ_y − 1).',
+  theory: [
+    'When polychromatic light passes through a glass prism, different wavelengths travel at different phase speeds inside the glass according to Cauchy’s dispersion relation μ(λ) = A_c + B_c / λ². Shorter wavelengths (Violet, 435.8 nm) have a higher refractive index and undergo greater minimum deviation than longer wavelengths (Red, 656.3 nm).',
+    'For each spectral colour at its own minimum deviation angle D_m(λ), the refractive index is μ(λ) = sin((A + D_m(λ)) / 2) / sin(A / 2), using the same 60° Dense Flint Glass prism (A = 60.0°).',
+    'The dispersive power ω of the prism material is defined as the ratio of the difference in refractive index between Violet and Red to the mean refractivity for Yellow light: ω = (μ_v − μ_r) / (μ_y − 1).',
+  ],
+  formula: 'μ(λ) = sin((A + D_m(λ)) / 2) / sin(A / 2)  |  ω = (μ_v − μ_r) / (μ_y − 1)',
+  apparatus: [
+    'Adjusted optical prism spectrometer with 1′ circular vernier scale',
+    'Same 60° Dense Flint Glass equilateral prism (A = 60.0°)',
+    'Polychromatic spectral discharge lamp (emitting Red 656.3 nm, Yellow 589.3 nm, Green 546.1 nm, Blue 486.1 nm, Violet 435.8 nm)',
+    'Spirit level and magnifying glass for vernier readings',
+  ],
+  procedure: [
+    'Keep the spectral lamp OFF while checking that the spectrometer is aligned for parallel rays and the 60° Dense Flint Glass prism sits centrally on the levelled prism table.',
+    'Switch the spectral discharge lamp ON and rotate the telescope to observe the dispersed visible spectrum fan from Red to Violet.',
+    'Select the Red spectral line (656.3 nm), fine-tune the prism table to its exact minimum deviation turning point, record D_m(Red), and compute μ_r.',
+    'Repeat minimum-deviation tuning for the Yellow mean line (589.3 nm) to obtain μ_y and for the Violet line (435.8 nm) to obtain μ_v.',
+    'Optionally record Green (546.1 nm) and Blue (486.1 nm) lines at minimum deviation to fill out the dispersion curve.',
+    'Plot refractive index μ against wavelength λ (nm), calculate dispersive power ω = (μ_v − μ_r) / (μ_y − 1), compare with the theoretical dense flint glass value, and switch the lamp OFF.',
+  ],
+  discussion: [
+    'The measured refractive index drops smoothly with increasing wavelength from Violet (μ_v ≈ 1.6829) through Yellow (μ_y ≈ 1.6522) to Red (μ_r ≈ 1.6450), closely matching Cauchy’s inverse-square dispersion curve.',
+    'The resulting dispersive power ω ≈ 0.0582 confirms the high optical dispersion characteristic of Dense Flint Glass.',
+  ],
+  precautions: [
+    'START WITH SPECTRAL LAMP OFF: Keep the discharge lamp OFF while handling the prism or inspecting spectrometer alignment.',
+    'RE-TUNE MINIMUM DEVIATION FOR EVERY COLOUR: Adjust the prism table slightly for each spectral line instead of keeping one fixed angle.',
+    'KEEP FOUR DECIMAL PLACES FOR μ: Small rounding errors in μ_v or μ_r significantly distort the difference (μ_v − μ_r).',
+    'USE A NARROW VERTICAL SLIT: A crisp narrow slit prevents neighbouring spectral lines from blurring together.',
+    'INCLUDE RED, YELLOW, AND VIOLET: All three reference colours are required to calculate ω = (μ_v − μ_r) / (μ_y − 1).',
+  ],
+};
+
+
+
+
+
 
 
 

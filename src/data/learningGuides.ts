@@ -3754,6 +3754,1174 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
       },
     ],
   },
+  'iv-zener-diode': {
+    instruments: [
+      {
+        id: 'zd-dc-supply',
+        partKey: 'dcSupply',
+        banglaName: 'Regulated DC Power Supply & Power Key (K)',
+        englishName: 'Regulated DC Power Supply & Power Key (K)',
+        whatItDoes:
+          'Supplies steady DC voltage (up to ~14 V in reverse bias and ~6 V in forward bias) across the rheostat potential divider so the Zener diode can be swept smoothly through breakdown.',
+        howToUse:
+          'Keep the power key OFF whenever wiring or changing bias polarity. Confirm positive (+) and negative (−) terminals before energizing the circuit.',
+        commonMistakes:
+          'Applying a high reverse supply voltage directly across the Zener diode without the series protection resistor, which exceeds the diode power rating almost instantly.',
+        beforeStarting:
+          'Confirm the power key is OFF and the rheostat wiper rests at the zero-volt end.',
+      },
+      {
+        id: 'zd-rheostat',
+        partKey: 'rheostat',
+        banglaName: 'Rheostat Wired as a Potential Divider (Potentiometer)',
+        englishName: 'Rheostat Wired as a Potential Divider (Potentiometer)',
+        whatItDoes:
+          'Adjusts the tapped voltage V_tap smoothly from 0 V upward so you can observe flat blocking before breakdown and fine current steps inside the steep Zener breakdown region.',
+        howToUse:
+          'Connect the DC supply across both fixed ends of the rheostat and take the variable output between the movable wiper and the zero-volt end.',
+        commonMistakes:
+          'Advancing the rheostat wiper too quickly past the breakdown voltage, causing Zener current and power dissipation P = V·I to jump above the maximum power rating.',
+        beforeStarting:
+          'Move the rheostat wiper completely back to 0.00 V before closing the power key.',
+      },
+      {
+        id: 'zd-resistor',
+        partKey: 'protectionResistor',
+        banglaName: 'Series Current-Limiting Resistor (R_s = 100 Ω)',
+        englishName: 'Series Current-Limiting Resistor (R_s = 100 Ω)',
+        whatItDoes:
+          'Absorbs the excess supply voltage (V_tap − V_Z) once the Zener diode enters breakdown, limiting reverse current I_r so diode power stays safely within its wattage rating.',
+        howToUse:
+          'Always wire R_s strictly in series between the rheostat wiper and the milliammeter/Zener branch in both reverse and forward bias.',
+        commonMistakes:
+          'Bypassing the series resistor: in Zener breakdown, dynamic resistance drops to only ~10 Ω, so an unprotected Zener diode overheats and burns out immediately.',
+        beforeStarting:
+          'Verify the 100 Ω protection resistor is tightly connected in series with the diode branch.',
+      },
+      {
+        id: 'zd-diode',
+        partKey: 'zenerDiode',
+        banglaName: 'Silicon Zener Diode (Bent Cathode Bar)',
+        englishName: 'Silicon Zener Diode (Bent Cathode Bar)',
+        whatItDoes:
+          'Heavily doped silicon p-n junction designed to operate safely in reverse breakdown at a steady Zener voltage V_Z (providing voltage regulation), while behaving like a normal silicon diode in forward bias.',
+        howToUse:
+          'For reverse breakdown (normal Zener operation), connect the banded Cathode (N) to positive (+) and Anode (P) to negative (−). For forward bias, connect Anode (P) to (+) and Cathode (N) to (−).',
+        commonMistakes:
+          'Confusing Zener reverse operation with ordinary diode forward wiring, or allowing P = V_r × I_r to exceed the safe maximum power rating (400 mW).',
+        beforeStarting:
+          'Check the cathode stripe orientation and note the maximum safe power dissipation rating (400 mW).',
+      },
+      {
+        id: 'zd-milliammeter',
+        partKey: 'milliammeter',
+        banglaName: 'DC Milliammeter (mA) in Series',
+        englishName: 'DC Milliammeter (mA) in Series',
+        whatItDoes:
+          'Measures the Zener breakdown current I_r in reverse bias and forward current I_f in forward bias (both in milliamperes) so you can plot I vs V and monitor power P = V · I.',
+        howToUse:
+          'Wire strictly in series with R_s and the Zener diode, matching (+) terminal polarity to the direction of current flow.',
+        commonMistakes:
+          'Connecting the milliammeter in parallel across the Zener diode (shorting the branch) or ignoring high current readings that push power above the diode rating.',
+        beforeStarting:
+          'Verify zero pointer reading and correct series polarity on the 0–100 mA range.',
+      },
+      {
+        id: 'zd-voltmeter',
+        partKey: 'voltmeter',
+        banglaName: 'DC Voltmeter (V) Connected Across the Zener Diode',
+        englishName: 'DC Voltmeter (V) Connected Across the Zener Diode',
+        whatItDoes:
+          'Measures the exact potential difference V_r (or V_f) directly across the Zener diode terminals, demonstrating how voltage stays nearly constant once breakdown begins.',
+        howToUse:
+          'Connect strictly in parallel across the Zener diode terminals alone — never across the series resistor R_s — matching voltmeter (+) to the positive diode lead.',
+        commonMistakes:
+          'Placing the voltmeter across the rheostat tap instead of across the diode, which includes the I·R_s voltage drop and hides the flat voltage-regulation cliff.',
+        beforeStarting:
+          'Confirm parallel leads clip directly onto the Zener cathode and anode on a suitable DC voltage range.',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Inspect the Zener diode polarity and wire the reverse-bias circuit',
+        instruction:
+          'Identify the cathode band (N-side) and anode (P-side) of the Zener diode. With the DC power key OFF, connect the DC supply across the two fixed terminals of the rheostat potential divider, then wire the wiper through the 100 Ω series protection resistor and milliammeter (mA) to the Zener cathode (N), returning the anode (P) to negative.',
+        highlightPartKey: 'zenerDiode',
+      },
+      {
+        stepNumber: 2,
+        title: 'Connect the DC voltmeter strictly in parallel across the Zener diode',
+        instruction:
+          'Attach the voltmeter (+) lead to the cathode and (−) lead to the anode directly across the Zener diode so you measure pure diode voltage V_r without the drop across the 100 Ω resistor.',
+        highlightPartKey: 'voltmeter',
+      },
+      {
+        stepNumber: 3,
+        title: 'Set the rheostat wiper to zero and verify polarity before closing the key',
+        instruction:
+          'Move the rheostat wiper completely to 0.00 V, verify battery, meter, and diode polarities carefully, and close the DC power key.',
+        highlightPartKey: 'rheostat',
+      },
+      {
+        stepNumber: 4,
+        title: 'Record reverse readings below the breakdown region',
+        instruction:
+          'Advance the rheostat wiper smoothly across low reverse voltages (such as 2.0 V and 4.0 V). Observe that reverse current stays practically zero on the milliammeter while the diode blocks current, and record each (V_r, I_r) observation.',
+        highlightPartKey: 'milliammeter',
+      },
+      {
+        stepNumber: 5,
+        title: 'Step carefully into Zener breakdown while monitoring power rating',
+        instruction:
+          'Continue raising the rheostat tap voltage gently until reverse current surges sharply while diode voltage V_r stays tightly regulated. Record at least 5 distinct reverse readings overall (including multiple breakdown points above 5 mA), checking P = V_r × I_r so you never exceed the 400 mW safe power rating.',
+        highlightPartKey: 'protectionResistor',
+      },
+      {
+        stepNumber: 6,
+        title: 'Return rheostat wiper to zero, switch OFF, and rewire for forward bias',
+        instruction:
+          'Move the rheostat wiper back to 0.00 V and open the power key. Reverse the Zener diode (or supply and meter polarities) so the anode (P) connects to positive (+) and the cathode (N) connects to negative (−).',
+        highlightPartKey: 'dcSupply',
+      },
+      {
+        stepNumber: 7,
+        title: 'Record forward-bias readings across the forward knee region',
+        instruction:
+          'Close the power key and advance the rheostat slowly in forward bias from 0 V upward to record forward voltages V_f and currents I_f (confirming normal silicon diode forward conduction while staying within safe current and power limits).',
+        highlightPartKey: 'zenerDiode',
+      },
+      {
+        stepNumber: 8,
+        title: 'Plot bipolar I vs V to find Zener voltage V_Z and dynamic resistance r_z',
+        instruction:
+          'Plot forward points (+V_f, +I_f) in Quadrant I and reverse points (−V_r, −I_r) in Quadrant III. Draw the straight tangent along the steep reverse breakdown portion: its voltage intercept gives Zener breakdown voltage V_Z, and its inverse slope r_z = ΔV / ΔI gives the dynamic breakdown resistance.',
+        highlightPartKey: 'zenerDiode',
+      },
+    ],
+  },
+  'half-wave-rectifier': {
+    instruments: [
+      {
+        id: 'hw-ac-source',
+        partKey: 'acSource',
+        banglaName: 'Step-Down AC Transformer Supply (50 Hz)',
+        englishName: 'Step-Down AC Transformer Supply (50 Hz)',
+        whatItDoes:
+          'Steps down mains AC voltage to safe low-voltage sinusoidal AC (3–15 V RMS at 50 Hz) and electrically isolates the rectifier bench circuit from mains.',
+        howToUse:
+          'Select the desired secondary RMS output voltage with the mains switch OFF, and verify the AC secondary voltage with a multimeter or oscilloscope Channel 1.',
+        commonMistakes:
+          'Confusing RMS input voltage V_in with peak voltage V_m = √2 V_in, or exceeding the diode peak inverse voltage (PIV) rating.',
+        beforeStarting:
+          'Keep the mains power switch OFF while wiring all transformer secondary leads and check tight banana-plug contacts.',
+      },
+      {
+        id: 'hw-power-switch',
+        partKey: 'powerSwitch',
+        banglaName: 'AC Mains Power Switch (S1)',
+        englishName: 'AC Mains Power Switch (S1)',
+        whatItDoes:
+          'Safely energizes or de-energizes the rectifier circuit so you can wire, inspect polarity, and discharge the filter capacitor with zero voltage present.',
+        howToUse:
+          'Keep S1 open (OFF) during setup and whenever connecting or disconnecting the capacitor filter; close S1 only when ready to observe waveforms and record data.',
+        commonMistakes:
+          'Leaving AC power ON while rewiring the diode or connecting an electrolytic capacitor, risking short circuits or reverse-polarity damage.',
+        beforeStarting:
+          'Verify S1 starts in the OFF position and all meter readouts sit at 0.00 V.',
+      },
+      {
+        id: 'hw-diode',
+        partKey: 'diode',
+        banglaName: 'Silicon Rectifier Diode (D1, 1N4007)',
+        englishName: 'Silicon Rectifier Diode (D1, 1N4007)',
+        whatItDoes:
+          'Acts as a one-way electronic valve that conducts during positive AC half-cycles (above its ~0.7 V silicon barrier) and blocks current during negative half-cycles.',
+        howToUse:
+          'Connect the anode (P-side) toward the transformer live secondary terminal and the silver-banded cathode (N-side) toward the positive end of load resistor R_L.',
+        commonMistakes:
+          'Reversing the diode polarity (which flips DC output negative) or forgetting its ~0.7 V forward voltage drop when analysing low AC input voltages.',
+        beforeStarting:
+          'Confirm the silver cathode band faces the load resistor R_L and the diode is rated well above the peak inverse voltage V_m.',
+      },
+      {
+        id: 'hw-filter-cap',
+        partKey: 'filterCapacitor',
+        banglaName: 'Shunt Electrolytic Filter Capacitor (C = 100 μF)',
+        englishName: 'Shunt Electrolytic Filter Capacitor (C = 100 μF)',
+        whatItDoes:
+          'Charges rapidly toward peak voltage during each positive pulse and discharges slowly through R_L between pulses, filling the empty negative half-cycles and sharply reducing ripple.',
+        howToUse:
+          'Connect strictly in parallel across load resistor R_L with its positive (+) lead tied to the diode cathode node and its negative (−) lead tied to the common return rail.',
+        commonMistakes:
+          'Connecting a polarized electrolytic capacitor backwards, which causes overheating, leakage, or capacitor failure.',
+        beforeStarting:
+          'Start with the filter switch OPEN (OFF) to study unfiltered half-wave rectification first, and verify capacitor polarity (+ to cathode) before switching it in.',
+      },
+      {
+        id: 'hw-load-resistor',
+        partKey: 'loadResistor',
+        banglaName: 'Load Resistor (R_L = 1.0 kΩ)',
+        englishName: 'Load Resistor (R_L = 1.0 kΩ)',
+        whatItDoes:
+          'Provides a known resistive load across which the pulsating or filtered DC output voltage develops and determines the filter discharge time constant τ = R_L C.',
+        howToUse:
+          'Wire R_L between the diode cathode output node and the transformer return terminal, and measure both DC output voltage and AC ripple directly across it.',
+        commonMistakes:
+          'Leaving the load open-circuited when measuring filtered ripple, which hides capacitor discharge and gives an unrealistic zero-ripple reading.',
+        beforeStarting:
+          'Confirm R_L = 1.0 kΩ is firmly seated across the output terminals.',
+      },
+      {
+        id: 'hw-scope',
+        partKey: 'oscilloscope',
+        banglaName: 'Dual-Trace Oscilloscope & Digital Multimeter (CRO / DMM)',
+        englishName: 'Dual-Trace Oscilloscope & Digital Multimeter (CRO / DMM)',
+        whatItDoes:
+          'Displays both the sinusoidal AC input (Channel 1) and the rectified load voltage (Channel 2) simultaneously while measuring DC average voltage V_dc and AC ripple voltage V_r(rms).',
+        howToUse:
+          'Connect Channel 1 across the transformer secondary, Channel 2 across R_L (sharing the same common ground rail), and read V_dc on DC volts and V_r(rms) on AC volts.',
+        commonMistakes:
+          'Connecting the two oscilloscope ground clips to different nodes, which shorts out the rectifier diode or transformer winding.',
+        beforeStarting:
+          'Verify both probe ground clips share the exact same bottom return node before switching AC power ON.',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Inspect components with AC power OFF and wire the half-wave circuit',
+        instruction:
+          'Keep the AC mains power switch OFF. Connect the step-down transformer secondary in series with silicon diode D1 (cathode band facing the output) and the 1.0 kΩ load resistor R_L back to the common return rail.',
+        highlightPartKey: 'diode',
+      },
+      {
+        stepNumber: 2,
+        title: 'Connect the oscilloscope and multimeter across the input and load',
+        instruction:
+          'Attach oscilloscope Channel 1 across the AC transformer secondary and Channel 2 plus the multimeter directly across R_L, ensuring all ground leads share the exact same common return rail.',
+        highlightPartKey: 'oscilloscope',
+      },
+      {
+        stepNumber: 3,
+        title: 'Verify capacitor filter is disconnected before energizing power',
+        instruction:
+          'Confirm the 100 μF electrolytic filter capacitor switch is OPEN (OFF) and check its polarity (+ lead toward the diode cathode). Select an initial low AC secondary voltage such as 4.0 V RMS.',
+        highlightPartKey: 'filterCapacitor',
+      },
+      {
+        stepNumber: 4,
+        title: 'Switch AC power ON and observe unfiltered half-wave pulses',
+        instruction:
+          'Close the AC power switch S1. Observe on the dual-trace oscilloscope that positive half-cycles pass through D1 to R_L while negative half-cycles are clipped completely flat to 0 V at the 50 Hz ripple frequency.',
+        highlightPartKey: 'powerSwitch',
+      },
+      {
+        stepNumber: 5,
+        title: 'Record V_dc, AC ripple voltage, ripple factor, and efficiency',
+        instruction:
+          'Measure average DC output voltage V_dc, AC ripple voltage V_r(rms), ripple factor γ = V_r(rms) / V_dc, and rectification efficiency η at the chosen AC input voltage and record the observation.',
+        highlightPartKey: 'loadResistor',
+      },
+      {
+        stepNumber: 6,
+        title: 'Repeat across at least three distinct AC input voltages',
+        instruction:
+          'Adjust the transformer secondary voltage knob to at least three distinct RMS values (for example 4.0 V, 8.0 V, and 12.0 V RMS) and record V_dc, V_r(rms), γ, and η at each setting without duplicating voltages.',
+        highlightPartKey: 'acSource',
+      },
+      {
+        stepNumber: 7,
+        title: 'Switch the 100 μF capacitor filter ON and observe ripple reduction',
+        instruction:
+          'Connect the 100 μF shunt capacitor across R_L. Watch the oscilloscope waveform flatten into a high DC level with small sawtooth charging/discharging ripple, and record filtered readings to compare γ and V_dc against the unfiltered case.',
+        highlightPartKey: 'filterCapacitor',
+      },
+      {
+        stepNumber: 8,
+        title: 'Plot V_dc versus AC input voltage and verify experimental results',
+        instruction:
+          'Plot V_dc (V) against AC input voltage V_in (V RMS) to verify linear scaling, compute mean ripple factor γ, rectification efficiency η, and percentage error, then switch AC power OFF at the end of the session.',
+        highlightPartKey: 'oscilloscope',
+      },
+    ],
+  },
+  'full-wave-rectifier': {
+    instruments: [
+      {
+        id: 'fw-ac-source',
+        partKey: 'acSource',
+        banglaName: 'Step-Down AC Transformer Supply (Centre-Tap / Standard 50 Hz)',
+        englishName: 'Step-Down AC Transformer Supply (Centre-Tap / Standard 50 Hz)',
+        whatItDoes:
+          'Delivers safe low-voltage 50 Hz sinusoidal AC (3–15 V RMS) to the rectifier stage; uses a centre-tapped secondary for the 2-diode circuit or a standard two-wire secondary for the 4-diode bridge.',
+        howToUse:
+          'Confirm the transformer secondary voltage with power OFF first, and connect either both outer leads plus the centre tap (2-diode mode) or the two secondary leads across the AC bridge vertices.',
+        commonMistakes:
+          'Confusing half-secondary voltage with end-to-end secondary voltage on a centre-tapped transformer, or shorting the centre tap directly to one outer winding.',
+        beforeStarting:
+          'Verify AC mains power switch S1 is OFF before making any transformer connections.',
+      },
+      {
+        id: 'fw-power-switch',
+        partKey: 'powerSwitch',
+        banglaName: 'AC Mains Power Switch (S1)',
+        englishName: 'AC Mains Power Switch (S1)',
+        whatItDoes:
+          'Isolates AC power completely while you assemble the 2-diode centre-tapped or 4-diode bridge network and inspect diode and capacitor polarities.',
+        howToUse:
+          'Keep S1 OFF during wiring and whenever switching between centre-tapped and bridge configurations; switch S1 ON only to observe waveforms and take measurements.',
+        commonMistakes:
+          'Rewiring diodes or changing capacitor polarity while AC power is still ON.',
+        beforeStarting:
+          'Confirm S1 starts in the OFF position and output voltage reads 0.00 V.',
+      },
+      {
+        id: 'fw-diodes',
+        partKey: 'rectifierDiodes',
+        banglaName: 'Rectifier Diode Stage (2-Diode Centre-Tap or 4-Diode Bridge)',
+        englishName: 'Rectifier Diode Stage (2-Diode Centre-Tap or 4-Diode Bridge)',
+        whatItDoes:
+          'Steers both positive and negative AC half-cycles in the same direction through the load resistor R_L, producing continuous unidirectional pulses at twice the AC frequency (100 Hz).',
+        howToUse:
+          'In Centre-Tapped mode, one diode conducts per half-cycle (1 × 0.7 V drop). In Bridge mode, two diagonally opposite diodes conduct in series per half-cycle (2 × 0.7 V drop) without needing a centre-tapped transformer.',
+        commonMistakes:
+          'Reversing a single diode inside the 4-diode bridge, which creates a direct short across the transformer secondary on one half-cycle.',
+        beforeStarting:
+          'Trace all diode cathode bands carefully: in a bridge, two cathodes meet at the (+) DC output and two anodes meet at the (−) DC return.',
+      },
+      {
+        id: 'fw-filter-cap',
+        partKey: 'filterCapacitor',
+        banglaName: 'Shunt Electrolytic Filter Capacitor (C = 100 μF)',
+        englishName: 'Shunt Electrolytic Filter Capacitor (C = 100 μF)',
+        whatItDoes:
+          'Smooths the 100 Hz full-wave pulses into nearly steady DC; because discharge time between pulses is halved (10 ms vs 20 ms), ripple is roughly half that of a filtered half-wave rectifier.',
+        howToUse:
+          'Connect strictly in parallel across R_L with the positive (+) terminal tied to the positive DC rail and the negative (−) terminal tied to the DC return rail.',
+        commonMistakes:
+          'Reversing electrolytic capacitor polarity or neglecting to discharge the capacitor before changing circuit connections.',
+        beforeStarting:
+          'Keep the filter switch OPEN (OFF) first to measure unfiltered full-wave ripple factor and efficiency.',
+      },
+      {
+        id: 'fw-load-resistor',
+        partKey: 'loadResistor',
+        banglaName: 'Load Resistor (R_L = 1.0 kΩ)',
+        englishName: 'Load Resistor (R_L = 1.0 kΩ)',
+        whatItDoes:
+          'Carries unidirectional load current during both half-cycles and sets the discharge time constant τ = R_L C when the capacitor filter is connected.',
+        howToUse:
+          'Connect directly across the positive (+) and negative (−) DC output nodes and measure V_dc and AC ripple V_r(rms) across its terminals.',
+        commonMistakes:
+          'Connecting the load to the AC bridge input vertices instead of the DC (+) and (−) bridge output vertices.',
+        beforeStarting:
+          'Check that R_L = 1.0 kΩ is wired securely across the DC output terminals.',
+      },
+      {
+        id: 'fw-scope',
+        partKey: 'oscilloscope',
+        banglaName: 'Dual-Trace Oscilloscope & Digital Multimeter (CRO / DMM)',
+        englishName: 'Dual-Trace Oscilloscope & Digital Multimeter (CRO / DMM)',
+        whatItDoes:
+          'Displays the 50 Hz AC input sine wave alongside the 100 Hz full-wave rectified output waveform while measuring DC output V_dc and AC ripple voltage V_r(rms).',
+        howToUse:
+          'Compare input and output traces to confirm both half-cycles appear positive across R_L, and use DC/AC voltmeter readings to compute ripple factor γ and efficiency η.',
+        commonMistakes:
+          'Connecting two grounded oscilloscope probe clips across different bridge nodes, which can short-circuit one bridge diode unless using differential/isolated reference.',
+        beforeStarting:
+          'Confirm clean probe connections across the load resistor before energizing power.',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Keep AC power OFF and choose Centre-Tapped or Bridge circuit',
+        instruction:
+          'Verify the AC mains switch S1 is OFF. Assemble either the 2-diode Centre-Tapped rectifier (using both halves of the centre-tapped secondary) or the 4-diode Bridge rectifier (using a standard secondary), double-checking every diode cathode band.',
+        highlightPartKey: 'rectifierDiodes',
+      },
+      {
+        stepNumber: 2,
+        title: 'Wire the 1.0 kΩ load resistor and oscilloscope probes across DC output',
+        instruction:
+          'Connect load resistor R_L = 1.0 kΩ across the (+) and (−) DC output rails and attach the oscilloscope and multimeter across R_L with the 100 μF capacitor filter switch OPEN (OFF).',
+        highlightPartKey: 'loadResistor',
+      },
+      {
+        stepNumber: 3,
+        title: 'Select an initial low AC input voltage and close power switch S1',
+        instruction:
+          'Set the transformer secondary knob to an initial low voltage (such as 4.0 V RMS), verify polarity, and close AC power switch S1.',
+        highlightPartKey: 'powerSwitch',
+      },
+      {
+        stepNumber: 4,
+        title: 'Observe double-frequency (100 Hz) full-wave pulses on the oscilloscope',
+        instruction:
+          'Inspect the dual-trace oscilloscope waveform. Confirm that both positive and negative AC half-cycles appear as positive pulses across R_L with no flat zero gaps and double the ripple frequency (100 Hz).',
+        highlightPartKey: 'oscilloscope',
+      },
+      {
+        stepNumber: 5,
+        title: 'Measure V_dc, AC ripple voltage, ripple factor γ, and efficiency η',
+        instruction:
+          'Record DC output voltage V_dc, AC ripple V_r(rms), ripple factor γ = V_r(rms) / V_dc, and efficiency η across R_L at the chosen AC input voltage.',
+        highlightPartKey: 'loadResistor',
+      },
+      {
+        stepNumber: 6,
+        title: 'Repeat across at least three distinct AC input voltages',
+        instruction:
+          'Step the transformer secondary voltage knob through at least three distinct RMS voltages (for example 4.0 V, 8.0 V, and 12.0 V RMS) and record each observation without duplicating input voltages.',
+        highlightPartKey: 'acSource',
+      },
+      {
+        stepNumber: 7,
+        title: 'Switch the 100 μF capacitor filter ON and compare Centre-Tap vs Bridge',
+        instruction:
+          'Close the 100 μF filter capacitor switch across R_L to observe ultra-low 100 Hz ripple and elevated V_dc. You may also switch between Centre-Tapped (1 diode drop) and Bridge (2 diode drops) with power OFF to compare peak output drop.',
+        highlightPartKey: 'filterCapacitor',
+      },
+      {
+        stepNumber: 8,
+        title: 'Plot V_dc vs AC input voltage and compare with a Half-Wave Rectifier',
+        instruction:
+          'Plot V_dc (V) against V_in (V RMS), calculate mean ripple factor γ, efficiency η, and percentage error, and compare the doubled DC output, halved ripple, and doubled efficiency against a half-wave rectifier before switching power OFF.',
+        highlightPartKey: 'oscilloscope',
+      },
+    ],
+  },
+  'transistor-characteristics': {
+    instruments: [
+      {
+        id: 'ce-npn-transistor',
+        partKey: 'npnTransistor',
+        banglaName: 'Silicon NPN Transistor (BC547 / 2N2222)',
+        englishName: 'Silicon NPN Transistor (BC547 / 2N2222)',
+        whatItDoes:
+          'A three-terminal bipolar junction transistor (Emitter E, Base B, Collector C) wired in Common-Emitter configuration so a small base current I_B controls a much larger collector current I_C ≈ β·I_B.',
+        howToUse:
+          'Connect the emitter directly to the shared ground rail, forward-bias the base-emitter junction with V_BB, and reverse-bias the collector-base junction with V_CC.',
+        commonMistakes:
+          'Swapping the collector and emitter pins or driving V_CE above 12 V or I_C above 15 mA, which overheats and damages the silicon junctions.',
+        beforeStarting:
+          'Identify the E, B, and C leads from the flat face or pinout diagram while power is OFF.',
+      },
+      {
+        id: 'ce-power-switch',
+        partKey: 'powerSwitch',
+        banglaName: 'Dual DC Power Switch (Key S1)',
+        englishName: 'Dual DC Power Switch (Key S1)',
+        whatItDoes:
+          'Isolates both the base DC supply V_BB and collector DC supply V_CC until every wire, polarity, and meter range is verified.',
+        howToUse:
+          'Keep Key S1 OPEN (OFF) while wiring or inspecting the circuit, set both supply knobs to zero, and close Key S1 only when ready to measure.',
+        commonMistakes:
+          'Leaving Key S1 closed while swapping meter leads or rewiring transistor pins, risking sudden current surges.',
+        beforeStarting:
+          'Confirm Key S1 is OFF and all meter readings are at zero.',
+      },
+      {
+        id: 'ce-base-supply',
+        partKey: 'baseSupply',
+        banglaName: 'Base DC Supply (V_BB) & Fine Rheostat',
+        englishName: 'Base DC Supply (V_BB) & Fine Rheostat',
+        whatItDoes:
+          'Provides finely adjustable forward bias across the base-emitter junction (0.00–0.80 V) through a protective base resistor to control base current I_B smoothly in microamperes.',
+        howToUse:
+          'Adjust the base supply slowly to hold constant I_B (such as 20, 40, or 60 μA) during output measurements, or step V_BE smoothly from 0 V to 0.76 V during input measurements.',
+        commonMistakes:
+          'Increasing V_BE rapidly past 0.7 V without watching the microammeter, causing base current to spike unexpectedly.',
+        beforeStarting:
+          'Return the base supply knob to 0 V before closing Key S1.',
+      },
+      {
+        id: 'ce-base-meter',
+        partKey: 'baseMeter',
+        banglaName: 'Base Microammeter (μA) & V_BE Voltmeter',
+        englishName: 'Base Microammeter (μA) & V_BE Voltmeter',
+        whatItDoes:
+          'Measures the tiny base current I_B in microamperes (0–150 μA) in series with the base lead and the base-emitter voltage V_BE (0–1 V) in parallel across B and E.',
+        howToUse:
+          'Read I_B and V_BE directly to plot the silicon input diode characteristic curve I_B versus V_BE and hold I_B steady while sweeping V_CE.',
+        commonMistakes:
+          'Using a milliammeter in the base lead (where microampere readings appear near zero) or wiring the voltmeter in series.',
+        beforeStarting:
+          'Verify positive (+) terminal faces V_BB and negative (−) faces the transistor base.',
+      },
+      {
+        id: 'ce-collector-meter',
+        partKey: 'collectorMeter',
+        banglaName: 'Collector Milliammeter (mA) & V_CE Voltmeter',
+        englishName: 'Collector Milliammeter (mA) & V_CE Voltmeter',
+        whatItDoes:
+          'Measures collector current I_C in milliamperes (0–15 mA) in series with the collector lead and collector-emitter voltage V_CE (0–12 V) in parallel across C and E.',
+        howToUse:
+          'Watch both meters continuously while raising V_CC so that neither I_C nor V_CE ever exceeds the safe maximum ratings of the transistor.',
+        commonMistakes:
+          'Confusing microamperes (I_B) with milliamperes (I_C) when computing β = I_C / I_B, causing a 1000× calculation error.',
+        beforeStarting:
+          'Check that the milliammeter is strictly in series with the collector and the voltmeter is in parallel across C and E.',
+      },
+      {
+        id: 'ce-collector-supply',
+        partKey: 'collectorSupply',
+        banglaName: 'Collector DC Supply (V_CC, 0–12 V)',
+        englishName: 'Collector DC Supply (V_CC, 0–12 V)',
+        whatItDoes:
+          'Applies adjustable positive collector-emitter voltage V_CE to sweep the NPN transistor from saturation (V_CE < 0.5 V) across the linear active region up to 12 V.',
+        howToUse:
+          'Hold V_CE constant (e.g., 5 V) while taking input characteristics, then vary V_CE from 0.2 V to 10 V at each fixed I_B to trace the family of output curves.',
+        commonMistakes:
+          'Raising V_CC above 12 V or combining high V_CE with high I_C so collector power dissipation P_C = V_CE × I_C exceeds 150 mW.',
+        beforeStarting:
+          'Start with V_CC at 0 V before energizing power.',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Keep DC power OFF and wire the Common-Emitter NPN circuit',
+        instruction:
+          'Ensure DC power switch Key S1 is OFF. Connect the silicon NPN transistor with its emitter grounded to the common negative rail, the base connected through the microammeter (μA) to base supply V_BB, and the collector connected through the milliammeter (mA) to collector supply V_CC.',
+        highlightPartKey: 'npnTransistor',
+      },
+      {
+        stepNumber: 2,
+        title: 'Attach V_BE and V_CE voltmeters in parallel and verify polarity',
+        instruction:
+          'Wire the V_BE voltmeter in parallel across Base and Emitter and the V_CE voltmeter in parallel across Collector and Emitter. Confirm positive terminals face the (+) supplies and set both supply knobs to zero.',
+        highlightPartKey: 'baseMeter',
+      },
+      {
+        stepNumber: 3,
+        title: 'Close Key S1 and measure Input Characteristics (I_B vs V_BE)',
+        instruction:
+          'Close power switch S1. Fix V_CE at a constant value (such as 5.0 V), gradually increase V_BE from 0.00 V to 0.76 V, and record base current I_B (μA) to observe the silicon cut-in knee around 0.60–0.70 V.',
+        highlightPartKey: 'baseSupply',
+      },
+      {
+        stepNumber: 4,
+        title: 'Set the first constant base current I_B (e.g., 20 μA) for Output Characteristics',
+        instruction:
+          'Adjust base supply V_BB until the microammeter reads a steady first base current I_B = 20 μA. Keep this base current constant as you prepare to sweep V_CE.',
+        highlightPartKey: 'baseMeter',
+      },
+      {
+        stepNumber: 5,
+        title: 'Sweep V_CE through saturation and active regions while recording I_C',
+        instruction:
+          'Increase V_CE smoothly from 0.2 V through 1.0 V, 2.0 V, 6.0 V, and 10.0 V while keeping I_B constant. Observe collector current I_C (mA) rising steeply across the saturation knee and leveling off with a slight upward slope in the active region.',
+        highlightPartKey: 'collectorMeter',
+      },
+      {
+        stepNumber: 6,
+        title: 'Repeat output sweeps for at least three distinct base currents I_B',
+        instruction:
+          'Raise I_B to at least two more distinct values (such as 40 μA and 60 μA, or 80 μA) and measure I_C across V_CE at each level without repeating settings, building a full family of output characteristic curves.',
+        highlightPartKey: 'collectorSupply',
+      },
+      {
+        stepNumber: 7,
+        title: 'Monitor safe maximum ratings (V_CE ≤ 12 V, I_C ≤ 15 mA)',
+        instruction:
+          'Never exceed the maximum safe ratings V_CE = 12 V, I_C = 15 mA, or collector power P_C = V_CE × I_C = 150 mW while stepping supplies.',
+        highlightPartKey: 'collectorSupply',
+      },
+      {
+        stepNumber: 8,
+        title: 'Plot output family curves, compute current gain β, and switch power OFF',
+        instruction:
+          'Plot I_C (mA) versus V_CE (V) for each constant I_B and I_B (μA) versus V_BE (V). Calculate DC current gain β_dc = I_C / I_B and AC gain β_ac = ΔI_C / ΔI_B in the active region (converting μA to mA), then return both supplies to zero and open Key S1.',
+        highlightPartKey: 'powerSwitch',
+      },
+    ],
+  },
+  'transistor-amplifier': {
+    instruments: [
+      {
+        id: 'amp-signal-gen',
+        partKey: 'signalGen',
+        banglaName: 'Audio Signal Generator (V_in)',
+        englishName: 'Audio Signal Generator (V_in)',
+        whatItDoes:
+          'Supplies a small, clean AC input signal (10–40 mV peak, Sine or Triangle wave) across a wide frequency range from 20 Hz to 500 kHz to test amplifier gain and frequency response.',
+        howToUse:
+          'Keep the input signal amplitude small (such as 20 mV) so the transistor stays in its linear active region without clipping, then step the frequency from low audio to high ultrasonic frequencies.',
+        commonMistakes:
+          'Setting the input voltage too high (above 50 mV), which drives the output waveform into top and bottom clipping and makes the gain measurement inaccurate.',
+        beforeStarting:
+          'Set the output amplitude to 20 mV and verify the frequency starts around 1 kHz before applying DC power.',
+      },
+      {
+        id: 'amp-coupling-caps',
+        partKey: 'couplingCaps',
+        banglaName: 'Coupling & Bypass Capacitors (C_in, C_out, C_E)',
+        englishName: 'Coupling & Bypass Capacitors (C_in, C_out, C_E)',
+        whatItDoes:
+          'C_in and C_out block DC bias voltage while letting AC signals pass freely into and out of the amplifier. Emitter bypass capacitor C_E shorts AC signals around R_E to preserve high mid-band voltage gain.',
+        howToUse:
+          'Check polarity carefully for electrolytic capacitors so each positive (+) lead faces the higher DC potential node (base, collector, or emitter).',
+        commonMistakes:
+          'Omitting C_E or reversing electrolytic polarity, which drastically lowers mid-band gain or shifts the lower cutoff frequency f_L.',
+        beforeStarting:
+          'Inspect capacitor values and polarity markings while DC power is OFF.',
+      },
+      {
+        id: 'amp-dc-supply',
+        partKey: 'dcSupply',
+        banglaName: 'Regulated +12 V DC Supply & Switch S1',
+        englishName: 'Regulated +12 V DC Supply & Switch S1',
+        whatItDoes:
+          'Powers the common-emitter stage with a steady +12 V DC rail through Key S1 to establish the quiescent Q-point in the centre of the active region.',
+        howToUse:
+          'Keep Switch S1 OFF while wiring components and checking probe grounds. Close S1 only after verifying the voltage-divider bias resistors and transistor pinout.',
+        commonMistakes:
+          'Leaving DC power ON while swapping capacitors or leads, or reversing the +12 V and ground rails.',
+        beforeStarting:
+          'Confirm Switch S1 is OFF and the supply is set to +12 V.',
+      },
+      {
+        id: 'amp-bias-network',
+        partKey: 'biasNetwork',
+        banglaName: 'Voltage-Divider Bias & Load Resistors (R1, R2, R_C, R_E)',
+        englishName: 'Voltage-Divider Bias & Load Resistors (R1, R2, R_C, R_E)',
+        whatItDoes:
+          'R1 and R2 fix a stable DC base voltage, R_E provides thermal stability against temperature drift, and collector resistor R_C converts collector current variations into an amplified output voltage.',
+        howToUse:
+          'Verify all resistor colour codes or measured resistance values before powering the circuit so the collector voltage sits near half of V_CC (~6 V) for maximum unclipped swing.',
+        commonMistakes:
+          'Swapping R1 and R2, which pushes the transistor into cutoff or saturation so no clean AC amplification occurs.',
+        beforeStarting:
+          'Check every resistor connection against the common-emitter schematic.',
+      },
+      {
+        id: 'amp-transistor',
+        partKey: 'transistor',
+        banglaName: 'Silicon NPN Transistor (BC547)',
+        englishName: 'Silicon NPN Transistor (BC547)',
+        whatItDoes:
+          'Acts as the active amplifying element in Common-Emitter mode, amplifying small base-emitter AC voltage changes into a large, 180°-inverted collector-emitter AC output voltage.',
+        howToUse:
+          'Identify Emitter (E), Base (B), and Collector (C) pins correctly before inserting the transistor into the board, and verify small-signal linear operation at 1 kHz.',
+        commonMistakes:
+          'Reversing Emitter and Collector pins, which sharply lowers current gain and distorts the output signal.',
+        beforeStarting:
+          'Confirm the flat face of the BC547 package matches the C-B-E pinout order.',
+      },
+      {
+        id: 'amp-oscilloscope',
+        partKey: 'oscilloscope',
+        banglaName: 'Dual-Trace Cathode Ray Oscilloscope (CRO)',
+        englishName: 'Dual-Trace Cathode Ray Oscilloscope (CRO)',
+        whatItDoes:
+          'Displays input waveform V_in on Channel 1 and amplified output waveform V_out on Channel 2 simultaneously so you can measure peak amplitudes and observe the 180° phase inversion.',
+        howToUse:
+          'Attach both probe ground clips to the common circuit ground rail. Read peak (or peak-to-peak) amplitudes of V_in and V_out at each test frequency and verify that V_out shows no flat-topped clipping.',
+        commonMistakes:
+          'Forgetting to convert mV to V (or vice versa) before computing voltage gain A_v = V_out / V_in, or letting Channel 2 saturate off-scale.',
+        beforeStarting:
+          'Set both oscilloscope channels to AC coupling and verify the zero-volt baseline.',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Keep DC power OFF and assemble the CE amplifier circuit',
+        instruction:
+          'Verify that DC power switch S1 is OFF. Connect the silicon NPN transistor (BC547) with voltage-divider bias resistors R1 and R2, collector load R_C, emitter resistor R_E, bypass capacitor C_E, and input/output coupling capacitors C_in and C_out.',
+        highlightPartKey: 'biasNetwork',
+      },
+      {
+        stepNumber: 2,
+        title: 'Connect the signal generator and dual-trace oscilloscope',
+        instruction:
+          'Connect the audio signal generator across the input capacitor C_in and ground. Attach oscilloscope Channel 1 across the input signal V_in and Channel 2 across the amplified output V_out after C_out, sharing a common ground clip.',
+        highlightPartKey: 'oscilloscope',
+      },
+      {
+        stepNumber: 3,
+        title: 'Set a small unclipped input signal and switch DC power ON',
+        instruction:
+          'Set the signal generator to a small sine wave (such as 20 mV peak) at a mid-band frequency of 1 kHz. Close DC power switch S1 to supply +12 V to the amplifier stage.',
+        highlightPartKey: 'dcSupply',
+      },
+      {
+        stepNumber: 4,
+        title: 'Observe mid-band amplification and 180° phase inversion',
+        instruction:
+          'Inspect both traces on the oscilloscope at 1 kHz. Confirm that output V_out is a large, smooth, undistorted copy of V_in that reaches its trough when V_in reaches its peak, demonstrating 180° phase inversion.',
+        highlightPartKey: 'transistor',
+      },
+      {
+        stepNumber: 5,
+        title: 'Measure low-frequency roll-off below 500 Hz',
+        instruction:
+          'Lower the generator frequency step by step through the low-frequency band (for example 200 Hz, 120 Hz, and 50 Hz) while keeping V_in constant. Record V_in, V_out, and voltage gain A_v = V_out / V_in as coupling and bypass capacitor reactance reduces gain.',
+        highlightPartKey: 'couplingCaps',
+      },
+      {
+        stepNumber: 6,
+        title: 'Sweep mid-band frequencies to verify the flat gain plateau',
+        instruction:
+          'Raise the frequency across the mid-band range (such as 1 kHz and 10 kHz) and verify that voltage gain remains flat at its maximum mid-band level A_mid.',
+        highlightPartKey: 'signalGen',
+      },
+      {
+        stepNumber: 7,
+        title: 'Measure high-frequency roll-off above 50 kHz',
+        instruction:
+          'Continue increasing frequency into the high-frequency band (such as 80 kHz, 120 kHz, and 250 kHz) while keeping V_in constant. Record the drop in output voltage caused by internal transistor junction and stray capacitances.',
+        highlightPartKey: 'transistor',
+      },
+      {
+        stepNumber: 8,
+        title: 'Plot Gain vs Frequency, find −3 dB bandwidth, and switch power OFF',
+        instruction:
+          'Plot voltage gain A_v against frequency on a logarithmic horizontal scale using at least five distinct frequencies. Mark the 0.707 × A_mid (−3 dB) level to read lower cutoff f_L, upper cutoff f_H, and bandwidth BW = f_H − f_L, then switch DC power S1 OFF.',
+        highlightPartKey: 'dcSupply',
+      },
+    ],
+  },
+  'spectrometer-setup': {
+    instruments: [
+      {
+        id: 'spec-lamp-slit',
+        partKey: 'collimator',
+        banglaName: 'Monochromatic Lamp & Adjustable Slit',
+        englishName: 'Monochromatic Lamp & Adjustable Slit',
+        whatItDoes:
+          'Illuminates the narrow vertical entrance slit at the front of the collimator so the spectrometer forms a crisp, bright vertical spectral line for accurate cross-wire alignment.',
+        howToUse:
+          'Switch the lamp ON once the optical parts are ready, and keep the slit narrow enough to give a razor-sharp vertical line without losing brightness.',
+        commonMistakes:
+          'Making the slit too wide, which turns the fine vertical line into a broad band and reduces angular reading accuracy.',
+        beforeStarting:
+          'Ensure the lamp switch is OFF while inspecting the slit jaws and optical alignment.',
+      },
+      {
+        id: 'spec-collimator-tube',
+        partKey: 'collimator',
+        banglaName: 'Collimator Tube & Achromatic Lens',
+        englishName: 'Collimator Tube & Achromatic Lens',
+        whatItDoes:
+          'Holds the entrance slit at the exact focal plane of an achromatic convex lens so diverging light from the slit emerges as a clean parallel beam toward the prism table.',
+        howToUse:
+          'After focusing the telescope for parallel rays, point the telescope straight into the collimator and slide the collimator draw-tube until the slit image appears sharpest with zero parallax.',
+        commonMistakes:
+          'Adjusting the collimator before the telescope is focused for infinity, leaving both tubes out of parallel-ray alignment.',
+        beforeStarting:
+          'Check that the collimator tube is locked firmly on the spectrometer base.',
+      },
+      {
+        id: 'spec-prism-table',
+        partKey: 'prismTable',
+        banglaName: 'Circular Prism Table & Three Levelling Screws',
+        englishName: 'Circular Prism Table & Three Levelling Screws',
+        whatItDoes:
+          'Supports the glass prism or diffraction grating at the exact rotational centre of the spectrometer and can be tilted finely with three thumbscrews underneath.',
+        howToUse:
+          'Turn the three levelling screws gently in small steps until the prism table top lies strictly horizontal and perpendicular to the vertical rotation axis.',
+        commonMistakes:
+          'Turning all three levelling screws unevenly or forcing a tight screw, which jams the threads or tilts the table excessively.',
+        beforeStarting:
+          'Wipe dust off the brass table top so the spirit level rests flat.',
+      },
+      {
+        id: 'spec-spirit-level',
+        partKey: 'prismTable',
+        banglaName: 'Bubble Spirit Level',
+        englishName: 'Bubble Spirit Level',
+        whatItDoes:
+          'Detects tiny tilts along two perpendicular directions on the prism table so you can bring the optical plane accurately level.',
+        howToUse:
+          'Place the spirit level first along the line joining two levelling screws and centre the bubble; then rotate it 90° toward the third screw and centre the bubble again.',
+        commonMistakes:
+          'Levelling along only one axis and forgetting to check the perpendicular direction.',
+        beforeStarting:
+          'Place the spirit level gently near the centre of the prism table.',
+      },
+      {
+        id: 'spec-telescope',
+        partKey: 'telescope',
+        banglaName: 'Astronomical Telescope, Eyepiece & Cross-Wires',
+        englishName: 'Astronomical Telescope, Eyepiece & Cross-Wires',
+        whatItDoes:
+          'Rotates around the central axis to receive parallel rays from the collimator or prism and focus them sharply onto fine cross-wires inside the Ramsden eyepiece.',
+        howToUse:
+          'First slide the eyepiece alone until the cross-wires are razor-sharp against a bright background. Next point the telescope at a distant object and adjust the objective focus knob until the distant image is sharp with no parallax.',
+        commonMistakes:
+          'Forgetting to focus the eyepiece on the cross-wires first, which makes every subsequent slit alignment blurry and strains the eye.',
+        beforeStarting:
+          'Loosen the telescope clamping screw gently before rotating the arm.',
+      },
+      {
+        id: 'spec-vernier-scale',
+        partKey: 'vernierScale',
+        banglaName: 'Circular Main Scale & Vernier Window (VC = 1′)',
+        englishName: 'Circular Main Scale & Vernier Window (VC = 1′)',
+        whatItDoes:
+          'Measures the telescope angular position around the full 360° circle to 1 arcminute precision. Each main-scale division equals 30′ (0.5°), and 30 vernier divisions span 29 main-scale divisions.',
+        howToUse:
+          'Read the last main-scale mark just to the left of the vernier 0 mark (MSR), then find the single vernier division (0–29) that aligns best with any main-scale line (VSR). Total angle = MSR + VSR × 1′.',
+        commonMistakes:
+          'Forgetting to add 30′ when the vernier zero sits past a half-degree mark, or reading the vernier line next to the zero instead of the best coinciding line.',
+        beforeStarting:
+          'Check the main scale graduation spacing (30′ per division) and verify VC = 30′ / 30 = 1′.',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Inspect the spectrometer with the lamp OFF and check scale markings',
+        instruction:
+          'Keep the monochromatic lamp OFF while examining the collimator, prism table, telescope, and circular brass scale. Verify that each main-scale division equals 30 arcminutes (0.5°) and that 30 vernier divisions coincide with 29 main-scale divisions, giving Vernier Constant VC = 1′.',
+        highlightPartKey: 'vernierScale',
+      },
+      {
+        stepNumber: 2,
+        title: 'Focus the Ramsden eyepiece on the cross-wires first',
+        instruction:
+          'Point the telescope toward a softly lit plain surface and slide the eyepiece tube in or out until the cross-wires appear completely black and razor-sharp without straining your eye.',
+        highlightPartKey: 'telescope',
+      },
+      {
+        stepNumber: 3,
+        title: 'Focus the telescope for parallel rays (distant object method)',
+        instruction:
+          'Aim the telescope at a distant object outside the laboratory window and turn the rack-and-pinion objective focus knob until the distant image is crisp on the cross-wires with zero parallax when you move your eye slightly.',
+        highlightPartKey: 'telescope',
+      },
+      {
+        stepNumber: 4,
+        title: 'Switch the lamp ON and align the collimator for parallel rays',
+        instruction:
+          'Switch the monochromatic lamp ON in front of the narrow vertical slit. Bring the telescope in line with the collimator and adjust only the collimator draw-tube until the vertical slit image becomes razor-sharp on the cross-wires.',
+        highlightPartKey: 'collimator',
+      },
+      {
+        stepNumber: 5,
+        title: 'Level the prism table in two perpendicular directions',
+        instruction:
+          'Place the spirit level across two levelling screws on the prism table and adjust them to centre the bubble. Turn the spirit level 90° toward the third levelling screw and adjust it until the bubble stays centred in all orientations.',
+        highlightPartKey: 'prismTable',
+      },
+      {
+        stepNumber: 6,
+        title: 'Determine Main Scale Reading (MSR) at the vernier zero mark',
+        instruction:
+          'Rotate the telescope to a chosen angle and inspect the vernier window. Note the main-scale degree and half-degree (30′) mark lying immediately before the vernier 0 line to obtain MSR.',
+        highlightPartKey: 'vernierScale',
+      },
+      {
+        stepNumber: 7,
+        title: 'Find Vernier Scale Coincidence (VSR) and calculate total angle',
+        instruction:
+          'Scan along the 30 vernier divisions to locate the single division that forms a straight continuous line with a main-scale division. Multiply that division number by VC = 1′ and add it to MSR to obtain the total angle.',
+        highlightPartKey: 'vernierScale',
+      },
+      {
+        stepNumber: 8,
+        title: 'Repeat across at least three distinct angular positions and switch lamp OFF',
+        instruction:
+          'Take vernier readings at three or more distinct telescope positions around the circular scale, check reading accuracy against the true positions, plot observed versus true angles, and switch the lamp OFF.',
+        highlightPartKey: 'collimator',
+      },
+    ],
+  },
+  'refractive-index-prism': {
+    instruments: [
+      {
+        id: 'prism-light-source',
+        partKey: 'lightSource',
+        banglaName: 'Monochromatic Light Source (Sodium / Mercury Lamp)',
+        englishName: 'Monochromatic Light Source (Sodium / Mercury Lamp)',
+        whatItDoes:
+          'Provides bright single-wavelength light (such as Sodium Yellow 589.3 nm or Mercury Green 546.1 nm) so the prism produces a single sharp, un-dispersed spectral line for accurate minimum deviation measurement.',
+        howToUse:
+          'Switch the lamp ON after the prism and spectrometer are in place, and select a single wavelength before measuring minimum deviation.',
+        commonMistakes:
+          'Measuring with unfiltered broad white light when a single sharp spectral line is required for exact refractive index determination.',
+        beforeStarting:
+          'Keep the lamp switched OFF while placing and positioning the glass prism.',
+      },
+      {
+        id: 'prism-collimator',
+        partKey: 'collimator',
+        banglaName: 'Collimator with Narrow Vertical Slit',
+        englishName: 'Collimator with Narrow Vertical Slit',
+        whatItDoes:
+          'Directs a clean parallel beam of monochromatic light onto the refracting faces of the glass prism.',
+        howToUse:
+          'Keep the slit narrow and strictly vertical so both reflected slit images (in Step 1) and the refracted slit image (in Step 2) align cleanly with the telescope cross-wire.',
+        commonMistakes:
+          'Bumping the collimator draw-tube out of focus after optical alignment, blurring the slit image.',
+        beforeStarting:
+          'Verify the spectrometer collimator and telescope are pre-focused for parallel rays.',
+      },
+      {
+        id: 'prism-table',
+        partKey: 'prismTable',
+        banglaName: 'Levelled Rotating Prism Table',
+        englishName: 'Levelled Rotating Prism Table',
+        whatItDoes:
+          'Holds the triangular glass prism upright and rotates smoothly to vary the angle of incidence i while searching for the turning point of minimum deviation D_m.',
+        howToUse:
+          'Keep the prism table clamped firmly during Step 1 (measuring prism angle A by reflection), then rotate it slowly during Step 2 until the refracted slit image reverses direction.',
+        commonMistakes:
+          'Accidentally rotating the prism table between the left and right reflection readings in Step 1, which spoils the 2A = |T₂ − T₁| angle measurement.',
+        beforeStarting:
+          'Confirm the prism table is levelled horizontally with a spirit level.',
+      },
+      {
+        id: 'prism-glass-prism',
+        partKey: 'glassPrism',
+        banglaName: '60° Dense Flint Glass Triangular Prism',
+        englishName: '60° Dense Flint Glass Triangular Prism',
+        whatItDoes:
+          'Has two optically polished refracting faces meeting at refracting angle A ≈ 60° and one frosted ground-glass base. It reflects parallel rays in Step 1 and refracts them by deviation δ in Step 2.',
+        howToUse:
+          'In Step 1, point the apex A directly toward the collimator so the beam splits equally across both polished faces. In Step 2, orient one polished face toward the collimator so light enters, refracts inside, and exits the opposite polished face.',
+        commonMistakes:
+          'Touching the polished optical faces with bare fingers (leaving smudges) or accidentally directing light through the frosted base.',
+        beforeStarting:
+          'Handle the prism strictly by its top and bottom triangular ends.',
+      },
+      {
+        id: 'prism-telescope',
+        partKey: 'telescope',
+        banglaName: 'Rotating Astronomical Telescope with Cross-Wires',
+        englishName: 'Rotating Astronomical Telescope with Cross-Wires',
+        whatItDoes:
+          'Tracks the reflected slit images from both prism faces (T₁ and T₂) in Step 1 and tracks the deviated slit image across incidence angles in Step 2.',
+        howToUse:
+          'Centre the sharp vertical slit image symmetrically on the vertical cross-wire before reading the circular scale at each position.',
+        commonMistakes:
+          'Stopping the telescope before the refracted image reaches its true turn-around point, overestimating D_m.',
+        beforeStarting:
+          'Record the straight-through direct-ray reading T₀ with the prism removed so deviation δ = |T − T₀| is referenced accurately.',
+      },
+      {
+        id: 'prism-vernier',
+        partKey: 'vernierScale',
+        banglaName: 'Circular Main Scale & Vernier (Least Count 1′)',
+        englishName: 'Circular Main Scale & Vernier (Least Count 1′)',
+        whatItDoes:
+          'Reads angular positions of the telescope in degrees and arcminutes so both prism angle A = |T₂ − T₁| / 2 and minimum deviation D_m are determined to high accuracy.',
+        howToUse:
+          'Read MSR + VSR × 1′ cleanly at every reflection and refraction setting, taking care across the 360° / 0° boundary if crossed.',
+        commonMistakes:
+          'Forgetting to divide |T₂ − T₁| by 2 when computing prism angle A, or confusing angle of incidence i with deviation δ.',
+        beforeStarting:
+          'Verify the vernier zero and 1′ least count before starting Step 1.',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Keep the lamp OFF, level the prism table, and record direct reading T₀',
+        instruction:
+          'Ensure the monochromatic lamp is OFF while verifying the prism table is level and the telescope and collimator are focused for parallel rays. Switch the lamp ON with no prism on the table, align the telescope straight on the slit, and note the direct-ray angle T₀.',
+        highlightPartKey: 'lightSource',
+      },
+      {
+        stepNumber: 2,
+        title: 'Step 1 (Prism Angle A): Point prism apex toward the collimator',
+        instruction:
+          'Place the 60° flint glass prism at the centre of the table with its refracting apex A pointing straight at the collimator and its frosted base facing away, splitting the parallel beam evenly across both polished faces. Clamp the prism table fixed.',
+        highlightPartKey: 'glassPrism',
+      },
+      {
+        stepNumber: 3,
+        title: 'Measure left and right reflected slit angles T₁ and T₂',
+        instruction:
+          'Rotate the telescope to the left to catch the slit image reflected from the left face and record vernier angle T₁. Then rotate the telescope to the right to catch the reflection from the right face and record T₂ without moving the prism.',
+        highlightPartKey: 'telescope',
+      },
+      {
+        stepNumber: 4,
+        title: 'Calculate prism angle A = |T₂ − T₁| / 2',
+        instruction:
+          'Compute the angular separation 2A = |T₂ − T₁| between the two reflected beams and divide by 2 to obtain the measured prism angle A (near 60.0°).',
+        highlightPartKey: 'vernierScale',
+      },
+      {
+        stepNumber: 5,
+        title: 'Step 2 (Minimum Deviation D_m): Turn one polished face toward the beam',
+        instruction:
+          'Unclamp the prism table and orient one polished refracting face toward the collimator so the parallel beam enters the prism, bends toward the base, and emerges from the second polished face.',
+        highlightPartKey: 'prismTable',
+      },
+      {
+        stepNumber: 6,
+        title: 'Rotate the prism table to find the minimum deviation turning point',
+        instruction:
+          'Follow the refracted slit image with the telescope as you slowly rotate the prism table. Notice that deviation δ decreases to a lowest turning point (where the image pauses and reverses direction even though the prism keeps turning): that turning point is minimum deviation D_m.',
+        highlightPartKey: 'prismTable',
+      },
+      {
+        stepNumber: 7,
+        title: 'Record deviation δ across at least three distinct incidence angles',
+        instruction:
+          'Take readings at three or more distinct angles of incidence i spanning below, near, and above the minimum deviation position so you can trace the symmetric U-shaped δ versus i curve and locate D_m accurately.',
+        highlightPartKey: 'telescope',
+      },
+      {
+        stepNumber: 8,
+        title: 'Compute refractive index μ and switch the lamp OFF',
+        instruction:
+          'Plot deviation δ against incidence angle i, mark minimum deviation D_m, and calculate refractive index μ = sin((A + D_m) / 2) / sin(A / 2). Compare with the standard glass value and switch the lamp OFF.',
+        highlightPartKey: 'lightSource',
+      },
+    ],
+  },
+  'dispersive-power-prism': {
+    instruments: [
+      {
+        id: 'disp-spectral-lamp',
+        partKey: 'spectralLamp',
+        banglaName: 'Polychromatic Spectral Discharge Lamp (Hg / H)',
+        englishName: 'Polychromatic Spectral Discharge Lamp (Hg / H)',
+        whatItDoes:
+          'Emits bright discrete spectral lines spanning the visible spectrum—Red (656.3 nm), Yellow (589.3 nm), Green (546.1 nm), Blue (486.1 nm), and Violet (435.8 nm)—allowing exact minimum-deviation measurement for each colour.',
+        howToUse:
+          'Keep the discharge lamp OFF while positioning the prism, then switch it ON to illuminate the collimator slit and isolate each spectral colour cleanly.',
+        commonMistakes:
+          'Confusing adjacent spectral lines (such as Blue and Violet) when reading the telescope angle.',
+        beforeStarting:
+          'Ensure the lamp switch is OFF until optical alignment is verified.',
+      },
+      {
+        id: 'disp-collimator',
+        partKey: 'collimator',
+        banglaName: 'Collimator Tube & Narrow Slit',
+        englishName: 'Collimator Tube & Narrow Slit',
+        whatItDoes:
+          'Produces a parallel composite beam of all spectral wavelengths emerging from a fine vertical slit so every colour enters the prism at the exact same angle of incidence.',
+        howToUse:
+          'Keep the slit as narrow as practical while staying bright so closely spaced spectral lines separate sharply without overlapping.',
+        commonMistakes:
+          'Widening the slit too far, which blurs neighbouring colours together and shifts the measured line centre.',
+        beforeStarting:
+          'Confirm both collimator and telescope are pre-adjusted for parallel light.',
+      },
+      {
+        id: 'disp-flint-prism',
+        partKey: 'flintPrism',
+        banglaName: '60° Dense Flint Glass Prism (Same Prism)',
+        englishName: '60° Dense Flint Glass Prism (Same Prism)',
+        whatItDoes:
+          'Refracts shorter wavelengths (Violet) more strongly than longer wavelengths (Red) because glass refractive index obeys Cauchy dispersion μ(λ) = A + B/λ², spreading the beam into a crisp spectrum.',
+        howToUse:
+          'Place the same 60° Dense Flint Glass prism centrally on the levelled prism table and fine-tune its rotation separately for each chosen spectral colour to hit exact minimum deviation.',
+        commonMistakes:
+          'Leaving the prism fixed at Yellow minimum deviation while measuring Red and Violet instead of re-tuning minimum deviation slightly for each colour.',
+        beforeStarting:
+          'Hold the prism only by its frosted top and bottom faces and verify prism angle A = 60.0°.',
+      },
+      {
+        id: 'disp-spectrum-fan',
+        partKey: 'spectrumFan',
+        banglaName: 'Dispersed Visible Spectrum Fan (Red → Violet)',
+        englishName: 'Dispersed Visible Spectrum Fan (Red → Violet)',
+        whatItDoes:
+          'Displays the angular separation between Red (least deviated, ~50.6°) and Violet (most deviated, ~54.5°), with Yellow (~51.4°) acting as the mean reference ray.',
+        howToUse:
+          'Identify Red at the least-deviated end, Yellow in the middle, and Violet at the most-deviated end before taking each vernier measurement.',
+        commonMistakes:
+          'Reversing Red and Violet values in the formula ω = (μ_v − μ_r) / (μ_y − 1), which produces a negative dispersive power.',
+        beforeStarting:
+          'Record the direct undeflected beam reading T₀ before inserting the prism.',
+      },
+      {
+        id: 'disp-telescope',
+        partKey: 'telescope',
+        banglaName: 'Astronomical Telescope & Cross-Wire',
+        englishName: 'Astronomical Telescope & Cross-Wire',
+        whatItDoes:
+          'Swings smoothly across the dispersed spectrum fan so you can align the vertical cross-wire precisely onto each spectral colour at its individual minimum deviation turning point.',
+        howToUse:
+          'For each colour, rotate the prism table slowly to find the exact minimum deviation turning point of that coloured line, align the cross-wire on its centre, and read the vernier scale.',
+        commonMistakes:
+          'Reading a spectral line while the prism is far from minimum deviation, which makes μ artificially too high.',
+        beforeStarting:
+          'Verify the cross-wire is sharply focused through the eyepiece.',
+      },
+      {
+        id: 'disp-vernier',
+        partKey: 'vernierScale',
+        banglaName: 'Circular Main Scale & Vernier (1′ Precision)',
+        englishName: 'Circular Main Scale & Vernier (1′ Precision)',
+        whatItDoes:
+          'Measures the minimum deviation angle D_m(λ) of each colour to 1 arcminute precision so small refractive index differences (μ_v − μ_r ≈ 0.038) can be calculated accurately.',
+        howToUse:
+          'Compute μ(λ) = sin((A + D_m(λ)) / 2) / sin(A / 2) to four decimal places for Red, Yellow, and Violet (and optional Green and Blue) before computing ω.',
+        commonMistakes:
+          'Rounding refractive indices too coarsely (e.g., to 2 decimal places), which destroys accuracy in the small difference μ_v − μ_r.',
+        beforeStarting:
+          'Check that the vernier scale reads consistently around the 50°–55° deviation band.',
+      },
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Keep the spectral lamp OFF and verify spectrometer alignment',
+        instruction:
+          'Confirm the discharge lamp is OFF while verifying the prism table is horizontal and the collimator and telescope are focused for parallel light using the same 60° Dense Flint Glass prism (A = 60.0°).',
+        highlightPartKey: 'flintPrism',
+      },
+      {
+        stepNumber: 2,
+        title: 'Switch the spectral lamp ON and locate the dispersed spectrum',
+        instruction:
+          'Switch the polychromatic spectral lamp ON in front of the narrow collimator slit. With the prism oriented for refraction, swing the telescope to view the crisp bright spectrum fan from Red to Violet.',
+        highlightPartKey: 'spectralLamp',
+      },
+      {
+        stepNumber: 3,
+        title: 'Tune minimum deviation for the Red spectral line (656.3 nm)',
+        instruction:
+          'Place the cross-wire on the Red line (least deviated), slowly rotate the prism table to locate its exact minimum deviation turning point, and record D_m(Red) to calculate μ_r.',
+        highlightPartKey: 'spectrumFan',
+      },
+      {
+        stepNumber: 4,
+        title: 'Tune minimum deviation for the Yellow mean line (589.3 nm)',
+        instruction:
+          'Move the telescope onto the bright Yellow line, re-tune the prism table slightly until the Yellow line reaches its own minimum deviation turning point, and record D_m(Yellow) to calculate mean refractive index μ_y.',
+        highlightPartKey: 'flintPrism',
+      },
+      {
+        stepNumber: 5,
+        title: 'Tune minimum deviation for the Violet spectral line (435.8 nm)',
+        instruction:
+          'Swing the telescope to the Violet line (most deviated), fine-tune the prism table to its minimum deviation turning point, and record D_m(Violet) to calculate μ_v.',
+        highlightPartKey: 'telescope',
+      },
+      {
+        stepNumber: 6,
+        title: 'Measure Green (546.1 nm) and Blue (486.1 nm) lines for a smooth dispersion curve',
+        instruction:
+          'Optionally tune minimum deviation for the Green and Blue lines as well to trace how refractive index μ increases steeply as wavelength λ decreases across the visible spectrum.',
+        highlightPartKey: 'vernierScale',
+      },
+      {
+        stepNumber: 7,
+        title: 'Plot refractive index μ against wavelength λ',
+        instruction:
+          'Plot the measured refractive index μ on the vertical axis against wavelength λ (nm) on the horizontal axis, observing the characteristic Cauchy dispersion curve sloping downward from Violet to Red.',
+        highlightPartKey: 'spectrumFan',
+      },
+      {
+        stepNumber: 8,
+        title: 'Calculate dispersive power ω and switch the spectral lamp OFF',
+        instruction:
+          'Compute dispersive power ω = (μ_v − μ_r) / (μ_y − 1) keeping four decimal places for every μ value, compare with the theoretical dense flint glass value (≈ 0.058), and switch the spectral lamp OFF.',
+        highlightPartKey: 'spectralLamp',
+      },
+    ],
+  },
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

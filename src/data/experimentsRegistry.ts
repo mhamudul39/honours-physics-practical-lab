@@ -505,57 +505,111 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'iv-zener-diode',
     course: 'basic-electronics',
-    englishName: 'Zener Diode I-V Characteristics',
-    descriptionEn: 'Measure Zener breakdown voltage and study voltage regulation behavior.',
+    englishName: 'V-I Characteristics of a Zener Diode',
+    descriptionEn:
+      'Plot forward and reverse current-voltage curves of a silicon Zener diode using a rheostat potential divider and protection resistor, find Zener breakdown voltage V_Z and dynamic breakdown resistance from the slope, and respect the maximum power rating.',
+    formula: 'r_z = ΔV / ΔI | V_Z (breakdown) | P = V × I ≤ P_max',
+    component: React.lazy(() =>
+      import('../pages/ZenerDiodePage').then((m) => ({
+        default: m.ZenerDiodePage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'half-wave-rectifier',
     course: 'basic-electronics',
     englishName: 'Half-Wave Rectifier',
-    descriptionEn: 'Observe single-diode AC to pulsating DC conversion and measure ripple factor.',
+    descriptionEn:
+      'Observe single-diode AC to pulsating DC conversion on a dual-trace oscilloscope with selectable capacitor filter, measure DC output voltage V_dc, ripple factor, and efficiency across distinct input voltages, and plot V_dc versus input voltage.',
+    formula: 'V_dc = V_p / π | γ = V_r(rms) / V_dc | η = (P_dc / P_ac) × 100%',
+    component: React.lazy(() =>
+      import('../pages/HalfWaveRectifierPage').then((m) => ({
+        default: m.HalfWaveRectifierPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'full-wave-rectifier',
     course: 'basic-electronics',
     englishName: 'Full-Wave Rectifier',
-    descriptionEn: 'Measure DC output, ripple, and efficiency of a center-tap or bridge rectifier.',
+    descriptionEn:
+      'Compare Centre-Tapped (2-diode) and Bridge (4-diode) full-wave rectifiers on a dual-trace oscilloscope with selectable capacitor filter, measure V_dc, ripple factor, and efficiency, plot V_dc versus input voltage, and compare with a half-wave rectifier.',
+    formula: 'V_dc = 2 V_p / π | γ = V_r(rms) / V_dc | η = (P_dc / P_ac) × 100%',
+    component: React.lazy(() =>
+      import('../pages/FullWaveRectifierPage').then((m) => ({
+        default: m.FullWaveRectifierPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'transistor-characteristics',
     course: 'basic-electronics',
-    englishName: 'Transistor Characteristics',
-    descriptionEn: 'Plot input and output characteristic curves of a bipolar junction transistor.',
+    englishName: 'Transistor Characteristics (CE Configuration)',
+    descriptionEn:
+      'Measure common-emitter input characteristics (I_B vs V_BE) and output family curves (I_C vs V_CE) of a silicon NPN transistor across at least three distinct base currents, and determine DC and AC current gain β safely within device ratings.',
+    formula: 'β_dc = I_C / I_B | β_ac = ΔI_C / ΔI_B | r_i = ΔV_BE / ΔI_B',
+    component: React.lazy(() =>
+      import('../pages/TransistorCharacteristicsPage').then((m) => ({
+        default: m.TransistorCharacteristicsPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'transistor-amplifier',
     course: 'basic-electronics',
     englishName: 'Transistor Amplifier',
-    descriptionEn: 'Measure voltage gain and frequency response of a single-stage transistor amplifier.',
+    descriptionEn:
+      'Measure voltage gain A_v = V_out/V_in and 180° phase inversion of a single-stage CE transistor amplifier on a dual-trace oscilloscope across at least five frequencies, plot gain versus frequency, and determine bandwidth from the −3 dB cutoff points.',
+    formula: 'A_v = V_out / V_in | BW = f_H − f_L (−3 dB)',
+    component: React.lazy(() =>
+      import('../pages/TransistorAmplifierPage').then((m) => ({
+        default: m.TransistorAmplifierPage,
+      }))
+    ),
   }),
 
   // 5. Optics Lab I (7)
-  comingSoonEntry({
+  readyEntry({
     id: 'spectrometer-setup',
     course: 'optics-i',
-    englishName: 'Spectrometer Setup',
-    descriptionEn: "Level and focus the collimator, telescope, and prism table using Schuster's method.",
+    englishName: 'Spectrometer Setup and Adjustment',
+    descriptionEn:
+      'Learn optical spectrometer parts from zero, focus the eyepiece, telescope, and collimator for parallel rays, level the prism table with a spirit bubble, and practice reading hidden circular vernier scale angles.',
+    formula: "VC = 1' (0.0167°) | Angle = MSR + VSR × VC",
+    component: React.lazy(() =>
+      import('../pages/SpectrometerSetupPage').then((m) => ({
+        default: m.SpectrometerSetupPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'refractive-index-prism',
     course: 'optics-i',
-    englishName: 'Prism Refractive Index by Minimum Deviation',
-    descriptionEn: 'Measure prism angle and minimum deviation angle to find the refractive index of glass.',
-    formula: 'μ = sin[(A + δₘ)/2] / sin(A/2)',
+    englishName: 'Refractive Index of a Prism',
+    descriptionEn:
+      'Measure prism angle A by the reflection method and minimum deviation D_m by rotating the prism table with selectable light sources, plot deviation versus incidence angle with D_m marked, and compute refractive index μ.',
+    formula: 'A = |T₂ − T₁|/2 | μ = sin[(A + D_m)/2] / sin(A/2)',
+    component: React.lazy(() =>
+      import('../pages/RefractiveIndexPrismPage').then((m) => ({
+        default: m.RefractiveIndexPrismPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'dispersive-power-prism',
     course: 'optics-i',
-    englishName: 'Dispersive Power of Prism',
-    descriptionEn: 'Determine refractive indices for different spectral lines to compute dispersive power.',
-    formula: 'ω = (μᵥ − μᵣ) / (μᵧ − 1)',
+    englishName: 'Dispersive Power of a Prism',
+    descriptionEn:
+      'Measure minimum deviation for Red, Yellow, and Violet spectral lines on the same optical glass prism to obtain μ_r, μ_y, and μ_v, plot μ versus wavelength λ, and determine dispersive power ω.',
+    formula: 'ω = (μ_v − μ_r) / (μ_y − 1)',
+    component: React.lazy(() =>
+      import('../pages/DispersivePowerPrismPage').then((m) => ({
+        default: m.DispersivePowerPrismPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'wavelength-biprism',

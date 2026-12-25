@@ -525,6 +525,149 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <text x="103" y="23" textAnchor="middle" fill="#94a3b8" fontSize="6.5" fontFamily="IBM Plex Mono, monospace">I_f</text>
         </svg>
       );
+    case 'iv-zener-diode':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: Zener Diode symbol with distinctive bent Z-cathode bar */}
+          <line x1="12" y1="38" x2="32" y2="38" stroke="#94a3b8" strokeWidth="1.8" />
+          <polygon points="32,26 54,38 32,50" fill="#38bdf8" fillOpacity="0.25" stroke="#38bdf8" strokeWidth="1.8" />
+          <path d="M 50 23 L 54 27 L 54 49 L 58 53" fill="none" stroke="#f8fafc" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="54" y1="38" x2="76" y2="38" stroke="#94a3b8" strokeWidth="1.8" />
+          <text x="44" y="17" textAnchor="middle" fill="#bae6fd" fontSize="8" fontFamily="IBM Plex Mono, monospace" fontWeight="700">Zener</text>
+          <text x="44" y="62" textAnchor="middle" fill="#fde68a" fontSize="7" fontFamily="IBM Plex Mono, monospace">V_Z Breakdown</text>
+          {/* Right: Miniature 4-quadrant Bipolar I-V curve */}
+          <rect x="88" y="10" width="80" height="56" rx="5" fill="#0f172a" stroke="#334155" strokeWidth="1.2" />
+          <line x1="94" y1="38" x2="162" y2="38" stroke="#64748b" strokeWidth="1" />
+          <line x1="134" y1="15" x2="134" y2="61" stroke="#64748b" strokeWidth="1" />
+          {/* Quadrant III sharp Zener breakdown cliff + Quadrant I forward curve */}
+          <path d="M 104 60 L 106 42 Q 107 38 114 38 L 144 38 Q 149 37 152 28 L 156 16" fill="none" stroke="#38bdf8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="107" cy="39" r="2.8" fill="#fbbf24" />
+          <text x="103" y="33" textAnchor="middle" fill="#fde68a" fontSize="6.5" fontFamily="IBM Plex Mono, monospace">-V_Z</text>
+        </svg>
+      );
+    case 'half-wave-rectifier':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: AC source + single diode + load */}
+          <circle cx="24" cy="38" r="12" fill="#0f172a" stroke="#f59e0b" strokeWidth="1.5" />
+          <path d="M 17 38 Q 20.5 31 24 38 Q 27.5 45 31 38" fill="none" stroke="#fbbf24" strokeWidth="1.5" />
+          <line x1="36" y1="30" x2="48" y2="30" stroke="#94a3b8" strokeWidth="1.5" />
+          <polygon points="48,22 64,30 48,38" fill="#f59e0b" fillOpacity="0.28" stroke="#f59e0b" strokeWidth="1.6" />
+          <line x1="64" y1="22" x2="64" y2="38" stroke="#f8fafc" strokeWidth="2.1" />
+          <line x1="64" y1="30" x2="78" y2="30" stroke="#34d399" strokeWidth="1.5" />
+          <line x1="36" y1="50" x2="78" y2="50" stroke="#64748b" strokeWidth="1.5" />
+          <rect x="72" y="34" width="10" height="14" rx="1.5" fill="#1e293b" stroke="#34d399" strokeWidth="1.2" />
+          <text x="50" y="64" textAnchor="middle" fill="#fde68a" fontSize="6.8" fontFamily="IBM Plex Mono, monospace">1 Diode · C</text>
+          {/* Right: Oscilloscope showing Half-Wave pulses */}
+          <rect x="92" y="10" width="76" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.3" />
+          <line x1="96" y1="46" x2="164" y2="46" stroke="#115e59" strokeWidth="1" />
+          {/* Input AC ghost sine */}
+          <path d="M 98 46 Q 106 20 114 46 Q 122 62 130 46 Q 138 20 146 46 Q 154 62 162 46" fill="none" stroke="#f59e0b" strokeOpacity="0.45" strokeWidth="1.2" strokeDasharray="3 2" />
+          {/* Half-wave rectified output */}
+          <path d="M 98 46 Q 106 22 114 46 L 130 46 Q 138 22 146 46 L 162 46" fill="none" stroke="#34d399" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'full-wave-rectifier':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: 4-Diode Diamond Bridge schematic */}
+          <polygon points="48,14 72,36 48,58 24,36" fill="none" stroke="#fbbf24" strokeWidth="1.6" />
+          <circle cx="60" cy="25" r="4" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.2" />
+          <circle cx="60" cy="47" r="4" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.2" />
+          <circle cx="36" cy="25" r="4" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.2" />
+          <circle cx="36" cy="47" r="4" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.2" />
+          <line x1="72" y1="36" x2="84" y2="36" stroke="#34d399" strokeWidth="1.6" />
+          <line x1="12" y1="36" x2="24" y2="36" stroke="#94a3b8" strokeWidth="1.6" />
+          <text x="48" y="69" textAnchor="middle" fill="#bae6fd" fontSize="6.8" fontFamily="IBM Plex Mono, monospace">CT / Bridge</text>
+          {/* Right: Oscilloscope showing continuous 100 Hz Full-Wave pulses */}
+          <rect x="92" y="10" width="76" height="56" rx="5" fill="#041512" stroke="#38bdf8" strokeWidth="1.3" />
+          <line x1="96" y1="46" x2="164" y2="46" stroke="#115e59" strokeWidth="1" />
+          {/* Input AC ghost sine */}
+          <path d="M 98 46 Q 106 20 114 46 Q 122 62 130 46 Q 138 20 146 46 Q 154 62 162 46" fill="none" stroke="#f59e0b" strokeOpacity="0.4" strokeWidth="1.2" strokeDasharray="3 2" />
+          {/* Full-wave rectified pulses (every half cycle positive!) */}
+          <path d="M 98 46 Q 106 22 114 46 Q 122 22 130 46 Q 138 22 146 46 Q 154 22 162 46" fill="none" stroke="#34d399" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'transistor-characteristics':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: NPN CE Transistor Symbol */}
+          <circle cx="42" cy="36" r="18" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.5" />
+          <line x1="36" y1="26" x2="36" y2="46" stroke="#f8fafc" strokeWidth="2.2" />
+          <line x1="16" y1="36" x2="36" y2="36" stroke="#38bdf8" strokeWidth="1.6" />
+          <line x1="36" y1="31" x2="48" y2="21" stroke="#34d399" strokeWidth="1.6" />
+          <line x1="36" y1="41" x2="48" y2="51" stroke="#f8fafc" strokeWidth="1.6" />
+          <polygon points="48,51 41,49 45,44" fill="#fbbf24" />
+          <text x="42" y="67" textAnchor="middle" fill="#fde68a" fontSize="6.8" fontFamily="IBM Plex Mono, monospace">NPN · CE</text>
+          {/* Right: Output Characteristic Family Curves I_C vs V_CE */}
+          <rect x="86" y="10" width="82" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.3" />
+          <line x1="94" y1="58" x2="162" y2="58" stroke="#475569" strokeWidth="1.1" />
+          <line x1="94" y1="16" x2="94" y2="58" stroke="#475569" strokeWidth="1.1" />
+          {/* 3 Family Curves */}
+          <path d="M 94 58 Q 100 47 110 46 L 160 44" fill="none" stroke="#38bdf8" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M 94 58 Q 101 36 111 34 L 160 31" fill="none" stroke="#34d399" strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M 94 58 Q 102 24 112 22 L 160 18" fill="none" stroke="#fbbf24" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+    case 'transistor-amplifier':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: Small input wave -> CE Amp -> Large inverted wave */}
+          <path d="M 14 38 Q 20 32 26 38 Q 32 44 38 38" fill="none" stroke="#38bdf8" strokeWidth="1.6" />
+          <polygon points="44,24 68,38 44,52" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.6" />
+          <text x="53" y="40.5" textAnchor="middle" fill="#fde68a" fontSize="7" fontFamily="IBM Plex Mono, monospace" fontWeight="700">CE</text>
+          {/* Right: Frequency Response Bode Curve with -3 dB band */}
+          <rect x="82" y="10" width="86" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.3" />
+          <line x1="90" y1="58" x2="162" y2="58" stroke="#475569" strokeWidth="1" />
+          <line x1="90" y1="16" x2="90" y2="58" stroke="#475569" strokeWidth="1" />
+          <line x1="90" y1="31" x2="160" y2="31" stroke="#f59e0b" strokeWidth="1" strokeDasharray="3 2" />
+          <path d="M 92 56 Q 100 24 114 23 L 138 23 Q 152 24 160 55" fill="none" stroke="#34d399" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+    case 'spectrometer-setup':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Collimator -> Prism Table -> Telescope */}
+          <rect x="14" y="31" width="38" height="14" rx="2" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.4" />
+          <line x1="52" y1="38" x2="88" y2="38" stroke="#fde047" strokeWidth="1.5" />
+          <circle cx="88" cy="38" r="18" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.5" />
+          <circle cx="88" cy="38" r="11" fill="#1e293b" stroke="#34d399" strokeWidth="1.3" />
+          <circle cx="88" cy="38" r="3" fill="#34d399" />
+          <line x1="88" y1="38" x2="128" y2="38" stroke="#fde047" strokeWidth="1.5" />
+          <rect x="124" y="31" width="40" height="14" rx="2" fill="#1e293b" stroke="#34d399" strokeWidth="1.4" />
+          <text x="88" y="68" textAnchor="middle" fill="#7dd3fc" fontSize="7" fontFamily="IBM Plex Mono, monospace">Collimator · Table · Vernier</text>
+        </svg>
+      );
+    case 'refractive-index-prism':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: Prism ray bending by Dm */}
+          <line x1="12" y1="40" x2="46" y2="40" stroke="#fbbf24" strokeWidth="1.8" />
+          <polygon points="56,16 32,58 80,58" fill="#0284c7" fillOpacity="0.3" stroke="#7dd3fc" strokeWidth="1.6" />
+          <line x1="46" y1="40" x2="66" y2="40" stroke="#fbbf24" strokeWidth="1.6" />
+          <line x1="66" y1="40" x2="90" y2="56" stroke="#fbbf24" strokeWidth="1.8" />
+          {/* Right: U-shaped delta vs i curve with Dm dot */}
+          <rect x="98" y="10" width="70" height="56" rx="5" fill="#0b1120" stroke="#334155" strokeWidth="1.2" />
+          <path d="M 106 24 Q 133 62 160 24" fill="none" stroke="#fbbf24" strokeWidth="1.9" strokeLinecap="round" />
+          <circle cx="133" cy="43" r="3.2" fill="#34d399" />
+          <text x="133" y="58" textAnchor="middle" fill="#6ee7b7" fontSize="6.8" fontFamily="IBM Plex Mono, monospace">D_m</text>
+        </svg>
+      );
+    case 'dispersive-power-prism':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* White light beam entering prism and dispersing into Rainbow fan */}
+          <line x1="14" y1="40" x2="54" y2="40" stroke="#f8fafc" strokeWidth="2.2" />
+          <polygon points="68,14 40,60 96,60" fill="#0284c7" fillOpacity="0.28" stroke="#7dd3fc" strokeWidth="1.6" />
+          <line x1="80" y1="36" x2="156" y2="26" stroke="#f87171" strokeWidth="2" />
+          <line x1="81" y1="39" x2="156" y2="36" stroke="#fbbf24" strokeWidth="2" />
+          <line x1="82" y1="42" x2="156" y2="46" stroke="#34d399" strokeWidth="2" />
+          <line x1="83" y1="45" x2="156" y2="56" stroke="#38bdf8" strokeWidth="2" />
+          <line x1="84" y1="48" x2="156" y2="65" stroke="#a78bfa" strokeWidth="2" />
+          <text x="165" y="30" fill="#f87171" fontSize="6.5" fontFamily="IBM Plex Mono, monospace">R</text>
+          <text x="165" y="66" fill="#a78bfa" fontSize="6.5" fontFamily="IBM Plex Mono, monospace">V</text>
+        </svg>
+      );
     default:
       return null;
   }
