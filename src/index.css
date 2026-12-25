@@ -71,6 +71,17 @@ input[type="range"].lab-slider::-moz-range-thumb {
     overflow-x: clip;
   }
 
+  .apparatus-diagram-docked svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: clamp(132px, 19.5vh, 154px);
+  }
+
+  .apparatus-diagram-docked .apparatus-dock-hide {
+    display: none;
+  }
+
   input[type="range"].lab-slider {
     min-height: 44px;
     padding: 19px 0;

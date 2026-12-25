@@ -1113,7 +1113,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
       </div>
 
       {/* Responsive Wire Legend Strip (always visible on mobile & desktop without horizontal scrolling) */}
-      <div className="border-t border-slate-800 bg-[#0b1222] px-2.5 py-2 sm:px-4 sm:py-3 flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-1 sm:gap-y-2 text-[11px] sm:text-sm">
+      <div className="apparatus-dock-hide border-t border-slate-800 bg-[#0b1222] px-2.5 py-2 sm:px-4 sm:py-3 flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-1 sm:gap-y-2 text-[11px] sm:text-sm">
         <span className="inline-flex items-center gap-1.5 sm:gap-2.5 text-red-200 font-medium whitespace-nowrap">
           <span className="inline-block w-5 sm:w-7 h-1 rounded-full bg-red-500 shrink-0" aria-hidden="true" />
           {EXACT_BANGLA_TEXTS.labels.positiveRedWire}
