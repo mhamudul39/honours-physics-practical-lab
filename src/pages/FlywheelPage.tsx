@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ZoomableDiagramFrame } from '../components/ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from '../components/ApparatusDiagramFrame';
 import { AlertTriangle, Play, Plus, RotateCcw, Square, Trash2 } from 'lucide-react';
 import {
   FLYWHEEL_REPORT,
@@ -683,12 +683,12 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
           </div>
         </div>
 
-        <ZoomableDiagramFrame
+        <ApparatusDiagramFrame
           title="Flywheel Moment of Inertia Apparatus"
           testIdPrefix="flywheel-diagram"
         >
             <svg
-              viewBox="0 0 920 460"
+              viewBox="28 32 852 416"
               className="block w-full h-auto select-none"
               data-testid="flywheel-svg"
               role="img"
@@ -828,7 +828,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
               <line x1="504" y1={WEIGHT_TOP_Y + weightHeightPx} x2="504" y2={FLOOR_TOP_Y} stroke="#38bdf8" strokeWidth="1.4" strokeDasharray="4 4" />
               <line x1="496" y1={WEIGHT_TOP_Y + weightHeightPx} x2="512" y2={WEIGHT_TOP_Y + weightHeightPx} stroke="#38bdf8" strokeWidth="1.4" />
               <line x1="496" y1={FLOOR_TOP_Y} x2="512" y2={FLOOR_TOP_Y} stroke="#38bdf8" strokeWidth="1.4" />
-              <text x="520" y={(WEIGHT_TOP_Y + weightHeightPx + FLOOR_TOP_Y) / 2 + 4} fill="#bae6fd" fontSize="11.5" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
+              <text x="520" y={(WEIGHT_TOP_Y + weightHeightPx + FLOOR_TOP_Y) / 2 + 4} fill="#bae6fd" fontSize="11.6" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
                 h = 100 cm
               </text>
 
@@ -871,7 +871,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                     y={WEIGHT_TOP_Y + weightHeightPx / 2 + 4}
                     textAnchor="end"
                     fill="#fde68a"
-                    fontSize="13"
+                    fontSize="13.4"
                     fontWeight="600"
                     data-testid="fw-weight-label"
                   >
@@ -902,20 +902,20 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                     y="112"
                     textAnchor="middle"
                     fill={liveTimeLocked ? '#34d399' : '#38bdf8'}
-                    fontSize="12"
+                    fontSize="12.4"
                     fontFamily="IBM Plex Mono, monospace"
                     fontWeight="600"
                   >
                     {livePhaseLabel}
                   </text>
-                  <text x="109" y="140" textAnchor="middle" fill="#f8fafc" fontSize="14" fontWeight="600">
+                  <text x="109" y="140" textAnchor="middle" fill="#f8fafc" fontSize="12.4" fontWeight="600">
                     {FLYWHEEL_TEXTS.labels.stopwatch}
                   </text>
                 </g>
               </HighlightGroup>
 
               {/* Exact Bangla Labels with clear leader lines */}
-              <g fontSize="13.5" fontWeight="600">
+              <g fontSize="13.4" fontWeight="600">
                 {/* Chalk mark label above wheel */}
                 <line x1={WHEEL_CX} y1={WHEEL_CY - WHEEL_R - 10} x2={WHEEL_CX + 58} y2={74} stroke="#f8fafc" strokeWidth="1.2" strokeDasharray="3 3" />
                 <text x={WHEEL_CX + 66} y="78" fill="#f8fafc">
@@ -934,12 +934,12 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 </text>
 
                 {/* Thread label beside exposed taut vertical thread */}
-                <text x={THREAD_X - 14} y={248} textAnchor="end" fill="#fef08a" fontSize="13">
+                <text x={THREAD_X - 14} y={248} textAnchor="end" fill="#fef08a" fontSize="13.4">
                   {FLYWHEEL_TEXTS.labels.thread}
                 </text>
               </g>
             </svg>
-        </ZoomableDiagramFrame>
+        </ApparatusDiagramFrame>
       </section>
 
       {/* Section 2: Interactive Controls */}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   BATTERY_EMF_V,
   OHM_RESISTORS,
@@ -56,12 +56,12 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
   const wireVolt = isFlowing ? '#34d399' : '#475569';
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Ohm's Law Circuit Apparatus"
       testIdPrefix="ohms-law-diagram"
     >
       <svg
-        viewBox="0 0 920 450"
+        viewBox="18 4 894 434"
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Ohm's law interactive DC circuit apparatus showing 6 V battery, one-way plug key, variable sliding rheostat, series ammeter, selectable test resistor coil, and parallel voltmeter"
@@ -116,7 +116,7 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
             x="708"
             y="25.5"
             fill={isFlowing ? (state.isHighCurrentHeating ? '#fdba74' : '#a7f3d0') : '#94a3b8'}
-            fontSize="11"
+            fontSize="11.6"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
             data-testid="ohm-svg-status"
@@ -168,7 +168,7 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
               y="84"
               textAnchor="middle"
               fill="#fde68a"
-              fontSize="11"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -205,7 +205,7 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
               y="216"
               textAnchor="middle"
               fill="#fbbf24"
-              fontSize="14"
+              fontSize="12.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -221,11 +221,11 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
 
             {/* Terminals + and - */}
             <circle cx="102" cy="184" r="6" fill="#ef4444" stroke="#fecaca" strokeWidth="1.4" />
-            <text x="116" y="177" fill="#fca5a5" fontSize="13" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="116" y="177" fill="#fca5a5" fontSize="13.4" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               +
             </text>
             <circle cx="102" cy="284" r="6" fill="#1e293b" stroke="#cbd5e1" strokeWidth="1.6" />
-            <text x="116" y="298" fill="#cbd5e1" fontSize="14" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="116" y="298" fill="#cbd5e1" fontSize="12.4" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               −
             </text>
 
@@ -235,7 +235,7 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
               y="392"
               textAnchor="middle"
               fill="#e2e8f0"
-              fontSize="12.5"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="600"
             >
@@ -246,7 +246,7 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
               y="408"
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="10.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               (E = {BATTERY_EMF_V.toFixed(1)} V)
@@ -290,13 +290,13 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
                 />
               );
             })}
-            <text x="272" y="102" fill="#94a3b8" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="272" y="102" fill="#94a3b8" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
               0
             </text>
-            <text x="310" y="69" textAnchor="middle" fill="#38bdf8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="310" y="69" textAnchor="middle" fill="#38bdf8" fontSize="10.3" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               A
             </text>
-            <text x="348" y="102" textAnchor="end" fill="#94a3b8" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="348" y="102" textAnchor="end" fill="#94a3b8" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
               1.2
             </text>
             {/* Moving needle */}
@@ -317,7 +317,7 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
               y="130"
               textAnchor="middle"
               fill="#38bdf8"
-              fontSize="12.5"
+              fontSize="12.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
               data-testid="ohm-svg-ammeter-readout"
@@ -326,11 +326,11 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
             </text>
             {/* Terminals */}
             <circle cx="236" cy="96" r="5" fill="#ef4444" stroke="#fecaca" strokeWidth="1.2" />
-            <text x="245" y="88" fill="#fca5a5" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="245" y="88" fill="#fca5a5" fontSize="11.6" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               +
             </text>
             <circle cx="384" cy="96" r="5" fill="#1e293b" stroke="#cbd5e1" strokeWidth="1.4" />
-            <text x="374" y="88" textAnchor="end" fill="#cbd5e1" fontSize="12" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="374" y="88" textAnchor="end" fill="#cbd5e1" fontSize="12.4" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               −
             </text>
             {/* Label */}
@@ -339,7 +339,7 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
               y="34"
               textAnchor="middle"
               fill="#bae6fd"
-              fontSize="12.5"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="600"
             >
@@ -394,7 +394,7 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
               x="672"
               y="138.5"
               fill="#e2e8f0"
-              fontSize="9.5"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -406,7 +406,7 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
               y="56"
               textAnchor="middle"
               fill="#fde68a"
-              fontSize="12.5"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="600"
               data-testid="ohm-svg-resistor-label"
@@ -451,13 +451,13 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
                 />
               );
             })}
-            <text x="629" y="226" fill="#94a3b8" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="629" y="226" fill="#94a3b8" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
               0
             </text>
-            <text x="665" y="195" textAnchor="middle" fill="#34d399" fontSize="9.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="665" y="195" textAnchor="middle" fill="#34d399" fontSize="10.3" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               V
             </text>
-            <text x="701" y="226" textAnchor="end" fill="#94a3b8" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="701" y="226" textAnchor="end" fill="#94a3b8" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
               6.0
             </text>
             {/* Moving needle */}
@@ -478,7 +478,7 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
               y="254"
               textAnchor="middle"
               fill="#34d399"
-              fontSize="12.5"
+              fontSize="12.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
               data-testid="ohm-svg-voltmeter-readout"
@@ -487,11 +487,11 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
             </text>
             {/* Terminals */}
             <circle cx="594" cy="224" r="5" fill="#ef4444" stroke="#fecaca" strokeWidth="1.2" />
-            <text x="603" y="216" fill="#fca5a5" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="603" y="216" fill="#fca5a5" fontSize="11.6" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               +
             </text>
             <circle cx="736" cy="224" r="5" fill="#1e293b" stroke="#cbd5e1" strokeWidth="1.4" />
-            <text x="726" y="216" textAnchor="end" fill="#cbd5e1" fontSize="12" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="726" y="216" textAnchor="end" fill="#cbd5e1" fontSize="12.4" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               −
             </text>
             {/* Label */}
@@ -500,7 +500,7 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
               y="292"
               textAnchor="middle"
               fill="#a7f3d0"
-              fontSize="12"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="600"
             >
@@ -537,7 +537,7 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
               y="398"
               textAnchor="middle"
               fill="#e2e8f0"
-              fontSize="12.5"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="600"
             >
@@ -617,7 +617,7 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
               y="404"
               textAnchor="middle"
               fill="#e2e8f0"
-              fontSize="12.5"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="600"
             >
@@ -626,6 +626,6 @@ export const OhmsLawSvg: React.FC<OhmsLawSvgProps> = ({ state }) => {
           </g>
         </HighlightGroup>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

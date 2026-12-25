@@ -10,7 +10,7 @@ import {
   sampleEulerBernoulliCurve,
 } from '../utils/youngsModulusBending';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 
 interface BendingBeamSvgProps {
   config: BeamConfig;
@@ -81,12 +81,12 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
       : null;
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Young's Modulus by Bending of a Beam Apparatus"
       testIdPrefix="bending-beam-diagram"
     >
     <svg
-      viewBox="0 0 920 450"
+      viewBox="14 10 892 430"
       className="block w-full h-auto select-none"
       data-testid="bending-beam-svg"
       role="img"
@@ -150,7 +150,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
             y="283"
             textAnchor="middle"
             fill="#e2e8f0"
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
           >
@@ -179,7 +179,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
             y="283"
             textAnchor="middle"
             fill="#e2e8f0"
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
           >
@@ -213,7 +213,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
             y="348"
             textAnchor="middle"
             fill="#7dd3fc"
-            fontSize="11.5"
+            fontSize="11.6"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
           >
@@ -237,7 +237,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
         y={beamRestY - 14}
         textAnchor="start"
         fill="#94a3b8"
-        fontSize="10.5"
+        fontSize="11"
         fontFamily="IBM Plex Mono, monospace"
       >
         Zero-load axis
@@ -342,7 +342,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
                 y={beamRestY - 22}
                 textAnchor="middle"
                 fill="#38bdf8"
-                fontSize="11.5"
+                fontSize="11.6"
                 fontFamily="IBM Plex Mono, monospace"
                 fontWeight="700"
               >
@@ -364,7 +364,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
                 y="-4"
                 textAnchor="middle"
                 fill="#cbd5e1"
-                fontSize="11"
+                fontSize="11.6"
                 fontWeight="600"
               >
                 Travelling Microscope
@@ -393,7 +393,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
                 y="4"
                 textAnchor="middle"
                 fill="#cbd5e1"
-                fontSize="11"
+                fontSize="11.6"
                 fontWeight="600"
               >
                 Spherometer
@@ -458,7 +458,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
             y={midY + 54}
             textAnchor="start"
             fill="#fde68a"
-            fontSize="11.5"
+            fontSize="11.6"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
           >
@@ -469,7 +469,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
             y={midY + 69}
             textAnchor="start"
             fill="#94a3b8"
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
           >
             W = {weightN.toFixed(2)} N
@@ -481,13 +481,13 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
       <HighlightGroup partKey="calipersScale">
         <g transform="translate(28, 376)">
           <rect x="0" y="0" width="248" height="54" rx="8" fill="#111827" stroke="#334155" strokeWidth="1.2" />
-          <text x="12" y="18" fill="#94a3b8" fontSize="10.5" fontWeight="600">
+          <text x="12" y="18" fill="#94a3b8" fontSize="11" fontWeight="600">
             Beam Cross-Section ({mat.name})
           </text>
-          <text x="12" y="34" fill="#e2e8f0" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
+          <text x="12" y="34" fill="#e2e8f0" fontSize="11.6" fontFamily="IBM Plex Mono, monospace">
             b = {config.breadthCm.toFixed(1)} cm · d = {config.thicknessCm.toFixed(2)} cm
           </text>
-          <text x="12" y="48" fill="#7dd3fc" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+          <text x="12" y="48" fill="#7dd3fc" fontSize="11" fontFamily="IBM Plex Mono, monospace">
             Calipers (b) · Screw Gauge (d)
           </text>
         </g>
@@ -511,7 +511,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
             y="28"
             textAnchor="middle"
             fill="#f1f5f9"
-            fontSize="14"
+            fontSize="12.4"
             fontWeight="600"
           >
             {inst.label} View
@@ -521,7 +521,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
             y="45"
             textAnchor="middle"
             fill="#94a3b8"
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
           >
             Least Count = {inst.leastCountMm.toFixed(2)} mm
@@ -561,7 +561,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
                 y="244"
                 textAnchor="middle"
                 fill="#94a3b8"
-                fontSize="10.5"
+                fontSize="11"
                 fontFamily="IBM Plex Mono, monospace"
               >
                 Crosshair aligned on pin tip
@@ -606,7 +606,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
                           y={ty}
                           textAnchor="middle"
                           fill="#cbd5e1"
-                          fontSize="9.5"
+                          fontSize="10.3"
                           fontFamily="IBM Plex Mono, monospace"
                         >
                           {i * 5}
@@ -624,7 +624,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
                 y="244"
                 textAnchor="middle"
                 fill="#94a3b8"
-                fontSize="10.5"
+                fontSize="11"
                 fontFamily="IBM Plex Mono, monospace"
               >
                 Pitch: 1.00 mm · 100 circular div
@@ -647,7 +647,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
             x="36"
             y="286"
             fill="#94a3b8"
-            fontSize="11"
+            fontSize="11.6"
             fontFamily="IBM Plex Mono, monospace"
           >
             Zero Ref (R₀): {inst.zeroRefMm.toFixed(2)} mm
@@ -656,7 +656,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
             x="36"
             y="307"
             fill="#e2e8f0"
-            fontSize="11.5"
+            fontSize="11.6"
             fontFamily="IBM Plex Mono, monospace"
           >
             Scale (R): {scaleReadingMm.toFixed(3)} mm
@@ -675,16 +675,16 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
       </HighlightGroup>
 
       {/* Clean Top & Support Labels (well clear of beam and reference line) */}
-      <text x="36" y="34" fill="#cbd5e1" fontSize="13" fontWeight="600">
+      <text x="36" y="34" fill="#cbd5e1" fontSize="13.4" fontWeight="600">
         Simply Supported Rectangular Beam ({mat.name})
       </text>
-      <text x={leftKnifeX} y="307" textAnchor="middle" fill="#94a3b8" fontSize="10.5">
+      <text x={leftKnifeX} y="307" textAnchor="middle" fill="#94a3b8" fontSize="11">
         Knife Edge 1
       </text>
-      <text x={rightKnifeX} y="307" textAnchor="middle" fill="#94a3b8" fontSize="10.5">
+      <text x={rightKnifeX} y="307" textAnchor="middle" fill="#94a3b8" fontSize="11">
         Knife Edge 2
       </text>
     </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

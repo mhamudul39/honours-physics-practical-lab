@@ -422,15 +422,11 @@ export const QuinckeMercuryPage: React.FC<QuinckeMercuryPageProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="md:overflow-x-auto">
-            <QuinckeMercurySvg
-              diameterCm={diameterCm}
-              trueHeightMm={trueHeightMm}
-              microscopeHeightMm={microscopeHeightMm}
-            />
-          </div>
-        </div>
+                <QuinckeMercurySvg
+          diameterCm={diameterCm}
+          trueHeightMm={trueHeightMm}
+          microscopeHeightMm={microscopeHeightMm}
+        />
       </section>
 
       {/* Section 2: Interactive Simulation Controls */}

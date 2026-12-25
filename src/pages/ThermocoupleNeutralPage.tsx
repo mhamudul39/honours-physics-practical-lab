@@ -584,17 +584,13 @@ export const ThermocoupleNeutralPage: React.FC<ThermocoupleNeutralPageProps> = (
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="md:overflow-x-auto">
-            <ThermocoupleNeutralSvg
-              hotTempC={hotTempC}
-              coldJunctionInIce={coldJunctionInIce}
-              instrumentMode={instrumentMode}
-              jockeyPosCm={jockeyPosCm}
-              state={state}
-            />
-          </div>
-        </div>
+                <ThermocoupleNeutralSvg
+          hotTempC={hotTempC}
+          coldJunctionInIce={coldJunctionInIce}
+          instrumentMode={instrumentMode}
+          jockeyPosCm={jockeyPosCm}
+          state={state}
+        />
       </section>
 
       {/* Section 2: Interactive Simulation Controls */}

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ZoomableDiagramFrame } from '../components/ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from '../components/ApparatusDiagramFrame';
 import { AlertTriangle, Minus, Plus, RotateCw, Timer, Trash2 } from 'lucide-react';
 import {
   SEARLES_REPORT,
@@ -531,12 +531,12 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
           </div>
         </div>
 
-        <ZoomableDiagramFrame
+        <ApparatusDiagramFrame
           title="Searle's Elastic Constants Apparatus"
           testIdPrefix="searles-diagram"
         >
             <svg
-              viewBox="0 0 920 460"
+              viewBox="156 16 730 440"
               className="block w-full h-auto select-none"
               data-testid="searles-svg"
               role="img"
@@ -587,7 +587,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                   {/* Constant 1.0 kg dead load on reference wire */}
                   <line x1="290" y1="292" x2="290" y2="320" stroke="#94a3b8" strokeWidth="2" />
                   <rect x="260" y="320" width="60" height="22" rx="3" fill="#475569" stroke="#cbd5e1" strokeWidth="1.2" />
-                  <text x="290" y="334" textAnchor="middle" fill="#f8fafc" fontSize="9" fontFamily="IBM Plex Mono, monospace">
+                  <text x="290" y="334" textAnchor="middle" fill="#f8fafc" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                     Dead 1kg
                   </text>
                 </g>
@@ -606,7 +606,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                 {/* Hanger rod + permanent 1.0 kg Dead Load base */}
                 <line x1="430" y1="292" x2="430" y2="312" stroke="#e2e8f0" strokeWidth="2.2" />
                 <rect x="402" y="312" width="56" height="16" rx="2.5" fill="#475569" stroke="#cbd5e1" strokeWidth="1" />
-                <text x="430" y="323" textAnchor="middle" fill="#f8fafc" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
+                <text x="430" y="323" textAnchor="middle" fill="#f8fafc" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                   Dead 1kg
                 </text>
                 {/* Added slotted weights M in 0.5 kg steps */}
@@ -679,7 +679,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                           y="128"
                           textAnchor="middle"
                           fill="#cbd5e1"
-                          fontSize="10.5"
+                          fontSize="11"
                           fontFamily="IBM Plex Mono, monospace"
                           fontWeight="600"
                         >
@@ -689,7 +689,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                     </g>
                   );
                 })}
-                <text x="196" y="128" fill="#94a3b8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+                <text x="196" y="128" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                   mm
                 </text>
 
@@ -733,15 +733,15 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                 <text x="242" y="260" textAnchor="end" fill="#e2e8f0">
                   {SEARLES_TEXTS.labels.frame}
                 </text>
-                <text x="478" y="346" textAnchor="start" fill="#fde68a" fontSize="12.5">
+                <text x="478" y="346" textAnchor="start" fill="#fde68a" fontSize="11">
                   Added M = {loadKg.toFixed(1)} kg (+{DEAD_LOAD_KG.toFixed(1)} kg Dead)
                 </text>
-                <text x="360" y="446" textAnchor="middle" fill="#94a3b8" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
+                <text x="360" y="446" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                   L = {SEARLES_L_CM} cm · r = {SEARLES_R_CM} cm · Dead Load = {DEAD_LOAD_KG.toFixed(1)} kg
                 </text>
               </g>
             </svg>
-        </ZoomableDiagramFrame>
+        </ApparatusDiagramFrame>
       </section>
 
       {/* Section 2: Interactive Controls */}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   SpectrometerAlignmentState,
   SpectrometerChallenge,
@@ -61,12 +61,12 @@ export const SpectrometerSetupSvg: React.FC<SpectrometerSetupSvgProps> = ({
   }
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Optical Spectrometer Parts, Eyepiece Focus, Spirit Level & Vernier Scale"
       testIdPrefix="spec-diagram"
     >
       <svg
-        viewBox="0 0 700 380"
+        viewBox="8 4 684 370"
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Labelled optical spectrometer with collimator, prism table, telescope, eyepiece view, spirit level, and magnified vernier scale"
@@ -104,7 +104,7 @@ export const SpectrometerSetupSvg: React.FC<SpectrometerSetupSvgProps> = ({
           x="428"
           y="27"
           fill={lampOn ? (opticalAligned && tableLevelled ? '#6ee7b7' : '#fde68a') : '#cbd5e1'}
-          fontSize="12.5"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
           fontWeight="700"
         >
@@ -131,7 +131,7 @@ export const SpectrometerSetupSvg: React.FC<SpectrometerSetupSvgProps> = ({
               strokeWidth="2"
             />
             <circle cx="38" cy={cy} r="7" fill={lampOn ? '#fef08a' : '#475569'} />
-            <text x="38" y={cy + 34} textAnchor="middle" fill="#fde68a" fontSize="12.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="38" y={cy + 34} textAnchor="middle" fill="#fde68a" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               Lamp
             </text>
 
@@ -191,7 +191,7 @@ export const SpectrometerSetupSvg: React.FC<SpectrometerSetupSvgProps> = ({
         {/* 4. Live Eyepiece Crosswire View + Spirit Level Inset (Right Side) */}
         <g data-testid="spec-eyepiece-inset">
           <rect x="424" y="48" width="124" height="148" rx="9" fill="#0f172a" stroke="#334155" strokeWidth="1.6" />
-          <text x="486" y="66" textAnchor="middle" fill="#e2e8f0" fontSize="12.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+          <text x="486" y="66" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
             EYEPIECE VIEW
           </text>
           <circle cx="486" cy="126" r="44" fill="#020617" stroke={opticalAligned && lampOn ? '#10b981' : '#475569'} strokeWidth="2" />
@@ -210,7 +210,7 @@ export const SpectrometerSetupSvg: React.FC<SpectrometerSetupSvgProps> = ({
           {/* Crosswires */}
           <line x1="444" y1="126" x2="528" y2="126" stroke="#94a3b8" strokeWidth="1" strokeDasharray="3 2" />
           <line x1="486" y1="84" x2="486" y2="168" stroke="#94a3b8" strokeWidth="1" strokeDasharray="3 2" />
-          <text x="486" y="187" textAnchor="middle" fill={opticalAligned ? '#6ee7b7' : '#fbbf24'} fontSize="11.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+          <text x="486" y="187" textAnchor="middle" fill={opticalAligned ? '#6ee7b7' : '#fbbf24'} fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
             Focus: {alignment.focusSharpnessPct}%
           </text>
         </g>
@@ -218,7 +218,7 @@ export const SpectrometerSetupSvg: React.FC<SpectrometerSetupSvgProps> = ({
         {/* Spirit Level Inset */}
         <g data-testid="spec-level-inset">
           <rect x="558" y="48" width="124" height="148" rx="9" fill="#0f172a" stroke="#334155" strokeWidth="1.6" />
-          <text x="620" y="66" textAnchor="middle" fill="#e2e8f0" fontSize="12.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+          <text x="620" y="66" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
             SPIRIT LEVEL
           </text>
           <circle cx="620" cy="126" r="42" fill="#052e16" stroke={tableLevelled ? '#10b981' : '#f59e0b'} strokeWidth="2" />
@@ -232,7 +232,7 @@ export const SpectrometerSetupSvg: React.FC<SpectrometerSetupSvgProps> = ({
             stroke="#f8fafc"
             strokeWidth="1.4"
           />
-          <text x="620" y="187" textAnchor="middle" fill={tableLevelled ? '#6ee7b7' : '#fbbf24'} fontSize="11.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+          <text x="620" y="187" textAnchor="middle" fill={tableLevelled ? '#6ee7b7' : '#fbbf24'} fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
             {tableLevelled ? 'LEVELLED ✓' : `Tilt (${levelX}, ${levelY})`}
           </text>
         </g>
@@ -254,7 +254,7 @@ export const SpectrometerSetupSvg: React.FC<SpectrometerSetupSvgProps> = ({
               x={vsBoxX + 12}
               y={vsBoxY + 18}
               fill="#7dd3fc"
-              fontSize="12.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -288,7 +288,7 @@ export const SpectrometerSetupSvg: React.FC<SpectrometerSetupSvgProps> = ({
                       y={vsBoxY + 35}
                       textAnchor="middle"
                       fill="#e2e8f0"
-                      fontSize="11.5"
+                      fontSize="11"
                       fontFamily="IBM Plex Mono, monospace"
                       fontWeight="700"
                     >
@@ -328,7 +328,7 @@ export const SpectrometerSetupSvg: React.FC<SpectrometerSetupSvgProps> = ({
                       y={vsBoxY + 96}
                       textAnchor="middle"
                       fill={isCoincide ? '#6ee7b7' : '#bae6fd'}
-                      fontSize="11.5"
+                      fontSize="11"
                       fontFamily="IBM Plex Mono, monospace"
                       fontWeight="700"
                     >
@@ -355,6 +355,6 @@ export const SpectrometerSetupSvg: React.FC<SpectrometerSetupSvgProps> = ({
           </g>
         </HighlightGroup>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

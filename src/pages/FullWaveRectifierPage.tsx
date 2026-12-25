@@ -552,7 +552,7 @@ export const FullWaveRectifierPage: React.FC<FullWaveRectifierPageProps> = ({
         />
       }
     >
-      {/* Section 1: Labelled Apparatus Diagram (full phone width, readable labels, tap to enlarge) */}
+      {/* Section 1: Labelled Apparatus Diagram (full phone width, readable labels) */}
       <section id="apparatus" className="scroll-mt-20 space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-base sm:text-lg font-semibold text-slate-100">

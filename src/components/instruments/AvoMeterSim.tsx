@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from '../ExperimentShell';
-import { ZoomableDiagramFrame } from '../ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from '../ApparatusDiagramFrame';
 import {
   AVO_CIRCUITS,
   AvoCircuitId,
@@ -55,12 +55,12 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
   const needleColor = isDanger ? '#ef4444' : reading.isOptimalRange ? '#10b981' : '#f59e0b';
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Analog AVO Meter"
       testIdPrefix="avo-meter-diagram"
     >
       <svg
-        viewBox="0 0 920 330"
+        viewBox="12 8 896 312"
         className="block w-full h-auto select-none"
         role="img"
         aria-label="Analog AVO Meter simulation"
@@ -119,7 +119,7 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
                             y={tp.y + 3}
                             textAnchor="middle"
                             fill="#0f766e"
-                            fontSize="9.5"
+                            fontSize="10.3"
                             fontWeight="700"
                             fontFamily="IBM Plex Mono, monospace"
                           >
@@ -150,7 +150,7 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
                           strokeWidth={isMajor ? 1.6 : isMid ? 1.1 : 0.75}
                         />
                         {isMajor && (
-                          <text x={tp.x} y={tp.y + 3} textAnchor="middle" fill="#0f172a" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+                          <text x={tp.x} y={tp.y + 3} textAnchor="middle" fill="#0f172a" fontSize="10.3" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
                             {idx / 5}
                           </text>
                         )}
@@ -162,10 +162,10 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
                   <path d={arcPath(74)} fill="none" stroke="#cbd5e1" strokeWidth="6" />
 
                   {/* Dial mode & least count badge inside top corners */}
-                  <text x="80" y="55" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                  <text x="80" y="55" fill="#334155" fontSize="11.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                     {mode} · {rangeLabel} {isDanger ? '⚠' : !zeroAdjusted ? '· ZERO ERR' : ''}
                   </text>
-                  <text x="510" y="55" textAnchor="end" fill="#0369a1" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                  <text x="510" y="55" textAnchor="end" fill="#0369a1" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                     LC: {leastCountLabel}
                   </text>
 
@@ -197,10 +197,10 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
               strokeLinecap="round"
               transform={`rotate(${mode === 'DCV' ? -45 : mode === 'ACV' ? 45 : mode === 'DCA' ? 135 : -135})`}
             />
-            <text x="44" y="-4" fill="#e2e8f0" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            <text x="44" y="-4" fill="#e2e8f0" fontSize="11.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
               {mode}
             </text>
-            <text x="44" y="13" fill="#fbbf24" fontSize="11" fontFamily="IBM Plex Mono, monospace">
+            <text x="44" y="13" fill="#fbbf24" fontSize="11.6" fontFamily="IBM Plex Mono, monospace">
               {rangeLabel}
             </text>
           </g>
@@ -210,7 +210,7 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
           <g transform="translate(425, 266)">
             <circle cx="0" cy="0" r="18" fill={zeroAdjusted ? '#064e3b' : '#78350f'} stroke={zeroAdjusted ? '#34d399' : '#f59e0b'} strokeWidth="2" />
             <line x1="-10" y1="0" x2="10" y2="0" stroke="#f8fafc" strokeWidth="2" transform={`rotate(${zeroAdjusted ? 0 : 40})`} />
-            <text x="0" y="31" textAnchor="middle" fill={zeroAdjusted ? '#34d399' : '#fbbf24'} fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            <text x="0" y="31" textAnchor="middle" fill={zeroAdjusted ? '#34d399' : '#fbbf24'} fontSize="10.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
               ZERO {zeroAdjusted ? 'OK' : 'OFF'}
             </text>
           </g>
@@ -220,7 +220,7 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
         <HighlightGroup partKey="circuit">
           <g transform="translate(580, 20)">
             <rect x="0" y="0" width="306" height="290" rx="14" fill="#111827" stroke="#334155" strokeWidth="1.5" />
-            <text x="153" y="30" textAnchor="middle" fill="#fbbf24" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            <text x="153" y="30" textAnchor="middle" fill="#fbbf24" fontSize="12.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
               {activeCircuit.connectionType === 'parallel'
                 ? 'PARALLEL (Voltage)'
                 : activeCircuit.connectionType === 'series'
@@ -234,15 +234,15 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
                 <rect x="64" y="102" width="178" height="106" rx="6" fill="none" stroke="#94a3b8" strokeWidth="2.4" />
                 {/* Source */}
                 <rect x="38" y="138" width="52" height="36" rx="5" fill="#1e293b" stroke="#38bdf8" strokeWidth="2" />
-                <text x="64" y="160" textAnchor="middle" fill="#38bdf8" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                <text x="64" y="160" textAnchor="middle" fill="#38bdf8" fontSize="11.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                   {activeCircuit.expectedMode === 'ACV' ? 'AC~' : 'DC±'}
                 </text>
                 {/* Meter connected in parallel across source/load */}
                 <circle cx="242" cy="155" r="24" fill="#0f172a" stroke="#10b981" strokeWidth="2.5" />
-                <text x="242" y="160" textAnchor="middle" fill="#10b981" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                <text x="242" y="160" textAnchor="middle" fill="#10b981" fontSize="13.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                   V
                 </text>
-                <text x="153" y="248" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontFamily="IBM Plex Mono, monospace">
+                <text x="153" y="248" textAnchor="middle" fill="#cbd5e1" fontSize="11.6" fontFamily="IBM Plex Mono, monospace">
                   Connect across both terminals
                 </text>
               </g>
@@ -254,20 +254,20 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
                 <rect x="64" y="102" width="178" height="106" rx="6" fill="none" stroke="#94a3b8" strokeWidth="2.4" />
                 {/* Source on left */}
                 <rect x="44" y="138" width="40" height="36" rx="5" fill="#1e293b" stroke="#38bdf8" strokeWidth="2" />
-                <text x="64" y="160" textAnchor="middle" fill="#38bdf8" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                <text x="64" y="160" textAnchor="middle" fill="#38bdf8" fontSize="11.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                   DC
                 </text>
                 {/* Lamp on bottom */}
                 <circle cx="153" cy="208" r="18" fill="#422006" stroke="#fbbf24" strokeWidth="2" />
-                <text x="153" y="212" textAnchor="middle" fill="#fbbf24" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                <text x="153" y="212" textAnchor="middle" fill="#fbbf24" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                   LOAD
                 </text>
                 {/* Meter inserted IN SERIES on top wire */}
                 <circle cx="153" cy="102" r="22" fill="#0f172a" stroke="#10b981" strokeWidth="2.5" />
-                <text x="153" y="107" textAnchor="middle" fill="#10b981" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                <text x="153" y="107" textAnchor="middle" fill="#10b981" fontSize="13.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                   A
                 </text>
-                <text x="153" y="256" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontFamily="IBM Plex Mono, monospace">
+                <text x="153" y="256" textAnchor="middle" fill="#cbd5e1" fontSize="11.6" fontFamily="IBM Plex Mono, monospace">
                   Break wire & insert in series
                 </text>
               </g>
@@ -279,27 +279,27 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
                 <line x1="78" y1="156" x2="228" y2="156" stroke="#94a3b8" strokeWidth="2.4" />
                 {/* Resistor box */}
                 <rect x="116" y="140" width="74" height="32" rx="4" fill="#1e293b" stroke="#f59e0b" strokeWidth="2" />
-                <text x="153" y="160" textAnchor="middle" fill="#fbbf24" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                <text x="153" y="160" textAnchor="middle" fill="#fbbf24" fontSize="12.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                   R
                 </text>
                 {/* Ohmmeter above */}
                 <path d="M 78 156 L 78 102 L 130 102 M 176 102 L 228 102 L 228 156" fill="none" stroke={isDanger ? '#ef4444' : '#10b981'} strokeWidth="2.2" />
                 <circle cx="153" cy="102" r="22" fill="#0f172a" stroke={isDanger ? '#ef4444' : '#10b981'} strokeWidth="2.5" />
-                <text x="153" y="107" textAnchor="middle" fill={isDanger ? '#ef4444' : '#10b981'} fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                <text x="153" y="107" textAnchor="middle" fill={isDanger ? '#ef4444' : '#10b981'} fontSize="13.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                   Ω
                 </text>
-                <text x="153" y="230" textAnchor="middle" fill={isDanger ? '#f87171' : '#34d399'} fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                <text x="153" y="230" textAnchor="middle" fill={isDanger ? '#f87171' : '#34d399'} fontSize="11.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                   {isDanger ? '⚡ LIVE POWER DANGER!' : 'Power OFF — Safe to measure'}
                 </text>
               </g>
             )}
 
-            <text x="153" y="274" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="153" y="274" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
               {hideReading ? 'Practice Mode — Read the dial' : reading.displayedText}
             </text>
           </g>
         </HighlightGroup>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

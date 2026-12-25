@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ZoomableDiagramFrame } from '../components/ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from '../components/ApparatusDiagramFrame';
 import { FlipVertical2, Pause, Play, Plus, RotateCcw, Timer, Trash2 } from 'lucide-react';
 import {
   KATERS_REPORT,
@@ -517,12 +517,12 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
           </div>
         </div>
 
-        <ZoomableDiagramFrame
+        <ApparatusDiagramFrame
           title="Kater's Reversible Pendulum Apparatus"
           testIdPrefix="katers-diagram"
         >
             <svg
-              viewBox="0 0 900 470"
+              viewBox="0 34 900 406"
               className="block w-full h-auto select-none"
               data-testid="katers-svg"
               role="img"
@@ -630,7 +630,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
                       y={pivotY + adjMassY + 4}
                       textAnchor="middle"
                       fill="#f8fafc"
-                      fontSize="10"
+                      fontSize="11"
                       fontFamily="IBM Plex Mono, monospace"
                       fontWeight="600"
                     >
@@ -672,7 +672,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
                   y={pivotY + otherEdgeY / 2}
                   textAnchor="end"
                   fill="#cbd5e1"
-                  fontSize="11"
+                  fontSize="11.6"
                   fontFamily="IBM Plex Mono, monospace"
                 >
                   L = 100 cm
@@ -680,7 +680,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
               </g>
 
               {/* Clear Static Callout Labels (non-overlapping on right side) */}
-              <g fontSize="13.5" fontWeight="600" fill="#f1f5f9">
+              <g fontSize="13.4" fontWeight="600" fill="#f1f5f9">
                 <line x1="384" y1="96" x2="480" y2="96" stroke="#64748b" strokeWidth="1" strokeDasharray="3 3" />
                 <text x="490" y="101">{KATERS_TEXTS.labels.knifeEdge} ({activeEdge === 1 ? '1' : '2'})</text>
 
@@ -714,7 +714,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
                   y="100"
                   textAnchor="middle"
                   fill="#cbd5e1"
-                  fontSize="11"
+                  fontSize="11.6"
                   fontFamily="IBM Plex Mono, monospace"
                 >
                   Oscillations: <tspan fill="#38bdf8" fontWeight="700">{oscillationCount}</tspan> / {KATERS_OSC_COUNT}
@@ -724,7 +724,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
                   y="128"
                   textAnchor="middle"
                   fill="#cbd5e1"
-                  fontSize="12"
+                  fontSize="12.4"
                   fontFamily="IBM Plex Mono, monospace"
                 >
                   T{activeEdge} = {(activeEdge === 1 ? capturedT1 : capturedT2) !== null ? `${(activeEdge === 1 ? capturedT1 : capturedT2)!.toFixed(3)} s` : '—'}
@@ -734,7 +734,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
                   y="154"
                   textAnchor="middle"
                   fill="#f8fafc"
-                  fontSize="13"
+                  fontSize="13.4"
                   fontWeight="600"
                 >
                   {KATERS_TEXTS.labels.stopwatch}
@@ -742,7 +742,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
               </g>
               </HighlightGroup>
             </svg>
-        </ZoomableDiagramFrame>
+        </ApparatusDiagramFrame>
       </section>
 
       {/* Section 2: Interactive Controls */}

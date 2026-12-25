@@ -8,7 +8,7 @@ import {
   MAX_GALVO_DEFLECTION,
 } from '../utils/meterBridge';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 
 interface MeterBridgeApparatusProps {
   knownS: number;
@@ -181,15 +181,14 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
   }
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Meter Bridge Apparatus"
       testIdPrefix="meter-bridge-diagram"
-      interactive
     >
       <div className="w-full overflow-hidden rounded-lg bg-[#0f172a]">
         <svg
           ref={svgRef}
-          viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
+          viewBox={`0 10 ${SVG_WIDTH} ${SVG_HEIGHT - 14}`}
           className="block w-full h-auto select-none"
           data-testid="meter-bridge-svg"
           role="img"
@@ -451,7 +450,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               y="245"
               textAnchor="middle"
               fill="#fde68a"
-              fontSize="14"
+              fontSize="12.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -543,7 +542,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
                     y={228}
                     textAnchor="middle"
                     fill={isOut ? '#fbbf24' : '#94a3b8'}
-                    fontSize="8.5"
+                    fontSize="9.6"
                     fontFamily="IBM Plex Mono, monospace"
                     fontWeight={isOut ? '700' : '500'}
                   >
@@ -559,7 +558,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               y="245"
               textAnchor="middle"
               fill="#fbbf24"
-              fontSize="10.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -571,7 +570,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               y="165"
               textAnchor="middle"
               fill="#f1f5f9"
-              fontSize="14"
+              fontSize="12.4"
               fontWeight="600"
             >
               {EXACT_BANGLA_TEXTS.labels.resistanceBox}
@@ -597,7 +596,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               y="403"
               textAnchor="start"
               fill="#475569"
-              fontSize="9.5"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -643,7 +642,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               y={WIRE_Y + 4}
               textAnchor="end"
               fill="#fef3c7"
-              fontSize="12"
+              fontSize="12.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -654,7 +653,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               y={WIRE_Y + 4}
               textAnchor="start"
               fill="#fef3c7"
-              fontSize="12"
+              fontSize="12.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -667,7 +666,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               y="452"
               textAnchor="middle"
               fill="#e2e8f0"
-              fontSize="13.5"
+              fontSize="13.4"
               fontWeight="600"
             >
               {EXACT_BANGLA_TEXTS.labels.wire100cm}
@@ -746,7 +745,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               y="125"
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -759,7 +758,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               y="50"
               textAnchor="middle"
               fill="#f1f5f9"
-              fontSize="14"
+              fontSize="12.4"
               fontWeight="600"
             >
               {EXACT_BANGLA_TEXTS.labels.battery}
@@ -819,7 +818,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               y="138"
               textAnchor="middle"
               fill={keyClosed ? '#10b981' : '#f87171'}
-              fontSize="10.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -832,7 +831,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               y="56"
               textAnchor="middle"
               fill="#f1f5f9"
-              fontSize="14"
+              fontSize="12.4"
               fontWeight="600"
             >
               {EXACT_BANGLA_TEXTS.labels.plugKey}
@@ -892,7 +891,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               y="178.5"
               textAnchor="middle"
               fill={isBalanced ? '#a7f3d0' : '#f8fafc'}
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -920,10 +919,10 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
 
             {/* Galvanometer binding posts */}
             <circle cx="458" cy="190" r="7" fill="#ef4444" stroke="#fef3c7" strokeWidth="1" />
-            <text x="444" y="194" textAnchor="end" fill="#fca5a5" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="700">+</text>
+            <text x="444" y="194" textAnchor="end" fill="#fca5a5" fontSize="11.6" fontFamily="IBM Plex Mono, monospace" fontWeight="700">+</text>
 
             <circle cx="542" cy="190" r="7" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.4" />
-            <text x="556" y="194" textAnchor="start" fill="#cbd5e1" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="700">−</text>
+            <text x="556" y="194" textAnchor="start" fill="#cbd5e1" fontSize="11.6" fontFamily="IBM Plex Mono, monospace" fontWeight="700">−</text>
 
             {/* Exact Bangla label (well below the top black wire!) */}
             <text
@@ -1071,7 +1070,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               y={jockeyTopY + 30}
               textAnchor="middle"
               fill="#f8fafc"
-              fontSize="12"
+              fontSize="12.4"
               fontWeight="600"
             >
               {EXACT_BANGLA_TEXTS.labels.jockey}
@@ -1081,7 +1080,7 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
               y={jockeyTopY + 44}
               textAnchor="middle"
               fill={isBalanced ? '#34d399' : '#fbbf24'}
-              fontSize="10.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -1128,6 +1127,6 @@ export const MeterBridgeApparatus: React.FC<MeterBridgeApparatusProps> = ({
           {EXACT_BANGLA_TEXTS.labels.negativeBlackWire}
         </span>
       </div>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

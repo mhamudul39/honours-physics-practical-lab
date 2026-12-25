@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ZoomableDiagramFrame } from '../components/ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from '../components/ApparatusDiagramFrame';
 import {
   ArrowDownUp,
   Pause,
@@ -604,12 +604,12 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
           </span>
         </div>
 
-        <ZoomableDiagramFrame
+        <ApparatusDiagramFrame
           title="Compound Bar Pendulum Apparatus"
           testIdPrefix="compound-pendulum-diagram"
         >
           <svg
-            viewBox="0 0 760 390"
+            viewBox="22 18 716 372"
             className="block w-full h-auto select-none"
             role="img"
             aria-label="Compound Pendulum apparatus simulation"
@@ -676,13 +676,13 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                   return (
                     <g key={idx}>
                       <line x1="12" y1={y} x2="24" y2={y} stroke="#fbbf24" strokeWidth="1.2" />
-                      <text x="-6" y={y + 3.5} textAnchor="end" fill="#94a3b8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+                      <text x="-6" y={y + 3.5} textAnchor="end" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                         {idx * 10}
                       </text>
                     </g>
                   );
                 })}
-                <text x="12" y="264" textAnchor="middle" fill="#fbbf24" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+                <text x="12" y="264" textAnchor="middle" fill="#fbbf24" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                   Metre Scale (cm)
                 </text>
               </g>
@@ -746,7 +746,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                     y={barTopLocalY + 12.5}
                     textAnchor="middle"
                     fill="#0f172a"
-                    fontSize="10"
+                    fontSize="11"
                     fontWeight="800"
                     fontFamily="IBM Plex Mono, monospace"
                   >
@@ -757,7 +757,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                     y={barTopLocalY + 12}
                     textAnchor="end"
                     fill={pivotSide === 'above' ? '#fcd34d' : '#7dd3fc'}
-                    fontSize="9.5"
+                    fontSize="11"
                     fontWeight="700"
                     fontFamily="IBM Plex Mono, monospace"
                   >
@@ -768,7 +768,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                     y={barBottomLocalY - 5.5}
                     textAnchor="middle"
                     fill="#0f172a"
-                    fontSize="10"
+                    fontSize="11"
                     fontWeight="800"
                     fontFamily="IBM Plex Mono, monospace"
                   >
@@ -779,7 +779,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                     y={barBottomLocalY - 5.5}
                     textAnchor="end"
                     fill={pivotSide === 'above' ? '#7dd3fc' : '#fcd34d'}
-                    fontSize="9.5"
+                    fontSize="11"
                     fontWeight="700"
                     fontFamily="IBM Plex Mono, monospace"
                   >
@@ -790,7 +790,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                   {pivotSide === 'below' && (
                     <g transform={`translate(22, ${barTopLocalY + 2})`} data-testid="cp-bar-flipped-badge">
                       <rect x="0" y="0" width="96" height="17" rx="4" fill="#0c4a6e" stroke="#38bdf8" strokeWidth="1" />
-                      <text x="48" y="11.5" textAnchor="middle" fill="#bae6fd" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                      <text x="48" y="11.5" textAnchor="middle" fill="#bae6fd" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                         Flipped (B up)
                       </text>
                     </g>
@@ -816,7 +816,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                   <circle cx="0" cy={cgLocalY} r="4.2" fill="#10b981" stroke="#ecfdf5" strokeWidth="1.2" />
                   <g transform={`translate(22, ${cgLocalY - 9})`}>
                     <rect x="0" y="0" width="60" height="18" rx="4" fill="#064e3b" stroke="#10b981" strokeWidth="1" />
-                    <text x="30" y="12.5" textAnchor="middle" fill="#a7f3d0" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                    <text x="30" y="12.5" textAnchor="middle" fill="#a7f3d0" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                       CG (50)
                     </text>
                   </g>
@@ -884,7 +884,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
 
                 {/* Oscillation counter pill */}
                 <rect x="18" y="106" width="188" height="28" rx="6" fill="#0f172a" stroke="#1e293b" strokeWidth="1" />
-                <text x="112" y="124" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
+                <text x="112" y="124" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                   Oscillations: <tspan fill="#38bdf8" fontWeight="700">{oscillationCount}</tspan> / {OSCILLATIONS_COUNT}
                 </text>
 
@@ -915,7 +915,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               y="384"
               textAnchor="middle"
               fill="#64748b"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               Amplitude &lt; 5° (SHM)
@@ -924,10 +924,10 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             {/* Live status card bottom-right */}
             <g transform="translate(505, 260)">
               <rect x="0" y="0" width="224" height="92" rx="10" fill="#0f172a" stroke="#1e293b" strokeWidth="1.3" />
-              <text x="14" y="24" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
+              <text x="14" y="24" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                 Side: <tspan fill="#e2e8f0" fontWeight="700">{pivotSide === 'above' ? 'Above CG (+ℓ)' : 'Below CG (−ℓ)'}</tspan>
               </text>
-              <text x="14" y="46" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
+              <text x="14" y="46" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                 20 Osc:{' '}
                 <tspan fill="#38bdf8" fontWeight="700">
                   {captured20Sec !== null
@@ -937,7 +937,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                     : 'Not timed'}
                 </tspan>
               </text>
-              <text x="14" y="68" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
+              <text x="14" y="68" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                 Status:{' '}
                 <tspan fill={isSwinging ? '#34d399' : '#fbbf24'} fontWeight="700">
                   {stopwatchRunning ? `Counting ${oscillationCount}/${OSCILLATIONS_COUNT}` : isSwinging ? 'Swinging (SHM)' : 'Paused'}
@@ -945,7 +945,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               </text>
             </g>
           </svg>
-        </ZoomableDiagramFrame>
+        </ApparatusDiagramFrame>
 
         {/* Main Controls Card */}
         <div className="rounded-xl border border-slate-800 bg-[#111827] p-4 sm:p-5 space-y-4">

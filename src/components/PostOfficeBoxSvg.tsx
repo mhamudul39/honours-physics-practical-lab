@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   POB_COILS,
   POB_RHEOSTAT_PLUGS,
@@ -93,12 +93,12 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
   const row2Plugs = POB_RHEOSTAT_PLUGS.slice(8, 16);
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Post Office Box Wheatstone Bridge"
       testIdPrefix="pob-diagram"
     >
       <svg
-        viewBox="0 0 920 484"
+        viewBox="14 4 892 470"
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Post Office Box Wheatstone bridge apparatus showing ratio arms P and Q, rheostat arm R brass plugs, tapping keys K1 and K2, external unknown coil X, centre-zero galvanometer G, and 2 V DC cell"
@@ -128,7 +128,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
           x="24"
           y="26"
           fill="#94a3b8"
-          fontSize="11"
+          fontSize="11.6"
           fontFamily="IBM Plex Mono, monospace"
           fontWeight="600"
           letterSpacing="0.06em"
@@ -153,7 +153,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
             x="694"
             y="25.5"
             fill={statusFill}
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
             data-testid="pob-svg-status"
@@ -226,7 +226,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
               y={t.y - 6}
               textAnchor="middle"
               fill={t.color}
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -254,7 +254,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
               y="95"
               textAnchor="middle"
               fill="#fde68a"
-              fontSize="11.5"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
               data-testid="pob-svg-p-label"
@@ -283,7 +283,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
                     y="158"
                     textAnchor="middle"
                     fill={isRemoved ? '#fbbf24' : '#94a3b8'}
-                    fontSize="10"
+                    fontSize="11"
                     fontFamily="IBM Plex Mono, monospace"
                     fontWeight={isRemoved ? '700' : '500'}
                   >
@@ -302,7 +302,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
               y="95"
               textAnchor="middle"
               fill="#bae6fd"
-              fontSize="11.5"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
               data-testid="pob-svg-q-label"
@@ -331,7 +331,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
                     y="158"
                     textAnchor="middle"
                     fill={isRemoved ? '#38bdf8' : '#94a3b8'}
-                    fontSize="10"
+                    fontSize="11"
                     fontFamily="IBM Plex Mono, monospace"
                     fontWeight={isRemoved ? '700' : '500'}
                   >
@@ -360,7 +360,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
               x="70"
               y="202"
               fill="#e2e8f0"
-              fontSize="11.5"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
               data-testid="pob-svg-r-label"
@@ -372,7 +372,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
               y="202"
               textAnchor="end"
               fill="#94a3b8"
-              fontSize="9.5"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
             >
               Gold = IN · Open Ring = PULLED OUT
@@ -400,7 +400,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
                     y="265"
                     textAnchor="middle"
                     fill={isOut ? '#fde68a' : '#94a3b8'}
-                    fontSize="9.5"
+                    fontSize="10.3"
                     fontFamily="IBM Plex Mono, monospace"
                     fontWeight={isOut ? '700' : '500'}
                   >
@@ -432,7 +432,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
                     y="331"
                     textAnchor="middle"
                     fill={isOut ? '#fde68a' : '#94a3b8'}
-                    fontSize="9.5"
+                    fontSize="10.3"
                     fontFamily="IBM Plex Mono, monospace"
                     fontWeight={isOut ? '700' : '500'}
                   >
@@ -448,7 +448,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
               y="347"
               textAnchor="middle"
               fill="#64748b"
-              fontSize="9.5"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
             >
               Infinity plug (∞) seated tightly · Balance condition: P / Q = R / X
@@ -507,7 +507,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
                 x="166"
                 y="399"
                 fill="#e2e8f0"
-                fontSize="11"
+                fontSize="11.6"
                 fontFamily="DM Sans, sans-serif"
                 fontWeight="700"
               >
@@ -517,7 +517,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
                 x="166"
                 y="415"
                 fill={state.batteryKeyClosed ? '#34d399' : '#fbbf24'}
-                fontSize="10"
+                fontSize="11"
                 fontFamily="IBM Plex Mono, monospace"
                 fontWeight="600"
               >
@@ -562,7 +562,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
                 x="424"
                 y="399"
                 fill="#e2e8f0"
-                fontSize="11"
+                fontSize="11.6"
                 fontFamily="DM Sans, sans-serif"
                 fontWeight="700"
               >
@@ -572,7 +572,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
                 x="424"
                 y="415"
                 fill={state.galvKeyClosed ? '#38bdf8' : '#fbbf24'}
-                fontSize="10"
+                fontSize="11"
                 fontFamily="IBM Plex Mono, monospace"
                 fontWeight="600"
               >
@@ -600,7 +600,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
               y="76"
               textAnchor="middle"
               fill="#e2e8f0"
-              fontSize="12.5"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="700"
               data-testid="pob-svg-coil-label"
@@ -635,7 +635,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
               y="157.5"
               textAnchor="middle"
               fill="#cbd5e1"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               Unknown X = R · Q / P
@@ -661,7 +661,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
               y="212"
               textAnchor="middle"
               fill="#e2e8f0"
-              fontSize="12.5"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="700"
             >
@@ -690,7 +690,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
                 />
               );
             })}
-            <text x="724" y="266" fill="#94a3b8" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="724" y="266" fill="#94a3b8" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
               −30
             </text>
             <text
@@ -698,13 +698,13 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
               y="233"
               textAnchor="middle"
               fill="#34d399"
-              fontSize="9.5"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
               0
             </text>
-            <text x="810" y="266" textAnchor="end" fill="#94a3b8" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="810" y="266" textAnchor="end" fill="#94a3b8" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
               +30
             </text>
 
@@ -734,7 +734,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
                   ? '#34d399'
                   : '#38bdf8'
               }
-              fontSize="12"
+              fontSize="12.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
               data-testid="pob-svg-galv-readout"
@@ -763,7 +763,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
               y="374"
               textAnchor="middle"
               fill="#e2e8f0"
-              fontSize="12.5"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="700"
             >
@@ -778,10 +778,10 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
             <line x1="786" y1="398" x2="786" y2="418" stroke="#94a3b8" strokeWidth="3.4" />
             <line x1="786" y1="408" x2="836" y2="408" stroke={wirePower} strokeWidth="2.4" />
 
-            <text x="692" y="412" fill="#fca5a5" fontSize="13" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="692" y="412" fill="#fca5a5" fontSize="13.4" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               +
             </text>
-            <text x="844" y="413" fill="#cbd5e1" fontSize="14" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="844" y="413" fill="#cbd5e1" fontSize="12.4" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               −
             </text>
 
@@ -790,7 +790,7 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
               y="448"
               textAnchor="middle"
               fill={state.batteryKeyClosed ? '#fde68a' : '#94a3b8'}
-              fontSize="10.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               {state.batteryKeyClosed
@@ -800,6 +800,6 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
           </g>
         </HighlightGroup>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

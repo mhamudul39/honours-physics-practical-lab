@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from '../ExperimentShell';
-import { ZoomableDiagramFrame } from '../ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from '../ApparatusDiagramFrame';
 import {
   SCREW_OBJECTS,
   ScrewGaugeBreakdown,
@@ -43,12 +43,12 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
   const zeroShiftPx = reading.zeroErrorDiv * 3.8;
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Screw Gauge Micrometer"
       testIdPrefix="screw-gauge-diagram"
     >
       <svg
-        viewBox="0 0 920 330"
+        viewBox="12 8 896 312"
         className="block w-full h-auto select-none"
         role="img"
         aria-label="Screw Gauge Micrometer simulation"
@@ -113,7 +113,7 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
               />
               <line x1="168" y1={DATUM_Y - 12} x2="168" y2={DATUM_Y + 12} stroke="#34d399" strokeWidth="2.2" />
               <line x1={168 + gapPx} y1={DATUM_Y - 12} x2={168 + gapPx} y2={DATUM_Y + 12} stroke="#34d399" strokeWidth="2.2" />
-              <text x={168 + gapPx / 2} y={DATUM_Y + 46} textAnchor="middle" fill="#cbd5e1" fontSize="11" fontFamily="IBM Plex Mono, monospace">
+              <text x={168 + gapPx / 2} y={DATUM_Y + 46} textAnchor="middle" fill="#cbd5e1" fontSize="11.6" fontFamily="IBM Plex Mono, monospace">
                 {practiceMode ? 'Object (?)' : `${activeObj.englishName}`}
               </text>
             </g>
@@ -136,7 +136,7 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
                 {isInt ? (
                   <>
                     <line x1={x} y1={DATUM_Y} x2={x} y2={DATUM_Y - 14} stroke="#0f172a" strokeWidth="1.6" />
-                    <text x={x} y={DATUM_Y - 17} textAnchor="middle" fill="#0f172a" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                    <text x={x} y={DATUM_Y - 17} textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                       {valMm}
                     </text>
                   </>
@@ -146,7 +146,7 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
               </g>
             );
           })}
-          <text x="366" y={DATUM_Y - 12} fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          <text x="366" y={DATUM_Y - 12} fill="#0f172a" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
             mm
           </text>
         </HighlightGroup>
@@ -218,7 +218,7 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
             stroke="#78350f"
             strokeWidth="1.4"
           />
-          <text x={thimbleEdgeX + 149} y={DATUM_Y + 4} textAnchor="middle" fill="#fef3c7" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          <text x={thimbleEdgeX + 149} y={DATUM_Y + 4} textAnchor="middle" fill="#fef3c7" fontSize="10.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
             R
           </text>
         </HighlightGroup>
@@ -227,11 +227,11 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
         <g>
           <rect x="24" y="18" width="380" height="36" rx="8" fill="#111827" stroke="#334155" strokeWidth="1.2" />
           {hideAnswers ? (
-            <text x="38" y="40" fill="#cbd5e1" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="38" y="40" fill="#cbd5e1" fontSize="11.6" fontFamily="IBM Plex Mono, monospace">
               Practice Mode · Read sleeve & thimble · LC: 0.01 mm
             </text>
           ) : (
-            <text x="38" y="40" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
+            <text x="38" y="40" fill="#94a3b8" fontSize="12.4" fontFamily="IBM Plex Mono, monospace">
               Sleeve: <tspan fill="#fbbf24" fontWeight="700">{reading.sleeveReadingMm.toFixed(1)} mm</tspan>
               {'  ·  '}
               Thimble: <tspan fill="#f87171" fontWeight="700">{reading.thimbleDiv}</tspan>
@@ -245,16 +245,16 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
         <HighlightGroup partKey="zero-error">
           <g transform="translate(684, 16)">
             <rect x="0" y="0" width="212" height="74" rx="8" fill="#111827" stroke={zeroErrorMode === 'none' ? '#334155' : '#f59e0b'} strokeWidth="1.3" />
-            <text x="12" y="18" fill="#cbd5e1" fontSize="10.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+            <text x="12" y="18" fill="#cbd5e1" fontSize="11" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
               ZERO ERROR CHECK (Closed)
             </text>
             <line x1="28" y1="42" x2="120" y2="42" stroke="#38bdf8" strokeWidth="2" />
             <line x1="120" y1="26" x2="120" y2="56" stroke="#475569" strokeWidth="1.5" />
             <line x1="120" y1={42 + zeroShiftPx} x2="152" y2={42 + zeroShiftPx} stroke={zeroErrorMode === 'none' ? '#34d399' : '#fbbf24'} strokeWidth="2.2" />
-            <text x="158" y={46 + zeroShiftPx} fill={zeroErrorMode === 'none' ? '#34d399' : '#fbbf24'} fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            <text x="158" y={46 + zeroShiftPx} fill={zeroErrorMode === 'none' ? '#34d399' : '#fbbf24'} fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
               0
             </text>
-            <text x="12" y="67" fill={zeroErrorMode === 'none' ? '#34d399' : '#fbbf24'} fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="12" y="67" fill={zeroErrorMode === 'none' ? '#34d399' : '#fbbf24'} fontSize="11" fontFamily="IBM Plex Mono, monospace">
               {zeroErrorMode === 'none'
                 ? '0.00 mm (No error)'
                 : `${reading.zeroErrorMm > 0 ? '+' : ''}${reading.zeroErrorMm.toFixed(2)} mm (${reading.zeroErrorDiv > 0 ? '+' : ''}${reading.zeroErrorDiv} div)`}
@@ -262,6 +262,6 @@ export const ScrewGaugeSim: React.FC<ScrewGaugeSimProps> = ({
           </g>
         </HighlightGroup>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

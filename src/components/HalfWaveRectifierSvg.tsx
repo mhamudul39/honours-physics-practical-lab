@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   FILTER_CAPACITOR_UF,
   HalfWaveCircuitState,
@@ -14,7 +14,7 @@ interface HalfWaveRectifierSvgProps {
 /**
  * High-legibility Half-Wave Rectifier schematic with compact 680x360 viewBox
  * and large bold labels engineered to remain effortlessly readable on 390px
- * phones without zooming, plus tap-to-enlarge lightbox.
+ * phones without zooming.
  */
 export const HalfWaveRectifierSvg: React.FC<HalfWaveRectifierSvgProps> = ({
   circuitState,
@@ -26,12 +26,12 @@ export const HalfWaveRectifierSvg: React.FC<HalfWaveRectifierSvgProps> = ({
   const capColor = powerOn && filterOn ? '#38bdf8' : '#64748b';
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Half-Wave Rectifier Circuit"
       testIdPrefix="hw-diagram"
     >
       <svg
-        viewBox="0 0 680 360"
+        viewBox="6 4 668 352"
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Half-Wave Rectifier circuit diagram with AC step-down transformer, AC power switch, silicon diode D1, switchable 100 microfarad filter capacitor, 1 kilohm load resistor, and oscilloscope/DC voltmeter across load"
@@ -487,6 +487,6 @@ export const HalfWaveRectifierSvg: React.FC<HalfWaveRectifierSvgProps> = ({
             : 'Circuit starts with AC Power OFF — switch Key S1 ON to test'}
         </text>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

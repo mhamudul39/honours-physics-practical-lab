@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   CalibrationInstrumentMode,
   HOT_BATH_LIMITS_C,
@@ -117,12 +117,12 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
     : 'Watch E rise to peak & fall — Add Reading';
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Thermocouple Neutral Temperature Apparatus"
       testIdPrefix="neutral-temp-diagram"
     >
     <svg
-      viewBox="0 0 920 450"
+      viewBox="8 4 902 436"
       className="w-full h-auto block select-none"
       data-testid="neutral-temp-apparatus-svg"
       role="img"
@@ -196,7 +196,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
               y="264"
               textAnchor="middle"
               fill="#fca5a5"
-              fontSize="10"
+              fontSize="11"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -207,7 +207,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
               y="356"
               textAnchor="middle"
               fill="#fca5a5"
-              fontSize="9.2"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
             >
               Room Air (25.0°C)
@@ -245,7 +245,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="406.5"
           textAnchor="middle"
           fill={coldJunctionInIce ? '#bae6fd' : '#fca5a5'}
-          fontSize="9.6"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -343,7 +343,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="406.5"
           textAnchor="middle"
           fill="#fde68a"
-          fontSize="9.6"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -402,7 +402,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
               x="567"
               y={tick.y + 3}
               fill="#94a3b8"
-              fontSize="7.6"
+              fontSize="9.6"
               fontFamily="IBM Plex Mono, monospace"
             >
               {tick.label}
@@ -426,7 +426,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="35"
           textAnchor="middle"
           fill="#fca5a5"
-          fontSize="9.6"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -437,7 +437,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="48"
           textAnchor="middle"
           fill="#fde68a"
-          fontSize="9.8"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -487,7 +487,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           x="62"
           y="37.5"
           fill="#fde68a"
-          fontSize="9.2"
+          fontSize="10.3"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -506,7 +506,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           x="62"
           y="53.5"
           fill="#cbd5e1"
-          fontSize="9.2"
+          fontSize="10.3"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -536,7 +536,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="181.5"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="9.2"
+          fontSize="10.3"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -588,7 +588,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="78"
           textAnchor="middle"
           fill="#fbbf24"
-          fontSize="9.2"
+          fontSize="10.3"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -599,7 +599,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="78"
           textAnchor="middle"
           fill="#fbbf24"
-          fontSize="9.2"
+          fontSize="10.3"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -676,7 +676,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="74"
           textAnchor="middle"
           fill="#64748b"
-          fontSize="8.2"
+          fontSize="9.6"
           fontFamily="IBM Plex Mono, monospace"
         >
           {isPotMode ? '−' : '0'}
@@ -686,7 +686,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="56"
           textAnchor="middle"
           fill={isPotMode ? '#10b981' : '#7dd3fc'}
-          fontSize="8.2"
+          fontSize="9.6"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -697,7 +697,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="74"
           textAnchor="middle"
           fill="#64748b"
-          fontSize="8"
+          fontSize="9.6"
           fontFamily="IBM Plex Mono, monospace"
         >
           {isPotMode ? '+' : '2.5'}
@@ -727,7 +727,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="105"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="11"
+          fontSize="11.6"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -744,7 +744,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
                 : '#fde68a'
               : '#7dd3fc'
           }
-          fontSize="8.6"
+          fontSize="10.3"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -770,7 +770,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="149.5"
           textAnchor="middle"
           fill="#cbd5e1"
-          fontSize="9.2"
+          fontSize="10.3"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -799,7 +799,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
             y="239"
             textAnchor="middle"
             fill="#bae6fd"
-            fontSize="8.8"
+            fontSize="10.3"
             fontWeight="700"
             fontFamily="IBM Plex Mono, monospace"
           >
@@ -810,7 +810,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
             y="251.5"
             textAnchor="middle"
             fill="#94a3b8"
-            fontSize="8.2"
+            fontSize="9.6"
             fontFamily="IBM Plex Mono, monospace"
           >
             {isPotMode ? 'Active · Zero-Current Null' : 'Standby · Direct mV Active'}
@@ -872,7 +872,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
                   y="351"
                   textAnchor="middle"
                   fill="#94a3b8"
-                  fontSize="8.4"
+                  fontSize="9.6"
                   fontFamily="IBM Plex Mono, monospace"
                 >
                   {cm}
@@ -905,7 +905,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
                 y="297"
                 textAnchor="middle"
                 fill={state.isPotBalanced ? '#6ee7b7' : '#fde68a'}
-                fontSize="8.9"
+                fontSize="10.3"
                 fontWeight="700"
                 fontFamily="IBM Plex Mono, monospace"
               >
@@ -929,7 +929,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
             y="406.5"
             textAnchor="middle"
             fill="#cbd5e1"
-            fontSize="9.2"
+            fontSize="10.3"
             fontWeight="600"
             fontFamily="IBM Plex Mono, monospace"
           >
@@ -958,7 +958,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="50"
           textAnchor="middle"
           fill="#94a3b8"
-          fontSize="11"
+          fontSize="11.6"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -981,7 +981,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           y="85"
           textAnchor="middle"
           fill={statusTextColor}
-          fontSize="11.2"
+          fontSize="11.6"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -1034,7 +1034,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
             stroke="#1e293b"
             strokeWidth="1"
           />
-          <text x="654" y="166" fill="#94a3b8" fontSize="10.6">
+          <text x="654" y="166" fill="#94a3b8" fontSize="11.6">
             Hot Junction (t):
           </text>
           <text
@@ -1042,7 +1042,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
             y="166"
             textAnchor="end"
             fill="#fb923c"
-            fontSize="12"
+            fontSize="12.4"
             fontWeight="700"
           >
             {hotTempC.toFixed(0)}°C
@@ -1058,7 +1058,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
             stroke="#1e293b"
             strokeWidth="1"
           />
-          <text x="654" y="214" fill="#94a3b8" fontSize="10.6">
+          <text x="654" y="214" fill="#94a3b8" fontSize="11.6">
             Cold Junction:
           </text>
           <text
@@ -1066,7 +1066,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
             y="214"
             textAnchor="end"
             fill={coldJunctionInIce ? '#7dd3fc' : '#fca5a5'}
-            fontSize="11.6"
+            fontSize="12.4"
             fontWeight="700"
           >
             {coldJunctionInIce ? '0.0°C (Ice)' : '25.0°C (Air!)'}
@@ -1082,7 +1082,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
             stroke="#1e293b"
             strokeWidth="1"
           />
-          <text x="654" y="262" fill="#94a3b8" fontSize="10.6">
+          <text x="654" y="262" fill="#94a3b8" fontSize="11.6">
             Instrument:
           </text>
           <text
@@ -1090,7 +1090,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
             y="262"
             textAnchor="end"
             fill="#e2e8f0"
-            fontSize="11.4"
+            fontSize="11.6"
             fontWeight="700"
           >
             {isPotMode ? 'Potentiometer' : 'Millivoltmeter'}
@@ -1106,7 +1106,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
             stroke="#1e293b"
             strokeWidth="1"
           />
-          <text x="654" y="310" fill="#94a3b8" fontSize="10.6">
+          <text x="654" y="310" fill="#94a3b8" fontSize="11.6">
             {isPotMode ? 'Jockey (l):' : 'Temp Diff (ΔT):'}
           </text>
           <text
@@ -1120,7 +1120,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
                   : '#fde68a'
                 : '#e2e8f0'
             }
-            fontSize="11.4"
+            fontSize="11.6"
             fontWeight="700"
           >
             {isPotMode
@@ -1142,7 +1142,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
             stroke="#1e293b"
             strokeWidth="1"
           />
-          <text x="654" y="358" fill="#94a3b8" fontSize="10.6">
+          <text x="654" y="358" fill="#94a3b8" fontSize="11.6">
             {isPotMode && !state.isPotBalanced ? 'Pot. Voltage (k·l):' : 'Thermo-emf (E):'}
           </text>
           <text
@@ -1150,7 +1150,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
             y="358"
             textAnchor="end"
             fill="#fbbf24"
-            fontSize="12.2"
+            fontSize="12.4"
             fontWeight="700"
           >
             {displayedEmfMv.toFixed(3)} mV
@@ -1168,13 +1168,13 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
               ? '#6ee7b7'
               : '#94a3b8'
           }
-          fontSize="9.8"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
         >
           {hintText}
         </text>
       </g>
     </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

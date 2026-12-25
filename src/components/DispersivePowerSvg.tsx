@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   PRISM_GLASS_NAME,
   SPECTRAL_LINES,
@@ -44,12 +44,12 @@ export const DispersivePowerSvg: React.FC<DispersivePowerSvgProps> = ({
   const telY = cy + Math.sin(activeAngleRad) * 196;
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title={`Prism Spectrum Dispersion (${PRISM_GLASS_NAME})`}
       testIdPrefix="disp-diagram"
     >
       <svg
-        viewBox="0 0 700 380"
+        viewBox="0 4 692 372"
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Spectrometer and flint glass prism dispersing white spectral light into red, yellow, green, blue, and violet rays"
@@ -76,7 +76,7 @@ export const DispersivePowerSvg: React.FC<DispersivePowerSvgProps> = ({
           x="494"
           y="27"
           fill={lampOn ? (atMinDeviation ? '#6ee7b7' : '#fde68a') : '#cbd5e1'}
-          fontSize="12.5"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
           fontWeight="700"
         >
@@ -100,7 +100,7 @@ export const DispersivePowerSvg: React.FC<DispersivePowerSvgProps> = ({
               strokeWidth="2.2"
             />
             <circle cx="42" cy={cy} r="8" fill={lampOn ? '#ffffff' : '#475569'} />
-            <text x="42" y={cy + 36} textAnchor="middle" fill="#e2e8f0" fontSize="12.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="42" y={cy + 36} textAnchor="middle" fill="#e2e8f0" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               Hg/H₂ Lamp
             </text>
 
@@ -115,7 +115,7 @@ export const DispersivePowerSvg: React.FC<DispersivePowerSvgProps> = ({
               <>
                 <line x1="62" y1={cy} x2={cx - 24} y2={cy} stroke="#f8fafc" strokeWidth="3.2" />
                 <line x1={cx - 24} y1={cy} x2="585" y2={cy} stroke="#475569" strokeWidth="1.2" strokeDasharray="5 4" />
-                <text x="556" y={cy - 8} fill="#94a3b8" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
+                <text x="556" y={cy - 8} fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                   Direct Ray
                 </text>
               </>
@@ -207,7 +207,7 @@ export const DispersivePowerSvg: React.FC<DispersivePowerSvgProps> = ({
             <text x="612" y="104" textAnchor="middle" fill="#6ee7b7" fontSize="13.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               Telescope
             </text>
-            <text x="612" y="122" textAnchor="middle" fill={selectedLine.hexColor} fontSize="12.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="612" y="122" textAnchor="middle" fill={selectedLine.hexColor} fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               {selectedLine.labelShort}
             </text>
           </g>
@@ -215,7 +215,7 @@ export const DispersivePowerSvg: React.FC<DispersivePowerSvgProps> = ({
 
         {/* Bottom Status Bar */}
         <rect x="16" y="344" width="668" height="26" rx="6" fill="#0f172a" stroke="#334155" strokeWidth="1.2" />
-        <text x="350" y="361" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
+        <text x="350" y="361" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
           {!lampOn
             ? 'Lamp starts OFF — switch Lamp ON to disperse spectrum & measure Red, Yellow, Violet'
             : atMinDeviation
@@ -223,6 +223,6 @@ export const DispersivePowerSvg: React.FC<DispersivePowerSvgProps> = ({
             : `Rotate prism table (i = ${incidenceDeg.toFixed(1)}°) to find Minimum Deviation for ${selectedLine.name}`}
         </text>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

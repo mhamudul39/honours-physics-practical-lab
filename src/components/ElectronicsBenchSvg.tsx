@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   MultimeterEvaluation,
   SCOPE_HALF_VERTICAL_DIVS,
@@ -99,12 +99,12 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
     : { text: 'TRIG LOCKED — READ DIVISIONS', stroke: '#38bdf8', fill: '#bae6fd', dot: '#38bdf8' };
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Basic Electronics Workbench"
       testIdPrefix="ei-bench-diagram"
     >
       <svg
-        viewBox="0 0 920 504"
+        viewBox="14 4 892 496"
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Interactive electronics workbench diagram showing Regulated DC Power Supply, Digital Multimeter with safety indicator, Function Generator, shielded BNC coaxial cable, and 10 by 8 division Oscilloscope screen displaying the live waveform"
@@ -128,7 +128,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
           x="24"
           y="27"
           fill="#94a3b8"
-          fontSize="10.5"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
           letterSpacing="0.04em"
         >
@@ -151,7 +151,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
           x="672"
           y="26.5"
           fill={statusBadge.fill}
-          fontSize="10"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
           fontWeight="700"
         >
@@ -175,7 +175,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               x="40"
               y="74"
               fill="#fde68a"
-              fontSize="12.5"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="700"
             >
@@ -197,7 +197,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               y="73.5"
               textAnchor="middle"
               fill={scopeState.generatorOn ? '#fde68a' : '#94a3b8'}
-              fontSize="9.5"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -230,7 +230,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               x="54"
               y="130"
               fill={scopeState.generatorOn ? '#cbd5e1' : '#64748b'}
-              fontSize="10.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               {WAVEFORM_LABELS[scopeState.waveform]} · V_p = {scopeState.setPeakVoltageV.toFixed(1)} V
@@ -268,7 +268,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               x="40"
               y="168"
               fill="#94a3b8"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               V_pp = {(scopeState.setPeakVoltageV * 2).toFixed(1)} V · V_rms ={' '}
@@ -278,7 +278,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               x="40"
               y="190"
               fill="#64748b"
-              fontSize="9.5"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
             >
               50 Ω BNC Output · Sine / Square / Triangle
@@ -303,10 +303,10 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
             <rect x="404" y="153" width="12" height="18" rx="2" fill="#475569" stroke="#cbd5e1" strokeWidth="1" />
             {/* Label badge */}
             <rect x="364" y="176" width="46" height="32" rx="4" fill="#0b1120" stroke="#334155" />
-            <text x="387" y="190" textAnchor="middle" fill="#fde68a" fontSize="8.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="387" y="190" textAnchor="middle" fill="#fde68a" fontSize="9.6" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               BNC
             </text>
-            <text x="387" y="202" textAnchor="middle" fill="#94a3b8" fontSize="8" fontFamily="IBM Plex Mono, monospace">
+            <text x="387" y="202" textAnchor="middle" fill="#94a3b8" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
               1× Coax
             </text>
           </g>
@@ -329,11 +329,11 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               x="40"
               y="246"
               fill="#bae6fd"
-              fontSize="12"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="700"
             >
-              Regulated DC Power Supply (0–15 V)
+              Regulated DC Supply (0–15 V)
             </text>
             <rect
               x="276"
@@ -350,7 +350,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               y="245"
               textAnchor="middle"
               fill={dcSupplyOn ? '#7dd3fc' : '#94a3b8'}
-              fontSize="9"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -373,23 +373,23 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
 
             {/* Red (+) & Black (-) terminals + 1 kΩ bench load */}
             <circle cx="196" cy="272" r="7" fill="#dc2626" stroke="#fca5a5" strokeWidth="1.3" />
-            <text x="196" y="275.5" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="700">+</text>
+            <text x="196" y="275.5" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="700">+</text>
             <circle cx="228" cy="272" r="7" fill="#1e293b" stroke="#94a3b8" strokeWidth="1.3" />
-            <text x="228" y="275.5" textAnchor="middle" fill="#e2e8f0" fontSize="10" fontWeight="700">−</text>
-            <text x="212" y="295" textAnchor="middle" fill="#94a3b8" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="228" y="275.5" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontWeight="700">−</text>
+            <text x="212" y="295" textAnchor="middle" fill="#94a3b8" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
               Red(+) · Blk(−)
             </text>
 
             <rect x="260" y="260" width="80" height="38" rx="5" fill="#0b1120" stroke="#334155" />
-            <text x="300" y="275" textAnchor="middle" fill="#cbd5e1" fontSize="9" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
+            <text x="300" y="275" textAnchor="middle" fill="#cbd5e1" fontSize="10.3" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
               Load R_L
             </text>
-            <text x="300" y="289" textAnchor="middle" fill="#94a3b8" fontSize="9" fontFamily="IBM Plex Mono, monospace">
+            <text x="300" y="289" textAnchor="middle" fill="#94a3b8" fontSize="10.3" fontFamily="IBM Plex Mono, monospace">
               1.00 kΩ
             </text>
 
-            <text x="40" y="320" fill="#64748b" fontSize="9" fontFamily="IBM Plex Mono, monospace">
-              Always start at 0 V · Current limit protects test circuits
+            <text x="40" y="320" fill="#64748b" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
+              Start at 0 V · Current limit protects circuit
             </text>
           </g>
         </HighlightGroup>
@@ -411,7 +411,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               x="40"
               y="370"
               fill={dmmEval.safe ? '#a7f3d0' : '#fda4af'}
-              fontSize="12"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="700"
             >
@@ -446,7 +446,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               y="421"
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="8"
+              fontSize="9.6"
               fontFamily="IBM Plex Mono, monospace"
             >
               {dmmEval.safe ? 'SAFE CONNECTION' : 'UNSAFE — CHECK WIRING'}
@@ -455,15 +455,15 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
             {/* Rotary Dial & Probes visual */}
             <circle cx="250" cy="404" r="22" fill="#0b1120" stroke="#64748b" strokeWidth="1.4" />
             <line x1="250" y1="404" x2="262" y2="391" stroke="#fbbf24" strokeWidth="2.4" strokeLinecap="round" />
-            <text x="250" y="378" textAnchor="middle" fill="#94a3b8" fontSize="8" fontFamily="IBM Plex Mono, monospace">V⎓ V~ Ω mA</text>
+            <text x="250" y="378" textAnchor="middle" fill="#94a3b8" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">V⎓ V~ Ω mA</text>
 
             {/* Input jacks: V/Ω, COM, mA */}
             <circle cx="294" cy="404" r="5" fill="#dc2626" />
-            <text x="294" y="420" textAnchor="middle" fill="#fca5a5" fontSize="7.5" fontFamily="IBM Plex Mono, monospace">V/Ω</text>
+            <text x="294" y="420" textAnchor="middle" fill="#fca5a5" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">V/Ω</text>
             <circle cx="316" cy="404" r="5" fill="#1e293b" stroke="#94a3b8" />
-            <text x="316" y="420" textAnchor="middle" fill="#cbd5e1" fontSize="7.5" fontFamily="IBM Plex Mono, monospace">COM</text>
+            <text x="316" y="420" textAnchor="middle" fill="#cbd5e1" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">COM</text>
             <circle cx="338" cy="404" r="5" fill="#f59e0b" />
-            <text x="338" y="420" textAnchor="middle" fill="#fde68a" fontSize="7.5" fontFamily="IBM Plex Mono, monospace">mA</text>
+            <text x="338" y="420" textAnchor="middle" fill="#fde68a" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">mA</text>
 
             {/* Highlighted Safety Footer Strip */}
             <HighlightGroup partKey="safetyFuses">
@@ -483,13 +483,13 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
                   y="460"
                   textAnchor="middle"
                   fill={dmmEval.safe ? '#fde68a' : '#fecdd3'}
-                  fontSize="9.5"
+                  fontSize="10.3"
                   fontFamily="IBM Plex Mono, monospace"
                   fontWeight="600"
                 >
                   {dmmEval.fuseTripped
-                    ? 'FUSE BLOWN: Never connect ammeter in parallel!'
-                    : 'Safety: Highest range first · Never I in parallel'}
+                    ? 'FUSE BLOWN: Never put ammeter in parallel!'
+                    : 'Safety: High range first · Never I in parallel'}
                 </text>
               </g>
             </HighlightGroup>
@@ -514,18 +514,18 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               x="436"
               y="76"
               fill="#e0f2fe"
-              fontSize="13"
+              fontSize="13.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="700"
             >
-              Oscilloscope (CRO / DSO — 10 × 8 Division Graticule)
+              Oscilloscope (CRO / DSO — 10 × 8 Grid)
             </text>
             <text
               x="876"
               y="76"
               textAnchor="end"
               fill="#7dd3fc"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               CH1 · 1× · DC
@@ -678,7 +678,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
                   y={scrY + scrH - 25}
                   textAnchor="middle"
                   fill="#fde68a"
-                  fontSize="9.5"
+                  fontSize="10.3"
                   fontFamily="IBM Plex Mono, monospace"
                   fontWeight="700"
                 >
@@ -711,7 +711,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
                   y={clamp((scrMidY + peakY) / 2 + 2, scrY + 19, scrMidY - 9)}
                   textAnchor="middle"
                   fill="#bae6fd"
-                  fontSize="9.5"
+                  fontSize="10.3"
                   fontFamily="IBM Plex Mono, monospace"
                   fontWeight="700"
                 >
@@ -721,19 +721,19 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
             )}
 
             {/* Vertical scale axis hint labels on screen edge */}
-            <text x={scrX + 6} y={scrY + 13} fill="#6ee7b7" fillOpacity="0.7" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
+            <text x={scrX + 6} y={scrY + 13} fill="#6ee7b7" fillOpacity="0.7" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
               +4 div
             </text>
-            <text x={scrX + 6} y={scrMidY - 4} fill="#6ee7b7" fillOpacity="0.75" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
+            <text x={scrX + 6} y={scrMidY - 4} fill="#6ee7b7" fillOpacity="0.75" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
               0 V
             </text>
-            <text x={scrX + 6} y={scrY + scrH - 6} fill="#6ee7b7" fillOpacity="0.7" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
+            <text x={scrX + 6} y={scrY + scrH - 6} fill="#6ee7b7" fillOpacity="0.7" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
               −4 div
             </text>
 
             {/* Bottom Oscilloscope Readout Strip (Time/div, Volts/div, Live Cursor Measurement) */}
             <rect x="436" y="384" width="134" height="44" rx="7" fill="#0b1120" stroke="#1e293b" />
-            <text x="503" y="401" textAnchor="middle" fill="#94a3b8" fontSize="9" fontFamily="IBM Plex Mono, monospace">
+            <text x="503" y="401" textAnchor="middle" fill="#94a3b8" fontSize="10.3" fontFamily="IBM Plex Mono, monospace">
               TIME / DIV
             </text>
             <text
@@ -741,7 +741,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               y="419"
               textAnchor="middle"
               fill="#fde68a"
-              fontSize="12.5"
+              fontSize="12.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
               data-testid="ei-svg-time-div"
@@ -750,7 +750,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
             </text>
 
             <rect x="579" y="384" width="134" height="44" rx="7" fill="#0b1120" stroke="#1e293b" />
-            <text x="646" y="401" textAnchor="middle" fill="#94a3b8" fontSize="9" fontFamily="IBM Plex Mono, monospace">
+            <text x="646" y="401" textAnchor="middle" fill="#94a3b8" fontSize="10.3" fontFamily="IBM Plex Mono, monospace">
               VOLTS / DIV
             </text>
             <text
@@ -758,7 +758,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               y="419"
               textAnchor="middle"
               fill="#7dd3fc"
-              fontSize="12.5"
+              fontSize="12.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
               data-testid="ei-svg-volts-div"
@@ -775,7 +775,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               fill="#0b1120"
               stroke={showCursors ? '#10b981' : '#1e293b'}
             />
-            <text x="789" y="401" textAnchor="middle" fill="#94a3b8" fontSize="9" fontFamily="IBM Plex Mono, monospace">
+            <text x="789" y="401" textAnchor="middle" fill="#94a3b8" fontSize="10.3" fontFamily="IBM Plex Mono, monospace">
               CYCLES ON GRID
             </text>
             <text
@@ -783,7 +783,7 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               y="419"
               textAnchor="middle"
               fill={scopeState.isReadableOnScreen ? '#6ee7b7' : '#fda4af'}
-              fontSize="12"
+              fontSize="12.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -797,16 +797,16 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
               y="458"
               textAnchor="middle"
               fill={showCursors ? '#a7f3d0' : '#94a3b8'}
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               {showCursors && measurement
                 ? `T = ${measurement.measuredPeriodMs.toFixed(3)} ms · f = ${measurement.measuredFrequencyHz.toFixed(1)} Hz · V_p = ${measurement.measuredPeakVoltageV.toFixed(2)} V`
-                : 'T = N_h × (Time/div)  ·  f = 1 / T  ·  V_p = N_v × (Volts/div)'}
+                : 'T = N_h·(Time/div) · f = 1/T · V_p = N_v·(Volts/div)'}
             </text>
           </g>
         </HighlightGroup>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

@@ -496,11 +496,7 @@ export const LinearExpansionPage: React.FC<LinearExpansionPageProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="md:overflow-x-auto">
-            <LinearExpansionSvg state={state} />
-          </div>
-        </div>
+                <LinearExpansionSvg state={state} />
       </section>
 
       {/* Section 2: Interactive Simulation Controls */}

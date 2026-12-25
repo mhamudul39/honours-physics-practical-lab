@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   SAFE_MAX_IC_MA,
   SAFE_MAX_VCE_V,
@@ -14,7 +14,7 @@ interface TransistorCeSvgProps {
 /**
  * High-legibility Common-Emitter (CE) NPN Transistor apparatus diagram.
  * Compact 700x380 viewBox with bold typography sized for effortless phone-width
- * legibility without zoom, wrapped in ZoomableDiagramFrame (tap to enlarge).
+ * legibility without zoom, wrapped in ApparatusDiagramFrame ().
  */
 export const TransistorCeSvg: React.FC<TransistorCeSvgProps> = ({
   circuitState,
@@ -58,12 +58,12 @@ export const TransistorCeSvg: React.FC<TransistorCeSvgProps> = ({
     : `Active Region: I_C ≈ β·I_B (${icMa.toFixed(2)} mA at I_B = ${ibUa.toFixed(0)} μA, V_CE = ${vceV.toFixed(1)} V)`;
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="NPN Transistor Common-Emitter (CE) Circuit"
       testIdPrefix="ce-diagram"
     >
       <svg
-        viewBox="0 0 700 380"
+        viewBox="6 4 688 372"
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Common-Emitter NPN transistor test circuit with dual DC power switch S1, base supply V_BB, base microammeter I_B, base-emitter voltmeter V_BE, silicon NPN transistor with grounded emitter, collector milliammeter I_C, collector-emitter voltmeter V_CE, and collector supply V_CC"
@@ -516,6 +516,6 @@ export const TransistorCeSvg: React.FC<TransistorCeSvgProps> = ({
           {regionBanner}
         </text>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

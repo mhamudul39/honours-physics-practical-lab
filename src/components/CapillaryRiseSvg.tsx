@@ -7,7 +7,7 @@ import {
   isMicroscopeAligned,
 } from '../utils/capillaryRise';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 
 interface CapillaryRiseSvgProps {
   radiusMm: number;
@@ -68,12 +68,12 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
     : '↓ Lower microscope to reach meniscus';
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Surface Tension by Capillary Rise Apparatus"
       testIdPrefix="capillary-rise-diagram"
     >
     <svg
-      viewBox="0 0 920 450"
+      viewBox="14 10 892 422"
       className="block w-full h-auto select-none"
       data-testid="capillary-rise-svg"
       role="img"
@@ -110,7 +110,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
       </g>
 
       {/* Top Stage Header */}
-      <text x="32" y="32" fill="#cbd5e1" fontSize="13" fontWeight="600">
+      <text x="32" y="32" fill="#cbd5e1" fontSize="13.4" fontWeight="600">
         Capillary Rise Apparatus (Clean Water in Glass, θ ≈ 0°)
       </text>
 
@@ -143,7 +143,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
             x="112"
             y="386"
             fill="#94a3b8"
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
           >
             Clamp Stand
@@ -197,7 +197,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
             y={beakerBottom - 12}
             textAnchor="middle"
             fill="#bae6fd"
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
           >
             Distilled Water
@@ -237,7 +237,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
             y={waterSurfaceY}
             textAnchor="middle"
             fill="#fde68a"
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
           >
@@ -322,7 +322,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
             y={(meniscusY + waterSurfaceY) / 2 + 4}
             textAnchor="middle"
             fill="#7dd3fc"
-            fontSize="12"
+            fontSize="12.4"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="700"
           >
@@ -336,7 +336,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
             y="55"
             textAnchor="middle"
             fill="#7dd3fc"
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
           >
@@ -366,7 +366,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
             x="429"
             y="349"
             fill="#fca5a5"
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
           >
@@ -376,7 +376,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
             x="429"
             y="367"
             fill="#94a3b8"
-            fontSize="9.5"
+            fontSize="10.3"
             fontFamily="IBM Plex Mono, monospace"
           >
             ρ={densityKgM3.toFixed(1)} kg/m³
@@ -427,7 +427,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
             y="62"
             textAnchor="middle"
             fill="#cbd5e1"
-            fontSize="10.5"
+            fontSize="11"
             fontWeight="600"
           >
             Travelling Microscope
@@ -453,7 +453,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
             y="26"
             textAnchor="middle"
             fill="#f1f5f9"
-            fontSize="14"
+            fontSize="12.4"
             fontWeight="600"
           >
             Microscope Eyepiece View
@@ -463,7 +463,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
             y="44"
             textAnchor="middle"
             fill="#94a3b8"
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
           >
             Vernier Least Count = {MICROSCOPE_LEAST_COUNT_CM.toFixed(3)} cm
@@ -526,7 +526,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
             y="244"
             textAnchor="middle"
             fill={aligned ? '#34d399' : '#fbbf24'}
-            fontSize="11"
+            fontSize="11.6"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
           >
@@ -548,7 +548,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
             x="34"
             y="284"
             fill="#94a3b8"
-            fontSize="11"
+            fontSize="11.6"
             fontFamily="IBM Plex Mono, monospace"
           >
             Pointer Ref (R₀): {POINTER_REF_CM.toFixed(3)} cm
@@ -557,7 +557,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
             x="34"
             y="306"
             fill="#e2e8f0"
-            fontSize="11.5"
+            fontSize="11.6"
             fontFamily="IBM Plex Mono, monospace"
           >
             Microscope (R₁): {currentR1Cm.toFixed(3)} cm
@@ -576,7 +576,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
             x="34"
             y="354"
             fill="#64748b"
-            fontSize="10"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
           >
             1/r = {(1 / radiusMm).toFixed(2)} mm⁻¹ · θ ≈ 0°
@@ -584,6 +584,6 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
         </g>
       </HighlightGroup>
     </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

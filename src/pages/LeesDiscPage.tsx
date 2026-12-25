@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ZoomableDiagramFrame } from '../components/ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from '../components/ApparatusDiagramFrame';
 import { AlertTriangle, Flame, Pause, Play, Plus, RotateCcw, Snowflake, Trash2 } from 'lucide-react';
 import {
   LEES_REPORT,
@@ -534,12 +534,12 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
           </div>
         </div>
 
-        <ZoomableDiagramFrame
+        <ApparatusDiagramFrame
           title="Lee's Disc Thermal Conductivity Apparatus"
           testIdPrefix="lees-diagram"
         >
             <svg
-              viewBox="0 0 920 460"
+              viewBox="16 12 868 440"
               className="block w-full h-auto select-none"
               data-testid="lees-svg"
               role="img"
@@ -578,10 +578,10 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                       {/* Steam Inlet (left) & Steam Outlet (right) */}
                       <path d="M 276 156 L 204 156" stroke="#94a3b8" strokeWidth="8" strokeLinecap="round" />
                       <path d="M 484 156 L 552 156" stroke="#94a3b8" strokeWidth="8" strokeLinecap="round" />
-                      <text x="234" y="143" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
+                      <text x="234" y="143" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
                         Steam Inlet →
                       </text>
-                      <text x="530" y="143" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
+                      <text x="530" y="143" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
                         → Steam Outlet
                       </text>
                       {mode === 'heating' && (
@@ -591,7 +591,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                         </g>
                       )}
                       <rect x="310" y="148" width="140" height="30" rx="6" fill="#0f172a" fillOpacity="0.78" />
-                      <text x="380" y="168" textAnchor="middle" fill="#f8fafc" fontSize="13.5" fontWeight="700">
+                      <text x="380" y="168" textAnchor="middle" fill="#f8fafc" fontSize="13.4" fontWeight="700">
                         {LEES_TEXTS.labels.steamChamber}
                       </text>
                     </g>
@@ -612,7 +612,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                       {/* Clear Specimen Disc callout label */}
                       <line x1="278" y1="210" x2="218" y2="274" stroke="#fde68a" strokeWidth="1.3" strokeDasharray="3 2" />
                       <rect x="26" y="264" width="192" height="24" rx="5" fill="#0b1120" stroke="#f59e0b" strokeOpacity="0.7" strokeWidth="1.1" />
-                      <text x="122" y="280" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
+                      <text x="122" y="280" textAnchor="middle" fill="#fde68a" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
                         Specimen Disc (d = 3 mm)
                       </text>
                     </g>
@@ -622,10 +622,10 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                 /* Cooling Phase: Disc Alone Banner + Cooling Radiation Waves */
                 <g data-testid="lees-cooling-alone-banner">
                   <rect x="184" y="64" width="392" height="44" rx="8" fill="#0b1120" stroke="#38bdf8" strokeOpacity="0.7" strokeWidth="1.3" />
-                  <text x="380" y="83" textAnchor="middle" fill="#bae6fd" fontSize="11.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                  <text x="380" y="83" textAnchor="middle" fill="#bae6fd" fontSize="11.6" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
                     COOLING PHASE — DISC ALONE
                   </text>
-                  <text x="380" y="100" textAnchor="middle" fill="#94a3b8" fontSize="9.8" fontFamily="IBM Plex Mono, monospace">
+                  <text x="380" y="100" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                     Steam chamber &amp; specimen removed (T₁ steady = {STEADY_T1_C.toFixed(0)}°C)
                   </text>
                   {/* Gentle heat dissipation waves above and below brass disc */}
@@ -650,7 +650,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                   stroke="#78350f"
                   strokeWidth="1.6"
                 />
-                <text x="380" y="244" textAnchor="middle" fill="#1c1917" fontSize="13.5" fontWeight="700">
+                <text x="380" y="244" textAnchor="middle" fill="#1c1917" fontSize="13.4" fontWeight="700">
                   {LEES_TEXTS.labels.disc}
                 </text>
               </HighlightGroup>
@@ -663,10 +663,10 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                     <rect x="8" y={102 - t1FillH} width="8" height={t1FillH} rx="3" fill="#dc2626" />
                     <circle cx="12" cy="108" r="7" fill="#dc2626" />
                     <line x1="24" y1="84" x2="160" y2="84" stroke="#ef4444" strokeWidth="2" strokeDasharray="3 3" />
-                    <text x="12" y="-12" textAnchor="middle" fill="#fca5a5" fontSize="12" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                    <text x="12" y="-12" textAnchor="middle" fill="#fca5a5" fontSize="12.4" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
                       T1: {t1.toFixed(1)}°
                     </text>
-                    <text x="12" y="142" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontWeight="600">
+                    <text x="12" y="142" textAnchor="middle" fill="#e2e8f0" fontSize="11.6" fontWeight="600">
                       {LEES_TEXTS.labels.thermometer} 1
                     </text>
                   </g>
@@ -686,10 +686,10 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                   <rect x="8" y={102 - t2FillH} width="8" height={t2FillH} rx="3" fill="#0284c7" />
                   <circle cx="12" cy="108" r="7" fill="#0284c7" />
                   <line x1="-74" y1="62" x2="0" y2="62" stroke="#38bdf8" strokeWidth="2" strokeDasharray="3 3" />
-                  <text x="12" y="-12" textAnchor="middle" fill="#bae6fd" fontSize="12" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                  <text x="12" y="-12" textAnchor="middle" fill="#bae6fd" fontSize="12.4" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
                     {isCooling ? `T_disc: ${t2.toFixed(1)}°` : `T2: ${t2.toFixed(1)}°`}
                   </text>
-                  <text x="12" y="142" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontWeight="600">
+                  <text x="12" y="142" textAnchor="middle" fill="#e2e8f0" fontSize="11.6" fontWeight="600">
                     {isCooling ? 'Disc Temp (T2)' : `${LEES_TEXTS.labels.thermometer} 2`}
                   </text>
                 </g>
@@ -738,7 +738,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                   >
                     {coolTimeSec} s
                   </text>
-                  <text x="102" y="108" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
+                  <text x="102" y="108" textAnchor="middle" fill="#cbd5e1" fontSize="11.6" fontFamily="IBM Plex Mono, monospace">
                     {mode === 'heating'
                       ? steadyReached
                         ? 'STEADY STATE'
@@ -747,18 +747,18 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                       ? 'COOLING ALONE'
                       : 'READY'}
                   </text>
-                  <text x="102" y="132" textAnchor="middle" fill="#f8fafc" fontSize="13.5" fontWeight="600">
+                  <text x="102" y="132" textAnchor="middle" fill="#f8fafc" fontSize="13.4" fontWeight="600">
                     {LEES_TEXTS.labels.stopwatch}
                   </text>
                 </g>
               </HighlightGroup>
 
               {/* Constants caption */}
-              <text x="460" y="440" textAnchor="middle" fill="#94a3b8" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
+              <text x="460" y="440" textAnchor="middle" fill="#94a3b8" fontSize="11.6" fontFamily="IBM Plex Mono, monospace">
                 m = {LEES_DISC_MASS_KG} kg · s = {LEES_BRASS_SPEC_HEAT} J/(kg·K) · r = {(LEES_RADIUS_M * 100).toFixed(1)} cm · d = {(LEES_SAMPLE_THICKNESS_M * 1000).toFixed(1)} mm · A = {(LEES_AREA_M2 * 1e4).toFixed(1)} cm²
               </text>
             </svg>
-        </ZoomableDiagramFrame>
+        </ApparatusDiagramFrame>
       </section>
 
       {/* Section 2: Interactive Controls */}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   SCREW_GAUGE_LC_MM,
   SCREW_GAUGE_PITCH_MM,
@@ -119,12 +119,12 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
     : 12;
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Specific Resistance Meter Bridge Apparatus"
       testIdPrefix="specific-resistance-diagram"
     >
       <svg
-        viewBox="0 0 920 476"
+        viewBox="14 4 892 462"
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Meter bridge and micrometer screw gauge apparatus showing test wire in left gap, resistance box in right gap, center-zero galvanometer, 100 cm bridge wire with sliding jockey, DC cell, plug key, and micrometer screw gauge station"
@@ -159,7 +159,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
           x="24"
           y="26"
           fill="#94a3b8"
-          fontSize="11"
+          fontSize="11.6"
           fontFamily="IBM Plex Mono, monospace"
           fontWeight="600"
           letterSpacing="0.06em"
@@ -184,7 +184,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
             x="702"
             y="25.5"
             fill={statusFill}
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
             data-testid="sr-svg-status"
@@ -255,7 +255,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="60"
               textAnchor="middle"
               fill="#fde68a"
-              fontSize="12"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="600"
               data-testid="sr-svg-wire-label"
@@ -293,7 +293,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="141"
               textAnchor="middle"
               fill="#cbd5e1"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               Unknown R
@@ -310,7 +310,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="60"
               textAnchor="middle"
               fill="#bae6fd"
-              fontSize="12"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="600"
               data-testid="sr-svg-rbox-label"
@@ -366,7 +366,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="111"
               textAnchor="middle"
               fill="#38bdf8"
-              fontSize="12"
+              fontSize="12.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -384,7 +384,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               x="354"
               y="94"
               fill="#fde68a"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -397,7 +397,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="184"
               textAnchor="middle"
               fill="#e2e8f0"
-              fontSize="12"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="600"
             >
@@ -408,7 +408,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="200"
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               Center-Zero Null Meter
@@ -448,7 +448,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
                 />
               );
             })}
-            <text x="304" y="195" fill="#94a3b8" fontSize="8" fontFamily="IBM Plex Mono, monospace">
+            <text x="304" y="195" fill="#94a3b8" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
               −30
             </text>
             <text
@@ -456,7 +456,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="167"
               textAnchor="middle"
               fill="#34d399"
-              fontSize="9"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -467,7 +467,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="195"
               textAnchor="end"
               fill="#94a3b8"
-              fontSize="8"
+              fontSize="9.6"
               fontFamily="IBM Plex Mono, monospace"
             >
               +30
@@ -499,7 +499,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
                   ? '#34d399'
                   : '#38bdf8'
               }
-              fontSize="11"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
               data-testid="sr-svg-galv-readout"
@@ -520,7 +520,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               x={wireStartX + 12}
               y="266"
               fill="#fde68a"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -531,7 +531,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="266"
               textAnchor="end"
               fill="#fde68a"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -587,7 +587,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
                       y="308"
                       textAnchor="middle"
                       fill="#94a3b8"
-                      fontSize="9.5"
+                      fontSize="10.3"
                       fontFamily="IBM Plex Mono, monospace"
                     >
                       {cm}
@@ -631,7 +631,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="336.5"
               textAnchor="middle"
               fill="#fde68a"
-              fontSize="11"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
               data-testid="sr-svg-length-l"
@@ -654,7 +654,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="336.5"
               textAnchor="middle"
               fill="#bae6fd"
-              fontSize="11"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -682,10 +682,10 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
             <line x1="208" y1="396" x2="208" y2="412" stroke="#94a3b8" strokeWidth="3.2" />
             <line x1="226" y1="391" x2="226" y2="417" stroke="#ef4444" strokeWidth="2.6" />
             <line x1="238" y1="396" x2="238" y2="412" stroke="#94a3b8" strokeWidth="3.2" />
-            <text x="176" y="408" fill="#fca5a5" fontSize="13" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="176" y="408" fill="#fca5a5" fontSize="13.4" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               +
             </text>
-            <text x="268" y="408" textAnchor="end" fill="#cbd5e1" fontSize="14" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+            <text x="268" y="408" textAnchor="end" fill="#cbd5e1" fontSize="12.4" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
               −
             </text>
             <text
@@ -693,7 +693,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="450"
               textAnchor="middle"
               fill="#e2e8f0"
-              fontSize="12"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="600"
             >
@@ -722,7 +722,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="450"
               textAnchor="middle"
               fill="#e2e8f0"
-              fontSize="12"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="600"
             >
@@ -750,7 +750,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="76"
               textAnchor="middle"
               fill="#e2e8f0"
-              fontSize="12.5"
+              fontSize="12.4"
               fontFamily="DM Sans, sans-serif"
               fontWeight="700"
             >
@@ -761,7 +761,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="93"
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               Pitch {SCREW_GAUGE_PITCH_MM} mm · LC {SCREW_GAUGE_LC_MM} mm
@@ -865,10 +865,10 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               />
 
               {/* Small part callouts */}
-              <text x="53" y="106" textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+              <text x="53" y="106" textAnchor="middle" fill="#94a3b8" fontSize="10.3" fontFamily="IBM Plex Mono, monospace">
                 Anvil &amp; Wire
               </text>
-              <text x="148" y="64" textAnchor="middle" fill="#fde68a" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+              <text x="148" y="64" textAnchor="middle" fill="#fde68a" fontSize="10.3" fontFamily="IBM Plex Mono, monospace">
                 Thimble (50 div)
               </text>
             </g>
@@ -890,7 +890,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
               y="282"
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -915,7 +915,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
                   y="333"
                   textAnchor="middle"
                   fill="#cbd5e1"
-                  fontSize="10.5"
+                  fontSize="11"
                   fontFamily="IBM Plex Mono, monospace"
                 >
                   PSR {diameterMeasurement.psrMm.toFixed(1)} mm · CSR{' '}
@@ -927,7 +927,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
                   y="370"
                   textAnchor="middle"
                   fill="#94a3b8"
-                  fontSize="10"
+                  fontSize="11"
                   fontFamily="IBM Plex Mono, monospace"
                 >
                   Cross-Section A = πd² / 4
@@ -937,7 +937,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
                   y="394"
                   textAnchor="middle"
                   fill="#38bdf8"
-                  fontSize="12.5"
+                  fontSize="12.4"
                   fontFamily="IBM Plex Mono, monospace"
                   fontWeight="700"
                 >
@@ -948,7 +948,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
                   y="422"
                   textAnchor="middle"
                   fill="#6ee7b7"
-                  fontSize="10"
+                  fontSize="11"
                   fontFamily="DM Sans, sans-serif"
                 >
                   3 perpendicular readings averaged
@@ -971,7 +971,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
                   y="311.5"
                   textAnchor="middle"
                   fill="#fde68a"
-                  fontSize="10.5"
+                  fontSize="11"
                   fontFamily="IBM Plex Mono, monospace"
                   fontWeight="700"
                 >
@@ -982,7 +982,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
                   y="348"
                   textAnchor="middle"
                   fill="#cbd5e1"
-                  fontSize="11"
+                  fontSize="11.6"
                   fontFamily="DM Sans, sans-serif"
                 >
                   Measure {activeSpec.shortLabel} wire
@@ -992,7 +992,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
                   y="366"
                   textAnchor="middle"
                   fill="#cbd5e1"
-                  fontSize="11"
+                  fontSize="11.6"
                   fontFamily="DM Sans, sans-serif"
                 >
                   diameter d first using
@@ -1002,7 +1002,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
                   y="384"
                   textAnchor="middle"
                   fill="#cbd5e1"
-                  fontSize="11"
+                  fontSize="11.6"
                   fontFamily="DM Sans, sans-serif"
                 >
                   the Screw Gauge control
@@ -1012,7 +1012,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
                   y="418"
                   textAnchor="middle"
                   fill="#94a3b8"
-                  fontSize="10"
+                  fontSize="11"
                   fontFamily="IBM Plex Mono, monospace"
                 >
                   A = π d² / 4
@@ -1022,6 +1022,6 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
           </g>
         </HighlightGroup>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

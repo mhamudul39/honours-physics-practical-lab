@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   FW_FILTER_CAPACITOR_UF,
   FW_LOAD_RESISTOR_OHM,
@@ -28,12 +28,12 @@ export const FullWaveRectifierSvg: React.FC<FullWaveRectifierSvgProps> = ({
   const capColor = powerOn && filterOn ? '#38bdf8' : '#64748b';
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title={`Full-Wave Rectifier (${isBridge ? 'Bridge' : 'Centre-Tapped'})`}
       testIdPrefix="fw-diagram"
     >
       <svg
-        viewBox="0 0 700 380"
+        viewBox="6 4 688 372"
         className="w-full h-auto block select-none"
         role="img"
         aria-label={`Full-Wave ${isBridge ? '4-Diode Bridge' : '2-Diode Centre-Tapped'} Rectifier circuit diagram with AC transformer, power switch S1, rectifier diodes, switchable 100 microfarad filter capacitor, 1 kilohm load resistor, and oscilloscope/DC voltmeter`}
@@ -590,6 +590,6 @@ export const FullWaveRectifierSvg: React.FC<FullWaveRectifierSvgProps> = ({
             : 'Circuit starts with AC Power OFF — switch Key S1 ON to test'}
         </text>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

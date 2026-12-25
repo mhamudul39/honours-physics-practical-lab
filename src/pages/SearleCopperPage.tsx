@@ -576,25 +576,21 @@ export const SearleCopperPage: React.FC<SearleCopperPageProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="md:overflow-x-auto">
-            <SearleCopperSvg
-              diameterCm={diameterCm}
-              lengthCm={BAR_WELL_SPACING_CM}
-              flowRateGs={flowRateGs}
-              t1C={liveTemps.t1C}
-              t2C={liveTemps.t2C}
-              theta1C={liveTemps.theta1C}
-              theta2C={liveTemps.theta2C}
-              heatingProgress={heatingProgress}
-              isHeating={isHeating}
-              isSteadyState={isSteadyState}
-              isCollecting={isCollecting}
-              timeS={timeS}
-              massG={massG}
-            />
-          </div>
-        </div>
+                <SearleCopperSvg
+          diameterCm={diameterCm}
+          lengthCm={BAR_WELL_SPACING_CM}
+          flowRateGs={flowRateGs}
+          t1C={liveTemps.t1C}
+          t2C={liveTemps.t2C}
+          theta1C={liveTemps.theta1C}
+          theta2C={liveTemps.theta2C}
+          heatingProgress={heatingProgress}
+          isHeating={isHeating}
+          isSteadyState={isSteadyState}
+          isCollecting={isCollecting}
+          timeS={timeS}
+          massG={massG}
+        />
       </section>
 
       {/* Section 2: Interactive Simulation Controls */}

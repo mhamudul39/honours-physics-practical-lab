@@ -8,7 +8,7 @@ import {
   isMicroscopeAligned,
 } from '../utils/quinckeMercury';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 
 interface QuinckeMercurySvgProps {
   diameterCm: number;
@@ -90,12 +90,12 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
     : '#f59e0b';
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Surface Tension of Mercury by Quincke's Method Apparatus"
       testIdPrefix="quincke-mercury-diagram"
     >
     <svg
-      viewBox="0 0 920 450"
+      viewBox="14 10 892 422"
       className="block w-full h-auto select-none"
       data-testid="quincke-mercury-svg"
       role="img"
@@ -132,7 +132,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
       </g>
 
       {/* Top Stage Header */}
-      <text x="32" y="32" fill="#cbd5e1" fontSize="13" fontWeight="600">
+      <text x="32" y="32" fill="#cbd5e1" fontSize="13.4" fontWeight="600">
         Quincke&apos;s Sessile Mercury Drop (θ ≈ {MERCURY_CONTACT_ANGLE_DEG}°, ρ = 13,595 kg/m³)
       </text>
 
@@ -156,7 +156,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             x="60"
             y="391"
             fill="#fcd34d"
-            fontSize="10"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
           >
@@ -173,7 +173,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
           {/* Lamp housing */}
           <rect x="38" y="70" width="38" height="24" rx="4" fill="#334155" stroke="#94a3b8" strokeWidth="1.2" transform="rotate(28 57 82)" />
           <circle cx="72" cy="96" r="5" fill="#fde68a" />
-          <text x="36" y="62" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
+          <text x="36" y="62" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
             Side Lamp
           </text>
         </g>
@@ -203,7 +203,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             y="339"
             textAnchor="middle"
             fill="#cbd5e1"
-            fontSize="10"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
           >
             Levelling Table (Horizontal)
@@ -239,7 +239,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             y="234"
             textAnchor="middle"
             fill="#fde68a"
-            fontSize="10"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
           >
@@ -299,7 +299,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             y="99"
             textAnchor="middle"
             fill={dropValid ? '#7dd3fc' : '#fde68a'}
-            fontSize="11"
+            fontSize="11.6"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
           >
@@ -332,7 +332,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             y={(dropTopY + plateTopY) / 2 + 4}
             textAnchor="middle"
             fill="#7dd3fc"
-            fontSize="12"
+            fontSize="12.4"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="700"
           >
@@ -357,7 +357,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             y={plateTopY - 15}
             textAnchor="middle"
             fill="#f8fafc"
-            fontSize="10"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="700"
           >
@@ -404,7 +404,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             y="62"
             textAnchor="middle"
             fill="#cbd5e1"
-            fontSize="10.5"
+            fontSize="11"
             fontWeight="600"
           >
             Travelling Microscope
@@ -430,7 +430,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             y="26"
             textAnchor="middle"
             fill="#f1f5f9"
-            fontSize="14"
+            fontSize="12.4"
             fontWeight="600"
           >
             Microscope Eyepiece View
@@ -440,7 +440,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             y="44"
             textAnchor="middle"
             fill="#94a3b8"
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
           >
             Vernier Least Count = {MICROSCOPE_LEAST_COUNT_MM.toFixed(2)} mm
@@ -518,7 +518,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             y="244"
             textAnchor="middle"
             fill={aligned && dropValid ? '#34d399' : '#fbbf24'}
-            fontSize="11"
+            fontSize="11.6"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
           >
@@ -540,7 +540,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             x="34"
             y="284"
             fill="#94a3b8"
-            fontSize="11"
+            fontSize="11.6"
             fontFamily="IBM Plex Mono, monospace"
           >
             Glass Plate (R₀): {GLASS_PLATE_REF_MM.toFixed(3)} mm
@@ -549,7 +549,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             x="34"
             y="306"
             fill="#e2e8f0"
-            fontSize="11.5"
+            fontSize="11.6"
             fontFamily="IBM Plex Mono, monospace"
           >
             Drop Top (R₁): {currentR1Mm.toFixed(3)} mm
@@ -568,7 +568,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
             x="34"
             y="354"
             fill="#64748b"
-            fontSize="10"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
           >
             D = {diameterCm.toFixed(1)} cm · θ ≈ {MERCURY_CONTACT_ANGLE_DEG}°
@@ -576,6 +576,6 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
         </g>
       </HighlightGroup>
     </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

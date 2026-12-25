@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   DiodeCircuitState,
   FORWARD_SUPPLY_MAX_V,
@@ -101,12 +101,12 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
   })();
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Silicon Diode V-I Characteristics Circuit"
       testIdPrefix="sd-diagram"
     >
       <svg
-        viewBox="0 0 920 492"
+        viewBox="14 4 892 484"
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Interactive silicon diode V-I characteristics circuit showing DC supply with power key, rheostat potential divider, 100 ohm protection resistor, series milliammeter or microammeter, silicon p-n junction diode with anode and cathode polarity, and parallel voltmeter across the diode"
@@ -120,7 +120,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
           x="24"
           y="27"
           fill="#94a3b8"
-          fontSize="10.5"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
           letterSpacing="0.04em"
         >
@@ -143,7 +143,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
           x="682"
           y="26.5"
           fill={statusBadge.fill}
-          fontSize="10"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
           fontWeight="700"
         >
@@ -243,7 +243,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="116"
               textAnchor="middle"
               fill={isOvercurrent ? '#fda4af' : isForward ? '#6ee7b7' : '#bae6fd'}
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -270,7 +270,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="287"
               textAnchor="middle"
               fill="#fbbf24"
-              fontSize="11.5"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -291,7 +291,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="318"
               textAnchor="middle"
               fill={powerOn ? '#fde68a' : '#64748b'}
-              fontSize="14"
+              fontSize="12.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -299,11 +299,11 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
             </text>
             {/* Battery Polarity Symbols */}
             <circle cx="92" cy="378" r="9" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.3" />
-            <text x="92" y="382" textAnchor="middle" fill="#cbd5e1" fontSize="12" fontWeight="700">
+            <text x="92" y="382" textAnchor="middle" fill="#cbd5e1" fontSize="12.4" fontWeight="700">
               −
             </text>
             <circle cx="148" cy="378" r="9" fill="#7f1d1d" stroke="#f87171" strokeWidth="1.3" />
-            <text x="148" y="382" textAnchor="middle" fill="#fecaca" fontSize="12" fontWeight="700">
+            <text x="148" y="382" textAnchor="middle" fill="#fecaca" fontSize="12.4" fontWeight="700">
               +
             </text>
             <text
@@ -311,7 +311,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="354"
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               {isForward ? 'Forward Range' : 'Reverse Range'}
@@ -340,7 +340,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="469"
               textAnchor="middle"
               fill={powerOn ? '#6ee7b7' : '#94a3b8'}
-              fontSize="10.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -368,7 +368,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="333"
               textAnchor="middle"
               fill="#bae6fd"
-              fontSize="11"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -377,10 +377,10 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
             {/* Coil Zigzag */}
             <path d={rhPath} fill="none" stroke="#94a3b8" strokeWidth="2.2" strokeLinejoin="round" />
             {/* End Labels */}
-            <text x="196" y="391" textAnchor="middle" fill="#64748b" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="196" y="391" textAnchor="middle" fill="#64748b" fontSize="10.3" fontFamily="IBM Plex Mono, monospace">
               0 V
             </text>
-            <text x="400" y="391" textAnchor="middle" fill="#fbbf24" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="400" y="391" textAnchor="middle" fill="#fbbf24" fontSize="10.3" fontFamily="IBM Plex Mono, monospace">
               +E
             </text>
             {/* Moving Wiper Arrow */}
@@ -405,7 +405,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="287"
               textAnchor="middle"
               fill="#e0f2fe"
-              fontSize="11"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -440,7 +440,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="112"
               textAnchor="middle"
               fill="#fde68a"
-              fontSize="10.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -451,7 +451,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="161"
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="9.5"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
             >
               Protection
@@ -485,7 +485,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="127"
               textAnchor="middle"
               fill={isOvercurrent ? '#fda4af' : isForward ? '#6ee7b7' : '#bae6fd'}
-              fontSize="13.5"
+              fontSize="13.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -496,7 +496,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="163"
               textAnchor="middle"
               fill={isOvercurrent ? '#fda4af' : '#f8fafc'}
-              fontSize="11.5"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
               data-testid="sd-svg-current-readout"
@@ -508,7 +508,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="79"
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               {isForward ? 'Milliammeter (Series)' : 'Microammeter (Series)'}
@@ -534,7 +534,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="95"
               textAnchor="middle"
               fill="#fde68a"
-              fontSize="11"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -555,10 +555,10 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
                 />
                 <line x1="764" y1="113" x2="764" y2="151" stroke="#f8fafc" strokeWidth="3.2" />
                 <line x1="764" y1="132" x2="786" y2="132" stroke="#cbd5e1" strokeWidth="2.2" />
-                <text x="724" y="168" textAnchor="middle" fill="#6ee7b7" fontSize="9.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                <text x="724" y="168" textAnchor="middle" fill="#6ee7b7" fontSize="10.3" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
                   P (+)
                 </text>
-                <text x="774" y="168" textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                <text x="774" y="168" textAnchor="middle" fill="#94a3b8" fontSize="10.3" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
                   N (−)
                 </text>
               </g>
@@ -575,10 +575,10 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
                   strokeWidth="2.2"
                 />
                 <line x1="768" y1="132" x2="786" y2="132" stroke="#cbd5e1" strokeWidth="2.2" />
-                <text x="724" y="168" textAnchor="middle" fill="#bae6fd" fontSize="9.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                <text x="724" y="168" textAnchor="middle" fill="#bae6fd" fontSize="10.3" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
                   N (+)
                 </text>
-                <text x="774" y="168" textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                <text x="774" y="168" textAnchor="middle" fill="#94a3b8" fontSize="10.3" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
                   P (−)
                 </text>
               </g>
@@ -600,7 +600,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="76"
               textAnchor="middle"
               fill="#e2e8f0"
-              fontSize="10.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -624,7 +624,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="116"
               textAnchor="middle"
               fill="#fde68a"
-              fontSize="11"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -660,7 +660,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="116"
               textAnchor="middle"
               fill="#6ee7b7"
-              fontSize="11"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -671,7 +671,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="153"
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="9.5"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
             >
               {!powerOn
@@ -685,7 +685,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="168"
               textAnchor="middle"
               fill={isOvercurrent ? '#fda4af' : '#64748b'}
-              fontSize="9.5"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
             >
               {isOvercurrent
@@ -721,7 +721,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="247"
               textAnchor="middle"
               fill="#bae6fd"
-              fontSize="14"
+              fontSize="12.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -732,7 +732,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="281"
               textAnchor="middle"
               fill="#e0f2fe"
-              fontSize="11.5"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
               data-testid="sd-svg-voltage-readout"
@@ -744,7 +744,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
               y="310"
               textAnchor="middle"
               fill="#7dd3fc"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               Voltmeter (Parallel)
@@ -768,7 +768,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
           y="424"
           textAnchor="middle"
           fill={isOvercurrent ? '#fda4af' : '#fbbf24'}
-          fontSize="10.5"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
           fontWeight="700"
         >
@@ -781,7 +781,7 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
           y="443"
           textAnchor="middle"
           fill="#cbd5e1"
-          fontSize="10"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
         >
           {circuitState.regionLabel}
@@ -791,12 +791,12 @@ export const SiliconDiodeCircuitSvg: React.FC<SiliconDiodeCircuitSvgProps> = ({
           y="461"
           textAnchor="middle"
           fill="#94a3b8"
-          fontSize="9.2"
+          fontSize="10.3"
           fontFamily="IBM Plex Mono, monospace"
         >
           Check polarity before power ON · Max forward current ≤ 50 mA
         </text>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

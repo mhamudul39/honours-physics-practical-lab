@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import { KirchhoffCircuitState } from '../utils/kirchhoffsLaws';
 
 interface KirchhoffsLawsSvgProps {
@@ -86,12 +86,12 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
   const keyMid = (keyStart + keyEnd) / 2; // 295
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Kirchhoff's Laws Two-Loop Circuit"
       testIdPrefix="kirchhoff-diagram"
     >
       <svg
-        viewBox="0 0 920 470"
+        viewBox="8 8 904 452"
         className="w-full h-auto block"
         role="img"
         aria-label="Two-loop DC circuit diagram for Kirchhoff's Laws with batteries E1 and E2, resistors R1, R2, R3, series ammeters A1, A2, A3, parallel voltmeter drops V1, V2, V3, Junction B, Junction E, and main circuit switch"
@@ -118,7 +118,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
           x="24"
           y="33"
           fill="#e2e8f0"
-          fontSize="13"
+          fontSize="13.4"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
           letterSpacing="0.04em"
@@ -145,7 +145,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
             x="28"
             y="17"
             fill={isFlowing ? '#a7f3d0' : '#fde68a'}
-            fontSize="11"
+            fontSize="11.6"
             fontWeight="700"
             fontFamily="IBM Plex Mono, monospace"
           >
@@ -238,7 +238,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
             y="80"
             textAnchor="middle"
             fill="#fcd34d"
-            fontSize="11.5"
+            fontSize="11.6"
             fontWeight="700"
             fontFamily="IBM Plex Mono, monospace"
           >
@@ -261,7 +261,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
             y="412"
             textAnchor="middle"
             fill="#cbd5e1"
-            fontSize="11.5"
+            fontSize="11.6"
             fontWeight="600"
             fontFamily="IBM Plex Mono, monospace"
           >
@@ -282,10 +282,10 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
             <line x1={leftX} y1="266" x2={leftX} y2="276" stroke={wireColor} strokeWidth="2.8" />
 
             {/* Polarity symbols cleanly outside plates */}
-            <text x={leftX - 26} y="226" textAnchor="end" fill="#fbbf24" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            <text x={leftX - 26} y="226" textAnchor="end" fill="#fbbf24" fontSize="12.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
               +
             </text>
-            <text x={leftX - 26} y="272" textAnchor="end" fill="#94a3b8" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            <text x={leftX - 26} y="272" textAnchor="end" fill="#94a3b8" fontSize="12.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
               −
             </text>
 
@@ -305,7 +305,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y="241"
               textAnchor="middle"
               fill="#cbd5e1"
-              fontSize="10.5"
+              fontSize="11"
               fontWeight="600"
               fontFamily="DM Sans, sans-serif"
             >
@@ -316,7 +316,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y="259"
               textAnchor="middle"
               fill="#fbbf24"
-              fontSize="13"
+              fontSize="13.4"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
               data-testid="kl-svg-e1"
@@ -339,10 +339,10 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
             <line x1={rightX} y1="266" x2={rightX} y2="276" stroke={wireColor} strokeWidth="2.8" />
 
             {/* Polarity symbols cleanly outside plates */}
-            <text x={rightX + 26} y="226" textAnchor="start" fill="#fbbf24" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            <text x={rightX + 26} y="226" textAnchor="start" fill="#fbbf24" fontSize="12.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
               +
             </text>
-            <text x={rightX + 26} y="272" textAnchor="start" fill="#94a3b8" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            <text x={rightX + 26} y="272" textAnchor="start" fill="#94a3b8" fontSize="12.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
               −
             </text>
 
@@ -362,7 +362,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y="241"
               textAnchor="middle"
               fill="#cbd5e1"
-              fontSize="10.5"
+              fontSize="11"
               fontWeight="600"
               fontFamily="DM Sans, sans-serif"
             >
@@ -373,7 +373,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y="259"
               textAnchor="middle"
               fill="#fbbf24"
-              fontSize="13"
+              fontSize="13.4"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
               data-testid="kl-svg-e2"
@@ -393,7 +393,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y={topY - 2}
               textAnchor="middle"
               fill="#7dd3fc"
-              fontSize="12.5"
+              fontSize="12.4"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -404,7 +404,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y={topY + 12}
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="9.5"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
             >
               series
@@ -425,7 +425,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y="80"
               textAnchor="middle"
               fill="#7dd3fc"
-              fontSize="11.5"
+              fontSize="11.6"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
               data-testid="kl-svg-i1"
@@ -440,7 +440,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y={a2Y - 2}
               textAnchor="middle"
               fill="#7dd3fc"
-              fontSize="12.5"
+              fontSize="12.4"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -451,7 +451,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y={a2Y + 12}
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="9.5"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
             >
               series
@@ -481,7 +481,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y={a2Y + 4}
               textAnchor="middle"
               fill="#7dd3fc"
-              fontSize="11.5"
+              fontSize="11.6"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
               data-testid="kl-svg-i2"
@@ -496,7 +496,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y={topY - 2}
               textAnchor="middle"
               fill="#7dd3fc"
-              fontSize="12.5"
+              fontSize="12.4"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -507,7 +507,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y={topY + 12}
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="9.5"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
             >
               series
@@ -528,7 +528,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y="80"
               textAnchor="middle"
               fill="#7dd3fc"
-              fontSize="11.5"
+              fontSize="11.6"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
               data-testid="kl-svg-i3"
@@ -554,7 +554,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y="82"
               textAnchor="middle"
               fill="#fde68a"
-              fontSize="12"
+              fontSize="12.4"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
               data-testid="kl-svg-r1"
@@ -575,7 +575,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y={r2Mid + 4}
               textAnchor="end"
               fill="#fde68a"
-              fontSize="12"
+              fontSize="12.4"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
               data-testid="kl-svg-r2"
@@ -596,7 +596,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y="82"
               textAnchor="middle"
               fill="#fde68a"
-              fontSize="12"
+              fontSize="12.4"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
               data-testid="kl-svg-r3"
@@ -635,7 +635,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y="166"
               textAnchor="middle"
               fill="#6ee7b7"
-              fontSize="11.5"
+              fontSize="11.6"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
               data-testid="kl-svg-v1"
@@ -669,7 +669,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y={r2Mid + 5}
               textAnchor="middle"
               fill="#6ee7b7"
-              fontSize="11.5"
+              fontSize="11.6"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
               data-testid="kl-svg-v2"
@@ -703,7 +703,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y="166"
               textAnchor="middle"
               fill="#6ee7b7"
-              fontSize="11.5"
+              fontSize="11.6"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
               data-testid="kl-svg-v3"
@@ -732,7 +732,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
             y="262"
             textAnchor="middle"
             fill="#e2e8f0"
-            fontSize="12"
+            fontSize="12.4"
             fontWeight="700"
             fontFamily="IBM Plex Mono, monospace"
           >
@@ -743,7 +743,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
             y="281"
             textAnchor="middle"
             fill="#94a3b8"
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
           >
             E₁ − V₁ − V₂
@@ -766,7 +766,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
             y="262"
             textAnchor="middle"
             fill="#e2e8f0"
-            fontSize="12"
+            fontSize="12.4"
             fontWeight="700"
             fontFamily="IBM Plex Mono, monospace"
           >
@@ -777,7 +777,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
             y="281"
             textAnchor="middle"
             fill="#94a3b8"
-            fontSize="10.5"
+            fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
           >
             V₂ − V₃ − E₂
@@ -817,7 +817,7 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
               y="412"
               textAnchor="middle"
               fill={state.keyClosed ? '#6ee7b7' : '#fcd34d'}
-              fontSize="11.5"
+              fontSize="11.6"
               fontWeight="600"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -832,12 +832,12 @@ export const KirchhoffsLawsSvg: React.FC<KirchhoffsLawsSvgProps> = ({ state }) =
           y="448"
           textAnchor="middle"
           fill="#64748b"
-          fontSize="11"
+          fontSize="11.6"
           fontFamily="DM Sans, sans-serif"
         >
           Series ammeters A₁, A₂, A₃ measure branch currents · High-resistance voltmeter reads parallel drops V₁, V₂, V₃ across R₁, R₂, R₃
         </text>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

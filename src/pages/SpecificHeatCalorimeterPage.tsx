@@ -557,11 +557,7 @@ export const SpecificHeatCalorimeterPage: React.FC<
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="md:overflow-x-auto">
-            <SpecificHeatCalorimeterSvg state={state} />
-          </div>
-        </div>
+                <SpecificHeatCalorimeterSvg state={state} />
       </section>
 
       {/* Section 2: Interactive Simulation Controls */}

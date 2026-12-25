@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ZoomableDiagramFrame } from '../components/ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from '../components/ApparatusDiagramFrame';
 import { AlertTriangle, Eye, EyeOff, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import {
   SONOMETER_REPORT,
@@ -272,7 +272,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
     if (!svg) return 50;
     const rect = svg.getBoundingClientRect();
     if (rect.width <= 0) return 50;
-    const svgX = ((clientX - rect.left) / rect.width) * SVG_W;
+    const svgX = 20 + ((clientX - rect.left) / rect.width) * 872;
     return roundTo(
       clamp(((svgX - SCALE_X_START) / (SCALE_X_END - SCALE_X_START)) * 100, MIN_BRIDGE_POS_CM, MAX_BRIDGE_POS_CM),
       1
@@ -625,14 +625,13 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
           </div>
         </div>
 
-        <ZoomableDiagramFrame
+        <ApparatusDiagramFrame
           title="Sonometer Apparatus"
           testIdPrefix="sonometer-diagram"
-          interactive
         >
             <svg
               ref={svgRef}
-              viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+              viewBox="20 12 872 414"
               className="block w-full h-auto select-none"
               data-testid="sonometer-svg"
               role="img"
@@ -679,7 +678,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
                   return (
                     <g key={cm}>
                       <line x1={x} y1="268" x2={x} y2="275" stroke="#1e293b" strokeWidth="1" />
-                      <text x={x} y="282" textAnchor="middle" fill="#1e293b" fontSize="8" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
+                      <text x={x} y="282" textAnchor="middle" fill="#1e293b" fontSize="9.6" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
                         {cm}
                       </text>
                     </g>
@@ -734,7 +733,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
                 y={WIRE_Y - 40}
                 textAnchor="middle"
                 fill="#fef08a"
-                fontSize="12.5"
+                fontSize="12.4"
                 fontWeight="600"
               >
                 {SONOMETER_TEXTS.labels.paperRider}
@@ -788,7 +787,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
 
               {/* Length readout between bridges */}
               <line x1={leftX} y1="210" x2={rightX} y2="210" stroke="#38bdf8" strokeWidth="1" strokeDasharray="3 3" />
-              <text x={midX} y="202" textAnchor="middle" fill="#bae6fd" fontSize="11.5" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
+              <text x={midX} y="202" textAnchor="middle" fill="#bae6fd" fontSize="11.6" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
                 ℓ = {lengthCm.toFixed(1)} cm ({leftBridgeCm.toFixed(1)} → {rightBridgeCm.toFixed(1)})
               </text>
 
@@ -815,7 +814,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
                     strokeWidth="1"
                   />
                 ))}
-                <text x="826" y="340" fill="#fde68a" fontSize="11.5" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
+                <text x="826" y="340" fill="#fde68a" fontSize="11.6" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
                   {massKg.toFixed(1)} kg
                 </text>
               </HighlightGroup>
@@ -831,41 +830,41 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
                     strokeLinecap="round"
                   />
                   <line x1="32" y1="58" x2="32" y2="86" stroke="#cbd5e1" strokeWidth="5" strokeLinecap="round" />
-                  <text x="32" y="106" textAnchor="middle" fill="#fbbf24" fontSize="12" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                  <text x="32" y="106" textAnchor="middle" fill="#fbbf24" fontSize="12.4" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
                     {forkHz} Hz
                   </text>
-                  <text x="32" y="126" textAnchor="middle" fill="#f1f5f9" fontSize="13.5" fontWeight="600">
+                  <text x="32" y="126" textAnchor="middle" fill="#f1f5f9" fontSize="13.4" fontWeight="600">
                     {SONOMETER_TEXTS.labels.tuningFork}
                   </text>
                 </g>
               </HighlightGroup>
 
               {/* Wire specs badge inside SVG (material & diameter only; derived μ kept out of diagram header) */}
-              <text x="530" y="54" textAnchor="middle" fill="#94a3b8" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
+              <text x="530" y="54" textAnchor="middle" fill="#94a3b8" fontSize="11.6" fontFamily="IBM Plex Mono, monospace">
                 {activeMaterial.nameEn} (ρ={activeMaterial.densityKgM3} kg/m³) · d={diameterMm.toFixed(2)} mm
               </text>
 
               {/* Exact Bangla Labels */}
-              <text x="410" y="378" textAnchor="middle" fill="#f1f5f9" fontSize="14" fontWeight="600">
+              <text x="410" y="378" textAnchor="middle" fill="#f1f5f9" fontSize="12.4" fontWeight="600">
                 {SONOMETER_TEXTS.labels.soundBox}
               </text>
-              <text x="410" y="138" textAnchor="middle" fill="#e2e8f0" fontSize="13" fontWeight="600">
+              <text x="410" y="138" textAnchor="middle" fill="#e2e8f0" fontSize="13.4" fontWeight="600">
                 {SONOMETER_TEXTS.labels.wire}
               </text>
-              <text x={leftX} y="331" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="600">
+              <text x={leftX} y="331" textAnchor="middle" fill="#cbd5e1" fontSize="11.6" fontWeight="600">
                 {SONOMETER_TEXTS.labels.bridge} 1
               </text>
-              <text x={rightX} y="331" textAnchor="middle" fill="#fef3c7" fontSize="11.5" fontWeight="600">
+              <text x={rightX} y="331" textAnchor="middle" fill="#fef3c7" fontSize="11.6" fontWeight="600">
                 {SONOMETER_TEXTS.labels.bridge} 2
               </text>
-              <text x="792" y="216" textAnchor="middle" fill="#f1f5f9" fontSize="13" fontWeight="600">
+              <text x="792" y="216" textAnchor="middle" fill="#f1f5f9" fontSize="13.4" fontWeight="600">
                 {SONOMETER_TEXTS.labels.pulley}
               </text>
-              <text x="792" y="410" textAnchor="middle" fill="#fde68a" fontSize="13.5" fontWeight="600">
+              <text x="792" y="410" textAnchor="middle" fill="#fde68a" fontSize="13.4" fontWeight="600">
                 {SONOMETER_TEXTS.labels.weight}
               </text>
             </svg>
-        </ZoomableDiagramFrame>
+        </ApparatusDiagramFrame>
       </section>
 
       {/* Section 2: Interactive Controls */}

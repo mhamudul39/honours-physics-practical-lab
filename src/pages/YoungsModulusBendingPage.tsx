@@ -476,17 +476,13 @@ export const YoungsModulusBendingPage: React.FC<YoungsModulusBendingPageProps> =
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="md:overflow-x-auto">
-            <BendingBeamSvg
-              config={config}
-              loadKg={loadKg}
-              depressionMm={liveDepressionMm}
-              instrument={instrument}
-              elasticStatus={elasticStatus}
-            />
-          </div>
-        </div>
+                <BendingBeamSvg
+          config={config}
+          loadKg={loadKg}
+          depressionMm={liveDepressionMm}
+          instrument={instrument}
+          elasticStatus={elasticStatus}
+        />
       </section>
 
       {/* Section 2: Interactive Simulation Controls */}

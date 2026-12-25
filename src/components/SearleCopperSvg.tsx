@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   DIAMETER_LIMITS_CM,
   MIN_COLLECTION_TIME_S,
@@ -89,12 +89,12 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
     : '#94a3b8';
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Searle's Thermal Conductivity Apparatus"
       testIdPrefix="searle-copper-diagram"
     >
     <svg
-      viewBox="0 0 920 450"
+      viewBox="8 4 902 436"
       className="w-full h-auto block select-none"
       data-testid="searle-copper-apparatus-svg"
       role="img"
@@ -180,7 +180,7 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
           y="348.5"
           textAnchor="middle"
           fill="#cbd5e1"
-          fontSize="10"
+          fontSize="11"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -220,7 +220,7 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
           y="194"
           textAnchor="middle"
           fill={steamActive ? '#fecaca' : '#94a3b8'}
-          fontSize="10.5"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -231,7 +231,7 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
           y="208"
           textAnchor="middle"
           fill={steamActive ? '#fca5a5' : '#64748b'}
-          fontSize="9.5"
+          fontSize="10.3"
           fontFamily="IBM Plex Mono, monospace"
         >
           {steamActive ? '100°C' : 'OFF'}
@@ -251,7 +251,7 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
           y="370.5"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="9.8"
+          fontSize="11"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -305,7 +305,7 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
           y={yBarBottom + 37}
           textAnchor="middle"
           fill="#fde68a"
-          fontSize="10"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -319,7 +319,7 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
           y="384.5"
           textAnchor="middle"
           fill="#fdba74"
-          fontSize="10"
+          fontSize="11"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -347,12 +347,12 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
 
         {/* Clean non-overlapping T1 & T2 readout cards above lagging box */}
         <rect x="150" y="26" width="116" height="32" rx="6" fill="#0b1120" stroke="#ef4444" strokeOpacity="0.7" strokeWidth="1.2" />
-        <text x="208" y="46" textAnchor="middle" fill="#fca5a5" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        <text x="208" y="46" textAnchor="middle" fill="#fca5a5" fontSize="11.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           T₁ = {t1C.toFixed(1)}°C
         </text>
 
         <rect x="284" y="26" width="116" height="32" rx="6" fill="#0b1120" stroke="#f59e0b" strokeOpacity="0.7" strokeWidth="1.2" />
-        <text x="342" y="46" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        <text x="342" y="46" textAnchor="middle" fill="#fde68a" fontSize="11.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           T₂ = {t2C.toFixed(1)}°C
         </text>
       </HighlightGroup>
@@ -406,19 +406,19 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
 
         {/* Inlet θ1 readout card (top right, clear of T2) */}
         <rect x="418" y="26" width="122" height="32" rx="6" fill="#0b1120" stroke="#38bdf8" strokeOpacity="0.7" strokeWidth="1.2" />
-        <text x="479" y="46" textAnchor="middle" fill="#7dd3fc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        <text x="479" y="46" textAnchor="middle" fill="#7dd3fc" fontSize="11.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           θ₁ = {theta1C.toFixed(1)}°C
         </text>
-        <text x="479" y="72" textAnchor="middle" fill="#64748b" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+        <text x="479" y="72" textAnchor="middle" fill="#64748b" fontSize="10.3" fontFamily="IBM Plex Mono, monospace">
           Water Inlet
         </text>
 
         {/* Outlet θ2 readout card (cleanly above outlet pipe) */}
         <rect x="480" y="182" width="122" height="32" rx="6" fill="#0b1120" stroke="#fbbf24" strokeOpacity="0.7" strokeWidth="1.2" />
-        <text x="541" y="202" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        <text x="541" y="202" textAnchor="middle" fill="#fde68a" fontSize="11.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           θ₂ = {theta2C.toFixed(1)}°C
         </text>
-        <text x="541" y="226" textAnchor="middle" fill="#64748b" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+        <text x="541" y="226" textAnchor="middle" fill="#64748b" fontSize="10.3" fontFamily="IBM Plex Mono, monospace">
           Water Outlet
         </text>
       </HighlightGroup>
@@ -470,7 +470,7 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
           y="412.5"
           textAnchor="middle"
           fill="#38bdf8"
-          fontSize="10"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -498,7 +498,7 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
           y="50"
           textAnchor="middle"
           fill="#94a3b8"
-          fontSize="11"
+          fontSize="11.6"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -522,7 +522,7 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
           y="86"
           textAnchor="middle"
           fill={statusTextColor}
-          fontSize="12"
+          fontSize="12.4"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -541,42 +541,42 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
         {/* Structured Readout Rows (ZERO K₀ leakage) */}
         <g fontFamily="IBM Plex Mono, monospace">
           <rect x="642" y="142" width="240" height="40" rx="6" fill="#111827" stroke="#1e293b" strokeWidth="1" />
-          <text x="654" y="166" fill="#94a3b8" fontSize="11">
+          <text x="654" y="166" fill="#94a3b8" fontSize="11.6">
             Bar Drop (T₁ − T₂):
           </text>
-          <text x="870" y="166" textAnchor="end" fill="#fca5a5" fontSize="12.5" fontWeight="700">
+          <text x="870" y="166" textAnchor="end" fill="#fca5a5" fontSize="12.4" fontWeight="700">
             {barDropC.toFixed(2)}°C
           </text>
 
           <rect x="642" y="190" width="240" height="40" rx="6" fill="#111827" stroke="#1e293b" strokeWidth="1" />
-          <text x="654" y="214" fill="#94a3b8" fontSize="11">
+          <text x="654" y="214" fill="#94a3b8" fontSize="11.6">
             Water Rise (θ₂ − θ₁):
           </text>
-          <text x="870" y="214" textAnchor="end" fill="#fde68a" fontSize="12.5" fontWeight="700">
+          <text x="870" y="214" textAnchor="end" fill="#fde68a" fontSize="12.4" fontWeight="700">
             {waterRiseC.toFixed(2)}°C
           </text>
 
           <rect x="642" y="238" width="240" height="40" rx="6" fill="#111827" stroke="#1e293b" strokeWidth="1" />
-          <text x="654" y="262" fill="#94a3b8" fontSize="11">
+          <text x="654" y="262" fill="#94a3b8" fontSize="11.6">
             Water Flow Rate:
           </text>
-          <text x="870" y="262" textAnchor="end" fill="#38bdf8" fontSize="12.5" fontWeight="700">
+          <text x="870" y="262" textAnchor="end" fill="#38bdf8" fontSize="12.4" fontWeight="700">
             {flowRateGs.toFixed(2)} g/s
           </text>
 
           <rect x="642" y="286" width="240" height="40" rx="6" fill="#111827" stroke="#1e293b" strokeWidth="1" />
-          <text x="654" y="310" fill="#94a3b8" fontSize="11">
+          <text x="654" y="310" fill="#94a3b8" fontSize="11.6">
             Collected Mass (m):
           </text>
-          <text x="870" y="310" textAnchor="end" fill="#38bdf8" fontSize="12.5" fontWeight="700">
+          <text x="870" y="310" textAnchor="end" fill="#38bdf8" fontSize="12.4" fontWeight="700">
             {massG.toFixed(1)} g
           </text>
 
           <rect x="642" y="334" width="240" height="40" rx="6" fill="#111827" stroke="#1e293b" strokeWidth="1" />
-          <text x="654" y="358" fill="#94a3b8" fontSize="11">
+          <text x="654" y="358" fill="#94a3b8" fontSize="11.6">
             Time (t):
           </text>
-          <text x="870" y="358" textAnchor="end" fill="#fbbf24" fontSize="12.5" fontWeight="700">
+          <text x="870" y="358" textAnchor="end" fill="#fbbf24" fontSize="12.4" fontWeight="700">
             {timeS.toFixed(1)} s
           </text>
         </g>
@@ -587,7 +587,7 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
           y="404"
           textAnchor="middle"
           fill={readyToRecord ? '#6ee7b7' : '#94a3b8'}
-          fontSize="10.2"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
         >
           {!isSteadyState
@@ -600,6 +600,6 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
         </text>
       </g>
     </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

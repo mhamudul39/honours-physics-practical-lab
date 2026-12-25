@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   AMP_VCC_V,
   AmplifierState,
@@ -41,7 +41,7 @@ function buildWavePath(
 
 /**
  * Compact 700x380 schematic + live Dual-Trace Oscilloscope for CE Transistor Amplifier.
- * Fills phone width cleanly with bold readable labels and tap-to-enlarge support.
+ * Fills full content width cleanly with bold readable labels.
  */
 export const TransistorAmplifierSvg: React.FC<TransistorAmplifierSvgProps> = ({
   state,
@@ -69,12 +69,12 @@ export const TransistorAmplifierSvg: React.FC<TransistorAmplifierSvgProps> = ({
     : `${scopeX + 10},${ch2MidY} ${scopeX + scopeW - 10},${ch2MidY}`;
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="RC-Coupled CE Transistor Amplifier & Dual-Trace Oscilloscope"
       testIdPrefix="amp-diagram"
     >
       <svg
-        viewBox="0 0 700 380"
+        viewBox="6 4 688 372"
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Single-stage common-emitter transistor amplifier connected to function generator and dual-trace oscilloscope"
@@ -328,6 +328,6 @@ export const TransistorAmplifierSvg: React.FC<TransistorAmplifierSvgProps> = ({
             : 'Power starts OFF — switch +12 V DC Supply ON to amplify input signal'}
         </text>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

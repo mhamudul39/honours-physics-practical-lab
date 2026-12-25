@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   PRISM_GLASS_NAME,
   PrismLabStep,
@@ -50,7 +50,7 @@ export const PrismRefractiveSvg: React.FC<PrismRefractiveSvgProps> = ({
   const emergeY2 = cy + Math.sin(devRad * 0.62) * 195;
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title={
         step === 'prism-angle'
           ? 'Step 1: Measuring Prism Angle A by Reflection Method (2A = |T₂ − T₁|)'
@@ -59,7 +59,7 @@ export const PrismRefractiveSvg: React.FC<PrismRefractiveSvgProps> = ({
       testIdPrefix="prism-diagram"
     >
       <svg
-        viewBox="0 0 700 380"
+        viewBox="6 4 688 372"
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Spectrometer and glass prism setup illustrating reflection method for prism angle A and refraction for minimum deviation Dm"
@@ -263,7 +263,7 @@ export const PrismRefractiveSvg: React.FC<PrismRefractiveSvgProps> = ({
 
         {/* Bottom Status Bar */}
         <rect x="16" y="344" width="668" height="26" rx="6" fill="#0f172a" stroke="#334155" strokeWidth="1.2" />
-        <text x="350" y="361" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
+        <text x="350" y="361" textAnchor="middle" fill="#e2e8f0" fontSize="12.5" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
           {!lampOn
             ? 'Lamp starts OFF — switch Lamp ON to measure prism angle A & minimum deviation D_m'
             : step === 'prism-angle'
@@ -271,6 +271,6 @@ export const PrismRefractiveSvg: React.FC<PrismRefractiveSvgProps> = ({
             : `Step 2: Rotate table (i = ${incidenceDeg.toFixed(1)}°) to locate D_m, then compute μ = sin[(A+D_m)/2]/sin(A/2)`}
         </text>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

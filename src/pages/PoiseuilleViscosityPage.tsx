@@ -532,20 +532,16 @@ export const PoiseuilleViscosityPage: React.FC<PoiseuilleViscosityPageProps> = (
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="md:overflow-x-auto">
-            <PoiseuilleViscositySvg
-              radiusMm={radiusMm}
-              lengthCm={lengthCm}
-              headCm={headCm}
-              temperatureC={temperatureC}
-              timeS={timeS}
-              volumeMl={volumeMl}
-              isRunning={isRunning}
-              flowRegime={flowRegime}
-            />
-          </div>
-        </div>
+                <PoiseuilleViscositySvg
+          radiusMm={radiusMm}
+          lengthCm={lengthCm}
+          headCm={headCm}
+          temperatureC={temperatureC}
+          timeS={timeS}
+          volumeMl={volumeMl}
+          isRunning={isRunning}
+          flowRegime={flowRegime}
+        />
       </section>
 
       {/* Section 2: Interactive Simulation Controls */}

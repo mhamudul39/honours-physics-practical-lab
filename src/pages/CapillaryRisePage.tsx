@@ -440,16 +440,12 @@ export const CapillaryRisePage: React.FC<CapillaryRisePageProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0f172a] overflow-hidden">
-          <div className="md:overflow-x-auto">
-            <CapillaryRiseSvg
-              radiusMm={radiusMm}
-              temperatureC={temperatureC}
-              trueHeightCm={trueHeightCm}
-              microscopeHeightCm={microscopeHeightCm}
-            />
-          </div>
-        </div>
+                <CapillaryRiseSvg
+          radiusMm={radiusMm}
+          temperatureC={temperatureC}
+          trueHeightCm={trueHeightCm}
+          microscopeHeightCm={microscopeHeightCm}
+        />
       </section>
 
       {/* Section 2: Interactive Simulation Controls */}

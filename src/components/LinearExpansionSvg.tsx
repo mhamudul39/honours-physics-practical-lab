@@ -1,5 +1,5 @@
 import React from 'react';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   LinearExpansionState,
   METAL_MATERIALS,
@@ -53,12 +53,12 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
       : 'GAP OPEN';
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Linear Expansion Steam Jacket Apparatus"
       testIdPrefix="le-diagram"
     >
     <svg
-      viewBox="0 0 920 440"
+      viewBox="28 10 882 418"
       className="w-full h-auto block select-none bg-[#0b1120]"
       role="img"
       aria-label={`Steam jacket linear expansion apparatus with ${material.name} rod of length ${state.rodLengthCm} cm heated to ${state.finalTempC}°C`}
@@ -132,7 +132,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
         y="160"
         textAnchor="middle"
         fill="#94a3b8"
-        fontSize="10"
+        fontSize="11"
         fontFamily="monospace"
       >
         Fixed Stop
@@ -187,7 +187,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           y="352"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="10.5"
+          fontSize="11"
           fontFamily="monospace"
         >
           Steam Boiler
@@ -197,7 +197,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           y="381"
           textAnchor="middle"
           fill={heatRatio > 0 ? '#fed7aa' : '#7dd3fc'}
-          fontSize="9.5"
+          fontSize="10.3"
           fontFamily="monospace"
         >
           {heatRatio > 0 ? `Steam · ${state.finalTempC.toFixed(0)}°C` : 'Room · 25°C'}
@@ -252,7 +252,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           y="412"
           textAnchor="middle"
           fill="#94a3b8"
-          fontSize="10"
+          fontSize="11"
           fontFamily="monospace"
         >
           Condensate Drain
@@ -303,7 +303,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           y="275"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="10.5"
+          fontSize="11"
           fontFamily="monospace"
         >
           Steam Jacket
@@ -329,7 +329,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
             y="45"
             textAnchor="middle"
             fill="#fecaca"
-            fontSize="11"
+            fontSize="11.6"
             fontWeight="bold"
             fontFamily="monospace"
           >
@@ -371,8 +371,8 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           <line x1="279" y1="106" x2="284" y2="106" />
           <line x1="279" y1="136" x2="285" y2="136" />
         </g>
-        <text x="289" y="79" fill="#94a3b8" fontSize="9" fontFamily="monospace">100°</text>
-        <text x="289" y="139" fill="#94a3b8" fontSize="9" fontFamily="monospace">25°</text>
+        <text x="289" y="79" fill="#94a3b8" fontSize="10.3" fontFamily="monospace">100°</text>
+        <text x="289" y="139" fill="#94a3b8" fontSize="10.3" fontFamily="monospace">25°</text>
 
         {/* Thermometer Callout Box */}
         <rect
@@ -390,7 +390,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           y="36"
           textAnchor="middle"
           fill="#cbd5e1"
-          fontSize="10"
+          fontSize="11"
           fontFamily="monospace"
         >
           Thermometer (0–110°C)
@@ -400,7 +400,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           y="51"
           textAnchor="middle"
           fill={state.isSteadyTemp ? '#38bdf8' : '#fbbf24'}
-          fontSize="11"
+          fontSize="11.6"
           fontWeight="bold"
           fontFamily="monospace"
         >
@@ -446,7 +446,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
               y="174"
               textAnchor="middle"
               fill="#38bdf8"
-              fontSize="10"
+              fontSize="11"
               fontWeight="bold"
               fontFamily="monospace"
             >
@@ -471,7 +471,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           y="139"
           textAnchor="middle"
           fill={material.barHighlight}
-          fontSize="10.5"
+          fontSize="11"
           fontWeight="bold"
           fontFamily="monospace"
         >
@@ -499,7 +499,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           y="320"
           textAnchor="middle"
           fill="#7dd3fc"
-          fontSize="10.5"
+          fontSize="11"
           fontFamily="monospace"
         >
           {`L₀ = ${state.rodLengthCm.toFixed(0)} cm`}
@@ -617,7 +617,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           y="330"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="10"
+          fontSize="11"
           fontFamily="monospace"
         >
           {isMicrometer ? 'Micrometer Screw' : 'Spherometer Head'}
@@ -627,7 +627,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           y="344"
           textAnchor="middle"
           fill="#38bdf8"
-          fontSize="10"
+          fontSize="11"
           fontFamily="monospace"
         >
           {`LC = 0.01 mm · ${state.screwReadingMm.toFixed(2)} mm`}
@@ -676,7 +676,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           y="88"
           textAnchor="middle"
           fill="#cbd5e1"
-          fontSize="9.5"
+          fontSize="10.3"
           fontFamily="monospace"
         >
           Contact Lamp
@@ -686,7 +686,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           y="105"
           textAnchor="middle"
           fill={contactColor}
-          fontSize="11"
+          fontSize="11.6"
           fontWeight="bold"
           fontFamily="monospace"
         >
@@ -714,7 +714,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           y="48"
           textAnchor="middle"
           fill="#94a3b8"
-          fontSize="12"
+          fontSize="12.4"
           fontWeight="bold"
           letterSpacing="1.4"
           fontFamily="monospace"
@@ -754,7 +754,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
               ? '#f87171'
               : '#cbd5e1'
           }
-          fontSize="12"
+          fontSize="12.4"
           fontWeight="bold"
           fontFamily="monospace"
         >
@@ -827,7 +827,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
               x="656"
               y={row.y + 23}
               fill="#94a3b8"
-              fontSize="11"
+              fontSize="11.6"
               fontFamily="monospace"
             >
               {row.label}
@@ -837,7 +837,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
               y={row.y + 23}
               textAnchor="end"
               fill={row.color}
-              fontSize="11.5"
+              fontSize="11.6"
               fontWeight="bold"
               fontFamily="monospace"
             >
@@ -852,7 +852,7 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           y="400"
           textAnchor="middle"
           fill={state.isSteadyTemp && state.isInContact && state.deltaTC > 0 ? '#34d399' : '#94a3b8'}
-          fontSize="10.5"
+          fontSize="11"
           fontFamily="monospace"
         >
           {state.deltaTC <= 0
@@ -865,6 +865,6 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
         </text>
       </g>
     </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   CALORIMETER_METALS,
   CalorimeterState,
@@ -55,12 +55,12 @@ export const SpecificHeatCalorimeterSvg: React.FC<
     : 'Metal in Heater — Drop Now';
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Calorimeter Method of Mixtures Apparatus"
       testIdPrefix="sh-diagram"
     >
     <svg
-      viewBox="0 0 920 440"
+      viewBox="26 12 884 418"
       className="w-full h-auto block select-none bg-[#0b1120]"
       role="img"
       aria-label={`Calorimeter method of mixtures apparatus with ${metal.name} solid (${state.metalMassG} g) and ${state.waterMassG} g water`}
@@ -130,7 +130,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
           y="38"
           textAnchor="middle"
           fill="#cbd5e1"
-          fontSize="10"
+          fontSize="11"
           fontFamily="monospace"
         >
           Steam Heater Temp (θ₂)
@@ -140,7 +140,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
           y="54"
           textAnchor="middle"
           fill={heaterRatio > 0.2 ? '#fb923c' : '#94a3b8'}
-          fontSize="11.5"
+          fontSize="11.6"
           fontWeight="bold"
           fontFamily="monospace"
         >
@@ -229,7 +229,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
             y="262"
             textAnchor="middle"
             fill="#64748b"
-            fontSize="9"
+            fontSize="10.3"
             fontFamily="monospace"
           >
             Empty
@@ -273,7 +273,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
           y="374"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="10.5"
+          fontSize="11"
           fontFamily="monospace"
         >
           Regnault Steam Heater
@@ -283,7 +283,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
           y="390"
           textAnchor="middle"
           fill={metal.pieceHighlight}
-          fontSize="10"
+          fontSize="11"
           fontFamily="monospace"
         >
           {`${metal.name} · m_m = ${state.metalMassG.toFixed(0)} g`}
@@ -318,7 +318,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
           y="115"
           textAnchor="middle"
           fill={state.isDropped ? '#34d399' : '#fed7aa'}
-          fontSize="9.5"
+          fontSize="10.3"
           fontWeight="bold"
           fontFamily="monospace"
         >
@@ -346,7 +346,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
           y="38"
           textAnchor="middle"
           fill="#cbd5e1"
-          fontSize="10"
+          fontSize="11"
           fontFamily="monospace"
         >
           Calorimeter Thermometer (0.1°C)
@@ -356,7 +356,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
           y="54"
           textAnchor="middle"
           fill={isReadyToRecord ? '#34d399' : '#38bdf8'}
-          fontSize="11.5"
+          fontSize="11.6"
           fontWeight="bold"
           fontFamily="monospace"
         >
@@ -534,7 +534,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
             y="112"
             textAnchor="middle"
             fill={state.isDropped && state.isStirred ? '#34d399' : '#94a3b8'}
-            fontSize="9.5"
+            fontSize="10.3"
             fontFamily="monospace"
           >
             {state.isDropped && state.isStirred ? 'Stirred' : 'Stirrer'}
@@ -557,7 +557,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
           y="400"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="10.5"
+          fontSize="11"
           fontFamily="monospace"
         >
           Insulated Copper Calorimeter
@@ -567,7 +567,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
           y="414"
           textAnchor="middle"
           fill="#7dd3fc"
-          fontSize="9.5"
+          fontSize="10.3"
           fontFamily="monospace"
         >
           {`Water m_w = ${state.waterMassG.toFixed(0)} g · W = ${state.waterEquivalentG.toFixed(0)} g`}
@@ -594,7 +594,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
           y="48"
           textAnchor="middle"
           fill="#94a3b8"
-          fontSize="12"
+          fontSize="12.4"
           fontWeight="bold"
           letterSpacing="1.4"
           fontFamily="monospace"
@@ -618,7 +618,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
           y="88"
           textAnchor="middle"
           fill={statusColor}
-          fontSize="11.5"
+          fontSize="11.6"
           fontWeight="bold"
           fontFamily="monospace"
         >
@@ -629,7 +629,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
           y="108"
           textAnchor="middle"
           fill="#94a3b8"
-          fontSize="10"
+          fontSize="11"
           fontFamily="monospace"
         >
           {state.isDropped
@@ -687,7 +687,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
               x="656"
               y={row.y + 23}
               fill="#94a3b8"
-              fontSize="11"
+              fontSize="11.6"
               fontFamily="monospace"
             >
               {row.label}
@@ -697,7 +697,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
               y={row.y + 23}
               textAnchor="end"
               fill={row.color}
-              fontSize="11.5"
+              fontSize="11.6"
               fontWeight="bold"
               fontFamily="monospace"
             >
@@ -712,7 +712,7 @@ export const SpecificHeatCalorimeterSvg: React.FC<
           y="398"
           textAnchor="middle"
           fill={isReadyToRecord ? '#34d399' : '#94a3b8'}
-          fontSize="10.5"
+          fontSize="11"
           fontFamily="monospace"
         >
           {state.metalMassG <= 0
@@ -725,6 +725,6 @@ export const SpecificHeatCalorimeterSvg: React.FC<
         </text>
       </g>
     </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

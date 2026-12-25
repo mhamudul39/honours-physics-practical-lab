@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   BRIDGE_CURRENT_MA,
   BRIDGE_WIRE_MID_CM,
@@ -98,12 +98,12 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
     : 'Slide jockey right (larger l) to null';
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Platinum Resistance Thermometer Bridge"
       testIdPrefix="platinum-thermometer-diagram"
     >
     <svg
-      viewBox="0 0 920 450"
+      viewBox="8 4 902 436"
       className="w-full h-auto block select-none"
       data-testid="platinum-thermometer-apparatus-svg"
       role="img"
@@ -154,7 +154,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="36"
           textAnchor="middle"
           fill="#bae6fd"
-          fontSize="10"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -165,7 +165,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="49"
           textAnchor="middle"
           fill="#64748b"
-          fontSize="8.8"
+          fontSize="10.3"
           fontFamily="IBM Plex Mono, monospace"
         >
           Key K · Avoids Self-Heating
@@ -190,7 +190,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="92"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="11"
+          fontSize="11.6"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -213,7 +213,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="92"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="11"
+          fontSize="11.6"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -256,7 +256,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="160"
           textAnchor="middle"
           fill="#cbd5e1"
-          fontSize="9.8"
+          fontSize="11"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -267,7 +267,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="180"
           textAnchor="middle"
           fill="#fbbf24"
-          fontSize="12.5"
+          fontSize="12.4"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -292,7 +292,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="237"
           textAnchor="middle"
           fill="#7dd3fc"
-          fontSize="9.6"
+          fontSize="11"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -303,7 +303,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="252"
           textAnchor="middle"
           fill="#64748b"
-          fontSize="8.8"
+          fontSize="10.3"
           fontFamily="IBM Plex Mono, monospace"
         >
           Cancels Lead r_L
@@ -356,13 +356,13 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
         })}
 
         {/* Scale labels */}
-        <text x="188" y="182" textAnchor="middle" fill="#64748b" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
+        <text x="188" y="182" textAnchor="middle" fill="#64748b" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
           −
         </text>
-        <text x="220" y="164" textAnchor="middle" fill="#10b981" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        <text x="220" y="164" textAnchor="middle" fill="#10b981" fontSize="10.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           0
         </text>
-        <text x="252" y="182" textAnchor="middle" fill="#64748b" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
+        <text x="252" y="182" textAnchor="middle" fill="#64748b" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
           +
         </text>
 
@@ -385,7 +385,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="214"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="11.5"
+          fontSize="11.6"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -396,7 +396,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="227"
           textAnchor="middle"
           fill={bridge.isBalanced ? '#6ee7b7' : '#94a3b8'}
-          fontSize="8.5"
+          fontSize="9.6"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -410,7 +410,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="261.5"
           textAnchor="middle"
           fill="#cbd5e1"
-          fontSize="9.2"
+          fontSize="10.3"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -474,7 +474,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
                 y="371"
                 textAnchor="middle"
                 fill={isMid ? '#7dd3fc' : '#94a3b8'}
-                fontSize="8.8"
+                fontSize="10.3"
                 fontWeight={isMid ? '700' : '500'}
                 fontFamily="IBM Plex Mono, monospace"
               >
@@ -496,7 +496,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="319"
           textAnchor="middle"
           fill={bridge.isBalanced ? '#6ee7b7' : '#fde68a'}
-          fontSize="9.8"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -510,7 +510,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="406.5"
           textAnchor="middle"
           fill="#cbd5e1"
-          fontSize="9.6"
+          fontSize="11"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -590,7 +590,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="406.5"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="9.8"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -632,7 +632,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="119"
           textAnchor="middle"
           fill="#fde68a"
-          fontSize="9.8"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -682,7 +682,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="39"
           textAnchor="middle"
           fill="#fde68a"
-          fontSize="9.8"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -693,7 +693,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="51"
           textAnchor="middle"
           fill="#94a3b8"
-          fontSize="8.6"
+          fontSize="10.3"
           fontFamily="IBM Plex Mono, monospace"
         >
           Wound on Mica Cross
@@ -721,7 +721,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="50"
           textAnchor="middle"
           fill="#94a3b8"
-          fontSize="11"
+          fontSize="11.6"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -745,7 +745,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="85"
           textAnchor="middle"
           fill={statusTextColor}
-          fontSize="11.8"
+          fontSize="12.4"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -766,31 +766,31 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
         {/* Structured Readout Rows (ZERO true α / unknown temp leakage) */}
         <g fontFamily="IBM Plex Mono, monospace">
           <rect x="642" y="142" width="240" height="40" rx="6" fill="#111827" stroke="#1e293b" strokeWidth="1" />
-          <text x="654" y="166" fill="#94a3b8" fontSize="10.8">
+          <text x="654" y="166" fill="#94a3b8" fontSize="11.6">
             Bath Mode:
           </text>
-          <text x="870" y="166" textAnchor="end" fill={isUnknown ? '#a5b4fc' : '#7dd3fc'} fontSize="11.8" fontWeight="700">
+          <text x="870" y="166" textAnchor="end" fill={isUnknown ? '#a5b4fc' : '#7dd3fc'} fontSize="12.4" fontWeight="700">
             {isUnknown ? 'Unknown (?°C)' : `${knownTempC.toFixed(1)}°C`}
           </text>
 
           <rect x="642" y="190" width="240" height="40" rx="6" fill="#111827" stroke="#1e293b" strokeWidth="1" />
-          <text x="654" y="214" fill="#94a3b8" fontSize="10.8">
+          <text x="654" y="214" fill="#94a3b8" fontSize="11.6">
             Resistance Box (R):
           </text>
-          <text x="870" y="214" textAnchor="end" fill="#fbbf24" fontSize="12.2" fontWeight="700">
+          <text x="870" y="214" textAnchor="end" fill="#fbbf24" fontSize="12.4" fontWeight="700">
             {boxResistanceOhm.toFixed(1)} Ω
           </text>
 
           <rect x="642" y="238" width="240" height="40" rx="6" fill="#111827" stroke="#1e293b" strokeWidth="1" />
-          <text x="654" y="262" fill="#94a3b8" fontSize="10.8">
+          <text x="654" y="262" fill="#94a3b8" fontSize="11.6">
             Jockey (l):
           </text>
-          <text x="870" y="262" textAnchor="end" fill="#e2e8f0" fontSize="11.5" fontWeight="700">
+          <text x="870" y="262" textAnchor="end" fill="#e2e8f0" fontSize="11.6" fontWeight="700">
             {jockeyPosCm.toFixed(2)} cm ({shiftCm >= 0 ? '+' : ''}{shiftCm.toFixed(1)})
           </text>
 
           <rect x="642" y="286" width="240" height="40" rx="6" fill="#111827" stroke="#1e293b" strokeWidth="1" />
-          <text x="654" y="310" fill="#94a3b8" fontSize="10.8">
+          <text x="654" y="310" fill="#94a3b8" fontSize="11.6">
             Galvanometer:
           </text>
           <text
@@ -798,7 +798,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
             y="310"
             textAnchor="end"
             fill={bridge.isBalanced ? '#6ee7b7' : '#fca5a5'}
-            fontSize="11.8"
+            fontSize="12.4"
             fontWeight="700"
           >
             {bridge.isBalanced
@@ -807,7 +807,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           </text>
 
           <rect x="642" y="334" width="240" height="40" rx="6" fill="#111827" stroke="#1e293b" strokeWidth="1" />
-          <text x="654" y="358" fill="#94a3b8" fontSize="10.8">
+          <text x="654" y="358" fill="#94a3b8" fontSize="11.6">
             Bridge Rₜ:
           </text>
           <text
@@ -815,7 +815,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
             y="358"
             textAnchor="end"
             fill={bridge.isBalanced ? '#fbbf24' : '#94a3b8'}
-            fontSize="12.2"
+            fontSize="12.4"
             fontWeight="700"
           >
             {bridge.bridgeResistanceOhm.toFixed(3)} Ω
@@ -828,13 +828,13 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           y="404"
           textAnchor="middle"
           fill={bridge.isBalanced ? '#6ee7b7' : '#94a3b8'}
-          fontSize="9.4"
+          fontSize="10.3"
           fontFamily="IBM Plex Mono, monospace"
         >
           {hintText}
         </text>
       </g>
     </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

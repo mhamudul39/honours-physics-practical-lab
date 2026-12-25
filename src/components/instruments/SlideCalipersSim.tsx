@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from '../ExperimentShell';
-import { ZoomableDiagramFrame } from '../ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from '../ApparatusDiagramFrame';
 import {
   CALIPERS_OBJECTS,
   CalipersObjectId,
@@ -53,12 +53,12 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
   const msrMarkX = SCALE_X0 + reading.msrCm * 10 * PX_PER_MM;
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Slide Calipers Vernier"
       testIdPrefix="calipers-diagram"
     >
       <svg
-        viewBox="0 0 920 340"
+        viewBox="10 8 900 302"
         className="block w-full h-auto select-none"
         role="img"
         aria-label="Slide Calipers Vernier simulation"
@@ -116,7 +116,7 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
                     y={SCALE_Y + 11}
                     textAnchor="middle"
                     fill="#0f172a"
-                    fontSize="13"
+                    fontSize="13.4"
                     fontWeight="700"
                     fontFamily="IBM Plex Mono, monospace"
                   >
@@ -126,7 +126,7 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
               </g>
             );
           })}
-          <text x={SCALE_X0 + 695} y={SCALE_Y + 11} fill="#0f172a" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          <text x={SCALE_X0 + 695} y={SCALE_Y + 11} fill="#0f172a" fontSize="11.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
             cm
           </text>
         </HighlightGroup>
@@ -198,7 +198,7 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
                 y={SCALE_Y + 152}
                 textAnchor="middle"
                 fill="#cbd5e1"
-                fontSize="11.5"
+                fontSize="11.6"
                 fontFamily="IBM Plex Mono, monospace"
               >
                 {practiceMode ? 'Practice Object (?)' : activeObj.englishName}
@@ -300,11 +300,11 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
         <g>
           <rect x="24" y="18" width="335" height="36" rx="8" fill="#111827" stroke="#334155" strokeWidth="1.2" />
           {hideAnswers ? (
-            <text x="38" y="40" fill="#cbd5e1" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="38" y="40" fill="#cbd5e1" fontSize="11.6" fontFamily="IBM Plex Mono, monospace">
               Practice Mode · Read MSR & VSR · VC: 0.01 cm
             </text>
           ) : (
-            <text x="38" y="40" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
+            <text x="38" y="40" fill="#94a3b8" fontSize="12.4" fontFamily="IBM Plex Mono, monospace">
               MSR: <tspan fill="#fbbf24" fontWeight="700">{reading.msrCm.toFixed(1)} cm</tspan>
               {'  ·  '}
               VSR: <tspan fill="#f87171" fontWeight="700">{reading.vsrDiv}</tspan>
@@ -318,17 +318,17 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
         <HighlightGroup partKey="zero-error">
           <g transform="translate(672, 16)">
             <rect x="0" y="0" width="224" height="72" rx="8" fill="#111827" stroke={zeroErrorMode === 'none' ? '#334155' : '#f59e0b'} strokeWidth="1.3" />
-            <text x="112" y="18" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+            <text x="112" y="18" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
               ZERO ERROR CHECK (Closed)
             </text>
             {/* Reference main scale 0 */}
             <line x1="94" y1="26" x2="94" y2="42" stroke="#38bdf8" strokeWidth="2" />
-            <text x="94" y="34" dx="-10" textAnchor="end" fill="#38bdf8" fontSize="10" fontFamily="IBM Plex Mono, monospace">M0</text>
+            <text x="94" y="34" dx="-10" textAnchor="end" fill="#38bdf8" fontSize="11" fontFamily="IBM Plex Mono, monospace">M0</text>
             <line x1="22" y1="42" x2="202" y2="42" stroke="#475569" strokeWidth="1.5" />
             {/* Vernier 0 shifted */}
             <line x1={94 + zeroShiftPx} y1="42" x2={94 + zeroShiftPx} y2="58" stroke={zeroErrorMode === 'none' ? '#34d399' : '#fbbf24'} strokeWidth="2.2" />
-            <text x={94 + zeroShiftPx} y="54" dx="8" fill={zeroErrorMode === 'none' ? '#34d399' : '#fbbf24'} fontSize="10" fontFamily="IBM Plex Mono, monospace">V0</text>
-            <text x="112" y="66" textAnchor="middle" fill={zeroErrorMode === 'none' ? '#34d399' : '#fbbf24'} fontSize="10" fontFamily="IBM Plex Mono, monospace">
+            <text x={94 + zeroShiftPx} y="54" dx="8" fill={zeroErrorMode === 'none' ? '#34d399' : '#fbbf24'} fontSize="11" fontFamily="IBM Plex Mono, monospace">V0</text>
+            <text x="112" y="66" textAnchor="middle" fill={zeroErrorMode === 'none' ? '#34d399' : '#fbbf24'} fontSize="11" fontFamily="IBM Plex Mono, monospace">
               {zeroErrorMode === 'none'
                 ? '0.00 cm (No error)'
                 : `${reading.zeroErrorCm > 0 ? '+' : ''}${reading.zeroErrorCm.toFixed(2)} cm (${reading.zeroErrorDiv > 0 ? '+' : ''}${reading.zeroErrorDiv} div)`}
@@ -336,6 +336,6 @@ export const SlideCalipersSim: React.FC<SlideCalipersSimProps> = ({
           </g>
         </HighlightGroup>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

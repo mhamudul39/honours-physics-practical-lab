@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   FORWARD_SUPPLY_MAX_V,
   MAX_SAFE_POWER_MW,
@@ -86,12 +86,12 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
   })();
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Zener Diode V-I Characteristics Circuit"
       testIdPrefix="zd-diagram"
     >
       <svg
-        viewBox="0 0 920 492"
+        viewBox="14 4 892 484"
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Interactive Zener diode V-I characteristics circuit diagram showing DC supply, power key, rheostat potential divider, 100 ohm protection resistor, series milliammeter, silicon Zener diode with bent cathode bar, parallel voltmeter, and live power dissipation gauge"
@@ -104,7 +104,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
           x="24"
           y="27"
           fill="#94a3b8"
-          fontSize="10.5"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
           letterSpacing="0.04em"
         >
@@ -127,7 +127,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
           x="682"
           y="26.5"
           fill={statusBadge.fill}
-          fontSize="10"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
           fontWeight="700"
         >
@@ -200,7 +200,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="116"
               textAnchor="middle"
               fill={isOverPower ? '#fda4af' : isReverse ? '#bae6fd' : '#6ee7b7'}
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -227,7 +227,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="287"
               textAnchor="middle"
               fill="#fbbf24"
-              fontSize="11.5"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -248,18 +248,18 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="318"
               textAnchor="middle"
               fill={powerOn ? '#fde68a' : '#64748b'}
-              fontSize="13.5"
+              fontSize="13.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
               {powerOn ? `0–${maxSupplyV.toFixed(1)} V DC` : 'KEY OPEN'}
             </text>
             <circle cx="92" cy="378" r="9" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.3" />
-            <text x="92" y="382" textAnchor="middle" fill="#cbd5e1" fontSize="12" fontWeight="700">
+            <text x="92" y="382" textAnchor="middle" fill="#cbd5e1" fontSize="12.4" fontWeight="700">
               −
             </text>
             <circle cx="148" cy="378" r="9" fill="#7f1d1d" stroke="#f87171" strokeWidth="1.3" />
-            <text x="148" y="382" textAnchor="middle" fill="#fecaca" fontSize="12" fontWeight="700">
+            <text x="148" y="382" textAnchor="middle" fill="#fecaca" fontSize="12.4" fontWeight="700">
               +
             </text>
             <text
@@ -267,7 +267,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="354"
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               {isReverse ? 'Reverse Range' : 'Forward Range'}
@@ -296,7 +296,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="469"
               textAnchor="middle"
               fill={powerOn ? '#6ee7b7' : '#94a3b8'}
-              fontSize="10.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="600"
             >
@@ -324,17 +324,17 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="333"
               textAnchor="middle"
               fill="#bae6fd"
-              fontSize="11"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
               Rheostat (Potential Divider)
             </text>
             <path d={rhPath} fill="none" stroke="#94a3b8" strokeWidth="2.2" strokeLinejoin="round" />
-            <text x="196" y="391" textAnchor="middle" fill="#64748b" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="196" y="391" textAnchor="middle" fill="#64748b" fontSize="10.3" fontFamily="IBM Plex Mono, monospace">
               0 V
             </text>
-            <text x="400" y="391" textAnchor="middle" fill="#fbbf24" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+            <text x="400" y="391" textAnchor="middle" fill="#fbbf24" fontSize="10.3" fontFamily="IBM Plex Mono, monospace">
               +E
             </text>
             <polygon
@@ -357,7 +357,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="287"
               textAnchor="middle"
               fill="#e0f2fe"
-              fontSize="11"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -392,7 +392,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="112"
               textAnchor="middle"
               fill="#fde68a"
-              fontSize="10.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -403,7 +403,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="161"
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="9.5"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
             >
               Current Limiter
@@ -437,7 +437,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="127"
               textAnchor="middle"
               fill={isOverPower ? '#fda4af' : isReverse ? '#bae6fd' : '#6ee7b7'}
-              fontSize="13.5"
+              fontSize="13.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -448,7 +448,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="163"
               textAnchor="middle"
               fill={isOverPower ? '#fda4af' : '#f8fafc'}
-              fontSize="11.5"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
               data-testid="zd-svg-current-readout"
@@ -460,7 +460,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="79"
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               Milliammeter (Series)
@@ -486,7 +486,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="95"
               textAnchor="middle"
               fill="#bae6fd"
-              fontSize="11"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -514,10 +514,10 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
                   strokeWidth="2.2"
                 />
                 <line x1="768" y1="132" x2="786" y2="132" stroke="#cbd5e1" strokeWidth="2.2" />
-                <text x="724" y="170" textAnchor="middle" fill="#bae6fd" fontSize="9.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                <text x="724" y="170" textAnchor="middle" fill="#bae6fd" fontSize="10.3" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
                   K (+)
                 </text>
-                <text x="774" y="170" textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                <text x="774" y="170" textAnchor="middle" fill="#94a3b8" fontSize="10.3" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
                   A (−)
                 </text>
               </g>
@@ -541,10 +541,10 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
                   strokeLinejoin="round"
                 />
                 <line x1="763" y1="132" x2="786" y2="132" stroke="#cbd5e1" strokeWidth="2.2" />
-                <text x="724" y="170" textAnchor="middle" fill="#6ee7b7" fontSize="9.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                <text x="724" y="170" textAnchor="middle" fill="#6ee7b7" fontSize="10.3" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
                   A (+)
                 </text>
-                <text x="774" y="170" textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                <text x="774" y="170" textAnchor="middle" fill="#94a3b8" fontSize="10.3" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
                   K (−)
                 </text>
               </g>
@@ -566,7 +566,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="77"
               textAnchor="middle"
               fill="#e2e8f0"
-              fontSize="10.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -593,7 +593,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               x="50"
               y="146"
               fill="#64748b"
-              fontSize="9"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
             >
               0 mW
@@ -603,7 +603,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="146"
               textAnchor="end"
               fill={isOverPower ? '#fda4af' : '#fbbf24'}
-              fontSize="9"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -614,7 +614,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="166"
               textAnchor="middle"
               fill={isOverPower ? '#fda4af' : '#94a3b8'}
-              fontSize="9.2"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
             >
               {isOverPower
@@ -643,7 +643,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="247"
               textAnchor="middle"
               fill="#bae6fd"
-              fontSize="14"
+              fontSize="12.4"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
             >
@@ -654,7 +654,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="281"
               textAnchor="middle"
               fill="#e0f2fe"
-              fontSize="11.5"
+              fontSize="11.6"
               fontFamily="IBM Plex Mono, monospace"
               fontWeight="700"
               data-testid="zd-svg-voltage-readout"
@@ -666,7 +666,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
               y="310"
               textAnchor="middle"
               fill="#7dd3fc"
-              fontSize="10"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
               Voltmeter (Parallel)
@@ -690,7 +690,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
           y="424"
           textAnchor="middle"
           fill={isOverPower ? '#fda4af' : '#fbbf24'}
-          fontSize="10.5"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
           fontWeight="700"
         >
@@ -703,7 +703,7 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
           y="443"
           textAnchor="middle"
           fill="#cbd5e1"
-          fontSize="9.8"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
         >
           {circuitState.regionLabel}
@@ -713,12 +713,12 @@ export const ZenerDiodeCircuitSvg: React.FC<ZenerDiodeCircuitSvgProps> = ({
           y="461"
           textAnchor="middle"
           fill="#94a3b8"
-          fontSize="9.2"
+          fontSize="10.3"
           fontFamily="IBM Plex Mono, monospace"
         >
           Always keep R_s in series · Never exceed 400 mW power rating
         </text>
       </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

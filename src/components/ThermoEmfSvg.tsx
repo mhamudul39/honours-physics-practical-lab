@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   HOT_TEMP_LIMITS_C,
   InstrumentMode,
@@ -120,12 +120,12 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
     : 'Steady reading — click Add Reading';
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Thermocouple Thermo-EMF Apparatus"
       testIdPrefix="thermo-emf-diagram"
     >
     <svg
-      viewBox="0 0 920 450"
+      viewBox="8 4 902 436"
       className="w-full h-auto block select-none"
       data-testid="thermo-emf-apparatus-svg"
       role="img"
@@ -203,7 +203,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
               y="264"
               textAnchor="middle"
               fill="#fca5a5"
-              fontSize="10"
+              fontSize="11"
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -214,7 +214,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
               y="356"
               textAnchor="middle"
               fill="#fca5a5"
-              fontSize="9.2"
+              fontSize="10.3"
               fontFamily="IBM Plex Mono, monospace"
             >
               Room Air (25.0°C)
@@ -252,7 +252,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           y="406.5"
           textAnchor="middle"
           fill={coldJunctionInIce ? '#bae6fd' : '#fca5a5'}
-          fontSize="9.6"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -340,7 +340,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           y="406.5"
           textAnchor="middle"
           fill="#fde68a"
-          fontSize="9.6"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -402,7 +402,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
               x="567"
               y={tick.y + 3}
               fill="#94a3b8"
-              fontSize="7.8"
+              fontSize="9.6"
               fontFamily="IBM Plex Mono, monospace"
             >
               {tick.label}
@@ -427,7 +427,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           y="35"
           textAnchor="middle"
           fill="#fca5a5"
-          fontSize="9.6"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -438,7 +438,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           y="48"
           textAnchor="middle"
           fill="#fde68a"
-          fontSize="9.8"
+          fontSize="11"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -488,7 +488,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           x="62"
           y="37.5"
           fill="#fde68a"
-          fontSize="9.2"
+          fontSize="10.3"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -507,7 +507,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           x="62"
           y="53.5"
           fill="#cbd5e1"
-          fontSize="9.2"
+          fontSize="10.3"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -538,7 +538,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           y="181.5"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="9.2"
+          fontSize="10.3"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -593,7 +593,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           y="78"
           textAnchor="middle"
           fill="#fbbf24"
-          fontSize="9.2"
+          fontSize="10.3"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -604,7 +604,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           y="78"
           textAnchor="middle"
           fill="#fbbf24"
-          fontSize="9.2"
+          fontSize="10.3"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -684,7 +684,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           y="74"
           textAnchor="middle"
           fill="#64748b"
-          fontSize="8.2"
+          fontSize="9.6"
           fontFamily="IBM Plex Mono, monospace"
         >
           {isPotMode ? '−' : '0'}
@@ -694,7 +694,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           y="56"
           textAnchor="middle"
           fill={isPotMode ? '#10b981' : '#7dd3fc'}
-          fontSize="8.5"
+          fontSize="9.6"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -705,7 +705,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           y="74"
           textAnchor="middle"
           fill="#64748b"
-          fontSize="8.2"
+          fontSize="9.6"
           fontFamily="IBM Plex Mono, monospace"
         >
           {isPotMode ? '+' : '16'}
@@ -737,7 +737,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           y="105"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="11"
+          fontSize="11.6"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -754,7 +754,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
                 : '#fde68a'
               : '#7dd3fc'
           }
-          fontSize="8.6"
+          fontSize="10.3"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -781,7 +781,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           y="149.5"
           textAnchor="middle"
           fill="#cbd5e1"
-          fontSize="9.2"
+          fontSize="10.3"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -811,7 +811,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
             y="239"
             textAnchor="middle"
             fill="#bae6fd"
-            fontSize="9"
+            fontSize="10.3"
             fontWeight="700"
             fontFamily="IBM Plex Mono, monospace"
           >
@@ -822,7 +822,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
             y="251.5"
             textAnchor="middle"
             fill="#94a3b8"
-            fontSize="8.2"
+            fontSize="9.6"
             fontFamily="IBM Plex Mono, monospace"
           >
             {isPotMode ? 'Active · Zero-Current Null' : 'Standby · Direct mV Active'}
@@ -889,7 +889,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
                   y="351"
                   textAnchor="middle"
                   fill="#94a3b8"
-                  fontSize="8.4"
+                  fontSize="9.6"
                   fontFamily="IBM Plex Mono, monospace"
                 >
                   {cm}
@@ -923,7 +923,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
                 y="297"
                 textAnchor="middle"
                 fill={state.isPotBalanced ? '#6ee7b7' : '#fde68a'}
-                fontSize="8.9"
+                fontSize="10.3"
                 fontWeight="700"
                 fontFamily="IBM Plex Mono, monospace"
               >
@@ -948,7 +948,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
             y="406.5"
             textAnchor="middle"
             fill="#cbd5e1"
-            fontSize="9.2"
+            fontSize="10.3"
             fontWeight="600"
             fontFamily="IBM Plex Mono, monospace"
           >
@@ -977,7 +977,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           y="50"
           textAnchor="middle"
           fill="#94a3b8"
-          fontSize="11"
+          fontSize="11.6"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -1001,7 +1001,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           y="85"
           textAnchor="middle"
           fill={statusTextColor}
-          fontSize="11.2"
+          fontSize="11.6"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -1056,7 +1056,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
             stroke="#1e293b"
             strokeWidth="1"
           />
-          <text x="654" y="166" fill="#94a3b8" fontSize="10.6">
+          <text x="654" y="166" fill="#94a3b8" fontSize="11.6">
             Hot Junction (t):
           </text>
           <text
@@ -1064,7 +1064,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
             y="166"
             textAnchor="end"
             fill="#fb923c"
-            fontSize="12"
+            fontSize="12.4"
             fontWeight="700"
           >
             {hotTempC.toFixed(0)}°C
@@ -1080,7 +1080,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
             stroke="#1e293b"
             strokeWidth="1"
           />
-          <text x="654" y="214" fill="#94a3b8" fontSize="10.6">
+          <text x="654" y="214" fill="#94a3b8" fontSize="11.6">
             Cold Junction:
           </text>
           <text
@@ -1088,7 +1088,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
             y="214"
             textAnchor="end"
             fill={coldJunctionInIce ? '#7dd3fc' : '#fca5a5'}
-            fontSize="11.6"
+            fontSize="12.4"
             fontWeight="700"
           >
             {coldJunctionInIce ? '0.0°C (Ice)' : '25.0°C (Air!)'}
@@ -1104,7 +1104,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
             stroke="#1e293b"
             strokeWidth="1"
           />
-          <text x="654" y="262" fill="#94a3b8" fontSize="10.6">
+          <text x="654" y="262" fill="#94a3b8" fontSize="11.6">
             Instrument:
           </text>
           <text
@@ -1112,7 +1112,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
             y="262"
             textAnchor="end"
             fill="#e2e8f0"
-            fontSize="11.4"
+            fontSize="11.6"
             fontWeight="700"
           >
             {isPotMode ? 'Potentiometer' : 'Millivoltmeter'}
@@ -1128,7 +1128,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
             stroke="#1e293b"
             strokeWidth="1"
           />
-          <text x="654" y="310" fill="#94a3b8" fontSize="10.6">
+          <text x="654" y="310" fill="#94a3b8" fontSize="11.6">
             {isPotMode ? 'Jockey (l):' : 'Temp Diff (ΔT):'}
           </text>
           <text
@@ -1142,7 +1142,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
                   : '#fde68a'
                 : '#e2e8f0'
             }
-            fontSize="11.4"
+            fontSize="11.6"
             fontWeight="700"
           >
             {isPotMode
@@ -1164,7 +1164,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
             stroke="#1e293b"
             strokeWidth="1"
           />
-          <text x="654" y="358" fill="#94a3b8" fontSize="10.6">
+          <text x="654" y="358" fill="#94a3b8" fontSize="11.6">
             {isPotMode && !state.isPotBalanced ? 'Potentiometer (k·l):' : 'Thermo-emf (E):'}
           </text>
           <text
@@ -1172,7 +1172,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
             y="358"
             textAnchor="end"
             fill={isPotMode && !state.isPotBalanced ? '#94a3b8' : '#fbbf24'}
-            fontSize="12.2"
+            fontSize="12.4"
             fontWeight="700"
           >
             {displayedEmfMv.toFixed(3)} mV
@@ -1191,13 +1191,13 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
               ? '#6ee7b7'
               : '#94a3b8'
           }
-          fontSize="9.4"
+          fontSize="10.3"
           fontFamily="IBM Plex Mono, monospace"
         >
           {hintText}
         </text>
       </g>
     </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };

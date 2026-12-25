@@ -1,6 +1,6 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
-import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
+import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
 import {
   FlowRegimeStatus,
   LENGTH_LIMITS_CM,
@@ -132,12 +132,12 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
   const yBracketMid = (ySurface + yCap) / 2;
 
   return (
-    <ZoomableDiagramFrame
+    <ApparatusDiagramFrame
       title="Poiseuille Capillary Viscosity Apparatus"
       testIdPrefix="poiseuille-diagram"
     >
     <svg
-      viewBox="0 0 920 450"
+      viewBox="8 4 902 436"
       className="w-full h-auto block select-none"
       data-testid="poiseuille-apparatus-svg"
       role="img"
@@ -197,7 +197,7 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
                 y={yTick + 3.5}
                 textAnchor="end"
                 fill={cm === headCm ? '#fbbf24' : '#64748b'}
-                fontSize="9.5"
+                fontSize="10.3"
                 fontFamily="IBM Plex Mono, monospace"
               >
                 {cm}
@@ -210,7 +210,7 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
           y="62"
           textAnchor="end"
           fill="#64748b"
-          fontSize="9"
+          fontSize="10.3"
           fontFamily="IBM Plex Mono, monospace"
         >
           cm
@@ -274,7 +274,7 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
           y={Math.min(yCap - 42, Math.max(82, yBracketMid - 14)) + 16.5}
           textAnchor="middle"
           fill="#fde68a"
-          fontSize="11.5"
+          fontSize="11.6"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -370,7 +370,7 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
           y="370.5"
           textAnchor="middle"
           fill="#cbd5e1"
-          fontSize="9.8"
+          fontSize="11"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -411,7 +411,7 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
           y="30.5"
           textAnchor="middle"
           fill="#e2e8f0"
-          fontSize="10.8"
+          fontSize="11.6"
           fontFamily="IBM Plex Mono, monospace"
         >
           Water: {temperatureC}°C · ρ = {densityKgM3.toFixed(1)} kg/m³
@@ -489,7 +489,7 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
                 y={370.5}
                 textAnchor="middle"
                 fill="#bae6fd"
-                fontSize="10"
+                fontSize="11"
                 fontWeight="600"
                 fontFamily="IBM Plex Mono, monospace"
               >
@@ -573,7 +573,7 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
                 x={cylX + 15}
                 y={yMark + 3}
                 fill="#94a3b8"
-                fontSize="8.5"
+                fontSize="9.6"
                 fontFamily="IBM Plex Mono, monospace"
               >
                 {mlVal}
@@ -604,7 +604,7 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
                 y={badgeY + 15.5}
                 textAnchor="middle"
                 fill="#38bdf8"
-                fontSize="10.5"
+                fontSize="11"
                 fontWeight="700"
                 fontFamily="IBM Plex Mono, monospace"
               >
@@ -635,7 +635,7 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
           y="50"
           textAnchor="middle"
           fill="#94a3b8"
-          fontSize="11"
+          fontSize="11.6"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -689,7 +689,7 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
           y={swCy + 28}
           textAnchor="middle"
           fill="#fbbf24"
-          fontSize="11.5"
+          fontSize="11.6"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
         >
@@ -700,28 +700,28 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
         <g fontFamily="IBM Plex Mono, monospace">
           {/* Volume V */}
           <rect x="630" y="206" width="252" height="36" rx="6" fill="#111827" stroke="#1e293b" strokeWidth="1" />
-          <text x="642" y="228" fill="#94a3b8" fontSize="11">
+          <text x="642" y="228" fill="#94a3b8" fontSize="11.6">
             Volume (V):
           </text>
-          <text x="870" y="228" textAnchor="end" fill="#38bdf8" fontSize="12.5" fontWeight="700">
+          <text x="870" y="228" textAnchor="end" fill="#38bdf8" fontSize="12.4" fontWeight="700">
             {volumeMl.toFixed(2)} mL
           </text>
 
           {/* Time t */}
           <rect x="630" y="248" width="252" height="36" rx="6" fill="#111827" stroke="#1e293b" strokeWidth="1" />
-          <text x="642" y="270" fill="#94a3b8" fontSize="11">
+          <text x="642" y="270" fill="#94a3b8" fontSize="11.6">
             Time (t):
           </text>
-          <text x="870" y="270" textAnchor="end" fill="#fbbf24" fontSize="12.5" fontWeight="700">
+          <text x="870" y="270" textAnchor="end" fill="#fbbf24" fontSize="12.4" fontWeight="700">
             {timeS.toFixed(1)} s
           </text>
 
           {/* Flow rate Q = V/t */}
           <rect x="630" y="290" width="252" height="36" rx="6" fill="#111827" stroke="#1e293b" strokeWidth="1" />
-          <text x="642" y="312" fill="#94a3b8" fontSize="11">
+          <text x="642" y="312" fill="#94a3b8" fontSize="11.6">
             Flow Rate (V/t):
           </text>
-          <text x="870" y="312" textAnchor="end" fill="#e2e8f0" fontSize="12" fontWeight="700">
+          <text x="870" y="312" textAnchor="end" fill="#e2e8f0" fontSize="12.4" fontWeight="700">
             {currentFlowRate !== null ? `${currentFlowRate.toFixed(4)} mL/s` : '—'}
           </text>
 
@@ -737,10 +737,10 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
             strokeOpacity="0.65"
             strokeWidth="1.2"
           />
-          <text x="642" y="352" fill="#94a3b8" fontSize="10">
+          <text x="642" y="352" fill="#94a3b8" fontSize="11">
             Flow Regime (Re &lt; 2000):
           </text>
-          <text x="642" y="368" fill={regimeTextColor} fontSize="11.5" fontWeight="700">
+          <text x="642" y="368" fill={regimeTextColor} fontSize="11.6" fontWeight="700">
             {regimeBadgeText} · Re ≈ {Math.round(flowRegime.reynoldsNumber)}
           </text>
         </g>
@@ -751,7 +751,7 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
           y="404"
           textAnchor="middle"
           fill={readyToRecord ? '#6ee7b7' : '#94a3b8'}
-          fontSize="10.5"
+          fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
         >
           {isRunning
@@ -764,6 +764,6 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
         </text>
       </HighlightGroup>
     </svg>
-    </ZoomableDiagramFrame>
+    </ApparatusDiagramFrame>
   );
 };
