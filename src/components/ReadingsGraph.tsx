@@ -395,6 +395,7 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
                 domain={[slDomains.xDomain.min, slDomains.xDomain.max]}
                 ticks={slXTicks}
                 interval={0}
+                minTickGap={0}
                 tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
                 stroke="#475569"
                 tickFormatter={(v: number) => `${Number(v).toFixed(0)}`}
@@ -412,6 +413,7 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
                 domain={[slDomains.yDomain.min, slDomains.yDomain.max]}
                 ticks={slYTicks}
                 interval={0}
+                minTickGap={0}
                 allowDataOverflow
                 tickFormatter={(v: number) => `${Math.round(Number(v))}`}
                 tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
@@ -503,6 +505,7 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
                 domain={[xLengthDomain.min, xLengthDomain.max]}
                 ticks={xlXTicks}
                 interval={0}
+                minTickGap={0}
                 tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
                 stroke="#475569"
                 label={{
@@ -519,6 +522,7 @@ export const ReadingsGraph: React.FC<ReadingsGraphProps> = ({
                 domain={[xYDomain.min, xYDomain.max]}
                 ticks={xYTicks}
                 interval={0}
+                minTickGap={0}
                 tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
                 stroke="#475569"
                 width={58}

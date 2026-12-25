@@ -114,6 +114,7 @@ export const MillikanGraphSection: React.FC<MillikanGraphSectionProps> = ({
                   fill="#94a3b8"
                   fontSize="11"
                   fontFamily="IBM Plex Mono, monospace"
+                  data-testid="millikan-y-tick"
                 >
                   {yTick.toFixed(yAxis.decimals)}
                 </text>

@@ -200,7 +200,7 @@ export const TransistorCeGraphSection: React.FC<
                   fontFamily="IBM Plex Mono, monospace"
                   data-testid="ce-out-x-tick"
                 >
-                  {Number(tick.toFixed(2))}
+                  {tick.toFixed(outXAxis.decimals)}
                 </text>
               </g>
             );
@@ -228,7 +228,7 @@ export const TransistorCeGraphSection: React.FC<
                   fontFamily="IBM Plex Mono, monospace"
                   data-testid="ce-out-y-tick"
                 >
-                  {Number(tick.toFixed(2))}
+                  {tick.toFixed(outYAxis.decimals)}
                 </text>
               </g>
             );
@@ -423,7 +423,7 @@ export const TransistorCeGraphSection: React.FC<
                   fontFamily="IBM Plex Mono, monospace"
                   data-testid="ce-in-x-tick"
                 >
-                  {Number(tick.toFixed(2))}
+                  {tick.toFixed(inXAxis.decimals)}
                 </text>
               </g>
             );
@@ -450,7 +450,7 @@ export const TransistorCeGraphSection: React.FC<
                   fontFamily="IBM Plex Mono, monospace"
                   data-testid="ce-in-y-tick"
                 >
-                  {Number(tick.toFixed(2))}
+                  {tick.toFixed(inYAxis.decimals)}
                 </text>
               </g>
             );

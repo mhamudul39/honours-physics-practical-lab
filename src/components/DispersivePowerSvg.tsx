@@ -3,7 +3,6 @@ import { HighlightGroup } from './ExperimentShell';
 import { ZoomableDiagramFrame } from './ZoomableDiagramFrame';
 import {
   PRISM_GLASS_NAME,
-  PRISM_TRUE_ANGLE_DEG,
   SPECTRAL_LINES,
   SpectralLineSpec,
 } from '../utils/prismOptics';
@@ -46,7 +45,7 @@ export const DispersivePowerSvg: React.FC<DispersivePowerSvgProps> = ({
 
   return (
     <ZoomableDiagramFrame
-      title={`Prism Spectrum Dispersion (${PRISM_GLASS_NAME}, A = ${PRISM_TRUE_ANGLE_DEG}°)`}
+      title={`Prism Spectrum Dispersion (${PRISM_GLASS_NAME})`}
       testIdPrefix="disp-diagram"
     >
       <svg
@@ -137,7 +136,7 @@ export const DispersivePowerSvg: React.FC<DispersivePowerSvgProps> = ({
                 strokeWidth="2.6"
               />
               <text x="0" y="-52" textAnchor="middle" fill="#fde68a" fontSize="13.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
-                A = {PRISM_TRUE_ANGLE_DEG}°
+                Apex Angle A
               </text>
             </g>
             <text x={cx} y={cy + 84} textAnchor="middle" fill="#cbd5e1" fontSize="13" fontFamily="IBM Plex Mono, monospace" fontWeight="700">

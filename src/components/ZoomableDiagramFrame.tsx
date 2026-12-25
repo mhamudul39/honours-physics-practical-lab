@@ -35,7 +35,15 @@ export const ZoomableDiagramFrame: React.FC<ZoomableDiagramFrameProps> = ({
       <div className="w-full rounded-xl border border-slate-800 bg-[#0d1526] p-0.5 sm:p-2 overflow-hidden">
         {interactive ? (
           <div className="w-full">
-            <div className="w-full">{children}</div>
+            <div className="w-full">
+              {enlarged ? (
+                <div className="min-h-[200px] flex items-center justify-center rounded-lg bg-[#0b1120] text-xs font-mono text-slate-400">
+                  Viewing enlarged diagram…
+                </div>
+              ) : (
+                children
+              )}
+            </div>
             <div className="mt-1 px-2 pb-1 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
               <span>Interactive apparatus · Tap Enlarge for full view</span>
               <button
@@ -58,7 +66,15 @@ export const ZoomableDiagramFrame: React.FC<ZoomableDiagramFrameProps> = ({
             data-testid={`${testIdPrefix}-enlarge-trigger`}
             className="group relative block w-full text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 cursor-zoom-in"
           >
-            <div className="w-full">{children}</div>
+            <div className="w-full">
+              {enlarged ? (
+                <div className="min-h-[200px] flex items-center justify-center rounded-lg bg-[#0b1120] text-xs font-mono text-slate-400">
+                  Viewing enlarged diagram…
+                </div>
+              ) : (
+                children
+              )}
+            </div>
             <div className="mt-1 px-2 pb-1 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400 group-hover:text-sky-300 transition-colors">
               <span>Tap diagram to enlarge</span>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-700 bg-slate-900/90 text-slate-300 group-hover:border-sky-500/50 group-hover:text-sky-200">

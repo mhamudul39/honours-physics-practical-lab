@@ -8,8 +8,8 @@ import {
   STANDARD_PARABOLA_A_MV_PER_C,
   STANDARD_PARABOLA_B_MV_PER_C2,
   calculateParabolicEmfMv,
-  roundTo,
 } from '../utils/thermocoupleNeutral';
+import { buildAlignedAxis } from '../utils/graphAxis';
 
 interface ThermocoupleNeutralGraphSectionProps {
   readings: NeutralTempReading[];
@@ -29,7 +29,7 @@ export const ThermocoupleNeutralGraphSection: React.FC<
   const plotW = GW - padL - padR;
   const plotH = GH - padT - padB;
 
-  const { xMax, xTicks, yMax, yTicks } = useMemo(() => {
+  const { xMax, xTicks, xDecimals, yMax, yTicks, yDecimals } = useMemo(() => {
     const maxDataT = readings.reduce((acc, r) => Math.max(acc, r.hotTempC), 0);
     // Before unlock: show 0..400°C measuring span only (no leakage of 540°C inversion).
     // After unlock: expand cleanly to include inversion temperature t_i (~540°C -> 600°C).
@@ -41,13 +41,10 @@ export const ThermocoupleNeutralGraphSection: React.FC<
           STANDARD_INVERSION_TEMP_C
         )
       : Math.max(400, maxDataT);
-    const stepX = rawXMax > 450 ? 100 : 50;
-    const niceXMax = Math.ceil(rawXMax / stepX) * stepX;
-
-    const nextXTicks: number[] = [];
-    for (let x = 0; x <= niceXMax + 0.001; x += stepX) {
-      nextXTicks.push(roundTo(x, 0));
-    }
+    const xAxis = buildAlignedAxis(0, rawXMax, 6, {
+      clampMinZero: true,
+      fixedStep: rawXMax > 450 ? 100 : 50,
+    });
 
     const eVals = readings.map((r) => r.measuredEmfMv);
     if (resultUnlocked && summary.maxEmfMv !== null) {
@@ -65,19 +62,18 @@ export const ThermocoupleNeutralGraphSection: React.FC<
 
     const rawYMax = eVals.length > 0 ? Math.max(...eVals, 0.5) : 2.5;
     const paddedYMax = rawYMax * 1.18 + 0.15;
-    const stepY = paddedYMax <= 1.5 ? 0.25 : paddedYMax <= 3.5 ? 0.5 : 1.0;
-    const alignedYMax = roundTo(Math.max(stepY * 4, Math.ceil(paddedYMax / stepY) * stepY), 2);
-
-    const nextYTicks: number[] = [];
-    for (let y = 0; y <= alignedYMax + 0.0001; y += stepY) {
-      nextYTicks.push(roundTo(y, 2));
-    }
+    const yAxis = buildAlignedAxis(0, paddedYMax, 5, {
+      clampMinZero: true,
+      minSpan: 1.0,
+    });
 
     return {
-      xMax: niceXMax,
-      xTicks: nextXTicks,
-      yMax: alignedYMax,
-      yTicks: nextYTicks,
+      xMax: xAxis.max,
+      xTicks: xAxis.ticks,
+      xDecimals: xAxis.decimals,
+      yMax: yAxis.max,
+      yTicks: yAxis.ticks,
+      yDecimals: Math.max(1, yAxis.decimals),
     };
   }, [readings, summary.inversionTempC, summary.maxEmfMv, resultUnlocked]);
 
@@ -227,8 +223,9 @@ export const ThermocoupleNeutralGraphSection: React.FC<
                   fill="#94a3b8"
                   fontSize="10.5"
                   fontFamily="IBM Plex Mono, monospace"
+                  data-testid="cnt-y-tick"
                 >
-                  {y.toFixed(1)}
+                  {y.toFixed(yDecimals)}
                 </text>
               </g>
             ))}
@@ -251,8 +248,9 @@ export const ThermocoupleNeutralGraphSection: React.FC<
                   fill="#94a3b8"
                   fontSize="10.5"
                   fontFamily="IBM Plex Mono, monospace"
+                  data-testid="cnt-x-tick"
                 >
-                  {x.toFixed(0)}
+                  {x.toFixed(xDecimals)}
                 </text>
               </g>
             ))}
@@ -421,9 +419,9 @@ export const ThermocoupleNeutralGraphSection: React.FC<
                 y={padT + plotH / 2}
                 textAnchor="middle"
                 fill="#64748b"
-                fontSize="11.4"
+                fontSize="10.8"
               >
-                Measure E from 50°C to 400°C (past the peak) with cold junction at 0°C to plot the parabola
+                Measure E from 50°C to 400°C (cold junction 0°C) to plot the parabola
               </text>
             )}
 

@@ -681,7 +681,7 @@ export const COMPOUND_REPORT: LabReportContent = {
     'Ensure the wall bracket is horizontal and suspend the bar from a hole at distance ℓ from the CG using the knife edge.',
     'Displace the bar gently through a small angle (< 5°) in a single vertical plane without twisting.',
     'Using the stopwatch, measure the time t₂₀ for 20 complete oscillations as the bar crosses the mean position, and compute T = t₂₀ / 20.',
-    'Repeat measurements for holes from ℓ = 10 cm to 45 cm on both sides of the CG (above and below CG).',
+    'Repeat measurements at the fixed drilled holes 5 cm apart: ℓ = 15, 20, 25, 30, 35, and 40 cm on both sides of the CG (above and below CG).',
     'Plot T versus signed pivot distance ℓ, mark the minimum period point (ℓ = k), draw a horizontal conjugate line to find ℓ₁ and ℓ₂, and compute L = ℓ₁ + ℓ₂, g = 4π²L / T², and k = √(ℓ₁·ℓ₂).',
   ],
   discussion: [

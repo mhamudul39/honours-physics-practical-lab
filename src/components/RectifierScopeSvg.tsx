@@ -44,7 +44,7 @@ export const RectifierScopeSvg: React.FC<RectifierScopeSvgProps> = ({
   const voltsPerDiv =
     minPeak <= 8 ? 2 : minPeak <= 16 ? 5 : 10;
   const maxScopeV = voltsPerDiv * 4;
-  const maxTimeMs = 40; // 2 complete 50 Hz cycles (4 ms/div across 10 divs)
+  const maxTimeMs = 40; // 2 complete 50 Hz cycles (5 ms/div across 8 divs)
 
   const toX = (tMs: number) => pad.left + (tMs / maxTimeMs) * plotW;
   const toY = (volts: number) =>
@@ -73,7 +73,7 @@ export const RectifierScopeSvg: React.FC<RectifierScopeSvgProps> = ({
           Dual-Trace Oscilloscope ({modeLabel})
         </span>
         <span className="text-slate-400">
-          {voltsPerDiv} V/div · 4 ms/div · f_in = 50 Hz · f_ripple = {powerOn ? `${rippleFreqHz} Hz` : '0 Hz'}
+          {voltsPerDiv} V/div · 5 ms/div · f_in = 50 Hz · f_ripple = {powerOn ? `${rippleFreqHz} Hz` : '0 Hz'}
         </span>
       </div>
 
@@ -109,23 +109,46 @@ export const RectifierScopeSvg: React.FC<RectifierScopeSvgProps> = ({
             : 'POWER OFF (0 V)'}
         </text>
 
-        {/* 10 x 8 Graticule Grid */}
-        {Array.from({ length: 11 }, (_, i) => {
-          const x = pad.left + (i / 10) * plotW;
-          const isMid = i === 5;
+        {/* 8 x 8 Graticule Grid — EVERY vertical (5 ms) and horizontal (V/div) tick labelled */}
+        {Array.from({ length: 9 }, (_, i) => {
+          const tMs = i * 5;
+          const x = toX(tMs);
+          const isMid = i === 4;
           return (
-            <line
-              key={`gx-${i}`}
-              x1={x}
-              y1={pad.top}
-              x2={x}
-              y2={pad.top + plotH}
-              stroke="#115e59"
-              strokeOpacity={isMid ? '0.7' : '0.35'}
-              strokeWidth={isMid ? '1.3' : '0.9'}
-            />
+            <g key={`gx-${i}`}>
+              <line
+                x1={x}
+                y1={pad.top}
+                x2={x}
+                y2={pad.top + plotH}
+                stroke="#115e59"
+                strokeOpacity={isMid ? '0.7' : '0.35'}
+                strokeWidth={isMid ? '1.3' : '0.9'}
+              />
+              <text
+                x={x}
+                y={pad.top + plotH + 15}
+                textAnchor="middle"
+                fill="#94a3b8"
+                fontSize="9.5"
+                fontFamily="IBM Plex Mono, monospace"
+                data-testid={`${testId}-x-tick`}
+              >
+                {tMs}
+              </text>
+            </g>
           );
         })}
+        <text
+          x={pad.left + plotW / 2}
+          y={height - 6}
+          textAnchor="middle"
+          fill="#cbd5e1"
+          fontSize="10"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          Time (ms)
+        </text>
         {Array.from({ length: 9 }, (_, i) => {
           const y = pad.top + (i / 8) * plotH;
           const isZero = i === 4;
@@ -141,36 +164,20 @@ export const RectifierScopeSvg: React.FC<RectifierScopeSvgProps> = ({
                 strokeOpacity={isZero ? '0.85' : '0.35'}
                 strokeWidth={isZero ? '1.5' : '0.9'}
               />
-              {i % 2 === 0 && (
-                <text
-                  x={pad.left - 8}
-                  y={y + 3.5}
-                  textAnchor="end"
-                  fill={isZero ? '#e2e8f0' : '#94a3b8'}
-                  fontSize="10"
-                  fontFamily="IBM Plex Mono, monospace"
-                >
-                  {vLabel > 0 ? `+${vLabel}` : vLabel}V
-                </text>
-              )}
+              <text
+                x={pad.left - 8}
+                y={y + 3.5}
+                textAnchor="end"
+                fill={isZero ? '#e2e8f0' : '#94a3b8'}
+                fontSize="9.5"
+                fontFamily="IBM Plex Mono, monospace"
+                data-testid={`${testId}-y-tick`}
+              >
+                {vLabel > 0 ? `+${vLabel}` : vLabel}V
+              </text>
             </g>
           );
         })}
-
-        {/* Time ticks */}
-        {[0, 10, 20, 30, 40].map((t) => (
-          <text
-            key={`t-${t}`}
-            x={toX(t)}
-            y={pad.top + plotH + 16}
-            textAnchor="middle"
-            fill="#94a3b8"
-            fontSize="10"
-            fontFamily="IBM Plex Mono, monospace"
-          >
-            {t} ms
-          </text>
-        ))}
 
         {/* CH1 Input AC Sine Wave */}
         {inputPath && (

@@ -139,7 +139,7 @@ export const TransistorAmplifierGraphSection: React.FC<
                   fontFamily="IBM Plex Mono, monospace"
                   data-testid="amp-y-tick"
                 >
-                  {Number(tick.toFixed(1))}
+                  {tick.toFixed(yAxis.decimals)}
                 </text>
               </g>
             );

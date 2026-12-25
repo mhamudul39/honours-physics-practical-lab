@@ -5,6 +5,7 @@ import {
   MAX_PIVOT_L_CM,
   MIN_PIVOT_L_CM,
   OSCILLATIONS_COUNT,
+  PIVOT_HOLES_CM,
   TRUE_G_MS2,
   TRUE_K_CM,
   buildCompoundCurveBranches,
@@ -14,7 +15,9 @@ import {
   generateAutoCompoundReadings,
   getTheoreticalConjugatePoints,
   getTheoreticalMinPeriodS,
+  isValidPivotHoleCm,
   sampleStopwatchNoiseS,
+  snapToPivotHoleCm,
 } from './compoundPendulum';
 
 function seededRng(seed = 42): () => number {
@@ -107,7 +110,29 @@ test('computeCompoundSummary refuses single-reading theoretical-k fallback and r
   assert.ok(summary.conjugate.l1Cm < summary.calculatedKCm && summary.conjugate.l2Cm > summary.calculatedKCm);
 });
 
-test('buildCompoundCurveBranches produces symmetric smooth curves from ±10 to ±45 cm', () => {
+test('pivot holes are strictly fixed at 15, 20, 25, 30, 35, 40 cm and non-hole values are rejected', () => {
+  assert.deepEqual([...PIVOT_HOLES_CM], [15, 20, 25, 30, 35, 40]);
+  assert.equal(MIN_PIVOT_L_CM, 15);
+  assert.equal(MAX_PIVOT_L_CM, 40);
+
+  for (const hole of PIVOT_HOLES_CM) {
+    assert.equal(isValidPivotHoleCm(hole), true);
+    assert.equal(snapToPivotHoleCm(hole), hole);
+  }
+  for (const invalid of [10, 12.5, 31.5, 33, 42, 45]) {
+    assert.equal(isValidPivotHoleCm(invalid), false);
+  }
+  assert.equal(snapToPivotHoleCm(10), 15);
+  assert.equal(snapToPivotHoleCm(31.5), 30);
+  assert.equal(snapToPivotHoleCm(33), 35);
+  assert.equal(snapToPivotHoleCm(45), 40);
+
+  const snappedReading = createCompoundReading('s-snap', 1, 31.5, 'above', { rng: seededRng(3) });
+  assert.equal(snappedReading.lCm, 30);
+  assert.equal(snappedReading.signedLCm, 30);
+});
+
+test('buildCompoundCurveBranches produces symmetric smooth curves from ±15 to ±40 cm', () => {
   const { negative, positive } = buildCompoundCurveBranches();
   assert.equal(positive[0].signedLCm, MIN_PIVOT_L_CM);
   assert.equal(positive[positive.length - 1].signedLCm, MAX_PIVOT_L_CM);

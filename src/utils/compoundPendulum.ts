@@ -4,17 +4,40 @@ export const TRUE_G_MS2 = 9.81;
 export const TRUE_K_CM = BAR_LENGTH_CM / Math.sqrt(12);
 export const TRUE_K_DISPLAY_CM = 28.9;
 
-export const MIN_PIVOT_L_CM = 10;
-export const MAX_PIVOT_L_CM = 45;
+export const PIVOT_HOLES_CM = [15, 20, 25, 30, 35, 40] as const;
+export type PivotHoleCm = (typeof PIVOT_HOLES_CM)[number];
+export const MIN_PIVOT_L_CM = 15;
+export const MAX_PIVOT_L_CM = 40;
 export const OSCILLATIONS_COUNT = 20;
 
 export type PivotSide = 'above' | 'below';
+
+export function isValidPivotHoleCm(val: number): boolean {
+  if (!Number.isFinite(val)) return false;
+  const abs = Math.abs(val);
+  return PIVOT_HOLES_CM.some((hole) => Math.abs(hole - abs) < 1e-6);
+}
+
+export function snapToPivotHoleCm(val: number): PivotHoleCm {
+  if (!Number.isFinite(val)) return 25;
+  const abs = Math.abs(val);
+  let nearest: PivotHoleCm = PIVOT_HOLES_CM[0];
+  let bestDist = Math.abs(abs - nearest);
+  for (const hole of PIVOT_HOLES_CM) {
+    const d = Math.abs(abs - hole);
+    if (d < bestDist) {
+      bestDist = d;
+      nearest = hole;
+    }
+  }
+  return nearest;
+}
 
 export interface CompoundReading {
   id: string;
   index: number;
   side: PivotSide;
-  /** Unsigned distance from CG in cm (10 to 45) */
+  /** Unsigned distance from CG in cm (fixed drilled holes: 15, 20, 25, 30, 35, 40) */
   lCm: number;
   /** Signed position from CG in cm (+l above CG, -l below CG) */
   signedLCm: number;
@@ -166,7 +189,7 @@ export function createCompoundReading(
 ): CompoundReading {
   const gMs2 = options?.gMs2 ?? TRUE_G_MS2;
   const kCm = options?.kCm ?? TRUE_K_CM;
-  const cleanL = roundTo(Math.max(MIN_PIVOT_L_CM, Math.min(MAX_PIVOT_L_CM, Math.abs(lCm))), 1);
+  const cleanL = snapToPivotHoleCm(Math.abs(lCm));
   const signedLCm = side === 'above' ? cleanL : -cleanL;
   const trueT = calculateCompoundPeriodS(cleanL, gMs2, kCm);
 
@@ -198,7 +221,7 @@ export function createCompoundReading(
 export function generateAutoCompoundReadings(
   rng: () => number = Math.random
 ): CompoundReading[] {
-  const positions = [15, 20, 25, 30, 35, 40];
+  const positions = [...PIVOT_HOLES_CM];
   const readings: CompoundReading[] = [];
   let idx = 1;
   for (const side of ['above', 'below'] as const) {
@@ -280,7 +303,7 @@ export function computeCompoundSummary(
         const gMs2 = (4 * Math.PI * Math.PI) / fitB;
         const fittedTMinS = 2 * Math.PI * Math.sqrt((2 * kM) / gMs2);
 
-        // Maximum T where BOTH conjugate roots l1 and l2 remain strictly inside the bar [10, 45] cm
+        // Maximum T where BOTH conjugate roots l1 and l2 remain strictly inside the drilled-hole span [15, 40] cm
         const tAtMinBar = calculateCompoundPeriodS(MIN_PIVOT_L_CM, gMs2, kCm);
         const tAtMaxBar = calculateCompoundPeriodS(MAX_PIVOT_L_CM, gMs2, kCm);
         const rawMaxBarT = Math.min(tAtMinBar, tAtMaxBar);
@@ -362,7 +385,7 @@ export function computeCompoundSummary(
 
 /**
  * Generates smooth theoretical T vs l curve branches for both sides of CG:
- * negative branch (-45 to -10 cm) and positive branch (+10 to +45 cm).
+ * negative branch (-40 to -15 cm) and positive branch (+15 to +40 cm).
  */
 export function buildCompoundCurveBranches(
   gMs2: number = TRUE_G_MS2,

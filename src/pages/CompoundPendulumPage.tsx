@@ -17,9 +17,8 @@ import {
 import {
   BAR_LENGTH_CM,
   CompoundReading,
-  MAX_PIVOT_L_CM,
-  MIN_PIVOT_L_CM,
   OSCILLATIONS_COUNT,
+  PIVOT_HOLES_CM,
   PivotSide,
   TRUE_G_MS2,
   TRUE_K_CM,
@@ -29,8 +28,10 @@ import {
   computeCompoundSummary,
   createCompoundReading,
   getTheoreticalMinPeriodS,
+  isValidPivotHoleCm,
   roundTo,
   sampleStopwatchNoiseS,
+  snapToPivotHoleCm,
 } from '../utils/compoundPendulum';
 import { ExperimentShell, HighlightGroup } from '../components/ExperimentShell';
 import { MobileStickyBar } from '../components/MobileStickyBar';
@@ -60,13 +61,8 @@ interface CompoundPendulumPageProps {
   onBackHome: () => void;
 }
 
-const HOLE_PRESETS_CM = [10, 15, 20, 25, 30, 35, 40, 45] as const;
-const STANDARD_BAR_HOLES_CM = [10, 15, 20, 25, 30, 35, 40, 45] as const;
-
-function snapToHoleCm(val: number): number {
-  const snapped = Math.round(val / 5) * 5;
-  return Math.min(MAX_PIVOT_L_CM, Math.max(MIN_PIVOT_L_CM, snapped));
-}
+const HOLE_PRESETS_CM = PIVOT_HOLES_CM;
+const STANDARD_BAR_HOLES_CM = PIVOT_HOLES_CM;
 
 export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   onBackHome,
@@ -80,7 +76,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
       }),
     []
   );
-  const [pivotLCm, setPivotLCm] = useState<number>(() => snapToHoleCm(initialSettings.pivotLCm));
+  const [pivotLCm, setPivotLCm] = useState<number>(() => snapToPivotHoleCm(initialSettings.pivotLCm));
   const [pivotSide, setPivotSide] = useState<PivotSide>(initialSettings.pivotSide);
   const [isSwinging, setIsSwinging] = useState<boolean>(true);
 
@@ -203,6 +199,12 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   }, []);
 
   const handleTime20Helper = () => {
+    if (!isValidPivotHoleCm(pivotLCm)) {
+      setWarningMsg(
+        'Pivot can only be placed at a drilled hole (15, 20, 25, 30, 35, or 40 cm from CG).'
+      );
+      return;
+    }
     const isDup = hasDuplicateSetting(
       readings,
       (r) => r.side === pivotSide && Math.abs(r.lCm - pivotLCm) < 0.05
@@ -236,6 +238,12 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   };
 
   const handleAddReading = () => {
+    if (!isValidPivotHoleCm(pivotLCm)) {
+      setWarningMsg(
+        'Pivot can only be placed at a drilled hole (15, 20, 25, 30, 35, or 40 cm from CG).'
+      );
+      return;
+    }
     if (stopwatchRunning) {
       setWarningMsg(
         `Timing in progress (${oscillationCount}/${OSCILLATIONS_COUNT} oscillations). Wait for all ${OSCILLATIONS_COUNT} oscillations to finish before recording.`
@@ -517,11 +525,11 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
       }
       mobileStickyBar={
         <MobileStickyBar>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <div className="flex items-center gap-1.5 text-[11px] font-mono tabular-nums shrink-0">
               <span className="text-amber-400">
                 ℓ:{pivotSide === 'above' ? '+' : '−'}
-                {pivotLCm.toFixed(1)}
+                {pivotLCm.toFixed(0)}
               </span>
               <span className="text-sky-300">
                 {captured20Sec !== null
@@ -529,16 +537,31 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                   : `${oscillationCount}/${OSCILLATIONS_COUNT}`}
               </span>
             </div>
-            <input
-              type="range"
-              aria-label="Pivot distance ℓ from CG (cm)"
-              min={MIN_PIVOT_L_CM}
-              max={MAX_PIVOT_L_CM}
-              step={5}
-              value={pivotLCm}
-              onChange={(e) => setPivotLCm(snapToHoleCm(parseFloat(e.target.value)))}
-              className="lab-slider flex-1 min-w-0 cursor-pointer"
-            />
+            <div
+              role="group"
+              aria-label="Select drilled hole distance from CG (cm)"
+              className="grid grid-cols-6 gap-1 flex-1 min-w-0"
+            >
+              {HOLE_PRESETS_CM.map((val) => {
+                const active = Math.abs(pivotLCm - val) < 0.05;
+                return (
+                  <button
+                    key={val}
+                    type="button"
+                    aria-pressed={active}
+                    data-testid={`cp-mobile-hole-${val}`}
+                    onClick={() => setPivotLCm(val)}
+                    className={`min-h-[34px] rounded text-[11px] font-mono font-semibold border transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-amber-500 text-slate-950 border-amber-400'
+                        : 'bg-slate-900 text-slate-300 border-slate-700'
+                    }`}
+                  >
+                    {val}
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -962,39 +985,41 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
 
             <div className="md:col-span-8 space-y-2">
               <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
-                <label htmlFor="cp-pivot-slider" className="font-medium text-slate-200">
-                  Pivot Distance from CG (ℓ)
-                </label>
-                <span className="font-mono font-semibold text-amber-400 tabular-nums">
-                  {signedLCm > 0 ? `+${pivotLCm.toFixed(1)}` : `−${pivotLCm.toFixed(1)}`} cm
+                <span id="cp-hole-selector-label" className="font-medium text-slate-200">
+                  Drilled Hole Position from CG (ℓ · 5 cm spacing)
+                </span>
+                <span
+                  data-testid="cp-selected-hole"
+                  className="font-mono font-semibold text-amber-400 tabular-nums"
+                >
+                  {signedLCm > 0 ? `+${pivotLCm.toFixed(0)}` : `−${pivotLCm.toFixed(0)}`} cm
                 </span>
               </div>
-              <input
-                id="cp-pivot-slider"
-                data-testid="cp-pivot-slider"
-                type="range"
-                min={MIN_PIVOT_L_CM}
-                max={MAX_PIVOT_L_CM}
-                step={5}
-                value={pivotLCm}
-                onChange={(e) => setPivotLCm(snapToHoleCm(parseFloat(e.target.value)))}
-                className="lab-slider w-full cursor-pointer"
-              />
-              <div className="flex flex-wrap gap-1.5">
-                {HOLE_PRESETS_CM.map((val) => (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => setPivotLCm(val)}
-                    className={`px-2 py-1 rounded text-[11px] font-mono border transition-colors cursor-pointer ${
-                      Math.abs(pivotLCm - val) < 0.05
-                        ? 'bg-amber-500/20 border-amber-400 text-amber-300 font-semibold'
-                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-600'
-                    }`}
-                  >
-                    {val} cm
-                  </button>
-                ))}
+              <div
+                role="group"
+                aria-labelledby="cp-hole-selector-label"
+                data-testid="cp-hole-selector"
+                className="grid grid-cols-3 sm:grid-cols-6 gap-2"
+              >
+                {HOLE_PRESETS_CM.map((val) => {
+                  const active = Math.abs(pivotLCm - val) < 0.05;
+                  return (
+                    <button
+                      key={val}
+                      type="button"
+                      aria-pressed={active}
+                      data-testid={`cp-hole-${val}`}
+                      onClick={() => setPivotLCm(val)}
+                      className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-mono border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold'
+                          : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'
+                      }`}
+                    >
+                      {val} cm
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>

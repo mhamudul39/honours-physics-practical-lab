@@ -7,9 +7,9 @@ import {
   ThermoEmfReading,
   ThermoEmfSummary,
   calculateThermoEmfMv,
-  roundTo,
 } from '../utils/thermoEmf';
 import { MIN_READINGS_FOR_RESULT } from '../utils/readingValidation';
+import { buildAlignedAxis } from '../utils/graphAxis';
 
 interface ThermoEmfGraphSectionProps {
   readings: ThermoEmfReading[];
@@ -31,47 +31,43 @@ export const ThermoEmfGraphSection: React.FC<ThermoEmfGraphSectionProps> = ({
   const plotW = GW - padL - padR;
   const plotH = GH - padT - padB;
 
-  const { xMax, xTicks, yMax, yTicks } = useMemo(() => {
+  const { xMax, xTicks, xDecimals, yMax, yTicks, yDecimals } = useMemo(() => {
     const maxDataT = readings.reduce((acc, r) => Math.max(acc, r.hotTempC), 0);
-    const niceXMax =
-      readings.length > 0
-        ? Math.max(150, Math.ceil((maxDataT * 1.15) / 50) * 50)
-        : 300;
-    const xStep = niceXMax > 250 ? 50 : 25;
-    const nextXTicks: number[] = [];
-    for (let x = 0; x <= niceXMax + 0.001; x += xStep) {
-      nextXTicks.push(roundTo(x, 0));
-    }
+    const rawXMax = readings.length > 0 ? Math.max(150, maxDataT * 1.15) : 300;
+    const xAxis = buildAlignedAxis(0, rawXMax, 6, {
+      clampMinZero: true,
+      fixedStep: rawXMax > 250 ? 50 : 25,
+    });
 
     const eVals = readings.map((r) => r.measuredEmfMv);
     if (resultUnlocked && summary.fittedAMvPerC !== null && summary.fittedBMvPerC2 !== null) {
       eVals.push(
-        calculateThermoEmfMv(niceXMax, summary.fittedAMvPerC, summary.fittedBMvPerC2)
+        calculateThermoEmfMv(xAxis.max, summary.fittedAMvPerC, summary.fittedBMvPerC2)
       );
     }
     if (resultUnlocked) {
       eVals.push(
         calculateThermoEmfMv(
-          niceXMax,
+          xAxis.max,
           STANDARD_SEEBECK_A_MV_PER_C,
           STANDARD_SEEBECK_B_MV_PER_C2
         )
       );
     }
 
-    const rawYMax = eVals.length > 0 ? Math.max(...eVals, 2) : 16;
-    const step = rawYMax > 12 ? 4 : rawYMax > 6 ? 2 : 1;
-    const niceYMax = Math.max(step * 3, Math.ceil((rawYMax * 1.12) / step) * step);
-    const nextYTicks: number[] = [];
-    for (let y = 0; y <= niceYMax + 0.001; y += step) {
-      nextYTicks.push(roundTo(y, 1));
-    }
+    const rawYMax = eVals.length > 0 ? Math.max(...eVals, 2) * 1.12 : 16;
+    const yAxis = buildAlignedAxis(0, rawYMax, 5, {
+      clampMinZero: true,
+      minSpan: 2,
+    });
 
     return {
-      xMax: niceXMax,
-      xTicks: nextXTicks,
-      yMax: niceYMax,
-      yTicks: nextYTicks,
+      xMax: xAxis.max,
+      xTicks: xAxis.ticks,
+      xDecimals: xAxis.decimals,
+      yMax: yAxis.max,
+      yTicks: yAxis.ticks,
+      yDecimals: Math.max(1, yAxis.decimals),
     };
   }, [readings, summary.fittedAMvPerC, summary.fittedBMvPerC2, resultUnlocked]);
 
@@ -207,8 +203,9 @@ export const ThermoEmfGraphSection: React.FC<ThermoEmfGraphSectionProps> = ({
                   fill="#94a3b8"
                   fontSize="10.5"
                   fontFamily="IBM Plex Mono, monospace"
+                  data-testid="te-y-tick"
                 >
-                  {y.toFixed(1)}
+                  {y.toFixed(yDecimals)}
                 </text>
               </g>
             ))}
@@ -231,8 +228,9 @@ export const ThermoEmfGraphSection: React.FC<ThermoEmfGraphSectionProps> = ({
                   fill="#94a3b8"
                   fontSize="10.5"
                   fontFamily="IBM Plex Mono, monospace"
+                  data-testid="te-x-tick"
                 >
-                  {x.toFixed(0)}
+                  {x.toFixed(xDecimals)}
                 </text>
               </g>
             ))}

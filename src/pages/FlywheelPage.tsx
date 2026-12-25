@@ -560,10 +560,11 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
             title: 'Calculated Moment of Inertia I (kg·m²) vs Hanging Mass m (kg)',
             xLabel: 'Hanging Mass m (kg)',
             yLabel: 'Moment of Inertia I (kg·m²)',
-            emptyNote: 'Add readings to display the I vs m graph here.',
+            xDomain: [mMin, mMax],
+            emptyNote: 'Add readings to display the I vs m scatter graph here.',
             series: [
               {
-                name: 'Measured I',
+                name: 'Measured I (scatter)',
                 kind: 'scatter',
                 color: '#0f172a',
                 points: readings.map((r) => ({ x: r.massKg, y: r.calculatedI })),
@@ -575,8 +576,8 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                       kind: 'dashed' as const,
                       color: '#0369a1',
                       points: [
-                        { x: Math.min(...readings.map((r) => r.massKg)), y: summary.averageI },
-                        { x: Math.max(...readings.map((r) => r.massKg)), y: summary.averageI },
+                        { x: mMin, y: summary.averageI },
+                        { x: mMax, y: summary.averageI },
                       ],
                     },
                   ]
@@ -1239,16 +1240,32 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
               {yTicks.map((val) => (
                 <g key={val.toFixed(4)}>
                   <line x1={padL} y1={yToPx(val)} x2={GW - padR} y2={yToPx(val)} stroke="#1e293b" strokeWidth="1" />
-                  <text x={padL - 8} y={yToPx(val) + 4} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
-                    {val.toFixed(3)}
+                  <text
+                    x={padL - 8}
+                    y={yToPx(val) + 4}
+                    textAnchor="end"
+                    fill="#94a3b8"
+                    fontSize="10"
+                    fontFamily="IBM Plex Mono, monospace"
+                    data-testid="fw-y-tick"
+                  >
+                    {val.toFixed(Math.max(3, yAxis.decimals))}
                   </text>
                 </g>
               ))}
               {xTicks.map((mVal) => (
                 <g key={mVal.toFixed(2)}>
                   <line x1={xToPx(mVal)} y1={padT} x2={xToPx(mVal)} y2={padT + plotH} stroke="#1e293b" strokeWidth="1" />
-                  <text x={xToPx(mVal)} y={padT + plotH + 16} textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
-                    {mVal.toFixed(1)}
+                  <text
+                    x={xToPx(mVal)}
+                    y={padT + plotH + 16}
+                    textAnchor="middle"
+                    fill="#94a3b8"
+                    fontSize="10.5"
+                    fontFamily="IBM Plex Mono, monospace"
+                    data-testid="fw-x-tick"
+                  >
+                    {mVal.toFixed(Math.max(1, xAxis.decimals))}
                   </text>
                 </g>
               ))}
@@ -1298,8 +1315,22 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                   fill="#f59e0b"
                   stroke="#0b1120"
                   strokeWidth="1.8"
+                  data-testid="fw-scatter-point"
                 />
               ))}
+
+              {readings.length === 0 && (
+                <text
+                  x={padL + plotW / 2}
+                  y={padT + plotH / 2}
+                  textAnchor="middle"
+                  fill="#64748b"
+                  fontSize="11.5"
+                  fontFamily="IBM Plex Mono, monospace"
+                >
+                  Run at least 3 different hanging masses m (kg) to plot I vs m &amp; mean line
+                </text>
+              )}
             </svg>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-400">
