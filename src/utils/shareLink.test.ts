@@ -24,7 +24,7 @@ test('resolveRouteFromPathname maps root to home, static pages, every ready slug
   }
 
   assert.equal(resolveRouteFromPathname('/xyz-abc'), 'not-found');
-  assert.equal(resolveRouteFromPathname('/wavelength-biprism'), 'not-found');
+  assert.equal(resolveRouteFromPathname('/meldes-experiment'), 'not-found');
   assert.equal(resolveRouteFromPathname('/does-not-exist'), 'not-found');
   assert.equal(resolveRouteFromPathname('/nested/unknown/path'), 'not-found');
 });

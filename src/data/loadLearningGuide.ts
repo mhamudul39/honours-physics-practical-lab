@@ -36,6 +36,11 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'spectrometer-setup': () => import('./guides/spectrometer-setup'),
   'refractive-index-prism': () => import('./guides/refractive-index-prism'),
   'dispersive-power-prism': () => import('./guides/dispersive-power-prism'),
+  'wavelength-biprism': () => import('./guides/wavelength-biprism'),
+  'newtons-rings-radius': () => import('./guides/newtons-rings-radius'),
+  'newtons-rings-wavelength': () => import('./guides/newtons-rings-wavelength'),
+  'specific-rotation-polarimeter': () => import('./guides/specific-rotation-polarimeter'),
+  'spring-constant-effective-mass': () => import('./guides/spring-constant-effective-mass'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

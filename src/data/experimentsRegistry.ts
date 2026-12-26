@@ -611,42 +611,72 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'wavelength-biprism',
     course: 'optics-i',
     englishName: 'Wavelength by Biprism',
-    descriptionEn: "Measure interference fringe width with Fresnel's biprism to find light wavelength.",
+    descriptionEn:
+      "Measure interference fringe width with Fresnel's biprism and virtual source separation by the convex lens displacement method to determine light wavelength.",
     formula: 'λ = βd / D',
+    component: React.lazy(() =>
+      import('../pages/BiprismWavelengthPage').then((m) => ({
+        default: m.BiprismWavelengthPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'newtons-rings-radius',
     course: 'optics-i',
     englishName: "Newton's Rings: Radius of Curvature",
-    descriptionEn: "Measure diameters of Newton's rings to find the radius of curvature of a convex lens.",
-    formula: 'R = (Dₙ₊ₚ² − Dₙ²) / (4pλ)',
+    descriptionEn:
+      "Measure dark Newton's ring diameters with sodium light (λ = 589 nm) and plot D_n² versus ring number n to determine the radius of curvature R of a plano-convex lens.",
+    formula: 'D_n² = 4 n λ R',
+    component: React.lazy(() =>
+      import('../pages/NewtonsRingsRadiusPage').then((m) => ({
+        default: m.NewtonsRingsRadiusPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'newtons-rings-wavelength',
     course: 'optics-i',
     englishName: "Newton's Rings: Sodium Wavelength",
-    descriptionEn: "Use a lens of known curvature to measure the wavelength of sodium light from Newton's rings.",
+    descriptionEn:
+      "Use a plano-convex lens of known radius of curvature R and measure dark Newton's ring diameters to determine the wavelength of sodium light.",
     formula: 'λ = (Dₙ₊ₚ² − Dₙ²) / (4pR)',
+    component: React.lazy(() =>
+      import('../pages/NewtonsRingsWavelengthPage').then((m) => ({
+        default: m.NewtonsRingsWavelengthPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'specific-rotation-polarimeter',
     course: 'optics-i',
     englishName: 'Polarimeter: Specific Rotation',
-    descriptionEn: 'Measure optical rotation of polarized light in sugar solution to find specific rotation.',
-    formula: 'S = θ / (l·c)',
+    descriptionEn:
+      'Match the Laurent half-shade polarimeter for distilled water and sugar solutions to plot rotation θ versus concentration c and find specific rotation [α].',
+    formula: '[α] = θ / (l·c)',
+    component: React.lazy(() =>
+      import('../pages/PolarimeterPage').then((m) => ({
+        default: m.PolarimeterPage,
+      }))
+    ),
   }),
 
   // 6. Vibration and Waves Lab (6)
-  comingSoonEntry({
+  readyEntry({
     id: 'spring-constant-effective-mass',
     course: 'vibration-waves',
     englishName: 'Spring Constant and Effective Mass',
-    descriptionEn: 'Plot T² versus hanging mass to find spring constant k and effective mass of the spring.',
-    formula: 'T = 2π√[(M + m_eff) / k]',
+    descriptionEn:
+      'Time 20 vertical oscillations across distinct added masses and plot T² versus m to determine spring constant k and effective mass m_eff.',
+    formula: 'T² = (4π² / k)(m + m_eff)',
+    component: React.lazy(() =>
+      import('../pages/SpringConstantPage').then((m) => ({
+        default: m.SpringConstantPage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'sonometer',

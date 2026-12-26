@@ -75,7 +75,7 @@ test('extractReadySlugsFromRegistrySource matches getExperimentSlugs() 100% and 
   );
   const extracted = extractReadySlugsFromRegistrySource(registrySource);
   assert.deepEqual(extracted, getExperimentSlugs());
-  assert.equal(extracted.length, 33);
+  assert.equal(extracted.length, 38);
 
   const xml = generateSitemapXml(SITEMAP_CANONICAL_ORIGIN, extracted, '2026-12-22');
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));

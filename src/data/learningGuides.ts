@@ -1,3 +1,9 @@
+import wavelengthBiprismGuide from './guides/wavelength-biprism';
+import newtonsRingsRadiusGuide from './guides/newtons-rings-radius';
+import newtonsRingsWavelengthGuide from './guides/newtons-rings-wavelength';
+import specificRotationPolarimeterGuide from './guides/specific-rotation-polarimeter';
+import springConstantEffectiveMassGuide from './guides/spring-constant-effective-mass';
+
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
   whatItDoes: 'What it does',
@@ -4922,6 +4928,11 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
       },
     ],
   },
+  'wavelength-biprism': wavelengthBiprismGuide,
+  'newtons-rings-radius': newtonsRingsRadiusGuide,
+  'newtons-rings-wavelength': newtonsRingsWavelengthGuide,
+  'specific-rotation-polarimeter': specificRotationPolarimeterGuide,
+  'spring-constant-effective-mass': springConstantEffectiveMassGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {
