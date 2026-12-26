@@ -1,0 +1,71 @@
+import type { ExperimentLearningGuide } from './guideShared';
+
+const guideCache = new Map<string, ExperimentLearningGuide>();
+const inflight = new Map<string, Promise<ExperimentLearningGuide | undefined>>();
+
+const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningGuide }>> = {
+  'katers-pendulum': () => import('./guides/katers-pendulum'),
+  'searles-apparatus': () => import('./guides/searles-apparatus'),
+  'flywheel': () => import('./guides/flywheel'),
+  'meter-bridge': () => import('./guides/meter-bridge'),
+  'sonometer': () => import('./guides/sonometer'),
+  'lees-disc': () => import('./guides/lees-disc'),
+  'compound-pendulum': () => import('./guides/compound-pendulum'),
+  'youngs-modulus-bending': () => import('./guides/youngs-modulus-bending'),
+  'surface-tension-water-capillary': () => import('./guides/surface-tension-water-capillary'),
+  'surface-tension-mercury-quincke': () => import('./guides/surface-tension-mercury-quincke'),
+  'coefficient-of-viscosity-capillary': () => import('./guides/coefficient-of-viscosity-capillary'),
+  'thermal-conductivity-copper-searle': () => import('./guides/thermal-conductivity-copper-searle'),
+  'platinum-resistance-thermometer': () => import('./guides/platinum-resistance-thermometer'),
+  'thermo-emf-thermocouple': () => import('./guides/thermo-emf-thermocouple'),
+  'calibration-thermocouple-neutral-temp': () => import('./guides/calibration-thermocouple-neutral-temp'),
+  'coefficient-of-linear-expansion': () => import('./guides/coefficient-of-linear-expansion'),
+  'specific-heat-calorimeter': () => import('./guides/specific-heat-calorimeter'),
+  'ohms-law': () => import('./guides/ohms-law'),
+  'kirchhoffs-laws': () => import('./guides/kirchhoffs-laws'),
+  'specific-resistance-wire': () => import('./guides/specific-resistance-wire'),
+  'post-office-box': () => import('./guides/post-office-box'),
+  'millikans-oil-drop': () => import('./guides/millikans-oil-drop'),
+  'electronics-instrumentation': () => import('./guides/electronics-instrumentation'),
+  'iv-si-diode': () => import('./guides/iv-si-diode'),
+  'iv-zener-diode': () => import('./guides/iv-zener-diode'),
+  'half-wave-rectifier': () => import('./guides/half-wave-rectifier'),
+  'full-wave-rectifier': () => import('./guides/full-wave-rectifier'),
+  'transistor-characteristics': () => import('./guides/transistor-characteristics'),
+  'transistor-amplifier': () => import('./guides/transistor-amplifier'),
+  'spectrometer-setup': () => import('./guides/spectrometer-setup'),
+  'refractive-index-prism': () => import('./guides/refractive-index-prism'),
+  'dispersive-power-prism': () => import('./guides/dispersive-power-prism'),
+};
+
+export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {
+  return guideCache.get(experimentId);
+}
+
+export function loadLearningGuide(experimentId: string): Promise<ExperimentLearningGuide | undefined> {
+  const cached = guideCache.get(experimentId);
+  if (cached) return Promise.resolve(cached);
+  const existing = inflight.get(experimentId);
+  if (existing) return existing;
+  const loader = GUIDE_LOADERS[experimentId];
+  if (!loader) return Promise.resolve(undefined);
+  const promise = loader()
+    .then((mod) => {
+      guideCache.set(experimentId, mod.default);
+      inflight.delete(experimentId);
+      return mod.default;
+    })
+    .catch((err) => {
+      inflight.delete(experimentId);
+      console.error(`Failed to load learning guide for ${experimentId}:`, err);
+      return undefined;
+    });
+  inflight.set(experimentId, promise);
+  return promise;
+}
+
+export function preloadLearningGuide(experimentId: string): void {
+  if (!guideCache.has(experimentId) && !inflight.has(experimentId) && GUIDE_LOADERS[experimentId]) {
+    void loadLearningGuide(experimentId);
+  }
+}

@@ -1,11 +1,9 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ApparatusDiagramFrame } from '../components/ApparatusDiagramFrame';
+import { MobileReadoutPanel } from '../components/MobileReadoutPanel';
+import { useIsPhone } from '../utils/useIsPhone';
 import { AlertTriangle, Play, Plus, RotateCcw, Square, Trash2 } from 'lucide-react';
-import {
-  FLYWHEEL_REPORT,
-  FLYWHEEL_TEXTS,
-  FLYWHEEL_VIVA,
-} from '../data/experimentsContent';
+import { FLYWHEEL_REPORT, FLYWHEEL_TEXTS, FLYWHEEL_VIVA } from '../data/content/flywheel';
 import {
   AXLE_RADIUS_M,
   FALL_HEIGHT_M,
@@ -66,6 +64,7 @@ const getCoastDurationRealS = (n2Revs: number) => clamp(3.8 + (n2Revs - 20) * 0.
 const getWeightHeightPx = (m: number) => clamp(16 + m * 10, 20, 52);
 
 export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
+  const isPhone = useIsPhone();
   const initialSettings = useMemo(
     () => loadInitialSettings('flywheel', { massKg: 1 }),
     []
@@ -686,9 +685,28 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
         <ApparatusDiagramFrame
           title="Flywheel Moment of Inertia Apparatus"
           testIdPrefix="flywheel-diagram"
+          mobilePanel={
+            <MobileReadoutPanel
+              title={FLYWHEEL_TEXTS.labels.stopwatch}
+              statusText={livePhaseLabel}
+              statusColor={liveTimeLocked ? '#10b981' : '#38bdf8'}
+              items={[
+                {
+                  label: 'Elapsed Time',
+                  value: liveTimeText,
+                  color: liveTimeLocked ? '#34d399' : '#fbbf24',
+                },
+                {
+                  label: 'Hanging Mass (m)',
+                  value: `${formattedMass} kg`,
+                  color: '#fde68a',
+                },
+              ]}
+            />
+          }
         >
             <svg
-              viewBox="28 32 852 416"
+              viewBox={isPhone ? '28 32 586 416' : '28 32 852 416'}
               className="block w-full h-auto select-none"
               data-testid="flywheel-svg"
               role="img"
@@ -880,6 +898,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                 </g>
               </HighlightGroup>
 
+              {!isPhone && (
               <HighlightGroup partKey="stopwatch">
                 {/* Digital Stopwatch Card */}
                 <g transform="translate(650, 128)">
@@ -913,6 +932,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
                   </text>
                 </g>
               </HighlightGroup>
+              )}
 
               {/* Exact Bangla Labels with clear leader lines */}
               <g fontSize="13.4" fontWeight="600">

@@ -10,11 +10,7 @@ import {
   Snowflake,
   Trash2,
 } from 'lucide-react';
-import {
-  THERMO_EMF_REPORT,
-  THERMO_EMF_TEXTS,
-  THERMO_EMF_VIVA,
-} from '../data/experimentsContent';
+import { THERMO_EMF_REPORT, THERMO_EMF_TEXTS, THERMO_EMF_VIVA } from '../data/content/thermo-emf';
 import {
   EMF_JITTER_MV,
   HOT_TEMP_LIMITS_C,

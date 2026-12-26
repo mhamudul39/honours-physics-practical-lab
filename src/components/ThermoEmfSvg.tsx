@@ -1,6 +1,8 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
 import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
+import { MobileReadoutPanel } from './MobileReadoutPanel';
+import { useIsPhone } from '../utils/useIsPhone';
 import {
   HOT_TEMP_LIMITS_C,
   InstrumentMode,
@@ -119,13 +121,60 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
       : 'Slide jockey right (larger l) to null'
     : 'Steady reading — click Add Reading';
 
+  const isPhone = useIsPhone();
+
   return (
     <ApparatusDiagramFrame
       title="Thermocouple Thermo-EMF Apparatus"
       testIdPrefix="thermo-emf-diagram"
+      mobilePanel={
+        isPhone ? (
+          <MobileReadoutPanel
+            title="Thermocouple Readout"
+            status={{
+              text: statusText,
+              tone: !coldJunctionInIce
+                ? 'rose'
+                : isPotMode && state.isPotBalanced
+                ? 'emerald'
+                : 'sky',
+            }}
+            items={[
+              { label: 'Hot Junction (t)', value: `${hotTempC.toFixed(0)}°C`, tone: 'amber' },
+              {
+                label: 'Cold Junction',
+                value: coldJunctionInIce ? '0.0°C (Ice)' : '25.0°C (Air!)',
+                tone: coldJunctionInIce ? 'sky' : 'rose',
+              },
+              {
+                label: 'Instrument',
+                value: isPotMode ? 'Potentiometer' : 'Millivoltmeter',
+                tone: 'slate',
+              },
+              {
+                label: isPotMode ? 'Jockey (l)' : 'Temp Diff (ΔT)',
+                value: isPotMode
+                  ? `${jockeyPosCm.toFixed(1)} cm (${
+                      state.isPotBalanced
+                        ? 'Null'
+                        : `${state.galvanometerDiv >= 0 ? '+' : ''}${state.galvanometerDiv.toFixed(1)}`
+                    })`
+                  : `${(hotTempC - state.coldTempC).toFixed(1)}°C`,
+                tone: isPotMode && state.isPotBalanced ? 'emerald' : 'slate',
+              },
+              {
+                label: isPotMode && !state.isPotBalanced ? 'Pot. Voltage (k·l)' : 'Thermo-emf (E)',
+                value: `${displayedEmfMv.toFixed(3)} mV`,
+                tone: 'amber',
+              },
+            ]}
+            note={hintText}
+          />
+        ) : undefined
+      }
     >
     <svg
-      viewBox="8 4 902 436"
+      viewBox={isPhone ? '8 4 608 436' : '8 4 902 436'}
       className="w-full h-auto block select-none"
       data-testid="thermo-emf-apparatus-svg"
       role="img"
@@ -958,8 +1007,9 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
       </HighlightGroup>
 
       {/* ================================================================= */}
-      {/* 7. RIGHT-HAND LIVE THERMOCOUPLE READOUT PANEL                     */}
+      {/* 7. RIGHT-HAND LIVE THERMOCOUPLE READOUT PANEL (Desktop only)      */}
       {/* ================================================================= */}
+      {!isPhone && (
       <g>
         <rect
           x="624"
@@ -1197,6 +1247,7 @@ export const ThermoEmfSvg: React.FC<ThermoEmfSvgProps> = ({
           {hintText}
         </text>
       </g>
+      )}
     </svg>
     </ApparatusDiagramFrame>
   );

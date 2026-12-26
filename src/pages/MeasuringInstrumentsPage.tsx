@@ -7,7 +7,7 @@ import {
   Trash2,
   XCircle,
 } from 'lucide-react';
-import { STANDING_TEXTS } from '../data/experimentsContent';
+import { STANDING_TEXTS } from '../data/sharedTexts';
 import {
   MEASURING_REPORT,
   MEASURING_TABS,

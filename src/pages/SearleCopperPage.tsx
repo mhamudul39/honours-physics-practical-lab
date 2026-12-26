@@ -11,11 +11,7 @@ import {
   Square,
   Trash2,
 } from 'lucide-react';
-import {
-  SEARLE_COPPER_REPORT,
-  SEARLE_COPPER_TEXTS,
-  SEARLE_COPPER_VIVA,
-} from '../data/experimentsContent';
+import { SEARLE_COPPER_REPORT, SEARLE_COPPER_TEXTS, SEARLE_COPPER_VIVA } from '../data/content/searle-copper';
 import {
   BAR_WELL_SPACING_CM,
   DIAMETER_LIMITS_CM,

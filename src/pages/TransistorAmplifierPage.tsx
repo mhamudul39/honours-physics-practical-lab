@@ -39,11 +39,7 @@ import {
   sampleAmplifierCurve,
   validateAmplifierReading,
 } from '../utils/transistorAmplifier';
-import {
-  TRANSISTOR_AMP_REPORT,
-  TRANSISTOR_AMP_TEXTS,
-  TRANSISTOR_AMP_VIVA,
-} from '../data/experimentsContent';
+import { TRANSISTOR_AMP_REPORT, TRANSISTOR_AMP_TEXTS, TRANSISTOR_AMP_VIVA } from '../data/content/transistor-amp';
 import { getNextReadingSeq } from '../utils/experimentStorage';
 import {
   loadInitialSettings,

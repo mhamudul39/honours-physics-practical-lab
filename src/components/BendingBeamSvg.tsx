@@ -11,6 +11,7 @@ import {
 } from '../utils/youngsModulusBending';
 import { HighlightGroup } from './ExperimentShell';
 import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
+import { useIsPhone } from '../utils/useIsPhone';
 
 interface BendingBeamSvgProps {
   config: BeamConfig;
@@ -80,13 +81,93 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
       ? '#f59e0b'
       : null;
 
+  const isPhone = useIsPhone();
+
+  const mobilePanel = (
+    <div className="rounded-xl border border-slate-700/80 bg-[#0b1120] p-3 font-mono">
+      <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-200">
+          {inst.label} View
+        </span>
+        <span className="text-[11px] text-slate-400">
+          LC = {inst.leastCountMm.toFixed(2)} mm
+        </span>
+      </div>
+      <div className="flex items-center gap-3">
+        <svg
+          viewBox="64 64 156 160"
+          className="w-24 h-24 shrink-0 select-none"
+          aria-hidden="true"
+        >
+          {instrument === 'microscope' ? (
+            <g>
+              <circle cx="142" cy="148" r="74" fill="#0b1120" stroke="#475569" strokeWidth="3" />
+              <line x1="68" y1="148" x2="216" y2="148" stroke="#38bdf8" strokeWidth="1.4" strokeOpacity="0.85" />
+              <line x1="142" y1="74" x2="142" y2="222" stroke="#38bdf8" strokeWidth="1.4" strokeOpacity="0.85" />
+              <line
+                x1="88"
+                y1={clamp(148 - depressionMm * 4.5, 92, 148)}
+                x2="196"
+                y2={clamp(148 - depressionMm * 4.5, 92, 148)}
+                stroke="#475569"
+                strokeWidth="1.2"
+                strokeDasharray="3 3"
+              />
+              <line x1="142" y1="220" x2="142" y2="152" stroke="#e2e8f0" strokeWidth="3.2" />
+              <polygon points="136,158 142,148 148,158" fill="#fbbf24" />
+            </g>
+          ) : (
+            <g>
+              <circle cx="142" cy="148" r="74" fill="#0b1120" stroke="#475569" strokeWidth="3" />
+              <g transform={`rotate(${dialAngleDeg.toFixed(1)} 142 148)`}>
+                {Array.from({ length: 20 }).map((_, i) => {
+                  const angle = (i * 18 * Math.PI) / 180;
+                  const rOuter = 68;
+                  const rInner = i % 2 === 0 ? 54 : 60;
+                  return (
+                    <line
+                      key={i}
+                      x1={142 + rInner * Math.sin(angle)}
+                      y1={148 - rInner * Math.cos(angle)}
+                      x2={142 + rOuter * Math.sin(angle)}
+                      y2={148 - rOuter * Math.cos(angle)}
+                      stroke={i === 0 ? '#f59e0b' : '#cbd5e1'}
+                      strokeWidth={i % 2 === 0 ? 2 : 1.1}
+                    />
+                  );
+                })}
+                <circle cx="142" cy="148" r="14" fill="#1e293b" stroke="#f59e0b" strokeWidth="1.5" />
+              </g>
+              <polygon points="137,66 147,66 142,76" fill="#f59e0b" />
+            </g>
+          )}
+        </svg>
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between text-xs">
+            <span className="text-slate-400">Zero Ref (R₀)</span>
+            <span className="text-slate-200 font-semibold">{inst.zeroRefMm.toFixed(2)} mm</span>
+          </div>
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between text-xs">
+            <span className="text-slate-400">Scale (R)</span>
+            <span className="text-slate-100 font-semibold">{scaleReadingMm.toFixed(3)} mm</span>
+          </div>
+          <div className="rounded-lg bg-slate-900/90 border border-sky-500/40 px-2.5 py-1.5 flex items-center justify-between text-sm">
+            <span className="text-sky-300 font-semibold">Depression δ</span>
+            <span className="text-sky-400 font-bold">{depressionMm.toFixed(3)} mm</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Young's Modulus by Bending of a Beam Apparatus"
       testIdPrefix="bending-beam-diagram"
+      mobilePanel={mobilePanel}
     >
     <svg
-      viewBox="14 10 892 430"
+      viewBox={isPhone ? '14 10 588 430' : '14 10 892 430'}
       className="block w-full h-auto select-none"
       data-testid="bending-beam-svg"
       role="img"
@@ -493,7 +574,8 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
         </g>
       </HighlightGroup>
 
-      {/* Right Side Magnified Instrument Readout Panel */}
+      {/* Right Side Magnified Instrument Readout Panel (Desktop only) */}
+      {!isPhone && (
       <HighlightGroup partKey="measuringInstrument">
         <g transform="translate(612, 40)">
           <rect
@@ -673,6 +755,7 @@ export const BendingBeamSvg: React.FC<BendingBeamSvgProps> = ({
           </text>
         </g>
       </HighlightGroup>
+      )}
 
       {/* Clean Top & Support Labels (well clear of beam and reference line) */}
       <text x="36" y="34" fill="#cbd5e1" fontSize="13.4" fontWeight="600">

@@ -1,5 +1,7 @@
 import React from 'react';
 import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
+import { MobileReadoutPanel } from './MobileReadoutPanel';
+import { useIsPhone } from '../utils/useIsPhone';
 import {
   CALORIMETER_METALS,
   CalorimeterState,
@@ -54,13 +56,66 @@ export const SpecificHeatCalorimeterSvg: React.FC<
     ? 'Not Stirred — Stir Gently'
     : 'Metal in Heater — Drop Now';
 
+  const isPhone = useIsPhone();
+
+  const guidanceText = !state.isDropped
+    ? 'Click Drop Metal into Calorimeter'
+    : !state.isStirred
+    ? 'Click Stir Water to reach equilibrium'
+    : 'Equilibrium reached — click Add Reading';
+
+  const mobilePanel = (
+    <MobileReadoutPanel
+      title="Calorimetry Readout"
+      statusText={statusHeadline}
+      statusColor={statusColor}
+      items={[
+        {
+          label: 'Solid Metal',
+          value: `${metal.name} (${metal.symbol})`,
+          color: metal.pieceHighlight,
+        },
+        {
+          label: 'Metal Mass',
+          value: `${state.metalMassG.toFixed(0)} g (θ₂=${state.hotMetalTempC.toFixed(0)}°C)`,
+          color: '#fb923c',
+        },
+        {
+          label: 'Water + W',
+          value: `${state.waterMassG.toFixed(0)} g + ${state.waterEquivalentG.toFixed(0)} g`,
+          color: '#7dd3fc',
+        },
+        {
+          label: 'Initial θ₁',
+          value: `${state.initialWaterTempC.toFixed(1)}°C`,
+          color: '#cbd5e1',
+        },
+        {
+          label: 'Mixture θ',
+          value: state.isDropped
+            ? `${state.liveCalorimeterTempC.toFixed(2)}°C`
+            : `${state.initialWaterTempC.toFixed(2)}°C (cold)`,
+          color: isReadyToRecord ? '#34d399' : '#fbbf24',
+        },
+        {
+          label: 'Water Rise Δθ',
+          value: state.isDropped ? `+${state.waterTempRiseC.toFixed(2)}°C` : '—',
+          color: '#38bdf8',
+        },
+      ]}
+      hint={guidanceText}
+      hintHighlight={isReadyToRecord}
+    />
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Calorimeter Method of Mixtures Apparatus"
       testIdPrefix="sh-diagram"
+      mobilePanel={mobilePanel}
     >
     <svg
-      viewBox="26 12 884 418"
+      viewBox={isPhone ? '24 12 596 418' : '26 12 884 418'}
       className="w-full h-auto block select-none bg-[#0b1120]"
       role="img"
       aria-label={`Calorimeter method of mixtures apparatus with ${metal.name} solid (${state.metalMassG} g) and ${state.waterMassG} g water`}
@@ -575,9 +630,10 @@ export const SpecificHeatCalorimeterSvg: React.FC<
       </g>
 
       {/* ========================================================= */}
-      {/* RIGHT READOUT PANEL (x = 626..900)                        */}
+      {/* RIGHT READOUT PANEL (x = 626..900, Desktop only)          */}
       {/* Zero answer leakage — no standard s₀ shown anywhere here  */}
       {/* ========================================================= */}
+      {!isPhone && (
       <g>
         <rect
           x="626"
@@ -715,15 +771,10 @@ export const SpecificHeatCalorimeterSvg: React.FC<
           fontSize="11"
           fontFamily="monospace"
         >
-          {state.metalMassG <= 0
-            ? 'Select metal mass > 0 g first'
-            : !state.isDropped
-            ? 'Click Drop Hot Metal & Stir below'
-            : !state.isStirred
-            ? 'Stir gently before reading θ'
-            : 'Steady θ reached — click Add Reading'}
+          {guidanceText}
         </text>
       </g>
+      )}
     </svg>
     </ApparatusDiagramFrame>
   );

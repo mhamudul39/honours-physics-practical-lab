@@ -1,11 +1,12 @@
-import React, { createContext, useContext, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Download, Home, Loader2, MessageSquare } from 'lucide-react';
-import { SHARE_TEXTS } from '../data/experimentsContent';
+import { SHARE_TEXTS } from '../data/sharedTexts';
 import { getExperimentById } from '../data/experimentsRegistry';
+import type { ExperimentLearningGuide } from '../data/guideShared';
 import {
-  ExperimentLearningGuide,
-  getLearningGuide,
-} from '../data/learningGuides';
+  getCachedLearningGuide,
+  loadLearningGuide,
+} from '../data/loadLearningGuide';
 import { useAppNavigate } from '../utils/navigationContext';
 import { exportReportElementToPdf } from '../utils/pdfReport';
 import { CopyLinkButton } from './CopyLinkButton';
@@ -88,9 +89,34 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
   const [highlightedPart, setHighlightedPart] = useState<string | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [loadedGuide, setLoadedGuide] = useState<ExperimentLearningGuide | undefined>(() =>
+    learningGuide ?? getCachedLearningGuide(experimentId)
+  );
   const shellRootRef = useRef<HTMLDivElement>(null);
   const navigate = useAppNavigate();
-  const resolvedGuide = learningGuide ?? getLearningGuide(experimentId);
+
+  useEffect(() => {
+    if (learningGuide) {
+      setLoadedGuide(learningGuide);
+      return;
+    }
+    const cached = getCachedLearningGuide(experimentId);
+    if (cached) {
+      setLoadedGuide(cached);
+      return;
+    }
+    let active = true;
+    loadLearningGuide(experimentId).then((guide) => {
+      if (active && guide) {
+        setLoadedGuide(guide);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [experimentId, learningGuide]);
+
+  const resolvedGuide = learningGuide ?? loadedGuide;
   const registryEntry = getExperimentById(experimentId);
   const displayTitle = registryEntry ? registryEntry.englishName : title;
   const displaySubtitle = registryEntry ? registryEntry.banglaName : subtitle;

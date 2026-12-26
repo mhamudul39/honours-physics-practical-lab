@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, ListChecks, Play, X } from 'lucide-react';
-import { GUIDE_TEXTS, GuideStepItem, toBanglaDigits } from '../data/learningGuides';
+import { GUIDE_TEXTS, GuideStepItem, toBanglaDigits } from '../data/guideShared';
 
 interface StepByStepGuideSectionProps {
   steps: GuideStepItem[];

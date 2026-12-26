@@ -9,11 +9,7 @@ import {
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
-import {
-  FULL_WAVE_REPORT,
-  FULL_WAVE_TEXTS,
-  FULL_WAVE_VIVA,
-} from '../data/experimentsContent';
+import { FULL_WAVE_REPORT, FULL_WAVE_TEXTS, FULL_WAVE_VIVA } from '../data/content/full-wave';
 import {
   FW_AC_FREQUENCY_HZ,
   FW_DEFAULT_INPUT_VRMS,

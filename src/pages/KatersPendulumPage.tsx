@@ -1,11 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ApparatusDiagramFrame } from '../components/ApparatusDiagramFrame';
+import { MobileReadoutPanel } from '../components/MobileReadoutPanel';
+import { useIsPhone } from '../utils/useIsPhone';
 import { FlipVertical2, Pause, Play, Plus, RotateCcw, Timer, Trash2 } from 'lucide-react';
-import {
-  KATERS_REPORT,
-  KATERS_TEXTS,
-  KATERS_VIVA,
-} from '../data/experimentsContent';
+import { KATERS_REPORT, KATERS_TEXTS, KATERS_VIVA } from '../data/content/katers';
 import {
   FIXED_HEAVY_Y_CM,
   FIXED_TOP_Y_CM,
@@ -55,6 +53,7 @@ interface KatersPendulumPageProps {
 export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
   onBackHome,
 }) => {
+  const isPhone = useIsPhone();
   const initialSettings = useMemo(
     () =>
       loadInitialSettings('katers-pendulum', {
@@ -520,9 +519,47 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
         <ApparatusDiagramFrame
           title="Kater's Reversible Pendulum Apparatus"
           testIdPrefix="katers-diagram"
+          mobilePanel={
+            <MobileReadoutPanel
+              title={KATERS_TEXTS.labels.stopwatch}
+              statusText={
+                stopwatchRunning
+                  ? `Timing Edge ${activeEdge}`
+                  : isSwinging
+                  ? `Swinging (Edge ${activeEdge})`
+                  : 'Paused'
+              }
+              statusColor={stopwatchRunning ? '#10b981' : '#38bdf8'}
+              items={[
+                {
+                  label: 'Stopwatch',
+                  value: `${stopwatchSec.toFixed(2)} s`,
+                  color: stopwatchRunning ? '#34d399' : '#fbbf24',
+                },
+                {
+                  label: 'Oscillations',
+                  value: `${oscillationCount} / ${KATERS_OSC_COUNT}`,
+                  color: '#38bdf8',
+                },
+                {
+                  label: `Period T${activeEdge}`,
+                  value:
+                    (activeEdge === 1 ? capturedT1 : capturedT2) !== null
+                      ? `${(activeEdge === 1 ? capturedT1 : capturedT2)!.toFixed(3)} s`
+                      : '—',
+                  color: '#fde68a',
+                },
+                {
+                  label: 'Movable Mass',
+                  value: `${massPosCm.toFixed(0)} cm`,
+                  color: '#7dd3fc',
+                },
+              ]}
+            />
+          }
         >
             <svg
-              viewBox="0 34 900 406"
+              viewBox={isPhone ? '146 34 494 406' : '0 34 900 406'}
               className="block w-full h-auto select-none"
               data-testid="katers-svg"
               role="img"
@@ -691,7 +728,8 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
                 <text x="490" y="310" fill="#fde68a">{KATERS_TEXTS.labels.rod}</text>
               </g>
 
-              {/* Digital Stopwatch Card inside Apparatus */}
+              {/* Digital Stopwatch Card inside Apparatus (Desktop only) */}
+              {!isPhone && (
               <HighlightGroup partKey="stopwatch">
               <g transform="translate(650, 118)">
                 <rect x="0" y="0" width="212" height="176" rx="14" fill="#1e293b" stroke="#475569" strokeWidth="1.8" />
@@ -741,6 +779,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
                 </text>
               </g>
               </HighlightGroup>
+              )}
             </svg>
         </ApparatusDiagramFrame>
       </section>

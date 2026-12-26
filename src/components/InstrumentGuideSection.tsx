@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BookOpen, ChevronDown, Eye } from 'lucide-react';
-import { GUIDE_TEXTS, InstrumentGuideItem, toBanglaDigits } from '../data/learningGuides';
+import { GUIDE_TEXTS, InstrumentGuideItem, toBanglaDigits } from '../data/guideShared';
 import { MobileCollapsibleSection } from './MobileCollapsibleSection';
 
 interface InstrumentGuideSectionProps {

@@ -1,6 +1,8 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
 import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
+import { MobileReadoutPanel } from './MobileReadoutPanel';
+import { useIsPhone } from '../utils/useIsPhone';
 import {
   DIAMETER_LIMITS_CM,
   MIN_COLLECTION_TIME_S,
@@ -88,13 +90,61 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
     ? '#fde68a'
     : '#94a3b8';
 
+  const isPhone = useIsPhone();
+
+  const hintText = !isSteadyState
+    ? 'Heat with steam until steady state'
+    : isCollecting
+    ? 'Collecting water... click Stop'
+    : readyToRecord
+    ? 'Ready — click Add Reading below'
+    : `Collect water for at least ${MIN_COLLECTION_TIME_S} s`;
+
+  const mobilePanel = (
+    <MobileReadoutPanel
+      title="Thermal State & Readout"
+      statusText={statusText}
+      statusColor={statusStroke}
+      items={[
+        {
+          label: 'Bar Drop (T₁ − T₂)',
+          value: `${barDropC.toFixed(2)}°C`,
+          color: '#fca5a5',
+        },
+        {
+          label: 'Water Rise (θ₂ − θ₁)',
+          value: `${waterRiseC.toFixed(2)}°C`,
+          color: '#fde68a',
+        },
+        {
+          label: 'Water Flow Rate',
+          value: `${flowRateGs.toFixed(2)} g/s`,
+          color: '#38bdf8',
+        },
+        {
+          label: 'Collected Mass (m)',
+          value: `${massG.toFixed(1)} g`,
+          color: '#38bdf8',
+        },
+        {
+          label: 'Time (t)',
+          value: `${timeS.toFixed(1)} s`,
+          color: '#fbbf24',
+        },
+      ]}
+      hint={hintText}
+      hintHighlight={readyToRecord}
+    />
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Searle's Thermal Conductivity Apparatus"
       testIdPrefix="searle-copper-diagram"
+      mobilePanel={mobilePanel}
     >
     <svg
-      viewBox="8 4 902 436"
+      viewBox={isPhone ? '8 4 608 436' : '8 4 902 436'}
       className="w-full h-auto block select-none"
       data-testid="searle-copper-apparatus-svg"
       role="img"
@@ -479,8 +529,9 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
       </HighlightGroup>
 
       {/* ================================================================= */}
-      {/* 7. RIGHT-HAND THERMAL STATE & COLLECTION READOUT PANEL            */}
+      {/* 7. RIGHT-HAND THERMAL STATE & COLLECTION READOUT PANEL (Desktop) */}
       {/* ================================================================= */}
+      {!isPhone && (
       <g>
         <rect
           x="624"
@@ -590,15 +641,10 @@ export const SearleCopperSvg: React.FC<SearleCopperSvgProps> = ({
           fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
         >
-          {!isSteadyState
-            ? 'Heat with steam until steady state'
-            : isCollecting
-            ? 'Collecting water... click Stop'
-            : readyToRecord
-            ? 'Ready — click Add Reading below'
-            : `Collect water for at least ${MIN_COLLECTION_TIME_S} s`}
+          {hintText}
         </text>
       </g>
+      )}
     </svg>
     </ApparatusDiagramFrame>
   );

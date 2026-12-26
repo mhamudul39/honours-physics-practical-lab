@@ -9,6 +9,7 @@ import {
 } from '../utils/quinckeMercury';
 import { HighlightGroup } from './ExperimentShell';
 import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
+import { useIsPhone } from '../utils/useIsPhone';
 
 interface QuinckeMercurySvgProps {
   diameterCm: number;
@@ -89,13 +90,101 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
     ? '#10b981'
     : '#f59e0b';
 
+  const isPhone = useIsPhone();
+
+  const mobilePanel = (
+    <div className="rounded-xl border border-slate-700/80 bg-[#0b1120] p-3 font-mono">
+      <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-200">
+          Microscope Eyepiece View
+        </span>
+        <span
+          className="text-[11px] font-semibold"
+          style={{ color: aligned && dropValid ? '#34d399' : '#fbbf24' }}
+        >
+          {alignmentText}
+        </span>
+      </div>
+      <div className="flex items-center gap-3">
+        <svg
+          viewBox="64 70 156 156"
+          className="w-24 h-24 shrink-0 select-none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="qmMercuryFillMobile" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#f1f5f9" />
+              <stop offset="22%" stopColor="#cbd5e1" />
+              <stop offset="68%" stopColor="#64748b" />
+              <stop offset="100%" stopColor="#334155" />
+            </linearGradient>
+            <clipPath id="qmEyepieceClipMobile">
+              <circle cx="142" cy="148" r="73" />
+            </clipPath>
+          </defs>
+          <circle
+            cx="142"
+            cy="148"
+            r="74"
+            fill="#0b1120"
+            stroke={statusStroke}
+            strokeWidth="3"
+          />
+          <g clipPath="url(#qmEyepieceClipMobile)">
+            {dropValid ? (
+              <g>
+                <rect x="64" y={eyepieceTopY} width="156" height="160" fill="url(#qmMercuryFillMobile)" />
+                <line x1="64" y1={eyepieceTopY} x2="220" y2={eyepieceTopY} stroke="#f8fafc" strokeWidth="2.8" />
+              </g>
+            ) : (
+              <g>
+                <path
+                  d={`M 64 ${eyepieceTopY + 34} Q 142 ${eyepieceTopY - 26} 220 ${eyepieceTopY + 34} L 220 260 L 64 260 Z`}
+                  fill="url(#qmMercuryFillMobile)"
+                />
+                <path
+                  d={`M 64 ${eyepieceTopY + 34} Q 142 ${eyepieceTopY - 26} 220 ${eyepieceTopY + 34}`}
+                  fill="none"
+                  stroke="#fde68a"
+                  strokeWidth="2.5"
+                />
+              </g>
+            )}
+          </g>
+          <line x1="68" y1="148" x2="216" y2="148" stroke={aligned && dropValid ? '#10b981' : '#38bdf8'} strokeWidth="1.6" />
+          <line x1="142" y1="74" x2="142" y2="222" stroke={aligned && dropValid ? '#10b981' : '#38bdf8'} strokeWidth="1.3" strokeOpacity="0.8" />
+        </svg>
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1 flex items-center justify-between text-xs">
+            <span className="text-slate-400">Glass Plate (R₀)</span>
+            <span className="text-slate-200 font-semibold">{GLASS_PLATE_REF_MM.toFixed(3)} mm</span>
+          </div>
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1 flex items-center justify-between text-xs">
+            <span className="text-slate-400">Drop Top (R₁)</span>
+            <span className="text-slate-100 font-semibold">{currentR1Mm.toFixed(3)} mm</span>
+          </div>
+          <div className="rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-1.5 flex items-center justify-between text-sm">
+            <span className="text-slate-300 font-semibold">h = R₁ − R₀</span>
+            <span className="font-bold" style={{ color: aligned && dropValid ? '#34d399' : '#fbbf24' }}>
+              {microscopeHeightMm.toFixed(2)} mm
+            </span>
+          </div>
+          <div className="text-[11px] text-slate-400 px-1">
+            LC = {MICROSCOPE_LEAST_COUNT_MM.toFixed(2)} mm · D = {diameterCm.toFixed(1)} cm · θ ≈ {MERCURY_CONTACT_ANGLE_DEG}°
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Surface Tension of Mercury by Quincke's Method Apparatus"
       testIdPrefix="quincke-mercury-diagram"
+      mobilePanel={mobilePanel}
     >
     <svg
-      viewBox="14 10 892 422"
+      viewBox={isPhone ? '14 10 582 422' : '14 10 892 422'}
       className="block w-full h-auto select-none"
       data-testid="quincke-mercury-svg"
       role="img"
@@ -412,7 +501,8 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
         </g>
       </HighlightGroup>
 
-      {/* Right Side Magnified Eyepiece & Vernier Scale Readout Panel */}
+      {/* Right Side Magnified Eyepiece & Vernier Scale Readout Panel (Desktop only) */}
+      {!isPhone && (
       <HighlightGroup partKey="travellingMicroscope">
         <g transform="translate(612, 34)">
           <rect
@@ -575,6 +665,7 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
           </text>
         </g>
       </HighlightGroup>
+      )}
     </svg>
     </ApparatusDiagramFrame>
   );

@@ -8,11 +8,7 @@ import {
   Thermometer,
   Trash2,
 } from 'lucide-react';
-import {
-  CAPILLARY_REPORT,
-  CAPILLARY_TEXTS,
-  CAPILLARY_VIVA,
-} from '../data/experimentsContent';
+import { CAPILLARY_REPORT, CAPILLARY_TEXTS, CAPILLARY_VIVA } from '../data/content/capillary';
 import {
   CAPILLARY_TUBE_PRESETS,
   CapillaryReading,

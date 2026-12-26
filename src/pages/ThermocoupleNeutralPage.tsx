@@ -10,11 +10,7 @@ import {
   Snowflake,
   Trash2,
 } from 'lucide-react';
-import {
-  THERMOCOUPLE_NEUTRAL_REPORT,
-  THERMOCOUPLE_NEUTRAL_TEXTS,
-  THERMOCOUPLE_NEUTRAL_VIVA,
-} from '../data/experimentsContent';
+import { THERMOCOUPLE_NEUTRAL_REPORT, THERMOCOUPLE_NEUTRAL_TEXTS, THERMOCOUPLE_NEUTRAL_VIVA } from '../data/content/thermocouple-neutral';
 import {
   CalibrationInstrumentMode,
   HOT_BATH_LIMITS_C,

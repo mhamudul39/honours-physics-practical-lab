@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
-import { STANDING_TEXTS } from '../data/experimentsContent';
+import { STANDING_TEXTS } from '../data/sharedTexts';
 import { MIN_READINGS_FOR_RESULT } from '../utils/readingValidation';
 
 export interface ResultMetric {

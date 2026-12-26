@@ -1,6 +1,7 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
 import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
+import { useIsPhone } from '../utils/useIsPhone';
 import {
   POB_COILS,
   POB_RHEOSTAT_PLUGS,
@@ -92,13 +93,85 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
   const row1Plugs = POB_RHEOSTAT_PLUGS.slice(0, 8);
   const row2Plugs = POB_RHEOSTAT_PLUGS.slice(8, 16);
 
+  const isPhone = useIsPhone();
+  const mobileGalvTip = galvNeedleTip(72, 60, 34, state.galvanometerDiv);
+
+  const mobilePanel = (
+    <div className="rounded-xl border border-slate-700/80 bg-[#0b1120] p-3 font-mono">
+      <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-200">
+          Galvanometer, Coil X &amp; Cell
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold" style={{ color: statusFill }}>
+          <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: statusDot }} />
+          {statusText}
+        </span>
+      </div>
+      <div className="flex items-center gap-3">
+        <svg viewBox="16 14 112 64" className="w-28 h-16 shrink-0 select-none" aria-hidden="true">
+          <path d="M 24 64 A 48 48 0 0 1 120 64 Z" fill="#060a13" stroke="#334155" strokeWidth="1.5" />
+          {[-30, -15, 0, 15, 30].map((div) => {
+            const p1 = galvNeedleTip(72, 60, 44, div);
+            const p2 = galvNeedleTip(72, 60, 36, div);
+            return (
+              <line
+                key={div}
+                x1={p1.x}
+                y1={p1.y}
+                x2={p2.x}
+                y2={p2.y}
+                stroke={div === 0 ? '#34d399' : '#94a3b8'}
+                strokeWidth={div === 0 ? '2.4' : '1.4'}
+              />
+            );
+          })}
+          <line
+            x1="72"
+            y1="60"
+            x2={mobileGalvTip.x}
+            y2={mobileGalvTip.y}
+            stroke={state.isBalanced ? '#34d399' : '#f43f5e'}
+            strokeWidth="2.8"
+            strokeLinecap="round"
+          />
+          <circle cx="72" cy="60" r="4" fill="#e2e8f0" />
+        </svg>
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1 flex items-center justify-between text-xs">
+            <span className="text-slate-400">Galvanometer (G)</span>
+            <span
+              className="font-bold"
+              style={{
+                color: !bothKeysClosed ? '#94a3b8' : state.isBalanced ? '#34d399' : '#38bdf8',
+              }}
+            >
+              {state.galvanometerDiv > 0 ? '+' : ''}
+              {state.galvanometerDiv.toFixed(1)} div
+            </span>
+          </div>
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1 flex items-center justify-between text-xs">
+            <span className="text-slate-400">Unknown Coil</span>
+            <span className="font-semibold text-slate-100">{activeCoil.shortLabel} (C–D)</span>
+          </div>
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1 flex items-center justify-between text-xs">
+            <span className="text-slate-400">DC Cell (2.0 V)</span>
+            <span style={{ color: state.batteryKeyClosed ? '#fde68a' : '#94a3b8' }} className="font-semibold">
+              {state.batteryKeyClosed ? 'Energized (K₁ IN)' : 'Open (K₁ OFF)'}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Post Office Box Wheatstone Bridge"
       testIdPrefix="pob-diagram"
+      mobilePanel={mobilePanel}
     >
       <svg
-        viewBox="14 4 892 470"
+        viewBox={isPhone ? '14 38 624 436' : '14 4 892 470'}
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Post Office Box Wheatstone bridge apparatus showing ratio arms P and Q, rheostat arm R brass plugs, tapping keys K1 and K2, external unknown coil X, centre-zero galvanometer G, and 2 V DC cell"
@@ -123,7 +196,9 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
         {/* Lab bench background */}
         <rect width="920" height="484" fill="url(#pobBenchGrad)" rx="8" />
 
-        {/* Header title */}
+        {/* Header title, status pill, and right-channel wires (Desktop only) */}
+        {!isPhone && (
+        <>
         <text
           x="24"
           y="26"
@@ -179,6 +254,8 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
           <path d="M 606 392 L 646 392" stroke={wirePower} />
           <path d="M 606 426 L 646 426" stroke={wirePower} />
         </g>
+        </>
+        )}
 
         {/* ================= MAIN WOODEN POST OFFICE BOX ================= */}
         <rect
@@ -582,7 +659,9 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
           </g>
         </HighlightGroup>
 
-        {/* ================= 4. EXTERNAL UNKNOWN COIL X (TOP-RIGHT) ================= */}
+        {/* ================= 4-6. RIGHT EXTERNAL COMPONENTS (Desktop only) ================= */}
+        {!isPhone && (
+        <>
         <HighlightGroup partKey="unknownCoil">
           <g data-testid="pob-part-unknown-coil">
             <rect
@@ -799,6 +878,8 @@ export const PostOfficeBoxSvg: React.FC<PostOfficeBoxSvgProps> = ({
             </text>
           </g>
         </HighlightGroup>
+        </>
+        )}
       </svg>
     </ApparatusDiagramFrame>
   );

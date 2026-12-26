@@ -1,5 +1,7 @@
 import React from 'react';
 import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
+import { MobileReadoutPanel } from './MobileReadoutPanel';
+import { useIsPhone } from '../utils/useIsPhone';
 import {
   LinearExpansionState,
   METAL_MATERIALS,
@@ -52,13 +54,78 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
       ? 'OVER-TIGHT'
       : 'GAP OPEN';
 
+  const isPhone = useIsPhone();
+
+  const statusHeadline = !state.isSteadyTemp
+    ? 'Temp Rising — Wait'
+    : state.isInContact
+    ? 'Steady · Screw in Contact'
+    : state.contactStatus === 'overtight'
+    ? 'Screw Over-Tightened'
+    : 'Gap Open — Turn Screw In';
+
+  const statusStroke = !state.isSteadyTemp
+    ? '#f59e0b'
+    : state.isInContact
+    ? '#10b981'
+    : state.contactStatus === 'overtight'
+    ? '#ef4444'
+    : '#475569';
+
+  const guidanceText =
+    state.deltaTC <= 0
+      ? 'Heat jacket above 25°C first'
+      : !state.isSteadyTemp
+      ? 'Wait for steady thermometer reading'
+      : state.isInContact
+      ? 'Contact reached — click Add Reading'
+      : 'Align screw until lamp turns green';
+
+  const mobilePanel = (
+    <MobileReadoutPanel
+      title="Expansion Readout"
+      statusText={statusHeadline}
+      statusColor={statusStroke}
+      items={[
+        {
+          label: 'Metal Rod',
+          value: `${material.name} (${material.symbol})`,
+          color: material.barHighlight,
+        },
+        {
+          label: 'Length (L₀)',
+          value: `${state.rodLengthCm.toFixed(0)} cm (${(state.rodLengthCm / 100).toFixed(2)} m)`,
+          color: '#e2e8f0',
+        },
+        {
+          label: 'Temp Rise',
+          value: `+${state.deltaTC.toFixed(0)}°C (T₂=${state.finalTempC.toFixed(0)}°C)`,
+          color: state.deltaTC > 0 ? '#fb923c' : '#94a3b8',
+        },
+        {
+          label: 'Instrument',
+          value: isMicrometer ? 'Micrometer' : 'Spherometer',
+          color: '#cbd5e1',
+        },
+        {
+          label: 'Screw Scale',
+          value: `${state.screwReadingMm.toFixed(2)} mm`,
+          color: state.isInContact ? '#34d399' : '#fbbf24',
+        },
+      ]}
+      hint={guidanceText}
+      hintHighlight={state.isSteadyTemp && state.isInContact && state.deltaTC > 0}
+    />
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Linear Expansion Steam Jacket Apparatus"
       testIdPrefix="le-diagram"
+      mobilePanel={mobilePanel}
     >
     <svg
-      viewBox="28 10 882 418"
+      viewBox={isPhone ? '28 10 588 418' : '28 10 882 418'}
       className="w-full h-auto block select-none bg-[#0b1120]"
       role="img"
       aria-label={`Steam jacket linear expansion apparatus with ${material.name} rod of length ${state.rodLengthCm} cm heated to ${state.finalTempC}°C`}
@@ -695,9 +762,10 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
       </g>
 
       {/* ========================================================= */}
-      {/* RIGHT READOUT PANEL (x = 626..900)                        */}
+      {/* RIGHT READOUT PANEL (x = 626..900, Desktop only)          */}
       {/* Zero answer leakage — no standard α shown anywhere here   */}
       {/* ========================================================= */}
+      {!isPhone && (
       <g>
         <rect
           x="626"
@@ -855,15 +923,10 @@ export const LinearExpansionSvg: React.FC<LinearExpansionSvgProps> = ({
           fontSize="11"
           fontFamily="monospace"
         >
-          {state.deltaTC <= 0
-            ? 'Heat jacket above 25°C first'
-            : !state.isSteadyTemp
-            ? 'Wait for steady thermometer reading'
-            : state.isInContact
-            ? 'Contact reached — click Add Reading'
-            : 'Align screw until lamp turns green'}
+          {guidanceText}
         </text>
       </g>
+      )}
     </svg>
     </ApparatusDiagramFrame>
   );

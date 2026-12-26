@@ -10,11 +10,7 @@ import {
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
-import {
-  TRANSISTOR_CE_REPORT,
-  TRANSISTOR_CE_TEXTS,
-  TRANSISTOR_CE_VIVA,
-} from '../data/experimentsContent';
+import { TRANSISTOR_CE_REPORT, TRANSISTOR_CE_TEXTS, TRANSISTOR_CE_VIVA } from '../data/content/transistor-ce';
 import {
   ACTIVE_REGION_MIN_VCE_V,
   DEFAULT_INPUT_VBE_V,

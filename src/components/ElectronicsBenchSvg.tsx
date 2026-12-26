@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
 import { HighlightGroup } from './ExperimentShell';
 import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
+import { MobileReadoutPanel } from './MobileReadoutPanel';
+import { useIsPhone } from '../utils/useIsPhone';
 import {
   MultimeterEvaluation,
   SCOPE_HALF_VERTICAL_DIVS,
@@ -98,13 +100,52 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
     ? { text: 'DIVISIONS READ — READY TO ADD', stroke: '#10b981', fill: '#6ee7b7', dot: '#10b981' }
     : { text: 'TRIG LOCKED — READ DIVISIONS', stroke: '#38bdf8', fill: '#bae6fd', dot: '#38bdf8' };
 
+  const isPhone = useIsPhone();
+
+  const mobilePanel = (
+    <MobileReadoutPanel
+      title="Bench Instruments (Gen · DC · DMM)"
+      statusText={statusBadge.text}
+      statusColor={statusBadge.stroke}
+      items={[
+        {
+          label: `Function Gen (${scopeState.generatorOn ? 'ON' : 'OFF'})`,
+          value: `f = ${scopeState.setFrequencyHz.toFixed(0)} Hz · ${WAVEFORM_LABELS[scopeState.waveform]}`,
+          color: scopeState.generatorOn ? '#fbbf24' : '#64748b',
+        },
+        {
+          label: 'Signal Amplitude',
+          value: `V_p = ${scopeState.setPeakVoltageV.toFixed(1)} V · V_rms = ${scopeState.acRmsVoltageV.toFixed(2)} V`,
+          color: '#cbd5e1',
+        },
+        {
+          label: `DC Supply (${dcSupplyOn ? 'ON' : 'OFF'})`,
+          value: `${(dcSupplyOn ? dcVoltageV : 0).toFixed(1)} V (R_L = 1.00 kΩ)`,
+          color: dcSupplyOn ? '#38bdf8' : '#64748b',
+        },
+        {
+          label: dmmEval.safe ? 'DMM (Safe)' : 'DMM (UNSAFE)',
+          value: `${dmmEval.displayValue} ${dmmEval.unit}`,
+          color: dmmEval.safe ? '#34d399' : '#fb7185',
+        },
+      ]}
+      hint={
+        dmmEval.fuseTripped
+          ? 'FUSE BLOWN: Never connect ammeter in parallel!'
+          : 'BNC 1× Coax → CH1 · Start DC at 0 V · Never put ammeter in parallel'
+      }
+      hintHighlight={dmmEval.safe && Boolean(measurement)}
+    />
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Basic Electronics Workbench"
       testIdPrefix="ei-bench-diagram"
+      mobilePanel={mobilePanel}
     >
       <svg
-        viewBox="14 4 892 496"
+        viewBox={isPhone ? '410 46 492 444' : '14 4 892 496'}
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Interactive electronics workbench diagram showing Regulated DC Power Supply, Digital Multimeter with safety indicator, Function Generator, shielded BNC coaxial cable, and 10 by 8 division Oscilloscope screen displaying the live waveform"
@@ -123,7 +164,9 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
         {/* Bench backdrop */}
         <rect width="920" height="504" rx="10" fill="#0b1120" />
 
-        {/* Header Strip */}
+        {/* Header Strip & Left-column instruments (Desktop only) */}
+        {!isPhone && (
+        <>
         <text
           x="24"
           y="27"
@@ -495,8 +538,10 @@ export const ElectronicsBenchSvg: React.FC<ElectronicsBenchSvgProps> = ({
             </HighlightGroup>
           </g>
         </HighlightGroup>
+        </>
+        )}
 
-        {/* ================= 5. OSCILLOSCOPE (CRO / DSO) — HERO RIGHT PANEL ================= */}
+        {/* ================= 5. OSCILLOSCOPE (CRO / DSO) — HERO PANEL ================= */}
         <HighlightGroup partKey="oscilloscope">
           <g data-testid="ei-part-oscilloscope">
             {/* Scope Chassis */}

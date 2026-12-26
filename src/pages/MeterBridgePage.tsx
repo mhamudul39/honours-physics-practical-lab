@@ -5,7 +5,7 @@ import {
   LAB_REPORT_SECTIONS,
   VIVA_QUESTIONS,
 } from '../data/labContent';
-import { STANDING_TEXTS } from '../data/experimentsContent';
+import { STANDING_TEXTS } from '../data/sharedTexts';
 import {
   BridgeReading,
   END_ERROR_ZONE_WARNING,

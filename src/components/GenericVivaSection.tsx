@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, HelpCircle } from 'lucide-react';
-import { VivaItem } from '../data/experimentsContent';
-import { toBanglaDigits } from '../data/learningGuides';
+import { VivaItem } from '../data/sharedTexts';
+import { toBanglaDigits } from '../data/guideShared';
 import { MobileCollapsibleSection } from './MobileCollapsibleSection';
 
 interface GenericVivaSectionProps {

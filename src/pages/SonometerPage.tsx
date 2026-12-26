@@ -1,11 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ApparatusDiagramFrame } from '../components/ApparatusDiagramFrame';
 import { AlertTriangle, Eye, EyeOff, Plus, RotateCcw, Trash2 } from 'lucide-react';
-import {
-  SONOMETER_REPORT,
-  SONOMETER_TEXTS,
-  SONOMETER_VIVA,
-} from '../data/experimentsContent';
+import { SONOMETER_REPORT, SONOMETER_TEXTS, SONOMETER_VIVA } from '../data/content/sonometer';
 import {
   DEFAULT_WIRE_DIAMETER_MM,
   DEFAULT_WIRE_MATERIAL_ID,

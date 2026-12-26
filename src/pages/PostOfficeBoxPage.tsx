@@ -10,11 +10,7 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react';
-import {
-  POST_OFFICE_BOX_REPORT,
-  POST_OFFICE_BOX_TEXTS,
-  POST_OFFICE_BOX_VIVA,
-} from '../data/experimentsContent';
+import { POST_OFFICE_BOX_REPORT, POST_OFFICE_BOX_TEXTS, POST_OFFICE_BOX_VIVA } from '../data/content/post-office-box';
 import {
   MIN_READINGS_FOR_POB,
   POB_COILS,

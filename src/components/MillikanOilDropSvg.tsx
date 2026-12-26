@@ -1,6 +1,7 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
 import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
+import { useIsPhone } from '../utils/useIsPhone';
 import {
   MILLIKAN_CONSTANTS,
   MILLIKAN_DROPS,
@@ -75,13 +76,91 @@ export const MillikanOilDropSvg: React.FC<MillikanOilDropSvgProps> = ({
 
   const wireColor = state.fieldOn ? '#38bdf8' : '#475569';
 
+  const isPhone = useIsPhone();
+
+  const mobilePanel = (
+    <div className="rounded-xl border border-slate-700/80 bg-[#0b1120] p-3 font-mono">
+      <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-200">
+          Microscope Reticule ({activeDrop.label})
+        </span>
+        <span
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold"
+          style={{ color: statusFill }}
+          data-testid="millikan-svg-status-mobile"
+        >
+          <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: statusDot }} />
+          {statusText}
+        </span>
+      </div>
+      <div className="flex items-center gap-3">
+        <svg
+          viewBox="666 132 208 208"
+          className="w-24 h-24 shrink-0 select-none"
+          aria-hidden="true"
+        >
+          <circle cx="770" cy="236" r="98" fill="#060a13" stroke={state.isBalanced ? '#10b981' : '#38bdf8'} strokeWidth="3" />
+          <line x1="686" y1="186" x2="854" y2="186" stroke="#38bdf8" strokeOpacity="0.7" strokeWidth="1.5" />
+          <line x1="678" y1="236" x2="862" y2="236" stroke="#10b981" strokeOpacity="0.6" strokeWidth="1.4" strokeDasharray="4 3" />
+          <line x1="686" y1="286" x2="854" y2="286" stroke="#f59e0b" strokeOpacity="0.7" strokeWidth="1.5" />
+          <line x1="770" y1="146" x2="770" y2="326" stroke="#334155" strokeWidth="1.2" />
+          <circle cx="770" cy={reticleDropY} r="9" fill={activeDrop.dotHex} stroke="#ffffff" strokeWidth="1.8" />
+          {!state.isBalanced && (
+            <path
+              d={
+                state.motionState === 'falling'
+                  ? `M 796 ${reticleDropY - 10} L 796 ${reticleDropY + 10} M 790 ${reticleDropY + 4} L 796 ${reticleDropY + 11} L 802 ${reticleDropY + 4}`
+                  : `M 796 ${reticleDropY + 10} L 796 ${reticleDropY - 10} M 790 ${reticleDropY - 4} L 796 ${reticleDropY - 11} L 802 ${reticleDropY - 4}`
+              }
+              fill="none"
+              stroke={state.motionState === 'falling' ? '#fbbf24' : '#38bdf8'}
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          )}
+        </svg>
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between text-xs">
+            <span className="text-slate-400">Net Velocity</span>
+            <span
+              className="font-bold"
+              style={{
+                color: state.isBalanced
+                  ? '#34d399'
+                  : state.motionState === 'falling'
+                  ? '#fde68a'
+                  : '#7dd3fc',
+              }}
+            >
+              v = {state.netVelocityMmS > 0 ? '+' : ''}
+              {state.netVelocityMmS.toFixed(3)} mm/s
+            </span>
+          </div>
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between text-xs">
+            <span className="text-slate-400">Fall Time / r</span>
+            <span className="font-semibold" style={{ color: hasFallTime ? '#a7f3d0' : '#94a3b8' }}>
+              {hasFallTime && fallMeasurement
+                ? `${fallMeasurement.fallTimeS.toFixed(2)} s · ${fallMeasurement.radiusUm.toFixed(3)} μm`
+                : 'Not measured yet'}
+            </span>
+          </div>
+          <div className="text-[11px] text-slate-400 px-1">
+            Reticle span s = {MILLIKAN_CONSTANTS.fallDistanceMm.toFixed(2)} mm · d = {MILLIKAN_CONSTANTS.plateSeparationMm.toFixed(1)} mm
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Millikan Oil Drop Apparatus"
       testIdPrefix="millikan-diagram"
+      mobilePanel={mobilePanel}
     >
       <svg
-        viewBox="14 4 892 476"
+        viewBox={isPhone ? '14 38 614 432' : '14 4 892 476'}
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Millikan Oil Drop Experiment apparatus showing oil atomizer, parallel brass condenser plates separated by 5.0 mm, high-voltage DC supply, side illuminator with heat filter, draft shield, and magnified eyepiece reticle view"
@@ -111,7 +190,9 @@ export const MillikanOilDropSvg: React.FC<MillikanOilDropSvgProps> = ({
         {/* Bench backdrop */}
         <rect width="920" height="484" fill="url(#modBgGrad)" rx="8" />
 
-        {/* Header banner */}
+        {/* Header banner & status pill (Desktop only) */}
+        {!isPhone && (
+        <>
         <text
           x="24"
           y="26"
@@ -149,6 +230,8 @@ export const MillikanOilDropSvg: React.FC<MillikanOilDropSvgProps> = ({
             {statusText}
           </text>
         </g>
+        </>
+        )}
 
         {/* ================= CONNECTING LEADS (HV SUPPLY -> PARALLEL PLATES) ================= */}
         <g fill="none" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
@@ -528,7 +611,8 @@ export const MillikanOilDropSvg: React.FC<MillikanOilDropSvgProps> = ({
           </g>
         </HighlightGroup>
 
-        {/* ================= 6. VIEWING MICROSCOPE & CALIBRATED RETICULE (RIGHT) ================= */}
+        {/* ================= 6. VIEWING MICROSCOPE & CALIBRATED RETICULE (RIGHT, Desktop) ================= */}
+        {!isPhone && (
         <HighlightGroup partKey="microscope">
           <g data-testid="millikan-part-microscope">
             {/* Optical sightline connector from chamber to microscope */}
@@ -659,6 +743,7 @@ export const MillikanOilDropSvg: React.FC<MillikanOilDropSvgProps> = ({
             </text>
           </g>
         </HighlightGroup>
+        )}
       </svg>
     </ApparatusDiagramFrame>
   );

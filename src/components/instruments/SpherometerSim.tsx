@@ -1,6 +1,7 @@
 import React from 'react';
 import { HighlightGroup } from '../ExperimentShell';
 import { ApparatusDiagramFrame } from '../ApparatusDiagramFrame';
+import { useIsPhone } from '../../utils/useIsPhone';
 import {
   SPHEROMETER_SURFACES,
   SpherometerBreakdown,
@@ -56,13 +57,71 @@ export const SpherometerSim: React.FC<SpherometerSimProps> = ({
     return `${topPts.join(' ')} L ${(cx + ext).toFixed(1)} ${bottomY} L ${(cx - ext).toFixed(1)} ${bottomY} Z`;
   };
 
+  const isPhone = useIsPhone();
+
+  const mobilePanel = (
+    <div className="rounded-xl border border-slate-700/80 bg-[#0b1120] p-3 font-mono">
+      <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-200">
+          Circular Scale (100 div)
+        </span>
+        <span className="text-[11px] text-amber-300 font-semibold">LC: 0.01 mm</span>
+      </div>
+      <div className="flex items-center gap-3">
+        <svg viewBox="645 82 180 180" className="w-24 h-24 shrink-0 select-none" aria-hidden="true">
+          <circle cx={discCx} cy={discCy} r={discR} fill="#0b1120" stroke="#f59e0b" strokeWidth="2.8" />
+          {Array.from({ length: 20 }).map((_, i) => {
+            const div = i * 5;
+            const ang = ((div / 100) * 360 - 90) * (Math.PI / 180);
+            const isMajor = div % 10 === 0;
+            const x1 = discCx + Math.cos(ang) * (discR - (isMajor ? 15 : 9));
+            const y1 = discCy + Math.sin(ang) * (discR - (isMajor ? 15 : 9));
+            const x2 = discCx + Math.cos(ang) * discR;
+            const y2 = discCy + Math.sin(ang) * discR;
+            const tx = discCx + Math.cos(ang) * (discR - 27);
+            const ty = discCy + Math.sin(ang) * (discR - 27);
+            return (
+              <g key={div}>
+                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={isMajor ? '#fbbf24' : '#64748b'} strokeWidth={isMajor ? 2 : 1.2} />
+                {isMajor && (
+                  <text x={tx} y={ty + 4} textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
+                    {div}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+          <g transform={`rotate(${pointerAngleDeg} ${discCx} ${discCy})`}>
+            <line x1={discCx} y1={discCy} x2={discCx + discR - 8} y2={discCy} stroke="#ef4444" strokeWidth="2.8" strokeLinecap="round" />
+          </g>
+          <circle cx={discCx} cy={discCy} r="7" fill="#f59e0b" stroke="#fef3c7" strokeWidth="1.2" />
+        </svg>
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between text-xs">
+            <span className="text-slate-400">Main Scale (MS)</span>
+            <span className="text-amber-300 font-bold">{reading.mainScaleMm} mm</span>
+          </div>
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between text-xs">
+            <span className="text-slate-400">Circular Div (CS)</span>
+            <span className="text-amber-300 font-bold">{reading.circularDiv}</span>
+          </div>
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between text-xs">
+            <span className="text-slate-400">Sagitta (h)</span>
+            <span className="text-emerald-300 font-bold">{reading.hMm.toFixed(2)} mm</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Spherometer"
       testIdPrefix="spherometer-diagram"
+      mobilePanel={mobilePanel}
     >
       <svg
-        viewBox="12 8 896 312"
+        viewBox={isPhone ? '12 8 584 312' : '12 8 896 312'}
         className="block w-full h-auto select-none"
         role="img"
         aria-label="Spherometer simulation"
@@ -156,7 +215,8 @@ export const SpherometerSim: React.FC<SpherometerSimProps> = ({
           </g>
         </HighlightGroup>
 
-        {/* Top-down Circular Scale Zoom Dial */}
+        {/* Top-down Circular Scale Zoom Dial (Desktop only) */}
+        {!isPhone && (
         <HighlightGroup partKey="circular-scale">
           <g>
             <rect x="606" y="34" width="268" height="258" rx="12" fill="#111827" stroke="#334155" strokeWidth="1.3" />
@@ -195,6 +255,7 @@ export const SpherometerSim: React.FC<SpherometerSimProps> = ({
             </text>
           </g>
         </HighlightGroup>
+        )}
       </svg>
     </ApparatusDiagramFrame>
   );

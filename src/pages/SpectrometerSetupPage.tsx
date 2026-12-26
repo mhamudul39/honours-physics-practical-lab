@@ -32,11 +32,7 @@ import {
   formatDegMin,
   validateSpectrometerRecord,
 } from '../utils/spectrometerSetup';
-import {
-  SPECTROMETER_SETUP_REPORT,
-  SPECTROMETER_SETUP_TEXTS,
-  SPECTROMETER_SETUP_VIVA,
-} from '../data/experimentsContent';
+import { SPECTROMETER_SETUP_REPORT, SPECTROMETER_SETUP_TEXTS, SPECTROMETER_SETUP_VIVA } from '../data/content/spectrometer-setup';
 import { getNextReadingSeq } from '../utils/experimentStorage';
 import {
   loadInitialSettings,

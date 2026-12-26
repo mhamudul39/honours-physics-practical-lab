@@ -12,11 +12,7 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
-import {
-  ZENER_DIODE_REPORT,
-  ZENER_DIODE_TEXTS,
-  ZENER_DIODE_VIVA,
-} from '../data/experimentsContent';
+import { ZENER_DIODE_REPORT, ZENER_DIODE_TEXTS, ZENER_DIODE_VIVA } from '../data/content/zener-diode';
 import {
   BREAKDOWN_CURRENT_THRESHOLD_MA,
   FORWARD_SUPPLY_MAX_V,

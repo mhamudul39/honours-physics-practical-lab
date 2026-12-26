@@ -1,6 +1,7 @@
 import React from 'react';
 import { HighlightGroup } from '../ExperimentShell';
 import { ApparatusDiagramFrame } from '../ApparatusDiagramFrame';
+import { useIsPhone } from '../../utils/useIsPhone';
 import {
   AVO_CIRCUITS,
   AvoCircuitId,
@@ -54,13 +55,99 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
   const isDanger = reading.warning === 'live-ohm-danger' || reading.warning === 'overload';
   const needleColor = isDanger ? '#ef4444' : reading.isOptimalRange ? '#10b981' : '#f59e0b';
 
+  const isPhone = useIsPhone();
+
+  const circuitTitle =
+    activeCircuit.connectionType === 'parallel'
+      ? 'PARALLEL (Voltage)'
+      : activeCircuit.connectionType === 'series'
+      ? 'SERIES (Current)'
+      : 'ISOLATED (Power OFF)';
+
+  const circuitHint =
+    activeCircuit.connectionType === 'parallel'
+      ? 'Connect across both terminals'
+      : activeCircuit.connectionType === 'series'
+      ? 'Break wire & insert in series'
+      : isDanger
+      ? '⚡ LIVE POWER DANGER!'
+      : 'Power OFF — Safe to measure';
+
+  const mobilePanel = (
+    <div className="rounded-xl border border-slate-700/80 bg-[#0b1120] p-3 font-mono">
+      <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-800">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+          {circuitTitle}
+        </span>
+        <span className="text-[11px] text-slate-300">
+          {hideReading ? 'Practice Mode — Read dial' : reading.displayedText}
+        </span>
+      </div>
+      <div className="flex items-center gap-3">
+        <svg viewBox="30 74 246 154" className="w-36 h-22 shrink-0 select-none" aria-hidden="true">
+          {activeCircuit.connectionType === 'parallel' && (
+            <g>
+              <rect x="64" y="102" width="178" height="106" rx="6" fill="none" stroke="#94a3b8" strokeWidth="2.8" />
+              <rect x="38" y="138" width="52" height="36" rx="5" fill="#1e293b" stroke="#38bdf8" strokeWidth="2.2" />
+              <text x="64" y="160" textAnchor="middle" fill="#38bdf8" fontSize="13" fontWeight="700">
+                {activeCircuit.expectedMode === 'ACV' ? 'AC~' : 'DC±'}
+              </text>
+              <circle cx="242" cy="155" r="24" fill="#0f172a" stroke="#10b981" strokeWidth="2.8" />
+              <text x="242" y="160" textAnchor="middle" fill="#10b981" fontSize="15" fontWeight="700">
+                V
+              </text>
+            </g>
+          )}
+          {activeCircuit.connectionType === 'series' && (
+            <g>
+              <rect x="64" y="102" width="178" height="106" rx="6" fill="none" stroke="#94a3b8" strokeWidth="2.8" />
+              <rect x="44" y="138" width="40" height="36" rx="5" fill="#1e293b" stroke="#38bdf8" strokeWidth="2.2" />
+              <text x="64" y="160" textAnchor="middle" fill="#38bdf8" fontSize="13" fontWeight="700">DC</text>
+              <circle cx="153" cy="208" r="18" fill="#422006" stroke="#fbbf24" strokeWidth="2.2" />
+              <text x="153" y="212" textAnchor="middle" fill="#fbbf24" fontSize="11" fontWeight="700">LOAD</text>
+              <circle cx="153" cy="102" r="22" fill="#0f172a" stroke="#10b981" strokeWidth="2.8" />
+              <text x="153" y="107" textAnchor="middle" fill="#10b981" fontSize="15" fontWeight="700">A</text>
+            </g>
+          )}
+          {activeCircuit.connectionType === 'isolated' && (
+            <g>
+              <line x1="78" y1="156" x2="228" y2="156" stroke="#94a3b8" strokeWidth="2.8" />
+              <rect x="116" y="140" width="74" height="32" rx="4" fill="#1e293b" stroke="#f59e0b" strokeWidth="2.2" />
+              <text x="153" y="160" textAnchor="middle" fill="#fbbf24" fontSize="14" fontWeight="700">R</text>
+              <path d="M 78 156 L 78 102 L 130 102 M 176 102 L 228 102 L 228 156" fill="none" stroke={isDanger ? '#ef4444' : '#10b981'} strokeWidth="2.5" />
+              <circle cx="153" cy="102" r="22" fill="#0f172a" stroke={isDanger ? '#ef4444' : '#10b981'} strokeWidth="2.8" />
+              <text x="153" y="107" textAnchor="middle" fill={isDanger ? '#ef4444' : '#10b981'} fontSize="15" fontWeight="700">Ω</text>
+            </g>
+          )}
+        </svg>
+        <div className="flex-1 min-w-0 space-y-1.5 text-xs">
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between">
+            <span className="text-slate-400">Range</span>
+            <span className="text-amber-300 font-bold">{mode} · {rangeLabel}</span>
+          </div>
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between">
+            <span className="text-slate-400">Least Count</span>
+            <span className="text-sky-300 font-semibold">{leastCountLabel}</span>
+          </div>
+          <p
+            className="text-[11px] font-semibold px-0.5"
+            style={{ color: isDanger ? '#f87171' : activeCircuit.connectionType === 'isolated' ? '#34d399' : '#cbd5e1' }}
+          >
+            {circuitHint}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Analog AVO Meter"
       testIdPrefix="avo-meter-diagram"
+      mobilePanel={mobilePanel}
     >
       <svg
-        viewBox="12 8 896 312"
+        viewBox={isPhone ? '24 12 544 306' : '12 8 896 312'}
         className="block w-full h-auto select-none"
         role="img"
         aria-label="Analog AVO Meter simulation"
@@ -216,7 +303,8 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
           </g>
         </HighlightGroup>
 
-        {/* Mini Dynamic Circuit Connection Diagram */}
+        {/* Mini Dynamic Circuit Connection Diagram (Desktop only) */}
+        {!isPhone && (
         <HighlightGroup partKey="circuit">
           <g transform="translate(580, 20)">
             <rect x="0" y="0" width="306" height="290" rx="14" fill="#111827" stroke="#334155" strokeWidth="1.5" />
@@ -299,6 +387,7 @@ export const AvoMeterSim: React.FC<AvoMeterSimProps> = ({
             </text>
           </g>
         </HighlightGroup>
+        )}
       </svg>
     </ApparatusDiagramFrame>
   );

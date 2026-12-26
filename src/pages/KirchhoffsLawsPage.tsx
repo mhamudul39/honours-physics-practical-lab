@@ -10,11 +10,7 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
-import {
-  KIRCHHOFFS_LAWS_REPORT,
-  KIRCHHOFFS_LAWS_TEXTS,
-  KIRCHHOFFS_LAWS_VIVA,
-} from '../data/experimentsContent';
+import { KIRCHHOFFS_LAWS_REPORT, KIRCHHOFFS_LAWS_TEXTS, KIRCHHOFFS_LAWS_VIVA } from '../data/content/kirchhoffs-laws';
 import {
   BATTERY_E1_OPTIONS_V,
   BATTERY_E2_OPTIONS_V,

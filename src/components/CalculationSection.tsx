@@ -1,6 +1,6 @@
 import React from 'react';
 import { Calculator } from 'lucide-react';
-import { STANDING_TEXTS } from '../data/experimentsContent';
+import { STANDING_TEXTS } from '../data/sharedTexts';
 
 export interface CalculationStep {
   title: string;

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Link2 } from 'lucide-react';
-import { SHARE_TEXTS } from '../data/experimentsContent';
+import { SHARE_TEXTS } from '../data/sharedTexts';
 import {
   buildExperimentShareUrl,
   copyTextToClipboard,

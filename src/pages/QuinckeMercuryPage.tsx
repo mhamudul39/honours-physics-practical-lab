@@ -8,11 +8,7 @@ import {
   ShieldAlert,
   Trash2,
 } from 'lucide-react';
-import {
-  QUINCKE_REPORT,
-  QUINCKE_TEXTS,
-  QUINCKE_VIVA,
-} from '../data/experimentsContent';
+import { QUINCKE_REPORT, QUINCKE_TEXTS, QUINCKE_VIVA } from '../data/content/quincke';
 import {
   DROP_DIAMETER_LIMITS_CM,
   DROP_SIZE_PRESETS,

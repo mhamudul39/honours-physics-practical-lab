@@ -11,11 +11,7 @@ import {
   Thermometer,
   Trash2,
 } from 'lucide-react';
-import {
-  LINEAR_EXPANSION_REPORT,
-  LINEAR_EXPANSION_TEXTS,
-  LINEAR_EXPANSION_VIVA,
-} from '../data/experimentsContent';
+import { LINEAR_EXPANSION_REPORT, LINEAR_EXPANSION_TEXTS, LINEAR_EXPANSION_VIVA } from '../data/content/linear-expansion';
 import {
   DELTA_T_LIMITS_C,
   DELTA_T_PRESETS_C,

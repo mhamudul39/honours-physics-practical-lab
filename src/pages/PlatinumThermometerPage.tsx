@@ -9,11 +9,7 @@ import {
   Thermometer,
   Trash2,
 } from 'lucide-react';
-import {
-  PLATINUM_THERMOMETER_REPORT,
-  PLATINUM_THERMOMETER_TEXTS,
-  PLATINUM_THERMOMETER_VIVA,
-} from '../data/experimentsContent';
+import { PLATINUM_THERMOMETER_REPORT, PLATINUM_THERMOMETER_TEXTS, PLATINUM_THERMOMETER_VIVA } from '../data/content/platinum-thermometer';
 import {
   BRIDGE_WIRE_LENGTH_CM,
   BRIDGE_WIRE_MID_CM,

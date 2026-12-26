@@ -1,6 +1,8 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
 import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
+import { MobileReadoutPanel } from './MobileReadoutPanel';
+import { useIsPhone } from '../utils/useIsPhone';
 import {
   FlowRegimeStatus,
   LENGTH_LIMITS_CM,
@@ -131,13 +133,57 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
   const xBracket = 258;
   const yBracketMid = (ySurface + yCap) / 2;
 
+  const isPhone = useIsPhone();
+
+  const statusNote =
+    flowRegime.level === 'turbulent'
+      ? 'Reduce head h or radius r for laminar flow'
+      : isRunning
+      ? 'Collecting water... click Stop when ready'
+      : readyToRecord
+      ? 'Ready — click Add Reading below'
+      : `Collect for at least ${MIN_COLLECTION_TIME_S} s before recording`;
+
+  const mobilePanel = (
+    <MobileReadoutPanel
+      title="Stopwatch & Flow Readout"
+      statusText={`${regimeBadgeText} · Re ≈ ${Math.round(flowRegime.reynoldsNumber)}`}
+      statusColor={regimeStrokeColor}
+      items={[
+        {
+          label: 'Volume (V)',
+          value: `${volumeMl.toFixed(2)} mL`,
+          color: '#38bdf8',
+        },
+        {
+          label: 'Time (t)',
+          value: `${timeS.toFixed(1)} s`,
+          color: '#fbbf24',
+        },
+        {
+          label: 'Flow Rate (V/t)',
+          value: currentFlowRate !== null ? `${currentFlowRate.toFixed(4)} mL/s` : '—',
+          color: '#e2e8f0',
+        },
+        {
+          label: 'Pressure Head (h)',
+          value: `${headCm} cm`,
+          color: '#7dd3fc',
+        },
+      ]}
+      hint={statusNote}
+      hintHighlight={readyToRecord}
+    />
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Poiseuille Capillary Viscosity Apparatus"
       testIdPrefix="poiseuille-diagram"
+      mobilePanel={mobilePanel}
     >
     <svg
-      viewBox="8 4 902 436"
+      viewBox={isPhone ? '8 4 598 436' : '8 4 902 436'}
       className="w-full h-auto block select-none"
       data-testid="poiseuille-apparatus-svg"
       role="img"
@@ -616,8 +662,9 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
       </HighlightGroup>
 
       {/* ================================================================= */}
-      {/* 6. STOPWATCH & FLOW READOUT PANEL (partKey="stopwatch")           */}
+      {/* 6. STOPWATCH & FLOW READOUT PANEL (Desktop only)                  */}
       {/* ================================================================= */}
+      {!isPhone && (
       <HighlightGroup partKey="stopwatch">
         <rect
           x="612"
@@ -754,15 +801,10 @@ export const PoiseuilleViscositySvg: React.FC<PoiseuilleViscositySvgProps> = ({
           fontSize="11"
           fontFamily="IBM Plex Mono, monospace"
         >
-          {isRunning
-            ? 'Collecting water... click Stop Flow'
-            : readyToRecord
-            ? 'Stopped — ready to add reading'
-            : flowRegime.level === 'turbulent'
-            ? 'Reduce head h for laminar flow'
-            : `Collect water for at least ${MIN_COLLECTION_TIME_S} s`}
+          {statusNote}
         </text>
       </HighlightGroup>
+      )}
     </svg>
     </ApparatusDiagramFrame>
   );

@@ -10,11 +10,7 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
-import {
-  OHMS_LAW_REPORT,
-  OHMS_LAW_TEXTS,
-  OHMS_LAW_VIVA,
-} from '../data/experimentsContent';
+import { OHMS_LAW_REPORT, OHMS_LAW_TEXTS, OHMS_LAW_VIVA } from '../data/content/ohms-law';
 import {
   AMMETER_NOISE_A,
   BATTERY_EMF_V,

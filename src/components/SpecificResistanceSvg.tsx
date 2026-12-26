@@ -1,6 +1,8 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
 import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
+import { MobileReadoutPanel } from './MobileReadoutPanel';
+import { useIsPhone } from '../utils/useIsPhone';
 import {
   SCREW_GAUGE_LC_MM,
   SCREW_GAUGE_PITCH_MM,
@@ -118,13 +120,67 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
     ? clamp(4 + diameterMeasurement.meanDiameterMm * 14, 6, 16)
     : 12;
 
+  const isPhone = useIsPhone();
+
+  const mobilePanel = (
+    <MobileReadoutPanel
+      title="Micrometer Screw Gauge & Status"
+      statusText={statusText}
+      statusColor={statusStroke}
+      items={
+        hasDiameter && diameterMeasurement
+          ? [
+              {
+                label: 'Wire Diameter (d)',
+                value: `${diameterMeasurement.meanDiameterMm.toFixed(3)} mm`,
+                color: '#34d399',
+              },
+              {
+                label: 'PSR / CSR',
+                value: `${diameterMeasurement.psrMm.toFixed(1)} mm · ${diameterMeasurement.csrDiv.toFixed(1)} div`,
+                color: '#cbd5e1',
+              },
+              {
+                label: 'Area A = πd²/4',
+                value: formatSci(diameterMeasurement.areaM2, 'm²'),
+                color: '#38bdf8',
+              },
+              {
+                label: 'Screw Gauge LC',
+                value: `${SCREW_GAUGE_LC_MM} mm (Pitch ${SCREW_GAUGE_PITCH_MM} mm)`,
+                color: '#fde68a',
+              },
+            ]
+          : [
+              {
+                label: 'Wire Diameter (d)',
+                value: 'UNMEASURED',
+                color: '#fde68a',
+              },
+              {
+                label: 'Screw Gauge LC',
+                value: `${SCREW_GAUGE_LC_MM} mm (Pitch ${SCREW_GAUGE_PITCH_MM} mm)`,
+                color: '#cbd5e1',
+              },
+            ]
+      }
+      hint={
+        hasDiameter
+          ? '3 perpendicular wire readings averaged · Balance bridge with jockey'
+          : `Measure ${activeSpec.shortLabel} wire diameter d first using the Screw Gauge control`
+      }
+      hintHighlight={hasDiameter && state.isBalanced}
+    />
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Specific Resistance Meter Bridge Apparatus"
       testIdPrefix="specific-resistance-diagram"
+      mobilePanel={mobilePanel}
     >
       <svg
-        viewBox="14 4 892 462"
+        viewBox={isPhone ? '14 38 646 428' : '14 4 892 462'}
         className="w-full h-auto block select-none"
         role="img"
         aria-label="Meter bridge and micrometer screw gauge apparatus showing test wire in left gap, resistance box in right gap, center-zero galvanometer, 100 cm bridge wire with sliding jockey, DC cell, plug key, and micrometer screw gauge station"
@@ -154,7 +210,9 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
         {/* Lab bench background */}
         <rect width="920" height="476" fill="url(#srBenchGrad)" rx="8" />
 
-        {/* Header title (left) */}
+        {/* Header title & status pill (Desktop only) */}
+        {!isPhone && (
+        <>
         <text
           x="24"
           y="26"
@@ -192,6 +250,8 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
             {statusText}
           </text>
         </g>
+        </>
+        )}
 
         {/* ================= METER BRIDGE WOODEN BASEBOARD ================= */}
         <rect
@@ -731,7 +791,8 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
           </g>
         </HighlightGroup>
 
-        {/* ================= 6. MICROMETER SCREW GAUGE BENCH STATION ================= */}
+        {/* ================= 6. MICROMETER SCREW GAUGE BENCH STATION (Desktop only) ================= */}
+        {!isPhone && (
         <HighlightGroup partKey="screwGauge">
           <g data-testid="sr-part-screw-gauge">
             <rect
@@ -1021,6 +1082,7 @@ export const SpecificResistanceSvg: React.FC<SpecificResistanceSvgProps> = ({
             )}
           </g>
         </HighlightGroup>
+        )}
       </svg>
     </ApparatusDiagramFrame>
   );

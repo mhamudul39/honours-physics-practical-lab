@@ -8,6 +8,7 @@ import {
 } from '../utils/capillaryRise';
 import { HighlightGroup } from './ExperimentShell';
 import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
+import { useIsPhone } from '../utils/useIsPhone';
 
 interface CapillaryRiseSvgProps {
   radiusMm: number;
@@ -67,13 +68,88 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
     ? '↑ Raise microscope to reach meniscus'
     : '↓ Lower microscope to reach meniscus';
 
+  const isPhone = useIsPhone();
+
+  const mobilePanel = (
+    <div className="rounded-xl border border-slate-700/80 bg-[#0b1120] p-3 font-mono">
+      <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-200">
+          Microscope Eyepiece View
+        </span>
+        <span className="text-[11px] font-semibold" style={{ color: aligned ? '#34d399' : '#fbbf24' }}>
+          {alignmentText}
+        </span>
+      </div>
+      <div className="flex items-center gap-3">
+        <svg
+          viewBox="64 70 156 156"
+          className="w-24 h-24 shrink-0 select-none"
+          aria-hidden="true"
+        >
+          <defs>
+            <clipPath id="stEyepieceClipMobile">
+              <circle cx="142" cy="148" r="73" />
+            </clipPath>
+          </defs>
+          <circle
+            cx="142"
+            cy="148"
+            r="74"
+            fill="#0b1120"
+            stroke={aligned ? '#10b981' : '#475569'}
+            strokeWidth="3"
+          />
+          <g clipPath="url(#stEyepieceClipMobile)">
+            <rect x="108" y="64" width="68" height="170" fill="#0f172a" />
+            <line x1="108" y1="64" x2="108" y2="234" stroke="#94a3b8" strokeWidth="3" />
+            <line x1="176" y1="64" x2="176" y2="234" stroke="#94a3b8" strokeWidth="3" />
+            <path
+              d={`M 109.5 ${eyepieceMeniscusY - 18} Q 142 ${eyepieceMeniscusY + 18} 174.5 ${eyepieceMeniscusY - 18} L 174.5 245 L 109.5 245 Z`}
+              fill="#0284c7"
+              fillOpacity="0.58"
+            />
+            <path
+              d={`M 109.5 ${eyepieceMeniscusY - 18} Q 142 ${eyepieceMeniscusY + 18} 174.5 ${eyepieceMeniscusY - 18}`}
+              fill="none"
+              stroke="#e0f2fe"
+              strokeWidth="2.8"
+            />
+            <circle cx="142" cy={eyepieceMeniscusY} r="3.5" fill="#fbbf24" />
+          </g>
+          <line x1="68" y1="148" x2="216" y2="148" stroke={aligned ? '#10b981' : '#38bdf8'} strokeWidth="1.6" />
+          <line x1="142" y1="74" x2="142" y2="222" stroke={aligned ? '#10b981' : '#38bdf8'} strokeWidth="1.3" strokeOpacity="0.8" />
+        </svg>
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1 flex items-center justify-between text-xs">
+            <span className="text-slate-400">Pointer (R₀)</span>
+            <span className="text-slate-200 font-semibold">{POINTER_REF_CM.toFixed(3)} cm</span>
+          </div>
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1 flex items-center justify-between text-xs">
+            <span className="text-slate-400">Microscope (R₁)</span>
+            <span className="text-slate-100 font-semibold">{currentR1Cm.toFixed(3)} cm</span>
+          </div>
+          <div className="rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-1.5 flex items-center justify-between text-sm">
+            <span className="text-slate-300 font-semibold">h = R₁ − R₀</span>
+            <span className="font-bold" style={{ color: aligned ? '#34d399' : '#fbbf24' }}>
+              {microscopeHeightCm.toFixed(2)} cm
+            </span>
+          </div>
+          <div className="text-[11px] text-slate-400 px-1">
+            LC = {MICROSCOPE_LEAST_COUNT_CM.toFixed(3)} cm · 1/r = {(1 / radiusMm).toFixed(2)} mm⁻¹
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Surface Tension by Capillary Rise Apparatus"
       testIdPrefix="capillary-rise-diagram"
+      mobilePanel={mobilePanel}
     >
     <svg
-      viewBox="14 10 892 422"
+      viewBox={isPhone ? '14 10 582 422' : '14 10 892 422'}
       className="block w-full h-auto select-none"
       data-testid="capillary-rise-svg"
       role="img"
@@ -435,7 +511,8 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
         </g>
       </HighlightGroup>
 
-      {/* Right Side Magnified Eyepiece & Vernier Scale Readout Panel */}
+      {/* Right Side Magnified Eyepiece & Vernier Scale Readout Panel (Desktop only) */}
+      {!isPhone && (
       <HighlightGroup partKey="travellingMicroscope">
         <g transform="translate(612, 34)">
           <rect
@@ -583,6 +660,7 @@ export const CapillaryRiseSvg: React.FC<CapillaryRiseSvgProps> = ({
           </text>
         </g>
       </HighlightGroup>
+      )}
     </svg>
     </ApparatusDiagramFrame>
   );

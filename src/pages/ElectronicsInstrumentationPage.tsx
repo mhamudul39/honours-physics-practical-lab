@@ -13,11 +13,7 @@ import {
   Wand2,
   Zap,
 } from 'lucide-react';
-import {
-  ELECTRONICS_INSTRUMENTATION_REPORT,
-  ELECTRONICS_INSTRUMENTATION_TEXTS,
-  ELECTRONICS_INSTRUMENTATION_VIVA,
-} from '../data/experimentsContent';
+import { ELECTRONICS_INSTRUMENTATION_REPORT, ELECTRONICS_INSTRUMENTATION_TEXTS, ELECTRONICS_INSTRUMENTATION_VIVA } from '../data/content/electronics-instrumentation';
 import {
   AMP_MAX_V,
   AMP_MIN_V,

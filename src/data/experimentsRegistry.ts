@@ -1,5 +1,5 @@
 import React from 'react';
-import { HOME_TEXTS } from './experimentsContent';
+import { HOME_TEXTS } from './sharedTexts';
 
 /**
  * Single site-wide title used across <title>, Home page, headers, and PDF reports.

@@ -1,11 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ApparatusDiagramFrame } from '../components/ApparatusDiagramFrame';
+import { MobileReadoutPanel } from '../components/MobileReadoutPanel';
+import { useIsPhone } from '../utils/useIsPhone';
 import { AlertTriangle, Flame, Pause, Play, Plus, RotateCcw, Snowflake, Trash2 } from 'lucide-react';
-import {
-  LEES_REPORT,
-  LEES_TEXTS,
-  LEES_VIVA,
-} from '../data/experimentsContent';
+import { LEES_REPORT, LEES_TEXTS, LEES_VIVA } from '../data/content/lees';
 import {
   COOLING_START_TEMP_C,
   LEES_AREA_M2,
@@ -55,6 +53,7 @@ const SIM_STEP_SEC = 15;
 const REAL_TICK_MS = 450;
 
 export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
+  const isPhone = useIsPhone();
   // Never persist steady-state flag across reload: Cooling Mode stays locked until steady state is reached again.
   const [mode, setMode] = useState<SimMode>('idle');
   const [isPaused, setIsPaused] = useState<boolean>(false);
@@ -537,9 +536,47 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
         <ApparatusDiagramFrame
           title="Lee's Disc Thermal Conductivity Apparatus"
           testIdPrefix="lees-diagram"
+          mobilePanel={
+            <MobileReadoutPanel
+              title={LEES_TEXTS.labels.stopwatch}
+              statusText={
+                mode === 'heating'
+                  ? steadyReached
+                    ? 'STEADY STATE'
+                    : 'HEATING'
+                  : isCooling
+                  ? 'COOLING ALONE'
+                  : 'READY'
+              }
+              statusColor={steadyReached ? '#10b981' : isCooling ? '#38bdf8' : '#f59e0b'}
+              items={[
+                {
+                  label: 'Cooling Time (t)',
+                  value: `${coolTimeSec} s`,
+                  color: isCooling && !isPaused ? '#38bdf8' : '#fbbf24',
+                },
+                {
+                  label: isCooling ? 'Disc Temp (T2)' : 'Lower Temp (T2)',
+                  value: `${t2.toFixed(1)}°C`,
+                  color: '#bae6fd',
+                },
+                {
+                  label: 'Upper Temp (T1)',
+                  value: isCooling ? `${STEADY_T1_C.toFixed(1)}°C (steady)` : `${t1.toFixed(1)}°C`,
+                  color: '#fca5a5',
+                },
+                {
+                  label: 'Disc Mass (m)',
+                  value: `${LEES_DISC_MASS_KG} kg`,
+                  color: '#e2e8f0',
+                },
+              ]}
+              hint={`s = ${LEES_BRASS_SPEC_HEAT} J/(kg·K) · r = ${(LEES_RADIUS_M * 100).toFixed(1)} cm · d = ${(LEES_SAMPLE_THICKNESS_M * 1000).toFixed(1)} mm · A = ${(LEES_AREA_M2 * 1e4).toFixed(1)} cm²`}
+            />
+          }
         >
             <svg
-              viewBox="16 12 868 440"
+              viewBox={isPhone ? '16 12 624 416' : '16 12 868 440'}
               className="block w-full h-auto select-none"
               data-testid="lees-svg"
               role="img"
@@ -722,6 +759,8 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                 </g>
               )}
 
+              {!isPhone && (
+              <>
               <HighlightGroup partKey="stopwatch">
                 <g transform="translate(668, 128)">
                   <rect x="0" y="0" width="204" height="148" rx="14" fill="#1e293b" stroke="#475569" strokeWidth="1.8" />
@@ -757,6 +796,8 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
               <text x="460" y="440" textAnchor="middle" fill="#94a3b8" fontSize="11.6" fontFamily="IBM Plex Mono, monospace">
                 m = {LEES_DISC_MASS_KG} kg · s = {LEES_BRASS_SPEC_HEAT} J/(kg·K) · r = {(LEES_RADIUS_M * 100).toFixed(1)} cm · d = {(LEES_SAMPLE_THICKNESS_M * 1000).toFixed(1)} mm · A = {(LEES_AREA_M2 * 1e4).toFixed(1)} cm²
               </text>
+              </>
+              )}
             </svg>
         </ApparatusDiagramFrame>
       </section>

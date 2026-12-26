@@ -9,11 +9,7 @@ import {
   Thermometer,
   Trash2,
 } from 'lucide-react';
-import {
-  POISEUILLE_REPORT,
-  POISEUILLE_TEXTS,
-  POISEUILLE_VIVA,
-} from '../data/experimentsContent';
+import { POISEUILLE_REPORT, POISEUILLE_TEXTS, POISEUILLE_VIVA } from '../data/content/poiseuille';
 import {
   CYLINDER_JITTER_ML,
   GRAVITY_MS2,

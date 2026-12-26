@@ -7,6 +7,8 @@ import {
 interface ApparatusDiagramFrameProps {
   title: string;
   testIdPrefix: string;
+  /** Optional readout/instrument panel rendered below the apparatus diagram on phone (< 768px) only */
+  mobilePanel?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -20,6 +22,7 @@ interface ApparatusDiagramFrameProps {
 export const ApparatusDiagramFrame: React.FC<ApparatusDiagramFrameProps> = ({
   title,
   testIdPrefix,
+  mobilePanel,
   children,
 }) => {
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -120,29 +123,39 @@ export const ApparatusDiagramFrame: React.FC<ApparatusDiagramFrameProps> = ({
   }, []);
 
   return (
-    <div
-      ref={sentinelRef}
-      style={
-        isDocked && placeholderHeight > 0
-          ? { minHeight: `${placeholderHeight}px` }
-          : undefined
-      }
-      className="-mx-3 w-[calc(100%+1.5rem)] sm:mx-0 sm:w-full"
-    >
+    <>
       <div
-        ref={frameRef}
-        data-testid={`${testIdPrefix}-frame`}
-        data-sticky-docked={isDocked ? 'true' : 'false'}
-        aria-label={title}
-        style={isDocked ? { top: `${headerBottom}px` } : undefined}
-        className={
-          isDocked
-            ? 'apparatus-diagram-frame apparatus-diagram-docked fixed inset-x-0 z-20 border-b border-slate-700/90 bg-[#0b1120]/96 backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.55)] overflow-hidden'
-            : 'apparatus-diagram-frame w-full rounded-none sm:rounded-xl border-y border-x-0 sm:border border-slate-800 bg-[#0b1120] p-0 overflow-hidden'
+        ref={sentinelRef}
+        style={
+          isDocked && placeholderHeight > 0
+            ? { minHeight: `${placeholderHeight}px` }
+            : undefined
         }
+        className="-mx-3 w-[calc(100%+1.5rem)] sm:mx-0 sm:w-full"
       >
-        {children}
+        <div
+          ref={frameRef}
+          data-testid={`${testIdPrefix}-frame`}
+          data-sticky-docked={isDocked ? 'true' : 'false'}
+          aria-label={title}
+          style={isDocked ? { top: `${headerBottom}px` } : undefined}
+          className={
+            isDocked
+              ? 'apparatus-diagram-frame apparatus-diagram-docked fixed inset-x-0 z-20 border-b border-slate-700/90 bg-[#0b1120]/96 backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.55)] overflow-hidden'
+              : 'apparatus-diagram-frame w-full rounded-none sm:rounded-xl border-y border-x-0 sm:border border-slate-800 bg-[#0b1120] p-0 overflow-hidden'
+          }
+        >
+          {children}
+        </div>
       </div>
-    </div>
+      {mobilePanel && (
+        <div
+          data-testid={`${testIdPrefix}-mobile-panel`}
+          className="md:hidden mt-2"
+        >
+          {mobilePanel}
+        </div>
+      )}
+    </>
   );
 };

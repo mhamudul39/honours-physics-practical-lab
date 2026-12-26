@@ -1,6 +1,8 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
 import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
+import { MobileReadoutPanel } from './MobileReadoutPanel';
+import { useIsPhone } from '../utils/useIsPhone';
 import {
   BRIDGE_CURRENT_MA,
   BRIDGE_WIRE_MID_CM,
@@ -97,13 +99,55 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
     ? 'Slide jockey left (smaller l) to null'
     : 'Slide jockey right (larger l) to null';
 
+  const isPhone = useIsPhone();
+
+  const mobilePanel = (
+    <MobileReadoutPanel
+      title="Bridge Balance & Readout"
+      statusText={statusText}
+      statusColor={statusStroke}
+      items={[
+        {
+          label: 'Bath Mode',
+          value: isUnknown ? 'Unknown (?°C)' : `${knownTempC.toFixed(1)}°C`,
+          color: isUnknown ? '#a5b4fc' : '#7dd3fc',
+        },
+        {
+          label: 'Resistance Box (R)',
+          value: `${boxResistanceOhm.toFixed(1)} Ω`,
+          color: '#fbbf24',
+        },
+        {
+          label: 'Jockey (l)',
+          value: `${jockeyPosCm.toFixed(2)} cm (${shiftCm >= 0 ? '+' : ''}${shiftCm.toFixed(1)})`,
+          color: '#e2e8f0',
+        },
+        {
+          label: 'Galvanometer',
+          value: bridge.isBalanced
+            ? '0.00 div (Null)'
+            : `${bridge.galvanometerDiv >= 0 ? '+' : ''}${bridge.galvanometerDiv.toFixed(2)} div`,
+          color: bridge.isBalanced ? '#6ee7b7' : '#fca5a5',
+        },
+        {
+          label: 'Bridge Rₜ',
+          value: `${bridge.bridgeResistanceOhm.toFixed(3)} Ω`,
+          color: bridge.isBalanced ? '#fbbf24' : '#94a3b8',
+        },
+      ]}
+      hint={hintText}
+      hintHighlight={bridge.isBalanced}
+    />
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Platinum Resistance Thermometer Bridge"
       testIdPrefix="platinum-thermometer-diagram"
+      mobilePanel={mobilePanel}
     >
     <svg
-      viewBox="8 4 902 436"
+      viewBox={isPhone ? '8 4 608 436' : '8 4 902 436'}
       className="w-full h-auto block select-none"
       data-testid="platinum-thermometer-apparatus-svg"
       role="img"
@@ -702,8 +746,9 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
       </HighlightGroup>
 
       {/* ================================================================= */}
-      {/* 7. RIGHT-HAND BRIDGE BALANCE & READOUT PANEL                      */}
+      {/* 7. RIGHT-HAND BRIDGE BALANCE & READOUT PANEL (Desktop only)       */}
       {/* ================================================================= */}
+      {!isPhone && (
       <g>
         <rect
           x="624"
@@ -834,6 +879,7 @@ export const PlatinumThermometerSvg: React.FC<PlatinumThermometerSvgProps> = ({
           {hintText}
         </text>
       </g>
+      )}
     </svg>
     </ApparatusDiagramFrame>
   );

@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ApparatusDiagramFrame } from '../components/ApparatusDiagramFrame';
+import { MobileReadoutPanel } from '../components/MobileReadoutPanel';
+import { useIsPhone } from '../utils/useIsPhone';
 import {
   ArrowDownUp,
   Pause,
@@ -9,11 +11,7 @@ import {
   Timer,
   Trash2,
 } from 'lucide-react';
-import {
-  COMPOUND_REPORT,
-  COMPOUND_TEXTS,
-  COMPOUND_VIVA,
-} from '../data/experimentsContent';
+import { COMPOUND_REPORT, COMPOUND_TEXTS, COMPOUND_VIVA } from '../data/content/compound';
 import {
   BAR_LENGTH_CM,
   CompoundReading,
@@ -67,6 +65,7 @@ const STANDARD_BAR_HOLES_CM = PIVOT_HOLES_CM;
 export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
   onBackHome,
 }) => {
+  const isPhone = useIsPhone();
   const initialSettings = useMemo(
     () =>
       loadInitialSettings('compound-pendulum', {
@@ -607,9 +606,49 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
         <ApparatusDiagramFrame
           title="Compound Bar Pendulum Apparatus"
           testIdPrefix="compound-pendulum-diagram"
+          mobilePanel={
+            <MobileReadoutPanel
+              title="Stopwatch & Status"
+              statusText={
+                stopwatchRunning
+                  ? `Counting ${oscillationCount}/${OSCILLATIONS_COUNT}`
+                  : isSwinging
+                  ? 'Swinging (SHM)'
+                  : 'Paused'
+              }
+              statusColor={isSwinging ? '#10b981' : '#f59e0b'}
+              items={[
+                {
+                  label: 'Stopwatch',
+                  value: `${stopwatchSec.toFixed(2)} s`,
+                  color: stopwatchRunning ? '#34d399' : '#fbbf24',
+                },
+                {
+                  label: 'Oscillations',
+                  value: `${oscillationCount} / ${OSCILLATIONS_COUNT}`,
+                  color: '#38bdf8',
+                },
+                {
+                  label: 'Period T',
+                  value:
+                    captured20Sec !== null
+                      ? `${(captured20Sec / OSCILLATIONS_COUNT).toFixed(3)} s`
+                      : stopwatchRunning
+                      ? 'Timing...'
+                      : '—',
+                  color: '#fbbf24',
+                },
+                {
+                  label: 'Pivot Side',
+                  value: pivotSide === 'above' ? 'Above CG (+ℓ)' : 'Below CG (−ℓ)',
+                  color: '#e2e8f0',
+                },
+              ]}
+            />
+          }
         >
           <svg
-            viewBox="22 18 716 372"
+            viewBox={isPhone ? '22 18 470 372' : '22 18 716 372'}
             className="block w-full h-auto select-none"
             role="img"
             aria-label="Compound Pendulum apparatus simulation"
@@ -862,7 +901,8 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               </text>
             </HighlightGroup>
 
-            {/* Embedded Digital Stopwatch Panel */}
+            {/* Embedded Digital Stopwatch Panel (Desktop only) */}
+            {!isPhone && (
             <HighlightGroup partKey="stopwatch">
               <g transform="translate(505, 68)">
                 <rect x="0" y="0" width="224" height="176" rx="14" fill="#111827" stroke="#334155" strokeWidth="1.6" />
@@ -901,6 +941,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                 </text>
               </g>
             </HighlightGroup>
+            )}
 
             {/* Small-angle arc indicator near bottom */}
             <path
@@ -921,7 +962,8 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
               Amplitude &lt; 5° (SHM)
             </text>
 
-            {/* Live status card bottom-right */}
+            {/* Live status card bottom-right (Desktop only) */}
+            {!isPhone && (
             <g transform="translate(505, 260)">
               <rect x="0" y="0" width="224" height="92" rx="10" fill="#0f172a" stroke="#1e293b" strokeWidth="1.3" />
               <text x="14" y="24" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
@@ -944,6 +986,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
                 </tspan>
               </text>
             </g>
+            )}
           </svg>
         </ApparatusDiagramFrame>
 

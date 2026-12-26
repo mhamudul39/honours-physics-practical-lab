@@ -9,9 +9,14 @@ import {
 } from './utils/shareLink';
 import { applyRouteSeo } from './utils/seo';
 import { NavigationProvider } from './utils/navigationContext';
-import { HomePage } from './pages/HomePage';
-import { NotFoundPage } from './pages/NotFoundPage';
+import { preloadLearningGuide } from './data/loadLearningGuide';
 
+const HomePage = React.lazy(() =>
+  import('./pages/HomePage').then((m) => ({ default: m.HomePage }))
+);
+const NotFoundPage = React.lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
 const AboutPage = React.lazy(() => import('./pages/AboutPage'));
 const ContactPage = React.lazy(() => import('./pages/ContactPage'));
 
@@ -43,14 +48,19 @@ function RouteLoadingFallback({ label }: { label?: string }) {
   return (
     <div
       data-testid="route-loading-indicator"
-      className="min-h-screen bg-[#0b1120] text-slate-200 flex flex-col items-center justify-center gap-3 px-4"
+      role="status"
+      aria-live="polite"
+      className="min-h-screen bg-[#0b1120] text-slate-200 flex flex-col items-center justify-center gap-3 px-6 text-center"
     >
       <div
-        className="w-8 h-8 rounded-full border-2 border-slate-700 border-t-amber-400 animate-spin"
+        className="w-9 h-9 rounded-full border-[3px] border-slate-800 border-t-amber-400 animate-spin"
         aria-hidden="true"
       />
-      <p className="text-sm font-medium text-slate-300">
-        {label ?? 'Loading...'}
+      <p className="text-sm sm:text-base font-semibold text-slate-100">
+        {label ?? 'Loading experiment...'}
+      </p>
+      <p className="text-xs font-mono text-slate-400">
+        Preparing interactive apparatus and lab notebook
       </p>
     </div>
   );
@@ -153,16 +163,26 @@ export default function App() {
 
   useEffect(() => {
     applyRouteSeo(route);
+    if (
+      route !== 'home' &&
+      route !== 'about' &&
+      route !== 'contact' &&
+      route !== 'not-found'
+    ) {
+      preloadLearningGuide(route);
+    }
   }, [route]);
 
   const renderContent = () => {
     if (route === 'not-found') {
       return (
-        <NotFoundPage
-          requestedPath={pathname}
-          onGoHome={() => navigate('home')}
-          onSelectExperiment={(id) => navigate(id)}
-        />
+        <Suspense fallback={<RouteLoadingFallback label="Loading..." />}>
+          <NotFoundPage
+            requestedPath={pathname}
+            onGoHome={() => navigate('home')}
+            onSelectExperiment={(id) => navigate(id)}
+          />
+        </Suspense>
       );
     }
 
@@ -185,23 +205,34 @@ export default function App() {
     if (route !== 'home') {
       const entry = getExperimentById(route);
       if (entry?.component) {
+        preloadLearningGuide(entry.id);
         const ExperimentComponent = entry.component;
         return (
-          <Suspense fallback={<RouteLoadingFallback label="Loading experiment..." />}>
+          <Suspense
+            fallback={
+              <RouteLoadingFallback label={`Loading ${entry.englishName}...`} />
+            }
+          >
             <ExperimentComponent onBackHome={() => navigate('home')} />
           </Suspense>
         );
       }
       return (
-        <NotFoundPage
-          requestedPath={pathname}
-          onGoHome={() => navigate('home')}
-          onSelectExperiment={(id) => navigate(id)}
-        />
+        <Suspense fallback={<RouteLoadingFallback label="Loading..." />}>
+          <NotFoundPage
+            requestedPath={pathname}
+            onGoHome={() => navigate('home')}
+            onSelectExperiment={(id) => navigate(id)}
+          />
+        </Suspense>
       );
     }
 
-    return <HomePage onSelectExperiment={(id) => navigate(id)} />;
+    return (
+      <Suspense fallback={<RouteLoadingFallback label="Loading Physics Practical Lab..." />}>
+        <HomePage onSelectExperiment={(id) => navigate(id)} />
+      </Suspense>
+    );
   };
 
   return (

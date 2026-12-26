@@ -11,11 +11,7 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
-import {
-  SILICON_DIODE_REPORT,
-  SILICON_DIODE_TEXTS,
-  SILICON_DIODE_VIVA,
-} from '../data/experimentsContent';
+import { SILICON_DIODE_REPORT, SILICON_DIODE_TEXTS, SILICON_DIODE_VIVA } from '../data/content/silicon-diode';
 import {
   CONDUCTING_CURRENT_THRESHOLD_MA,
   DiodeBiasMode,

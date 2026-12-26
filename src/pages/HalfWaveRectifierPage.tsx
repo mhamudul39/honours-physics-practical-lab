@@ -9,11 +9,7 @@ import {
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
-import {
-  HALF_WAVE_REPORT,
-  HALF_WAVE_TEXTS,
-  HALF_WAVE_VIVA,
-} from '../data/experimentsContent';
+import { HALF_WAVE_REPORT, HALF_WAVE_TEXTS, HALF_WAVE_VIVA } from '../data/content/half-wave';
 import {
   AC_FREQUENCY_HZ,
   DEFAULT_INPUT_VRMS,

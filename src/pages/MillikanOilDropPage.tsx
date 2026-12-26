@@ -12,11 +12,7 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
-import {
-  MILLIKAN_REPORT,
-  MILLIKAN_TEXTS,
-  MILLIKAN_VIVA,
-} from '../data/experimentsContent';
+import { MILLIKAN_REPORT, MILLIKAN_TEXTS, MILLIKAN_VIVA } from '../data/content/millikan';
 import {
   MILLIKAN_CONSTANTS,
   MILLIKAN_DROPS,

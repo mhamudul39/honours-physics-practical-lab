@@ -1,10 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Minus, Plus, Trash2 } from 'lucide-react';
-import {
-  BENDING_REPORT,
-  BENDING_TEXTS,
-  BENDING_VIVA,
-} from '../data/experimentsContent';
+import { BENDING_REPORT, BENDING_TEXTS, BENDING_VIVA } from '../data/content/bending';
 import {
   BEAM_DIMENSION_LIMITS,
   BEAM_MATERIALS,

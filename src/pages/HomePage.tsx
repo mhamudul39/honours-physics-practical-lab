@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
-import { HOME_TEXTS } from '../data/experimentsContent';
+import { HOME_TEXTS } from '../data/sharedTexts';
 import {
   COURSES,
   EXPERIMENTS_REGISTRY,

@@ -1,11 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ApparatusDiagramFrame } from '../components/ApparatusDiagramFrame';
+import { useIsPhone } from '../utils/useIsPhone';
 import { AlertTriangle, Minus, Plus, RotateCw, Timer, Trash2 } from 'lucide-react';
-import {
-  SEARLES_REPORT,
-  SEARLES_TEXTS,
-  SEARLES_VIVA,
-} from '../data/experimentsContent';
+import { SEARLES_REPORT, SEARLES_TEXTS, SEARLES_VIVA } from '../data/content/searles';
 import {
   DEAD_LOAD_KG,
   ELASTIC_LIMIT_WARN_KG,
@@ -63,6 +60,7 @@ interface SearlesApparatusPageProps {
 export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
   onBackHome,
 }) => {
+  const isPhone = useIsPhone();
   const initialSettings = useMemo(
     () =>
       loadInitialSettings('searles-apparatus', {
@@ -534,9 +532,59 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
         <ApparatusDiagramFrame
           title="Searle's Elastic Constants Apparatus"
           testIdPrefix="searles-diagram"
+          mobilePanel={
+            <div className="rounded-xl border border-slate-700/80 bg-[#0b1120] p-3 font-mono">
+              <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-800">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-200">
+                  {SEARLES_TEXTS.labels.screwGauge}
+                </span>
+                <span className="text-sm font-bold text-sky-400">
+                  e = {extensionMm.toFixed(3)} mm
+                </span>
+              </div>
+              <svg viewBox="14 48 258 88" className="block w-full h-auto max-h-[82px] select-none" aria-hidden="true">
+                <rect x="26" y="66" width="160" height="36" rx="3" fill="#e2e8f0" stroke="#475569" strokeWidth="1.2" />
+                <line x1="34" y1="84" x2="178" y2="84" stroke="#0f172a" strokeWidth="1.5" />
+                {[0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0].map((mm) => {
+                  const tx = 40 + mm * 44;
+                  const isMajor = Number.isInteger(mm);
+                  return (
+                    <g key={mm}>
+                      <line x1={tx} y1={isMajor ? 72 : 78} x2={tx} y2={isMajor ? 94 : 90} stroke="#0f172a" strokeWidth={isMajor ? 1.5 : 1} />
+                      {isMajor && (
+                        <text x={tx} y="124" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="600">
+                          {mm}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+                <text x="196" y="124" fill="#94a3b8" fontSize="11">mm</text>
+                <g
+                  style={{
+                    transform: `translateX(${clamp(extensionMm * 44, 0, 132)}px)`,
+                    transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
+                  }}
+                >
+                  <rect x="40" y="56" width="68" height="56" rx="4" fill="#334155" stroke="#f59e0b" strokeWidth="1.8" />
+                  <line x1="48" y1="62" x2="48" y2="106" stroke="#94a3b8" strokeWidth="1" strokeDasharray="2 3" />
+                  <line x1="90" y1="60" x2="90" y2="108" stroke="#64748b" strokeWidth="1.2" />
+                  <polygon points="40,84 47,80 47,88" fill="#f59e0b" />
+                </g>
+              </svg>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 border-t border-slate-800 pt-2">
+                <span className="text-amber-300 font-semibold">
+                  Added M = {loadKg.toFixed(1)} kg (+{DEAD_LOAD_KG.toFixed(1)} kg Dead)
+                </span>
+                <span className="text-slate-400">
+                  L = {SEARLES_L_CM} cm · r = {SEARLES_R_CM} cm
+                </span>
+              </div>
+            </div>
+          }
         >
             <svg
-              viewBox="156 16 730 440"
+              viewBox={isPhone ? '156 16 416 420' : '156 16 730 440'}
               className="block w-full h-auto select-none"
               data-testid="searles-svg"
               role="img"
@@ -649,7 +697,8 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                 />
               </HighlightGroup>
 
-              {/* Magnified Micrometer Screw Gauge Panel on Right */}
+              {/* Magnified Micrometer Screw Gauge Panel on Right (Desktop only) */}
+              {!isPhone && (
               <HighlightGroup partKey="screwGauge">
               <g transform="translate(585, 114)">
                 <rect x="0" y="0" width="286" height="206" rx="12" fill="#1e293b" stroke="#475569" strokeWidth="1.6" />
@@ -721,6 +770,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                 </text>
               </g>
               </HighlightGroup>
+              )}
 
               {/* Apparatus Labels */}
               <g fontSize="13.5" fontWeight="600">
@@ -733,12 +783,16 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
                 <text x="242" y="260" textAnchor="end" fill="#e2e8f0">
                   {SEARLES_TEXTS.labels.frame}
                 </text>
+                {!isPhone && (
+                <>
                 <text x="478" y="346" textAnchor="start" fill="#fde68a" fontSize="11">
                   Added M = {loadKg.toFixed(1)} kg (+{DEAD_LOAD_KG.toFixed(1)} kg Dead)
                 </text>
                 <text x="360" y="446" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                   L = {SEARLES_L_CM} cm · r = {SEARLES_R_CM} cm · Dead Load = {DEAD_LOAD_KG.toFixed(1)} kg
                 </text>
+                </>
+                )}
               </g>
             </svg>
         </ApparatusDiagramFrame>

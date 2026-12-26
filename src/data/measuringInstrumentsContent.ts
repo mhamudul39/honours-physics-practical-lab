@@ -1,5 +1,5 @@
-import { LabReportContent, VivaItem } from './experimentsContent';
-import { ExperimentLearningGuide } from './learningGuides';
+import { LabReportContent, VivaItem } from './sharedTexts';
+import { ExperimentLearningGuide } from './guideShared';
 import { InstrumentTabId } from '../utils/measuringInstruments';
 
 export interface InstrumentTabMeta {

@@ -1,6 +1,8 @@
 import React from 'react';
 import { HighlightGroup } from './ExperimentShell';
 import { ApparatusDiagramFrame } from './ApparatusDiagramFrame';
+import { MobileReadoutPanel } from './MobileReadoutPanel';
+import { useIsPhone } from '../utils/useIsPhone';
 import {
   CalibrationInstrumentMode,
   HOT_BATH_LIMITS_C,
@@ -116,13 +118,59 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
       : 'Slide jockey right (larger l) for null'
     : 'Watch E rise to peak & fall — Add Reading';
 
+  const isPhone = useIsPhone();
+
+  const mobilePanel = (
+    <MobileReadoutPanel
+      title="Calibration Readout"
+      statusText={statusText}
+      statusColor={statusStroke}
+      items={[
+        {
+          label: 'Hot Junction (t)',
+          value: `${hotTempC.toFixed(0)}°C`,
+          color: '#fb923c',
+        },
+        {
+          label: 'Cold Junction',
+          value: coldJunctionInIce ? '0.0°C (Ice)' : '25.0°C (Air!)',
+          color: coldJunctionInIce ? '#7dd3fc' : '#fca5a5',
+        },
+        {
+          label: 'Instrument',
+          value: isPotMode ? 'Potentiometer' : 'Millivoltmeter',
+          color: '#e2e8f0',
+        },
+        {
+          label: isPotMode ? 'Jockey (l)' : 'Temp Diff (ΔT)',
+          value: isPotMode
+            ? `${jockeyPosCm.toFixed(1)} cm (${
+                state.isPotBalanced
+                  ? 'Null'
+                  : `${state.galvanometerDiv >= 0 ? '+' : ''}${state.galvanometerDiv.toFixed(1)}`
+              })`
+            : `${(hotTempC - state.coldTempC).toFixed(1)}°C`,
+          color: isPotMode ? (state.isPotBalanced ? '#6ee7b7' : '#fde68a') : '#e2e8f0',
+        },
+        {
+          label: isPotMode && !state.isPotBalanced ? 'Pot. Voltage (k·l)' : 'Thermo-emf (E)',
+          value: `${displayedEmfMv.toFixed(3)} mV`,
+          color: '#fbbf24',
+        },
+      ]}
+      hint={hintText}
+      hintHighlight={coldJunctionInIce && isPotMode && state.isPotBalanced}
+    />
+  );
+
   return (
     <ApparatusDiagramFrame
       title="Thermocouple Neutral Temperature Apparatus"
       testIdPrefix="neutral-temp-diagram"
+      mobilePanel={mobilePanel}
     >
     <svg
-      viewBox="8 4 902 436"
+      viewBox={isPhone ? '8 4 608 436' : '8 4 902 436'}
       className="w-full h-auto block select-none"
       data-testid="neutral-temp-apparatus-svg"
       role="img"
@@ -939,8 +987,9 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
       </HighlightGroup>
 
       {/* ================================================================= */}
-      {/* 7. RIGHT-HAND LIVE CALIBRATION READOUT PANEL                      */}
+      {/* 7. RIGHT-HAND LIVE CALIBRATION READOUT PANEL (Desktop only)       */}
       {/* ================================================================= */}
+      {!isPhone && (
       <g>
         <rect
           x="624"
@@ -1174,6 +1223,7 @@ export const ThermocoupleNeutralSvg: React.FC<ThermocoupleNeutralSvgProps> = ({
           {hintText}
         </text>
       </g>
+      )}
     </svg>
     </ApparatusDiagramFrame>
   );

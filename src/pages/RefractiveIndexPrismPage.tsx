@@ -42,11 +42,7 @@ import {
   validateDeviationReading,
   validatePrismAngleTrial,
 } from '../utils/prismOptics';
-import {
-  PRISM_REFRACTIVE_REPORT,
-  PRISM_REFRACTIVE_TEXTS,
-  PRISM_REFRACTIVE_VIVA,
-} from '../data/experimentsContent';
+import { PRISM_REFRACTIVE_REPORT, PRISM_REFRACTIVE_TEXTS, PRISM_REFRACTIVE_VIVA } from '../data/content/prism-refractive';
 import { getNextReadingSeq } from '../utils/experimentStorage';
 import {
   loadInitialSettings,

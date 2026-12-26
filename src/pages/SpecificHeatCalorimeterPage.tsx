@@ -11,11 +11,7 @@ import {
   Trash2,
   Waves,
 } from 'lucide-react';
-import {
-  SPECIFIC_HEAT_REPORT,
-  SPECIFIC_HEAT_TEXTS,
-  SPECIFIC_HEAT_VIVA,
-} from '../data/experimentsContent';
+import { SPECIFIC_HEAT_REPORT, SPECIFIC_HEAT_TEXTS, SPECIFIC_HEAT_VIVA } from '../data/content/specific-heat';
 import {
   CALORIMETER_METALS,
   CALORIMETER_METAL_LIST,

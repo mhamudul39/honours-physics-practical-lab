@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, Loader2, X } from 'lucide-react';
-import { HOME_TEXTS, LabReportContent, STANDING_TEXTS } from '../data/experimentsContent';
+import { HOME_TEXTS, LabReportContent, STANDING_TEXTS } from '../data/sharedTexts';
 import { getExperimentById } from '../data/experimentsRegistry';
 import { exportReportElementToPdf } from '../utils/pdfReport';
 import { PrintGraphConfig } from '../utils/printGraphMath';

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { STANDING_TEXTS } from '../data/experimentsContent';
-import { toBanglaDigits } from '../data/learningGuides';
+import { STANDING_TEXTS } from '../data/sharedTexts';
+import { toBanglaDigits } from '../data/guideShared';
 import { MobileCollapsibleSection } from './MobileCollapsibleSection';
 
 interface PrecautionsSectionProps {

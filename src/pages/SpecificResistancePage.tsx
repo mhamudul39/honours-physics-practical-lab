@@ -12,11 +12,7 @@ import {
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
-import {
-  SPECIFIC_RESISTANCE_REPORT,
-  SPECIFIC_RESISTANCE_TEXTS,
-  SPECIFIC_RESISTANCE_VIVA,
-} from '../data/experimentsContent';
+import { SPECIFIC_RESISTANCE_REPORT, SPECIFIC_RESISTANCE_TEXTS, SPECIFIC_RESISTANCE_VIVA } from '../data/content/specific-resistance';
 import {
   BRIDGE_BALANCE_NOISE_CM,
   MIN_READINGS_FOR_SPECIFIC_RESISTANCE,
