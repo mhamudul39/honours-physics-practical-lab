@@ -668,6 +668,43 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <text x="165" y="66" fill="#a78bfa" fontSize="6.5" fontFamily="IBM Plex Mono, monospace">V</text>
         </svg>
       );
+    case 'meldes-experiment':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Tuning fork + electromagnet on left */}
+          <rect x="12" y="28" width="18" height="20" rx="2" fill="#334155" stroke="#94a3b8" strokeWidth="1.2" />
+          <path d="M 30 30 L 44 30 M 30 46 L 44 46" stroke="#cbd5e1" strokeWidth="2.5" strokeLinecap="round" />
+          <rect x="31" y="35" width="9" height="6" rx="1" fill="#f59e0b" />
+          {/* 3 standing-wave loops along thread */}
+          <path d="M 44 38 Q 60 22 76 38 Q 92 54 108 38 Q 124 22 140 38" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+          <path d="M 44 38 Q 60 54 76 38 Q 92 22 108 38 Q 124 54 140 38" fill="none" stroke="#7dd3fc" strokeWidth="1.2" strokeDasharray="3 2" />
+          <circle cx="76" cy="38" r="2.2" fill="#f43f5e" />
+          <circle cx="108" cy="38" r="2.2" fill="#f43f5e" />
+          {/* Pulley and scale pan */}
+          <circle cx="144" cy="42" r="6" fill="#475569" stroke="#94a3b8" strokeWidth="1.2" />
+          <line x1="150" y1="42" x2="150" y2="57" stroke="#cbd5e1" strokeWidth="1.4" />
+          <path d="M 142 57 L 158 57 L 155 63 L 145 63 Z" fill="#f59e0b" />
+        </svg>
+      );
+    case 'standing-waves-harmonics':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Sonometer box & bridges */}
+          <rect x="16" y="46" width="124" height="18" rx="3" fill="#5c381c" stroke="#92400e" strokeWidth="1" />
+          <polygon points="32,46 37,35 42,46" fill="#e2e8f0" />
+          <polygon points="118,46 123,35 128,46" fill="#fbbf24" />
+          {/* 3rd harmonic standing wave loops */}
+          <path d="M 37 35 Q 51 17 65 35 Q 80 53 94 35 Q 109 17 123 35" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+          <path d="M 37 35 Q 51 53 65 35 Q 80 17 94 35 Q 109 53 123 35" fill="none" stroke="#34d399" strokeWidth="1.2" strokeDasharray="3 2" />
+          <circle cx="65" cy="35" r="2.2" fill="#f43f5e" />
+          <circle cx="94" cy="35" r="2.2" fill="#f43f5e" />
+          {/* Pulley + hanging mass */}
+          <line x1="123" y1="35" x2="146" y2="35" stroke="#cbd5e1" strokeWidth="1.5" />
+          <circle cx="148" cy="40" r="6" fill="#475569" stroke="#94a3b8" strokeWidth="1.2" />
+          <line x1="154" y1="40" x2="154" y2="54" stroke="#cbd5e1" strokeWidth="1.4" />
+          <rect x="146" y="54" width="16" height="11" rx="2" fill="#d97706" />
+        </svg>
+      );
     default:
       return null;
   }

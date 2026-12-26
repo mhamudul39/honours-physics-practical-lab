@@ -690,19 +690,31 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'meldes-experiment',
     course: 'vibration-waves',
     englishName: "Melde's Experiment",
-    descriptionEn: 'Count standing-wave loops in transverse and longitudinal modes to find vibrator frequency.',
-    formula: 'n = (p / 2ℓ)√(T / μ)',
+    descriptionEn:
+      'Form transverse and longitudinal standing-wave loops on a stretched thread to determine the frequency of an electrically maintained tuning fork.',
+    formula: 'f = (p / 2l)√(mg / μ)',
+    component: React.lazy(() =>
+      import('../pages/MeldesExperimentPage').then((m) => ({
+        default: m.MeldesExperimentPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'standing-waves-harmonics',
     course: 'vibration-waves',
     englishName: 'Standing Waves and Harmonics',
-    descriptionEn: 'Analyze fundamental and higher harmonic modes to determine wave speed and wavelength.',
-    formula: 'v = fλ',
+    descriptionEn:
+      'Excite fundamental and higher harmonic modes on a stretched string to verify f_n = n f₁ and determine fundamental frequency and linear mass density μ.',
+    formula: 'f_n = (n / 2L)√(T / μ)',
+    component: React.lazy(() =>
+      import('../pages/StandingWavesPage').then((m) => ({
+        default: m.StandingWavesPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'lissajous-figure',

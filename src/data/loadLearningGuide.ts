@@ -41,6 +41,8 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'newtons-rings-wavelength': () => import('./guides/newtons-rings-wavelength'),
   'specific-rotation-polarimeter': () => import('./guides/specific-rotation-polarimeter'),
   'spring-constant-effective-mass': () => import('./guides/spring-constant-effective-mass'),
+  'meldes-experiment': () => import('./guides/meldes-experiment'),
+  'standing-waves-harmonics': () => import('./guides/standing-waves-harmonics'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

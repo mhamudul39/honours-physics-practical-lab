@@ -54,3 +54,9 @@ export {
   SPRING_CONSTANT_VIVA,
   SPRING_CONSTANT_REPORT,
 } from './content/spring-constant';
+export { MELDE_TEXTS, MELDE_VIVA, MELDE_REPORT } from './content/meldes-experiment';
+export {
+  STANDING_WAVES_TEXTS,
+  STANDING_WAVES_VIVA,
+  STANDING_WAVES_REPORT,
+} from './content/standing-waves-harmonics';

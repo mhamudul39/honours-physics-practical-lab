@@ -3,6 +3,8 @@ import newtonsRingsRadiusGuide from './guides/newtons-rings-radius';
 import newtonsRingsWavelengthGuide from './guides/newtons-rings-wavelength';
 import specificRotationPolarimeterGuide from './guides/specific-rotation-polarimeter';
 import springConstantEffectiveMassGuide from './guides/spring-constant-effective-mass';
+import meldesExperimentGuide from './guides/meldes-experiment';
+import standingWavesHarmonicsGuide from './guides/standing-waves-harmonics';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -4933,6 +4935,8 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'newtons-rings-wavelength': newtonsRingsWavelengthGuide,
   'specific-rotation-polarimeter': specificRotationPolarimeterGuide,
   'spring-constant-effective-mass': springConstantEffectiveMassGuide,
+  'meldes-experiment': meldesExperimentGuide,
+  'standing-waves-harmonics': standingWavesHarmonicsGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {
