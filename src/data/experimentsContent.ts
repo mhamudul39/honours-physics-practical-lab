@@ -60,3 +60,8 @@ export {
   STANDING_WAVES_VIVA,
   STANDING_WAVES_REPORT,
 } from './content/standing-waves-harmonics';
+export {
+  LISSAJOUS_TEXTS,
+  LISSAJOUS_VIVA,
+  LISSAJOUS_REPORT,
+} from './content/lissajous-figure';

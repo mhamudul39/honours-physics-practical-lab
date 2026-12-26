@@ -5,6 +5,7 @@ import specificRotationPolarimeterGuide from './guides/specific-rotation-polarim
 import springConstantEffectiveMassGuide from './guides/spring-constant-effective-mass';
 import meldesExperimentGuide from './guides/meldes-experiment';
 import standingWavesHarmonicsGuide from './guides/standing-waves-harmonics';
+import lissajousFigureGuide from './guides/lissajous-figure';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -4937,6 +4938,7 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'spring-constant-effective-mass': springConstantEffectiveMassGuide,
   'meldes-experiment': meldesExperimentGuide,
   'standing-waves-harmonics': standingWavesHarmonicsGuide,
+  'lissajous-figure': lissajousFigureGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

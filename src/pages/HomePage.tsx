@@ -705,6 +705,35 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <rect x="146" y="54" width="16" height="11" rx="2" fill="#d97706" />
         </svg>
       );
+    case 'lissajous-figure':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Dual generators left */}
+          <rect x="18" y="14" width="32" height="20" rx="3" fill="#1e293b" stroke="#f59e0b" strokeWidth="1.2" />
+          <rect x="18" y="42" width="32" height="20" rx="3" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.2" />
+          <line x1="50" y1="24" x2="68" y2="24" stroke="#f59e0b" strokeWidth="1.3" />
+          <line x1="50" y1="52" x2="68" y2="52" stroke="#38bdf8" strokeWidth="1.3" />
+          {/* Oscilloscope bezel + CRT graticule */}
+          <rect x="68" y="10" width="90" height="56" rx="6" fill="#111827" stroke="#475569" strokeWidth="1.4" />
+          <rect x="75" y="16" width="60" height="44" rx="3" fill="#031510" stroke="#10b981" strokeOpacity="0.55" strokeWidth="1" />
+          <line x1="105" y1="16" x2="105" y2="60" stroke="#134e4a" strokeWidth="0.8" />
+          <line x1="75" y1="38" x2="135" y2="38" stroke="#134e4a" strokeWidth="0.8" />
+          {/* Crisp 2:1 horizontal figure-8 Lissajous trace */}
+          <path
+            d="M 105 38 C 115 20, 129 20, 129 38 C 129 56, 115 56, 105 38 C 95 20, 81 20, 81 38 C 81 56, 95 56, 105 38 Z"
+            fill="none"
+            stroke="#34d399"
+            strokeWidth="1.9"
+          />
+          <circle cx="129" cy="38" r="2" fill="#38bdf8" />
+          <circle cx="93" cy="24" r="2" fill="#fbbf24" />
+          <circle cx="117" cy="24" r="2" fill="#fbbf24" />
+          {/* CRO bezel LEDs */}
+          <circle cx="146" cy="24" r="2.2" fill="#22c55e" />
+          <rect x="141" y="34" width="11" height="6" rx="1.5" fill="#064e3b" />
+          <rect x="141" y="45" width="11" height="6" rx="1.5" fill="#1e293b" />
+        </svg>
+      );
     default:
       return null;
   }

@@ -716,12 +716,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'lissajous-figure',
     course: 'vibration-waves',
-    englishName: 'Lissajous Figure',
-    descriptionEn: 'Find frequency ratios and phase differences from perpendicular oscillation Lissajous patterns.',
-    formula: 'fₓ / fᵧ = nᵧ / nₓ',
+    englishName: 'Lissajous Figures',
+    descriptionEn:
+      'Determine frequency ratios and phase difference from stationary Lissajous patterns on an oscilloscope in X–Y mode.',
+    formula: 'f_y / f_x = n_x / n_y',
+    component: React.lazy(() =>
+      import('../pages/LissajousFigurePage').then((m) => ({
+        default: m.LissajousFigurePage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'doppler-effect-ultrasonic',
