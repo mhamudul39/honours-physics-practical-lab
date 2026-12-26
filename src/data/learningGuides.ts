@@ -7,6 +7,7 @@ import meldesExperimentGuide from './guides/meldes-experiment';
 import standingWavesHarmonicsGuide from './guides/standing-waves-harmonics';
 import lissajousFigureGuide from './guides/lissajous-figure';
 import dopplerEffectUltrasonicGuide from './guides/doppler-effect-ultrasonic';
+import youngsDoubleSlitGuide from './guides/youngs-double-slit';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -4941,6 +4942,7 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'standing-waves-harmonics': standingWavesHarmonicsGuide,
   'lissajous-figure': lissajousFigureGuide,
   'doppler-effect-ultrasonic': dopplerEffectUltrasonicGuide,
+  'youngs-double-slit': youngsDoubleSlitGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

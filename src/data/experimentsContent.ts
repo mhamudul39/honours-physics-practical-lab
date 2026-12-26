@@ -70,3 +70,8 @@ export {
   DOPPLER_VIVA,
   DOPPLER_REPORT,
 } from './content/doppler-effect-ultrasonic';
+export {
+  YOUNGS_DOUBLE_SLIT_TEXTS,
+  YOUNGS_DOUBLE_SLIT_VIVA,
+  YOUNGS_DOUBLE_SLIT_REPORT,
+} from './content/youngs-double-slit';

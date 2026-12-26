@@ -20,7 +20,7 @@ test('SITE_TITLE is set to Honours Physics Practical Lab', () => {
   assert.equal(SITE_TITLE, 'Honours Physics Practical Lab');
 });
 
-test('all 15 courses exist in exact progression order with 98 total cards and 42 ready experiments', () => {
+test('all 15 courses exist in exact progression order with 98 total cards and 43 ready experiments', () => {
   const expected = [
     { id: 'mechanics-properties-of-matter', headline: 'Mechanics and Properties of Matter Lab', total: 9, ready: 9 },
     { id: 'thermal-physics', headline: 'Thermal Physics Lab', total: 7, ready: 7 },
@@ -28,7 +28,7 @@ test('all 15 courses exist in exact progression order with 98 total cards and 42
     { id: 'basic-electronics', headline: 'Basic Electronics Lab', total: 7, ready: 7 },
     { id: 'optics-i', headline: 'Optics Lab I', total: 7, ready: 7 },
     { id: 'vibration-waves', headline: 'Vibration and Waves Lab', total: 6, ready: 6 },
-    { id: 'optics-ii', headline: 'Optics Lab II', total: 4, ready: 0 },
+    { id: 'optics-ii', headline: 'Optics Lab II', total: 4, ready: 1 },
     { id: 'analog-electronics', headline: 'Analog Electronics Lab', total: 8, ready: 0 },
     { id: 'modern-physics', headline: 'Modern Physics Lab', total: 6, ready: 0 },
     { id: 'computer-programming', headline: 'Computer Programming Lab', total: 6, ready: 0 },
@@ -56,9 +56,9 @@ test('all 15 courses exist in exact progression order with 98 total cards and 42
 
   const counts = getExperimentCounts();
   assert.equal(counts.total, 98);
-  assert.equal(counts.ready, 42);
-  assert.equal(counts.comingSoon, 56);
-  assert.equal(getReadyExperiments().length, 42);
+  assert.equal(counts.ready, 43);
+  assert.equal(counts.comingSoon, 55);
+  assert.equal(getReadyExperiments().length, 43);
 });
 
 test('every registry entry has unique slug, unique English title, English description, no Bangla characters, and no course codes/year labels', () => {
@@ -101,7 +101,7 @@ test('every registry entry has unique slug, unique English title, English descri
   }
 });
 
-test('ready route helpers return only the 42 ready experiments with real URL paths', () => {
+test('ready route helpers return only the 43 ready experiments with real URL paths', () => {
   const slugs = getExperimentSlugs();
   assert.deepEqual(
     slugs.sort(),
@@ -147,6 +147,7 @@ test('ready route helpers return only the 42 ready experiments with real URL pat
       'transistor-amplifier',
       'transistor-characteristics',
       'wavelength-biprism',
+      'youngs-double-slit',
       'youngs-modulus-bending',
     ]
   );
@@ -155,7 +156,7 @@ test('ready route helpers return only the 42 ready experiments with real URL pat
     buildDocumentTitle('home'),
     `${SITE_TITLE} | Physics Lab BD`
   );
-  assert.equal(getExperimentById('youngs-double-slit'), undefined);
+  assert.equal(getExperimentById('resolving-power-grating'), undefined);
 
   for (const slug of slugs) {
     const entry = getExperimentById(slug);

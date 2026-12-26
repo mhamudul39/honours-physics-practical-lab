@@ -744,12 +744,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
   }),
 
   // 7. Optics Lab II (4)
-  comingSoonEntry({
+  readyEntry({
     id: 'youngs-double-slit',
     course: 'optics-ii',
     englishName: "Young's Double Slit",
-    descriptionEn: 'Measure double-slit interference fringe spacing to determine the wavelength of light.',
+    descriptionEn:
+      'Measure double-slit interference fringe positions with a micrometer eyepiece on an optical bench to find fringe width β and determine the wavelength of monochromatic light.',
     formula: 'λ = βd / D',
+    component: React.lazy(() =>
+      import('../pages/YoungsDoubleSlitPage').then((m) => ({
+        default: m.YoungsDoubleSlitPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'resolving-power-grating',

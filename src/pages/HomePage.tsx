@@ -759,6 +759,39 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <polygon points="58,16 52,13 52,19" fill="#34d399" />
         </svg>
       );
+    case 'youngs-double-slit':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Bench rail */}
+          <rect x="14" y="54" width="152" height="5" rx="2" fill="#1e293b" stroke="#475569" strokeWidth="1.1" />
+          {/* Light cone */}
+          <polygon points="32,30 56,22 56,42 32,34" fill="#facc15" opacity="0.24" />
+          <polygon points="58,24 140,12 140,52 58,40" fill="#facc15" opacity="0.14" />
+          {/* Monochromatic lamp */}
+          <rect x="18" y="23" width="16" height="18" rx="3" fill="#111827" stroke="#facc15" strokeWidth="1.2" />
+          <circle cx="26" cy="32" r="4" fill="#facc15" />
+          <rect x="25" y="41" width="2.5" height="13" fill="#475569" />
+          {/* Single slit */}
+          <rect x="44" y="18" width="3" height="11" fill="#64748b" />
+          <rect x="44" y="35" width="3" height="11" fill="#64748b" />
+          <rect x="44.5" y="46" width="2" height="8" fill="#475569" />
+          {/* Double slit S1, S2 */}
+          <rect x="64" y="16" width="3.5" height="9" fill="#94a3b8" />
+          <rect x="64" y="29" width="3.5" height="6" fill="#94a3b8" />
+          <rect x="64" y="39" width="3.5" height="9" fill="#94a3b8" />
+          <rect x="64.8" y="48" width="2" height="6" fill="#475569" />
+          {/* Overlapping wavefront arcs */}
+          <path d="M 84 19 Q 90 27 84 35" fill="none" stroke="#facc15" strokeWidth="1.2" opacity="0.65" />
+          <path d="M 84 29 Q 90 37 84 45" fill="none" stroke="#facc15" strokeWidth="1.2" opacity="0.65" />
+          <path d="M 104 16 Q 112 27 104 38" fill="none" stroke="#facc15" strokeWidth="1.2" opacity="0.55" />
+          <path d="M 104 26 Q 112 37 104 48" fill="none" stroke="#facc15" strokeWidth="1.2" opacity="0.55" />
+          {/* Viewing screen with bright & dark interference fringes */}
+          <rect x="138" y="12" width="22" height="40" rx="3" fill="#020617" stroke="#38bdf8" strokeWidth="1.2" />
+          {[16, 23, 30, 37, 44].map((fy) => (
+            <rect key={fy} x="141" y={fy} width="16" height="3.2" rx="1" fill="#facc15" opacity="0.9" />
+          ))}
+        </svg>
+      );
     default:
       return null;
   }
