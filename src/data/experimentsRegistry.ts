@@ -729,11 +729,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'doppler-effect-ultrasonic',
     course: 'vibration-waves',
     englishName: 'Doppler Effect with Ultrasonic Waves',
-    descriptionEn: 'Measure the frequency shift caused by relative motion between an ultrasonic source and receiver.',
+    descriptionEn:
+      'Measure approaching and receding ultrasonic frequency shifts on a motorized track to verify Doppler equations and determine the speed of sound in air.',
+    formula: "f' = f₀ · v / (v ∓ v_s)",
+    component: React.lazy(() =>
+      import('../pages/DopplerUltrasonicPage').then((m) => ({
+        default: m.DopplerUltrasonicPage,
+      }))
+    ),
   }),
 
   // 7. Optics Lab II (4)

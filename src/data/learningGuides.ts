@@ -6,6 +6,7 @@ import springConstantEffectiveMassGuide from './guides/spring-constant-effective
 import meldesExperimentGuide from './guides/meldes-experiment';
 import standingWavesHarmonicsGuide from './guides/standing-waves-harmonics';
 import lissajousFigureGuide from './guides/lissajous-figure';
+import dopplerEffectUltrasonicGuide from './guides/doppler-effect-ultrasonic';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -4939,6 +4940,7 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'meldes-experiment': meldesExperimentGuide,
   'standing-waves-harmonics': standingWavesHarmonicsGuide,
   'lissajous-figure': lissajousFigureGuide,
+  'doppler-effect-ultrasonic': dopplerEffectUltrasonicGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

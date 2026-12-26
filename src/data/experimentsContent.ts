@@ -65,3 +65,8 @@ export {
   LISSAJOUS_VIVA,
   LISSAJOUS_REPORT,
 } from './content/lissajous-figure';
+export {
+  DOPPLER_TEXTS,
+  DOPPLER_VIVA,
+  DOPPLER_REPORT,
+} from './content/doppler-effect-ultrasonic';

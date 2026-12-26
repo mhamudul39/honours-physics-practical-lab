@@ -734,6 +734,31 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <rect x="141" y="45" width="11" height="6" rx="1.5" fill="#1e293b" />
         </svg>
       );
+    case 'doppler-effect-ultrasonic':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Linear track rail */}
+          <rect x="14" y="48" width="152" height="7" rx="2" fill="#1e293b" stroke="#475569" strokeWidth="1.2" />
+          {/* Moving cart + ultrasonic Tx */}
+          <rect x="28" y="38" width="26" height="8" rx="2" fill="#334155" stroke="#f59e0b" strokeWidth="1.2" />
+          <circle cx="34" cy="47" r="3" fill="#0f172a" stroke="#94a3b8" strokeWidth="1" />
+          <circle cx="48" cy="47" r="3" fill="#0f172a" stroke="#94a3b8" strokeWidth="1" />
+          <rect x="36" y="25" width="14" height="12" rx="2" fill="#111827" stroke="#fbbf24" strokeWidth="1.2" />
+          <polygon points="50,26 56,23 56,39 50,36" fill="#f59e0b" />
+          {/* Compressed ultrasonic wavefront arcs */}
+          <path d="M 66 23 Q 72 31 66 39" fill="none" stroke="#34d399" strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M 78 20 Q 85 31 78 42" fill="none" stroke="#34d399" strokeWidth="1.7" strokeLinecap="round" opacity="0.85" />
+          <path d="M 92 18 Q 100 31 92 44" fill="none" stroke="#34d399" strokeWidth="1.7" strokeLinecap="round" opacity="0.7" />
+          <path d="M 108 16 Q 117 31 108 46" fill="none" stroke="#34d399" strokeWidth="1.7" strokeLinecap="round" opacity="0.55" />
+          {/* Stationary Rx */}
+          <polygon points="138,23 144,26 144,36 138,39" fill="#38bdf8" />
+          <rect x="144" y="25" width="14" height="12" rx="2" fill="#111827" stroke="#38bdf8" strokeWidth="1.2" />
+          <rect x="149" y="37" width="4" height="11" fill="#475569" />
+          {/* Velocity arrow */}
+          <line x1="30" y1="16" x2="54" y2="16" stroke="#34d399" strokeWidth="1.6" />
+          <polygon points="58,16 52,13 52,19" fill="#34d399" />
+        </svg>
+      );
     default:
       return null;
   }
