@@ -903,7 +903,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     ),
   }),
 
-  // 9. Modern Physics Lab (6)
+  // 9. Modern Physics Lab (7)
   readyEntry({
     id: 'gm-counter-plateau',
     course: 'modern-physics',
@@ -923,19 +923,44 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'G-M Efficiency for Beta Counting',
     descriptionEn: 'Measure the detection efficiency of a Geiger-Muller tube using a known beta source.',
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'inverse-square-law-gamma',
     course: 'modern-physics',
-    englishName: 'Inverse Square Law for Gamma Rays',
-    descriptionEn: 'Verify that gamma radiation intensity decreases inversely with the square of distance.',
-    formula: 'I ∝ 1 / d²',
+    englishName: 'Inverse Square Law with GM Counter',
+    descriptionEn:
+      'Measure background-corrected gamma count rates across source-to-detector distances to verify R_net ∝ 1/r² and the theoretical log-log slope of −2.00.',
+    formula: 'R_net = K / r² · log₁₀(R_net) = −2 log₁₀(r) + log₁₀(K)',
+    component: React.lazy(() =>
+      import('../pages/InverseSquareGammaPage').then((m) => ({
+        default: m.InverseSquareGammaPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'gamma-absorption-coefficient',
     course: 'modern-physics',
     englishName: 'Gamma Absorption Coefficient',
-    descriptionEn: 'Measure attenuation through absorber plates to find linear absorption coefficient and half-value layer.',
-    formula: 'I = I₀e⁻μx',
+    descriptionEn:
+      'Measure exponential gamma attenuation through lead, copper, or aluminum absorber plates to determine linear attenuation coefficient μ and half-value thickness x₁/₂.',
+    formula: 'I(x) = I₀e^(−μx) · ln(R_net) = ln(I₀) − μx · x₁/₂ = ln(2)/μ',
+    component: React.lazy(() =>
+      import('../pages/GammaAbsorptionPage').then((m) => ({
+        default: m.GammaAbsorptionPage,
+      }))
+    ),
+  }),
+  readyEntry({
+    id: 'photoelectric-effect',
+    course: 'modern-physics',
+    englishName: 'Photoelectric Effect',
+    descriptionEn:
+      "Measure stopping potential V₀ across monochromatic spectral filters in a vacuum photocell to plot V₀ vs frequency and determine Planck's constant h and cathode work function φ.",
+    formula: 'eV₀ = hf − φ · V₀ = (h/e)f − (φ/e)',
+    component: React.lazy(() =>
+      import('../pages/PhotoelectricEffectPage').then((m) => ({
+        default: m.PhotoelectricEffectPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'beta-max-energy-foil',

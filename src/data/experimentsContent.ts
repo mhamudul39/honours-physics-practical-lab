@@ -135,3 +135,18 @@ export {
   GM_COUNTER_VIVA,
   GM_COUNTER_REPORT,
 } from './content/gm-counter-plateau';
+export {
+  INV_SQ_TEXTS,
+  INV_SQ_VIVA,
+  INV_SQ_REPORT,
+} from './content/inverse-square-law-gamma';
+export {
+  GABS_TEXTS,
+  GABS_VIVA,
+  GABS_REPORT,
+} from './content/gamma-absorption-coefficient';
+export {
+  PE_TEXTS,
+  PE_VIVA,
+  PE_REPORT,
+} from './content/photoelectric-effect';

@@ -20,6 +20,9 @@ import radioTransmitterGuide from './guides/transistor-radio-transmitter';
 import fetMosfetGuide from './guides/fet-mosfet-characteristics';
 import ujtCharacteristicsGuide from './guides/ujt-characteristics';
 import gmCounterPlateauGuide from './guides/gm-counter-plateau';
+import inverseSquareGammaGuide from './guides/inverse-square-law-gamma';
+import gammaAbsorptionGuide from './guides/gamma-absorption-coefficient';
+import photoelectricEffectGuide from './guides/photoelectric-effect';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -4967,6 +4970,9 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'fet-mosfet-characteristics': fetMosfetGuide,
   'ujt-characteristics': ujtCharacteristicsGuide,
   'gm-counter-plateau': gmCounterPlateauGuide,
+  'inverse-square-law-gamma': inverseSquareGammaGuide,
+  'gamma-absorption-coefficient': gammaAbsorptionGuide,
+  'photoelectric-effect': photoelectricEffectGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

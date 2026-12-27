@@ -58,6 +58,9 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'fet-mosfet-characteristics': () => import('./guides/fet-mosfet-characteristics'),
   'ujt-characteristics': () => import('./guides/ujt-characteristics'),
   'gm-counter-plateau': () => import('./guides/gm-counter-plateau'),
+  'inverse-square-law-gamma': () => import('./guides/inverse-square-law-gamma'),
+  'gamma-absorption-coefficient': () => import('./guides/gamma-absorption-coefficient'),
+  'photoelectric-effect': () => import('./guides/photoelectric-effect'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

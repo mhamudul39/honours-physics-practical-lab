@@ -1031,6 +1031,68 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <line x1="123" y1="14" x2="123" y2="54" stroke="#fbbf24" strokeWidth="1.1" strokeDasharray="2 2" />
         </svg>
       );
+    case 'inverse-square-law-gamma':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Horizontal GM tube at 0 cm + sliding gamma source on ruler */}
+          <rect x="14" y="20" width="30" height="18" rx="3" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.4" />
+          <line x1="14" y1="29" x2="38" y2="29" stroke="#fbbf24" strokeWidth="1.4" />
+          <rect x="44" y="22" width="3" height="14" fill="#38bdf8" />
+          <line x1="14" y1="48" x2="96" y2="48" stroke="#64748b" strokeWidth="2" />
+          {/* Diverging rays from source at right */}
+          <line x1="82" y1="29" x2="48" y2="22" stroke="#fbbf24" strokeWidth="1.1" strokeDasharray="2 2" />
+          <line x1="82" y1="29" x2="48" y2="29" stroke="#fbbf24" strokeWidth="1.3" strokeDasharray="2 2" />
+          <line x1="82" y1="29" x2="48" y2="36" stroke="#fbbf24" strokeWidth="1.1" strokeDasharray="2 2" />
+          <rect x="81" y="21" width="9" height="16" rx="2" fill="#78350f" stroke="#f59e0b" strokeWidth="1.3" />
+          <line x1="85.5" y1="37" x2="85.5" y2="48" stroke="#94a3b8" strokeWidth="1.6" />
+          {/* Linear R_net vs 1/r^2 mini plot right */}
+          <rect x="106" y="10" width="60" height="48" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <line x1="114" y1="50" x2="158" y2="18" stroke="#f59e0b" strokeWidth="1.8" />
+          <circle cx="122" cy="44" r="2.3" fill="#38bdf8" />
+          <circle cx="136" cy="34" r="2.3" fill="#38bdf8" />
+          <circle cx="152" cy="22" r="2.3" fill="#38bdf8" />
+        </svg>
+      );
+    case 'gamma-absorption-coefficient':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Vertical GM tube, stacked metal plates, source below */}
+          <rect x="24" y="8" width="26" height="16" rx="3" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.3" />
+          <line x1="37" y1="8" x2="37" y2="21" stroke="#fbbf24" strokeWidth="1.4" />
+          {/* Metal absorber plates */}
+          <rect x="18" y="33" width="38" height="4.5" rx="1" fill="#64748b" stroke="#cbd5e1" strokeWidth="0.9" />
+          <rect x="18" y="39" width="38" height="4.5" rx="1" fill="#64748b" stroke="#cbd5e1" strokeWidth="0.9" />
+          {/* Gamma beam attenuated */}
+          <line x1="37" y1="56" x2="37" y2="44" stroke="#fbbf24" strokeWidth="1.6" strokeDasharray="2 1.5" />
+          <line x1="37" y1="32" x2="37" y2="25" stroke="#34d399" strokeOpacity="0.65" strokeWidth="1.3" strokeDasharray="2 1.5" />
+          <rect x="27" y="56" width="20" height="6" rx="1.5" fill="#78350f" stroke="#f59e0b" strokeWidth="1.2" />
+          {/* Semi-log downward straight line plot right */}
+          <rect x="74" y="10" width="92" height="48" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <line x1="84" y1="18" x2="156" y2="50" stroke="#34d399" strokeWidth="1.8" />
+          <circle cx="88" cy="20" r="2.3" fill="#38bdf8" />
+          <circle cx="110" cy="30" r="2.3" fill="#38bdf8" />
+          <circle cx="132" cy="40" r="2.3" fill="#38bdf8" />
+          <circle cx="152" cy="48" r="2.3" fill="#38bdf8" />
+        </svg>
+      );
+    case 'photoelectric-effect':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Optical beam + filter + quartz photocell left */}
+          <rect x="12" y="23" width="14" height="22" rx="3" fill="#1e293b" stroke="#fbbf24" strokeWidth="1.2" />
+          <rect x="33" y="21" width="6" height="26" rx="2" fill="#8b5cf6" stroke="#e2e8f0" strokeWidth="1" />
+          <line x1="39" y1="34" x2="80" y2="34" stroke="#8b5cf6" strokeWidth="2.2" strokeDasharray="4 2" />
+          <rect x="48" y="16" width="44" height="36" rx="16" fill="#0f172a" fillOpacity="0.7" stroke="#64748b" strokeWidth="1.3" />
+          <line x1="60" y1="26" x2="60" y2="42" stroke="#fbbf24" strokeWidth="2" />
+          <path d="M 79 23 Q 86 34 79 45" fill="none" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" />
+          {/* V_0 vs frequency graph with spectral colored dots right */}
+          <rect x="102" y="10" width="64" height="48" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <line x1="112" y1="50" x2="156" y2="18" stroke="#f59e0b" strokeWidth="1.8" />
+          <circle cx="116" cy="47" r="2.5" fill="#22c55e" />
+          <circle cx="134" cy="34" r="2.5" fill="#3b82f6" />
+          <circle cx="152" cy="21" r="2.5" fill="#a855f7" />
+        </svg>
+      );
     default:
       return null;
   }
