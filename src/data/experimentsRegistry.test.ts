@@ -20,7 +20,7 @@ test('SITE_TITLE is set to Honours Physics Practical Lab', () => {
   assert.equal(SITE_TITLE, 'Honours Physics Practical Lab');
 });
 
-test('all 15 courses exist in exact progression order with 98 total cards and 44 ready experiments', () => {
+test('all 15 courses exist in exact progression order with 98 total cards and 55 ready experiments', () => {
   const expected = [
     { id: 'mechanics-properties-of-matter', headline: 'Mechanics and Properties of Matter Lab', total: 9, ready: 9 },
     { id: 'thermal-physics', headline: 'Thermal Physics Lab', total: 7, ready: 7 },
@@ -28,9 +28,9 @@ test('all 15 courses exist in exact progression order with 98 total cards and 44
     { id: 'basic-electronics', headline: 'Basic Electronics Lab', total: 7, ready: 7 },
     { id: 'optics-i', headline: 'Optics Lab I', total: 7, ready: 7 },
     { id: 'vibration-waves', headline: 'Vibration and Waves Lab', total: 6, ready: 6 },
-    { id: 'optics-ii', headline: 'Optics Lab II', total: 4, ready: 2 },
-    { id: 'analog-electronics', headline: 'Analog Electronics Lab', total: 8, ready: 0 },
-    { id: 'modern-physics', headline: 'Modern Physics Lab', total: 6, ready: 0 },
+    { id: 'optics-ii', headline: 'Optics Lab II', total: 4, ready: 4 },
+    { id: 'analog-electronics', headline: 'Analog Electronics Lab', total: 8, ready: 8 },
+    { id: 'modern-physics', headline: 'Modern Physics Lab', total: 6, ready: 1 },
     { id: 'computer-programming', headline: 'Computer Programming Lab', total: 6, ready: 0 },
     { id: 'digital-electronics-i', headline: 'Digital Electronics Lab I', total: 8, ready: 0 },
     { id: 'numerical-methods', headline: 'Numerical Methods Lab', total: 5, ready: 0 },
@@ -56,9 +56,9 @@ test('all 15 courses exist in exact progression order with 98 total cards and 44
 
   const counts = getExperimentCounts();
   assert.equal(counts.total, 98);
-  assert.equal(counts.ready, 44);
-  assert.equal(counts.comingSoon, 54);
-  assert.equal(getReadyExperiments().length, 44);
+  assert.equal(counts.ready, 55);
+  assert.equal(counts.comingSoon, 43);
+  assert.equal(getReadyExperiments().length, 55);
 });
 
 test('every registry entry has unique slug, unique English title, English description, no Bangla characters, and no course codes/year labels', () => {
@@ -101,11 +101,12 @@ test('every registry entry has unique slug, unique English title, English descri
   }
 });
 
-test('ready route helpers return only the 44 ready experiments with real URL paths', () => {
+test('ready route helpers return only the 55 ready experiments with real URL paths', () => {
   const slugs = getExperimentSlugs();
   assert.deepEqual(
     slugs.sort(),
     [
+      'af-amplifier',
       'calibration-thermocouple-neutral-temp',
       'coefficient-of-linear-expansion',
       'coefficient-of-viscosity-capillary',
@@ -113,9 +114,12 @@ test('ready route helpers return only the 44 ready experiments with real URL pat
       'dispersive-power-prism',
       'doppler-effect-ultrasonic',
       'electronics-instrumentation',
+      'fet-mosfet-characteristics',
       'flywheel',
       'full-wave-rectifier',
+      'gm-counter-plateau',
       'half-wave-rectifier',
+      'hartley-colpitts-oscillator',
       'iv-si-diode',
       'iv-zener-diode',
       'katers-pendulum',
@@ -125,15 +129,18 @@ test('ready route helpers return only the 44 ready experiments with real URL pat
       'measuring-instruments',
       'meldes-experiment',
       'meter-bridge',
+      'michelson-interferometer',
       'millikans-oil-drop',
       'newtons-rings-radius',
       'newtons-rings-wavelength',
       'ohms-law',
+      'phase-shift-oscillator',
       'platinum-resistance-thermometer',
       'post-office-box',
       'refractive-index-prism',
       'resolving-power-grating',
       'searles-apparatus',
+      'single-slit-diffraction',
       'sonometer',
       'specific-heat-calorimeter',
       'specific-resistance-wire',
@@ -146,7 +153,11 @@ test('ready route helpers return only the 44 ready experiments with real URL pat
       'thermal-conductivity-copper-searle',
       'thermo-emf-thermocouple',
       'transistor-amplifier',
+      'transistor-ce-hybrid-params',
       'transistor-characteristics',
+      'transistor-radio-receiver',
+      'transistor-radio-transmitter',
+      'ujt-characteristics',
       'wavelength-biprism',
       'youngs-double-slit',
       'youngs-modulus-bending',
@@ -157,7 +168,7 @@ test('ready route helpers return only the 44 ready experiments with real URL pat
     buildDocumentTitle('home'),
     `${SITE_TITLE} | Physics Lab BD`
   );
-  assert.equal(getExperimentById('single-slit-diffraction'), undefined);
+  assert.equal(getExperimentById('xrd-indexing-cubic-crystal'), undefined);
 
   for (const slug of slugs) {
     const entry = getExperimentById(slug);

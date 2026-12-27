@@ -9,6 +9,17 @@ import lissajousFigureGuide from './guides/lissajous-figure';
 import dopplerEffectUltrasonicGuide from './guides/doppler-effect-ultrasonic';
 import youngsDoubleSlitGuide from './guides/youngs-double-slit';
 import resolvingPowerGratingGuide from './guides/resolving-power-grating';
+import singleSlitDiffractionGuide from './guides/single-slit-diffraction';
+import michelsonInterferometerGuide from './guides/michelson-interferometer';
+import transistorHybridParamsGuide from './guides/transistor-ce-hybrid-params';
+import afAmplifierGuide from './guides/af-amplifier';
+import phaseShiftOscillatorGuide from './guides/phase-shift-oscillator';
+import hartleyColpittsGuide from './guides/hartley-colpitts-oscillator';
+import radioReceiverGuide from './guides/transistor-radio-receiver';
+import radioTransmitterGuide from './guides/transistor-radio-transmitter';
+import fetMosfetGuide from './guides/fet-mosfet-characteristics';
+import ujtCharacteristicsGuide from './guides/ujt-characteristics';
+import gmCounterPlateauGuide from './guides/gm-counter-plateau';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -4945,6 +4956,17 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'doppler-effect-ultrasonic': dopplerEffectUltrasonicGuide,
   'youngs-double-slit': youngsDoubleSlitGuide,
   'resolving-power-grating': resolvingPowerGratingGuide,
+  'single-slit-diffraction': singleSlitDiffractionGuide,
+  'michelson-interferometer': michelsonInterferometerGuide,
+  'transistor-ce-hybrid-params': transistorHybridParamsGuide,
+  'af-amplifier': afAmplifierGuide,
+  'phase-shift-oscillator': phaseShiftOscillatorGuide,
+  'hartley-colpitts-oscillator': hartleyColpittsGuide,
+  'transistor-radio-receiver': radioReceiverGuide,
+  'transistor-radio-transmitter': radioTransmitterGuide,
+  'fet-mosfet-characteristics': fetMosfetGuide,
+  'ujt-characteristics': ujtCharacteristicsGuide,
+  'gm-counter-plateau': gmCounterPlateauGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

@@ -819,6 +819,218 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <line x1="161" y1="24" x2="161" y2="44" stroke="#f59e0b" strokeWidth="2.2" />
         </svg>
       );
+    case 'single-slit-diffraction':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          <rect x="14" y="54" width="152" height="5" rx="2" fill="#1e293b" stroke="#475569" strokeWidth="1.1" />
+          <rect x="18" y="23" width="22" height="18" rx="3" fill="#111827" stroke="#f87171" strokeWidth="1.2" />
+          <circle cx="34" cy="32" r="3.5" fill="#f87171" />
+          <line x1="40" y1="32" x2="68" y2="32" stroke="#f87171" strokeWidth="2" opacity="0.85" />
+          <rect x="68" y="14" width="4" height="14" fill="#94a3b8" />
+          <rect x="68" y="36" width="4" height="14" fill="#94a3b8" />
+          <polygon points="72,28 136,12 136,52 72,36" fill="#f87171" opacity="0.18" />
+          <rect x="136" y="12" width="24" height="40" rx="3" fill="#020617" stroke="#38bdf8" strokeWidth="1.2" />
+          {/* Wide central bright peak + narrower secondary peaks */}
+          <rect x="140" y="27" width="16" height="10" rx="1" fill="#f87171" opacity="0.95" />
+          <rect x="140" y="19" width="16" height="4" rx="1" fill="#f87171" opacity="0.45" />
+          <rect x="140" y="41" width="16" height="4" rx="1" fill="#f87171" opacity="0.45" />
+          <rect x="140" y="14" width="16" height="2.5" rx="1" fill="#f87171" opacity="0.25" />
+          <rect x="140" y="47.5" width="16" height="2.5" rx="1" fill="#f87171" opacity="0.25" />
+        </svg>
+      );
+    case 'michelson-interferometer':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Light source */}
+          <rect x="12" y="26" width="18" height="16" rx="3" fill="#111827" stroke="#f87171" strokeWidth="1.2" />
+          <circle cx="24" cy="34" r="3" fill="#f87171" />
+          {/* Optical arms */}
+          <line x1="30" y1="34" x2="112" y2="34" stroke="#f87171" strokeWidth="1.5" opacity="0.85" />
+          <line x1="72" y1="12" x2="72" y2="56" stroke="#f87171" strokeWidth="1.5" opacity="0.85" />
+          {/* 45 deg Beam Splitter */}
+          <line x1="63" y1="43" x2="81" y2="25" stroke="#38bdf8" strokeWidth="2.4" />
+          {/* Movable Mirror M1 & Fixed Mirror M2 */}
+          <rect x="58" y="8" width="28" height="4" rx="1" fill="#cbd5e1" stroke="#fbbf24" strokeWidth="1" />
+          <rect x="112" y="22" width="4" height="24" rx="1" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1" />
+          {/* Concentric Haidinger circular fringes */}
+          <circle cx="150" cy="34" r="18" fill="#020617" stroke="#38bdf8" strokeWidth="1.2" />
+          <circle cx="150" cy="34" r="13" fill="none" stroke="#f87171" strokeWidth="2" opacity="0.65" />
+          <circle cx="150" cy="34" r="7.5" fill="none" stroke="#f87171" strokeWidth="2.2" opacity="0.85" />
+          <circle cx="150" cy="34" r="2.5" fill="#f87171" />
+        </svg>
+      );
+    case 'transistor-ce-hybrid-params':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Base loop */}
+          <line x1="18" y1="34" x2="54" y2="34" stroke="#f59e0b" strokeWidth="1.6" />
+          <rect x="24" y="29" width="16" height="10" rx="2" fill="#1e293b" stroke="#f59e0b" strokeWidth="1.1" />
+          {/* NPN symbol */}
+          <circle cx="66" cy="34" r="14" fill="#0f172a" stroke="#10b981" strokeWidth="1.3" />
+          <line x1="61" y1="26" x2="61" y2="42" stroke="#e2e8f0" strokeWidth="2" />
+          <line x1="54" y1="34" x2="61" y2="34" stroke="#e2e8f0" strokeWidth="1.4" />
+          <line x1="61" y1="30" x2="73" y2="23" stroke="#e2e8f0" strokeWidth="1.4" />
+          <line x1="61" y1="38" x2="73" y2="45" stroke="#e2e8f0" strokeWidth="1.4" />
+          <polygon points="73,45 67,40 66,44" fill="#10b981" />
+          <line x1="73" y1="23" x2="96" y2="23" stroke="#38bdf8" strokeWidth="1.5" />
+          <line x1="73" y1="45" x2="73" y2="56" stroke="#94a3b8" strokeWidth="1.5" />
+          {/* Output characteristic family inset */}
+          <rect x="104" y="12" width="62" height="44" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <path d="M 110 50 Q 116 40 124 39 L 160 37" fill="none" stroke="#fbbf24" strokeWidth="1.4" />
+          <path d="M 110 50 Q 116 32 124 30 L 160 27" fill="none" stroke="#34d399" strokeWidth="1.4" />
+          <path d="M 110 50 Q 116 23 124 21 L 160 17" fill="none" stroke="#38bdf8" strokeWidth="1.4" />
+        </svg>
+      );
+    case 'af-amplifier':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Input sine + C1 */}
+          <path d="M 12 34 Q 17 26 22 34 T 32 34" fill="none" stroke="#fbbf24" strokeWidth="1.4" />
+          <line x1="36" y1="26" x2="36" y2="42" stroke="#fbbf24" strokeWidth="1.8" />
+          <line x1="41" y1="26" x2="41" y2="42" stroke="#fbbf24" strokeWidth="1.8" />
+          <line x1="41" y1="34" x2="54" y2="34" stroke="#f59e0b" strokeWidth="1.5" />
+          {/* CE Transistor */}
+          <circle cx="66" cy="34" r="13" fill="#0f172a" stroke="#10b981" strokeWidth="1.3" />
+          <line x1="61" y1="26" x2="61" y2="42" stroke="#e2e8f0" strokeWidth="2" />
+          <line x1="54" y1="34" x2="61" y2="34" stroke="#e2e8f0" strokeWidth="1.4" />
+          <line x1="61" y1="30" x2="73" y2="23" stroke="#e2e8f0" strokeWidth="1.4" />
+          <line x1="61" y1="38" x2="73" y2="45" stroke="#e2e8f0" strokeWidth="1.4" />
+          <polygon points="73,45 67,40 66,44" fill="#10b981" />
+          {/* Bode frequency response curve */}
+          <rect x="98" y="12" width="68" height="44" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <path d="M 104 48 Q 112 22 122 22 L 144 22 Q 154 22 161 48" fill="none" stroke="#38bdf8" strokeWidth="1.7" />
+          <line x1="112" y1="28" x2="152" y2="28" stroke="#f59e0b" strokeWidth="1" strokeDasharray="3 2" />
+        </svg>
+      );
+    case 'phase-shift-oscillator':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Inverting op-amp triangle */}
+          <polygon points="36,16 36,42 66,29" fill="#111827" stroke="#10b981" strokeWidth="1.5" />
+          <line x1="66" y1="29" x2="92" y2="29" stroke="#10b981" strokeWidth="1.6" />
+          {/* 3-section RC feedback loop below */}
+          <path d="M 80 29 L 80 54 L 22 54 L 22 29 L 36 29" fill="none" stroke="#f59e0b" strokeWidth="1.3" />
+          {[36, 52, 68].map((x) => (
+            <g key={x}>
+              <line x1={x} y1="49" x2={x} y2="59" stroke="#38bdf8" strokeWidth="1.8" />
+              <line x1={x + 4} y1="49" x2={x + 4} y2="59" stroke="#38bdf8" strokeWidth="1.8" />
+            </g>
+          ))}
+          {/* Oscilloscope sine output */}
+          <rect x="102" y="12" width="64" height="44" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <path d="M 108 34 Q 115 16 122 34 T 136 34 T 150 34 T 160 34" fill="none" stroke="#34d399" strokeWidth="1.8" />
+        </svg>
+      );
+    case 'hartley-colpitts-oscillator':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* LC Tank with tapped inductor + split capacitors */}
+          <rect x="18" y="14" width="70" height="40" rx="5" fill="#0f172a" stroke="#f59e0b" strokeWidth="1.2" strokeDasharray="3 2" />
+          {/* Inductor coils */}
+          <path d="M 26 26 C 26 20 34 20 34 26 C 34 20 42 20 42 26 C 42 20 50 20 50 26" fill="none" stroke="#fbbf24" strokeWidth="1.6" />
+          <path d="M 56 26 C 56 20 64 20 64 26 C 64 20 72 20 72 26 C 72 20 80 20 80 26" fill="none" stroke="#fbbf24" strokeWidth="1.6" />
+          <circle cx="53" cy="26" r="2.2" fill="#38bdf8" />
+          {/* Split capacitors below */}
+          <line x1="26" y1="44" x2="48" y2="44" stroke="#38bdf8" strokeWidth="1.4" />
+          <line x1="48" y1="38" x2="48" y2="50" stroke="#38bdf8" strokeWidth="2" />
+          <line x1="54" y1="38" x2="54" y2="50" stroke="#38bdf8" strokeWidth="2" />
+          <line x1="54" y1="44" x2="80" y2="44" stroke="#38bdf8" strokeWidth="1.4" />
+          {/* RF sine output */}
+          <rect x="102" y="12" width="64" height="44" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <path d="M 107 34 Q 112 16 117 34 T 127 34 T 137 34 T 147 34 T 157 34" fill="none" stroke="#38bdf8" strokeWidth="1.7" />
+        </svg>
+      );
+    case 'transistor-radio-receiver':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Rod antenna + LC tank */}
+          <line x1="24" y1="10" x2="24" y2="30" stroke="#e2e8f0" strokeWidth="1.6" />
+          <line x1="16" y1="10" x2="32" y2="10" stroke="#e2e8f0" strokeWidth="1.4" />
+          <path d="M 24 30 C 31 30 31 37 24 37 C 31 37 31 44 24 44 C 31 44 31 51 24 51" fill="none" stroke="#fbbf24" strokeWidth="1.6" />
+          <line x1="24" y1="30" x2="48" y2="30" stroke="#f59e0b" strokeWidth="1.4" />
+          <line x1="48" y1="30" x2="48" y2="38" stroke="#38bdf8" strokeWidth="1.4" />
+          <line x1="41" y1="38" x2="55" y2="38" stroke="#38bdf8" strokeWidth="2" />
+          <line x1="41" y1="44" x2="55" y2="44" stroke="#38bdf8" strokeWidth="2" />
+          <line x1="48" y1="44" x2="48" y2="54" stroke="#64748b" strokeWidth="1.4" />
+          <line x1="24" y1="54" x2="48" y2="54" stroke="#64748b" strokeWidth="1.4" />
+          {/* Diode detector */}
+          <line x1="48" y1="30" x2="64" y2="30" stroke="#f59e0b" strokeWidth="1.4" />
+          <polygon points="64,24 64,36 74,30" fill="#0f172a" stroke="#f59e0b" strokeWidth="1.5" />
+          <line x1="74" y1="24" x2="74" y2="36" stroke="#f59e0b" strokeWidth="1.8" />
+          <line x1="74" y1="30" x2="92" y2="30" stroke="#34d399" strokeWidth="1.5" />
+          {/* Selectivity bell peak screen */}
+          <rect x="96" y="12" width="70" height="44" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <path d="M 102 48 Q 124 46 131 18 Q 138 46 160 48" fill="none" stroke="#34d399" strokeWidth="1.8" />
+          <line x1="118" y1="30" x2="144" y2="30" stroke="#f59e0b" strokeWidth="1.1" strokeDasharray="2 2" />
+        </svg>
+      );
+    case 'transistor-radio-transmitter':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Modulator box & TX antenna */}
+          <rect x="14" y="18" width="38" height="32" rx="4" fill="#0f172a" stroke="#f59e0b" strokeWidth="1.4" />
+          <circle cx="33" cy="34" r="6" fill="none" stroke="#34d399" strokeWidth="1.3" />
+          <line x1="52" y1="34" x2="70" y2="34" stroke="#34d399" strokeWidth="1.6" />
+          <line x1="70" y1="14" x2="70" y2="52" stroke="#e2e8f0" strokeWidth="1.7" />
+          <line x1="62" y1="14" x2="78" y2="14" stroke="#e2e8f0" strokeWidth="1.5" />
+          <path d="M 78 24 Q 84 34 78 44 M 84 18 Q 92 34 84 50" fill="none" stroke="#38bdf8" strokeWidth="1.3" strokeDasharray="2 2" />
+          {/* AM modulated envelope scope */}
+          <rect x="98" y="12" width="68" height="44" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <path d="M 103 20 Q 117 29 132 20 Q 147 29 161 20" fill="none" stroke="#fbbf24" strokeWidth="1.4" />
+          <path d="M 103 48 Q 117 39 132 48 Q 147 39 161 48" fill="none" stroke="#fbbf24" strokeWidth="1.4" />
+          <path d="M 103 34 L 107 22 L 111 45 L 115 26 L 119 41 L 123 27 L 127 42 L 131 21 L 135 47 L 139 25 L 143 42 L 147 28 L 151 41 L 155 24 L 159 45" fill="none" stroke="#34d399" strokeWidth="1.2" />
+        </svg>
+      );
+    case 'fet-mosfet-characteristics':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* FET symbol left */}
+          <circle cx="46" cy="34" r="19" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.5" />
+          <line x1="40" y1="22" x2="40" y2="46" stroke="#e2e8f0" strokeWidth="2.2" />
+          <line x1="20" y1="34" x2="36" y2="34" stroke="#fbbf24" strokeWidth="1.6" />
+          <polygon points="39,34 33,31 33,37" fill="#fbbf24" />
+          <polyline points="40,26 52,26 52,11" fill="none" stroke="#34d399" strokeWidth="1.6" />
+          <polyline points="40,42 52,42 52,57" fill="none" stroke="#94a3b8" strokeWidth="1.6" />
+          {/* Drain family curves right */}
+          <rect x="86" y="10" width="80" height="48" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <path d="M 94 50 Q 102 22 120 20 L 158 18" fill="none" stroke="#38bdf8" strokeWidth="1.6" />
+          <path d="M 94 50 Q 104 33 122 31 L 158 29" fill="none" stroke="#34d399" strokeWidth="1.6" />
+          <path d="M 94 50 Q 106 42 124 41 L 158 40" fill="none" stroke="#fbbf24" strokeWidth="1.6" />
+        </svg>
+      );
+    case 'ujt-characteristics':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* UJT symbol left */}
+          <circle cx="46" cy="34" r="19" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.5" />
+          <line x1="43" y1="20" x2="43" y2="48" stroke="#e2e8f0" strokeWidth="2.4" />
+          <polyline points="43,25 53,25 53,10" fill="none" stroke="#38bdf8" strokeWidth="1.6" />
+          <polyline points="43,43 53,43 53,58" fill="none" stroke="#94a3b8" strokeWidth="1.6" />
+          <polyline points="20,34 34,34 41,38" fill="none" stroke="#fbbf24" strokeWidth="1.7" />
+          <polygon points="42,39 36,39 38,34" fill="#fbbf24" />
+          {/* Negative resistance S-curve + sawtooth inset right */}
+          <rect x="86" y="10" width="80" height="48" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <path d="M 94 52 L 144 48 Q 116 38 112 24 L 119 14" fill="none" stroke="#34d399" strokeWidth="1.8" />
+          <circle cx="144" cy="48" r="2.6" fill="#fbbf24" />
+          <circle cx="112" cy="24" r="2.6" fill="#38bdf8" />
+        </svg>
+      );
+    case 'gm-counter-plateau':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Cylindrical GM Tube left */}
+          <rect x="20" y="14" width="32" height="36" rx="4" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.5" />
+          <line x1="36" y1="14" x2="36" y2="44" stroke="#fbbf24" strokeWidth="1.8" />
+          <rect x="24" y="48" width="24" height="3.5" rx="1" fill="#38bdf8" fillOpacity="0.5" />
+          {/* Source disc below */}
+          <rect x="26" y="57" width="20" height="6" rx="1.5" fill="#78350f" stroke="#f59e0b" strokeWidth="1.2" />
+          {/* Plateau curve right */}
+          <rect x="74" y="10" width="92" height="48" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <rect x="104" y="14" width="38" height="40" fill="#10b981" fillOpacity="0.14" />
+          <path d="M 80 52 L 94 52 L 104 28 L 142 25 L 156 14" fill="none" stroke="#34d399" strokeWidth="1.8" />
+          <line x1="123" y1="14" x2="123" y2="54" stroke="#fbbf24" strokeWidth="1.1" strokeDasharray="2 2" />
+        </svg>
+      );
     default:
       return null;
   }

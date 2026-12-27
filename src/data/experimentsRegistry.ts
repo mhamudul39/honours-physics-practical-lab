@@ -770,77 +770,152 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'single-slit-diffraction',
     course: 'optics-ii',
     englishName: 'Single Slit Diffraction',
-    descriptionEn: 'Analyze single-slit diffraction minima and intensity profile to find slit width.',
-    formula: 'a sinθ = mλ',
+    descriptionEn:
+      'Measure symmetric Fraunhofer dark minima positions across orders for a known slit width and screen distance to determine the wavelength of monochromatic light.',
+    formula: 'a sin θ = mλ',
+    component: React.lazy(() =>
+      import('../pages/SingleSlitDiffractionPage').then((m) => ({
+        default: m.SingleSlitDiffractionPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'michelson-interferometer',
     course: 'optics-ii',
     englishName: 'Michelson Interferometer',
-    descriptionEn: 'Count fringe shifts as the mirror moves to measure light wavelength precisely.',
-    formula: 'λ = 2Δd / N',
+    descriptionEn:
+      'Count circular Haidinger fringe shifts as the movable mirror translates via micrometer screw to determine the wavelength of monochromatic light.',
+    formula: 'λ = 2d / N',
+    component: React.lazy(() =>
+      import('../pages/MichelsonInterferometerPage').then((m) => ({
+        default: m.MichelsonInterferometerPage,
+      }))
+    ),
   }),
 
   // 8. Analog Electronics Lab (8)
-  comingSoonEntry({
+  readyEntry({
     id: 'transistor-ce-hybrid-params',
     course: 'analog-electronics',
     englishName: 'Transistor CE Characteristics and Hybrid Parameters',
-    descriptionEn: 'Extract common-emitter hybrid parameters (h-parameters) from transistor characteristic curves.',
+    descriptionEn:
+      'Measure common-emitter output and input characteristic curve families of an NPN transistor to extract small-signal hybrid parameters h_fe, h_ie, and h_oe.',
+    formula: 'h_fe = ΔI_C/ΔI_B · h_ie = ΔV_BE/ΔI_B · h_oe = ΔI_C/ΔV_CE',
+    component: React.lazy(() =>
+      import('../pages/TransistorHybridParamsPage').then((m) => ({
+        default: m.TransistorHybridParamsPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'af-amplifier',
     course: 'analog-electronics',
     englishName: 'AF Amplifier',
-    descriptionEn: 'Measure voltage gain, bandwidth, and distortion of an audio-frequency amplifier.',
+    descriptionEn:
+      'Measure voltage gain and semi-log frequency response of a common-emitter audio-frequency amplifier to find midband gain, −3 dB cutoffs, and bandwidth.',
+    formula: 'A_v = V_out / V_in · Gain (dB) = 20 log₁₀(A_v) · BW = f_H − f_L',
+    component: React.lazy(() =>
+      import('../pages/AfAmplifierPage').then((m) => ({
+        default: m.AfAmplifierPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'phase-shift-oscillator',
     course: 'analog-electronics',
     englishName: 'Phase Shift Oscillator',
-    descriptionEn: 'Generate stable sine waves with an RC phase-shift network and verify oscillation frequency.',
+    descriptionEn:
+      'Measure the sinusoidal output period of a three-section RC phase-shift oscillator for varied R and C values and verify f = 1 / (2π R C √6).',
+    formula: 'f = 1 / (2π R C √6) · f = 1 / T',
+    component: React.lazy(() =>
+      import('../pages/PhaseShiftOscillatorPage').then((m) => ({
+        default: m.PhaseShiftOscillatorPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'hartley-colpitts-oscillator',
     course: 'analog-electronics',
-    englishName: 'Hartley/Colpitts Oscillator',
-    descriptionEn: 'Study LC tank circuit oscillators and verify their high-frequency output.',
+    englishName: 'Hartley and Colpitts Oscillator',
+    descriptionEn:
+      'Measure LC oscillation frequencies of tapped-inductor Hartley and split-capacitor Colpitts transistor oscillators and verify f = 1 / (2π √(L C)).',
+    formula: 'f = 1 / [2π √((L₁+L₂)C)] · f = 1 / [2π √(L C_eq)]',
+    component: React.lazy(() =>
+      import('../pages/HartleyColpittsPage').then((m) => ({
+        default: m.HartleyColpittsPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'transistor-radio-receiver',
     course: 'analog-electronics',
     englishName: 'Transistor Radio Receiver',
-    descriptionEn: 'Observe tuning, detection, and audio amplification stages of a transistor radio receiver.',
+    descriptionEn:
+      'Tune an AM transistor radio receiver across frequencies near and away from resonance to measure selectivity, −3 dB bandwidth, and quality factor Q.',
+    formula: 'f₀ = 1 / (2π √(L C)) · BW = f₂ − f₁ · Q = f₀ / BW',
+    component: React.lazy(() =>
+      import('../pages/RadioReceiverPage').then((m) => ({
+        default: m.RadioReceiverPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'transistor-radio-transmitter',
     course: 'analog-electronics',
     englishName: 'Transistor Radio Transmitter',
-    descriptionEn: 'Analyze carrier wave modulation and output signal of a simple radio transmitter.',
+    descriptionEn:
+      'Measure carrier frequency, modulation index m from the AM envelope, linear modulation sensitivity, and sideband frequencies f_c ± f_m of a transistor AM transmitter.',
+    formula: 'm = (A_max − A_min) / (A_max + A_min) · SB = f_c ± f_m',
+    component: React.lazy(() =>
+      import('../pages/RadioTransmitterPage').then((m) => ({
+        default: m.RadioTransmitterPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'fet-mosfet-characteristics',
     course: 'analog-electronics',
     englishName: 'FET and MOSFET Characteristics',
-    descriptionEn: 'Plot drain and transfer characteristic curves to find transconductance.',
+    descriptionEn:
+      'Measure drain and transfer characteristic curves of an N-channel JFET or enhancement MOSFET to determine transconductance g_m, dynamic drain resistance r_d, and V_P or V_th.',
+    formula: 'g_m = ΔI_D / ΔV_GS · r_d = ΔV_DS / ΔI_D · √I_D vs V_GS',
+    component: React.lazy(() =>
+      import('../pages/FetMosfetPage').then((m) => ({
+        default: m.FetMosfetPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'ujt-characteristics',
     course: 'analog-electronics',
-    englishName: 'UJT Characteristics',
-    descriptionEn: 'Observe the negative resistance region and measure the intrinsic standoff ratio of a UJT.',
+    englishName: 'UJT Characteristics and Relaxation Oscillator',
+    descriptionEn:
+      'Plot emitter V-I characteristics of a UJT across peak, negative resistance, and valley points to find intrinsic stand-off ratio η, and measure relaxation oscillator periods across RC pairs.',
+    formula: 'η = (V_P − V_D) / V_BB · f ≈ 1 / [R C ln(1/(1−η))]',
+    component: React.lazy(() =>
+      import('../pages/UjtCharacteristicsPage').then((m) => ({
+        default: m.UjtCharacteristicsPage,
+      }))
+    ),
   }),
 
   // 9. Modern Physics Lab (6)
-  comingSoonEntry({
+  readyEntry({
     id: 'gm-counter-plateau',
     course: 'modern-physics',
     englishName: 'G-M Counter Plateau and Operating Voltage',
-    descriptionEn: 'Plot count rate versus voltage to locate the plateau region and operating voltage.',
+    descriptionEn:
+      'Measure background and voltage-sweep count rates of a Geiger-Muller tube to plot the plateau curve and determine plateau length, slope (% per 100 V), and operating voltage.',
+    formula: 'R_net = R_total − R_bg · Slope (%/100 V) · V_op = (V₁ + V₂)/2',
+    component: React.lazy(() =>
+      import('../pages/GmCounterPage').then((m) => ({
+        default: m.GmCounterPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'gm-efficiency-beta',

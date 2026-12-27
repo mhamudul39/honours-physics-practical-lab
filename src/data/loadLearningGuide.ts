@@ -47,6 +47,17 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'doppler-effect-ultrasonic': () => import('./guides/doppler-effect-ultrasonic'),
   'youngs-double-slit': () => import('./guides/youngs-double-slit'),
   'resolving-power-grating': () => import('./guides/resolving-power-grating'),
+  'single-slit-diffraction': () => import('./guides/single-slit-diffraction'),
+  'michelson-interferometer': () => import('./guides/michelson-interferometer'),
+  'transistor-ce-hybrid-params': () => import('./guides/transistor-ce-hybrid-params'),
+  'af-amplifier': () => import('./guides/af-amplifier'),
+  'phase-shift-oscillator': () => import('./guides/phase-shift-oscillator'),
+  'hartley-colpitts-oscillator': () => import('./guides/hartley-colpitts-oscillator'),
+  'transistor-radio-receiver': () => import('./guides/transistor-radio-receiver'),
+  'transistor-radio-transmitter': () => import('./guides/transistor-radio-transmitter'),
+  'fet-mosfet-characteristics': () => import('./guides/fet-mosfet-characteristics'),
+  'ujt-characteristics': () => import('./guides/ujt-characteristics'),
+  'gm-counter-plateau': () => import('./guides/gm-counter-plateau'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

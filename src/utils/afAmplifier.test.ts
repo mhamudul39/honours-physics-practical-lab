@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  AF_STAGES,
+  computeAfLiveState,
+  computeAfSummary,
+  createAfReading,
+  validateAfReading,
+} from './afAmplifier';
+
+test('AF amplifier bandpass response peaks in midband and rolls off by ~3 dB at f_L and f_H', () => {
+  const off = computeAfLiveState({
+    powerOn: false,
+    stageId: 'stage-a',
+    frequencyHz: 1000,
+    vinMv: 20,
+  });
+  assert.equal(off.voutMv, 0);
+  assert.equal(off.voltageGain, 0);
+
+  const mid = computeAfLiveState({
+    powerOn: true,
+    stageId: 'stage-a',
+    frequencyHz: 2000,
+    vinMv: 20,
+  });
+  assert.ok(Math.abs(mid.voltageGain - 50) < 1.0, `Expected midband gain ~50, got ${mid.voltageGain}`);
+
+  const atFl = computeAfLiveState({
+    powerOn: true,
+    stageId: 'stage-a',
+    frequencyHz: AF_STAGES['stage-a'].standardFlHz,
+    vinMv: 20,
+  });
+  assert.ok(Math.abs(mid.gainDb - atFl.gainDb - 3.01) < 0.2, `Expected -3 dB at f_L`);
+
+  const atFh = computeAfLiveState({
+    powerOn: true,
+    stageId: 'stage-a',
+    frequencyHz: AF_STAGES['stage-a'].standardFhHz,
+    vinMv: 20,
+  });
+  assert.ok(Math.abs(mid.gainDb - atFh.gainDb - 3.01) < 0.2, `Expected -3 dB at f_H`);
+});
+
+test('validateAfReading refuses power OFF, duplicate frequencies, and stage mismatch', () => {
+  const offState = computeAfLiveState({
+    powerOn: false,
+    stageId: 'stage-a',
+    frequencyHz: 1000,
+    vinMv: 20,
+  });
+  assert.equal(validateAfReading(offState, []).ok, false);
+
+  const on1k = computeAfLiveState({
+    powerOn: true,
+    stageId: 'stage-a',
+    frequencyHz: 1000,
+    vinMv: 20,
+  });
+  assert.equal(validateAfReading(on1k, []).ok, true);
+
+  const r1 = createAfReading(on1k);
+  // Displayed V_out / V_in must reproduce voltageGain exactly
+  assert.equal(r1.voltageGain, Number((r1.voutMv / r1.vinMv).toFixed(2)));
+  assert.equal(validateAfReading(on1k, [r1]).ok, false);
+
+  const stageB = computeAfLiveState({
+    powerOn: true,
+    stageId: 'stage-b',
+    frequencyHz: 2000,
+    vinMv: 20,
+  });
+  assert.equal(validateAfReading(stageB, [r1]).ok, false);
+});
+
+test('computeAfSummary locks below 3 points or without both -3 dB crossings, then recovers midband gain and bandwidth and gates on stage change', () => {
+  const mk = (f: number) =>
+    createAfReading(
+      computeAfLiveState({ powerOn: true, stageId: 'stage-a', frequencyHz: f, vinMv: 20 })
+    );
+
+  // Only 2 points -> locked
+  const s2 = computeAfSummary([mk(20), mk(1000)], 'stage-a');
+  assert.equal(s2.isUnlocked, false);
+  assert.equal(s2.totalReadings, 2);
+
+  // 3 midband points without -3 dB crossings -> locked with clear reason
+  const sMidOnly = computeAfSummary([mk(500), mk(1000), mk(5000)], 'stage-a');
+  assert.equal(sMidOnly.isUnlocked, false);
+  assert.ok(sMidOnly.unlockReason && sMidOnly.unlockReason.includes('−3 dB'));
+
+  // Full sweep spanning low roll-off, midband, high roll-off -> unlocks accurately
+  const readings = [mk(20), mk(80), mk(1000), mk(40000), mk(150000)];
+  const sFull = computeAfSummary(readings, 'stage-a');
+  assert.equal(sFull.isUnlocked, true);
+  assert.equal(sFull.totalReadings, 5);
+  assert.ok(sFull.midbandGain !== null && Math.abs(sFull.midbandGain - 50) < 1);
+  assert.ok(sFull.lowerCutoffHz !== null && Math.abs(sFull.lowerCutoffHz - 80) < 5);
+  assert.ok(sFull.upperCutoffHz !== null && Math.abs(sFull.upperCutoffHz - 40000) < 1500);
+  assert.ok(sFull.bandwidthErrorPct !== null && sFull.bandwidthErrorPct < 4);
+
+  // Changing stage after readings must freeze count and gate result
+  const sMismatch = computeAfSummary(readings, 'stage-b');
+  assert.equal(sMismatch.stageMismatch, true);
+  assert.equal(sMismatch.isUnlocked, false);
+  assert.equal(sMismatch.totalReadings, 5);
+});
