@@ -792,6 +792,33 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           ))}
         </svg>
       );
+    case 'resolving-power-grating':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Sodium vapour lamp */}
+          <rect x="10" y="25" width="16" height="18" rx="3" fill="#111827" stroke="#f59e0b" strokeWidth="1.2" />
+          <circle cx="18" cy="34" r="4" fill="#facc15" />
+          {/* Collimator tube */}
+          <rect x="30" y="29" width="32" height="10" rx="2" fill="#1e293b" stroke="#64748b" strokeWidth="1.1" />
+          <line x1="26" y1="34" x2="86" y2="34" stroke="#facc15" strokeWidth="1.6" opacity="0.8" />
+          {/* Spectrometer table & plane diffraction grating */}
+          <circle cx="90" cy="34" r="19" fill="#0f172a" stroke="#475569" strokeWidth="1.2" />
+          <rect x="88" y="20" width="4" height="28" rx="1" fill="#38bdf8" opacity="0.85" />
+          {/* Diffracted sodium doublet rays */}
+          <line x1="92" y1="34" x2="146" y2="34" stroke="#facc15" strokeWidth="1" strokeDasharray="3 2" opacity="0.45" />
+          <line x1="92" y1="34" x2="138" y2="14" stroke="#fde047" strokeWidth="1.4" />
+          <line x1="92" y1="34" x2="142" y2="18" stroke="#f59e0b" strokeWidth="1.4" />
+          <line x1="92" y1="34" x2="138" y2="54" stroke="#fde047" strokeWidth="1.1" opacity="0.55" />
+          {/* Pivoted telescope & doublet eyepiece */}
+          <g transform="translate(114, 24) rotate(-22)">
+            <rect x="0" y="-4.5" width="26" height="9" rx="2" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.1" />
+          </g>
+          {/* Resolved doublet inset */}
+          <circle cx="158" cy="34" r="13" fill="#020617" stroke="#38bdf8" strokeWidth="1.2" />
+          <line x1="155" y1="24" x2="155" y2="44" stroke="#fde047" strokeWidth="2.2" />
+          <line x1="161" y1="24" x2="161" y2="44" stroke="#f59e0b" strokeWidth="2.2" />
+        </svg>
+      );
     default:
       return null;
   }

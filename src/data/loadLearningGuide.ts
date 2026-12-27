@@ -46,6 +46,7 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'lissajous-figure': () => import('./guides/lissajous-figure'),
   'doppler-effect-ultrasonic': () => import('./guides/doppler-effect-ultrasonic'),
   'youngs-double-slit': () => import('./guides/youngs-double-slit'),
+  'resolving-power-grating': () => import('./guides/resolving-power-grating'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

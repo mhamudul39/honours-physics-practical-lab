@@ -757,12 +757,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'resolving-power-grating',
     course: 'optics-ii',
     englishName: 'Resolving Power of Grating',
-    descriptionEn: 'Determine the resolving power of a diffraction grating by separating closely spaced spectral lines.',
-    formula: 'R = λ / dλ = nN',
+    descriptionEn:
+      'Measure diffraction angles of the sodium yellow doublet across spectral orders using a plane diffraction grating and spectrometer to determine resolving power R = λ/Δλ = mN.',
+    formula: 'R = λ / Δλ = mN',
+    component: React.lazy(() =>
+      import('../pages/ResolvingPowerGratingPage').then((m) => ({
+        default: m.ResolvingPowerGratingPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'single-slit-diffraction',

@@ -75,3 +75,8 @@ export {
   YOUNGS_DOUBLE_SLIT_VIVA,
   YOUNGS_DOUBLE_SLIT_REPORT,
 } from './content/youngs-double-slit';
+export {
+  RESOLVING_POWER_TEXTS,
+  RESOLVING_POWER_VIVA,
+  RESOLVING_POWER_REPORT,
+} from './content/resolving-power-grating';

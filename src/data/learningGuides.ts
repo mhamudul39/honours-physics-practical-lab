@@ -8,6 +8,7 @@ import standingWavesHarmonicsGuide from './guides/standing-waves-harmonics';
 import lissajousFigureGuide from './guides/lissajous-figure';
 import dopplerEffectUltrasonicGuide from './guides/doppler-effect-ultrasonic';
 import youngsDoubleSlitGuide from './guides/youngs-double-slit';
+import resolvingPowerGratingGuide from './guides/resolving-power-grating';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -4943,6 +4944,7 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'lissajous-figure': lissajousFigureGuide,
   'doppler-effect-ultrasonic': dopplerEffectUltrasonicGuide,
   'youngs-double-slit': youngsDoubleSlitGuide,
+  'resolving-power-grating': resolvingPowerGratingGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {
