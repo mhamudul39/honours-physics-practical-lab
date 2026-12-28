@@ -1185,6 +1185,58 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <circle cx="148" cy="20.5" r="2.3" fill="#38bdf8" />
         </svg>
       );
+    case 'counter-and-shift-register':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* 4 JK Flip-Flops + glowing LEDs */}
+          {[14, 48, 82, 116].map((x, idx) => (
+            <g key={x}>
+              <circle cx={x + 12} cy="13" r="4.5" fill={idx % 2 === 0 ? '#10b981' : '#1e293b'} stroke={idx % 2 === 0 ? '#a7f3d0' : '#64748b'} strokeWidth="1.2" />
+              <line x1={x + 12} y1="17.5" x2={x + 12} y2="23" stroke="#64748b" strokeWidth="1.2" />
+              <rect x={x} y="23" width="24" height="24" rx="3" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.3" />
+              <text x={x + 12} y="38" textAnchor="middle" fill="#e2e8f0" fontSize="8" fontFamily="monospace" fontWeight="700">
+                Q{3 - idx}
+              </text>
+              {idx < 3 && <line x1={x + 24} y1="35" x2={x + 34} y2="35" stroke="#f59e0b" strokeWidth="1.4" />}
+            </g>
+          ))}
+          {/* Clock pulse bus */}
+          <line x1="26" y1="54" x2="128" y2="54" stroke="#38bdf8" strokeWidth="1.4" />
+          <path d="M 146 54 L 152 54 L 152 44 L 159 44 L 159 54 L 166 54 L 166 44 L 172 44" fill="none" stroke="#34d399" strokeWidth="1.5" />
+        </svg>
+      );
+    case 'multiplexer-and-demultiplexer':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* 4 Input lines into trapezoid 4:1 MUX */}
+          {[14, 24, 34, 44].map((y, idx) => (
+            <line key={y} x1="18" y1={y} x2="54" y2={y} stroke={idx === 2 ? '#34d399' : '#64748b'} strokeWidth={idx === 2 ? '2' : '1.2'} />
+          ))}
+          <polygon points="54,10 106,20 106,38 54,48" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.5" />
+          <path d="M 54 34 C 74 34, 86 29, 106 29" fill="none" stroke="#34d399" strokeWidth="2.1" />
+          <line x1="106" y1="29" x2="140" y2="29" stroke="#34d399" strokeWidth="2" />
+          <circle cx="150" cy="29" r="7.5" fill="#10b981" stroke="#a7f3d0" strokeWidth="1.4" />
+          {/* Select lines S1 S0 */}
+          <line x1="72" y1="45" x2="72" y2="59" stroke="#fbbf24" strokeWidth="1.5" />
+          <line x1="88" y1="42" x2="88" y2="59" stroke="#fbbf24" strokeWidth="1.5" />
+        </svg>
+      );
+    case 'adc-and-dac':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* R-2R Ladder block left */}
+          <rect x="14" y="14" width="54" height="40" rx="5" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.3" />
+          <line x1="22" y1="24" x2="52" y2="24" stroke="#34d399" strokeWidth="1.4" />
+          <line x1="22" y1="34" x2="52" y2="34" stroke="#64748b" strokeWidth="1.4" />
+          <line x1="22" y1="44" x2="52" y2="44" stroke="#34d399" strokeWidth="1.4" />
+          <line x1="52" y1="20" x2="52" y2="48" stroke="#fbbf24" strokeWidth="1.8" />
+          <line x1="68" y1="34" x2="84" y2="34" stroke="#38bdf8" strokeWidth="1.6" />
+          {/* Staircase transfer graph right */}
+          <rect x="84" y="10" width="82" height="48" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <path d="M 92 50 L 104 50 L 104 42 L 118 42 L 118 34 L 132 34 L 132 26 L 146 26 L 146 18 L 158 18" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+          <line x1="92" y1="50" x2="158" y2="18" stroke="#fbbf24" strokeWidth="1.1" strokeDasharray="3 2" />
+        </svg>
+      );
     default:
       return null;
   }

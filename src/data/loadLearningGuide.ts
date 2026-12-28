@@ -66,6 +66,9 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'franck-hertz-experiment': () => import('./guides/franck-hertz-experiment'),
   'e-by-m-electron': () => import('./guides/e-by-m-electron'),
   'stefan-boltzmann-law': () => import('./guides/stefan-boltzmann-law'),
+  'counter-and-shift-register': () => import('./guides/counter-and-shift-register'),
+  'multiplexer-and-demultiplexer': () => import('./guides/multiplexer-and-demultiplexer'),
+  'adc-and-dac': () => import('./guides/adc-and-dac'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

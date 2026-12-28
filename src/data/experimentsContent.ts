@@ -175,3 +175,18 @@ export {
   SB_VIVA,
   SB_REPORT,
 } from './content/stefan-boltzmann-law';
+export {
+  CSR_TEXTS,
+  CSR_VIVA,
+  CSR_REPORT,
+} from './content/counter-and-shift-register';
+export {
+  MUX_TEXTS,
+  MUX_VIVA,
+  MUX_REPORT,
+} from './content/multiplexer-and-demultiplexer';
+export {
+  ADCDAC_TEXTS,
+  ADCDAC_VIVA,
+  ADCDAC_REPORT,
+} from './content/adc-and-dac';

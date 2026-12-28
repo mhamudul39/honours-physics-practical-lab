@@ -28,6 +28,9 @@ import hallEffectGuide from './guides/hall-effect';
 import franckHertzGuide from './guides/franck-hertz-experiment';
 import thomsonEmGuide from './guides/e-by-m-electron';
 import stefanBoltzmannGuide from './guides/stefan-boltzmann-law';
+import counterShiftRegisterGuide from './guides/counter-and-shift-register';
+import multiplexerDemultiplexerGuide from './guides/multiplexer-and-demultiplexer';
+import adcDacGuide from './guides/adc-and-dac';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -4983,6 +4986,9 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'franck-hertz-experiment': franckHertzGuide,
   'e-by-m-electron': thomsonEmGuide,
   'stefan-boltzmann-law': stefanBoltzmannGuide,
+  'counter-and-shift-register': counterShiftRegisterGuide,
+  'multiplexer-and-demultiplexer': multiplexerDemultiplexerGuide,
+  'adc-and-dac': adcDacGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

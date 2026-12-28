@@ -20,7 +20,7 @@ test('SITE_TITLE is set to Honours Physics Practical Lab', () => {
   assert.equal(SITE_TITLE, 'Honours Physics Practical Lab');
 });
 
-test('all 15 courses exist in exact progression order with 101 total cards and 63 ready experiments', () => {
+test('all 15 courses exist in exact progression order with 103 total cards and 66 ready experiments', () => {
   const expected = [
     { id: 'mechanics-properties-of-matter', headline: 'Mechanics and Properties of Matter Lab', total: 9, ready: 9 },
     { id: 'thermal-physics', headline: 'Thermal Physics Lab', total: 8, ready: 8 },
@@ -32,9 +32,9 @@ test('all 15 courses exist in exact progression order with 101 total cards and 6
     { id: 'analog-electronics', headline: 'Analog Electronics Lab', total: 8, ready: 8 },
     { id: 'modern-physics', headline: 'Modern Physics Lab', total: 8, ready: 6 },
     { id: 'computer-programming', headline: 'Computer Programming Lab', total: 6, ready: 0 },
-    { id: 'digital-electronics-i', headline: 'Digital Electronics Lab I', total: 8, ready: 0 },
+    { id: 'digital-electronics-i', headline: 'Digital Electronics Lab I', total: 9, ready: 1 },
     { id: 'numerical-methods', headline: 'Numerical Methods Lab', total: 5, ready: 0 },
-    { id: 'digital-electronics-ii', headline: 'Digital Electronics Lab II', total: 4, ready: 0 },
+    { id: 'digital-electronics-ii', headline: 'Digital Electronics Lab II', total: 5, ready: 2 },
     { id: 'solid-state-physics', headline: 'Solid State Physics Lab', total: 7, ready: 2 },
     { id: 'spectroscopy-crystallography', headline: 'Spectroscopy and Crystallography Lab', total: 8, ready: 0 },
   ] as const;
@@ -55,10 +55,10 @@ test('all 15 courses exist in exact progression order with 101 total cards and 6
   });
 
   const counts = getExperimentCounts();
-  assert.equal(counts.total, 101);
-  assert.equal(counts.ready, 63);
-  assert.equal(counts.comingSoon, 38);
-  assert.equal(getReadyExperiments().length, 63);
+  assert.equal(counts.total, 103);
+  assert.equal(counts.ready, 66);
+  assert.equal(counts.comingSoon, 37);
+  assert.equal(getReadyExperiments().length, 66);
 });
 
 test('every registry entry has unique slug, unique English title, English description, no Bangla characters, and no course codes/year labels', () => {
@@ -101,17 +101,19 @@ test('every registry entry has unique slug, unique English title, English descri
   }
 });
 
-test('ready route helpers return only the 63 ready experiments with real URL paths', () => {
+test('ready route helpers return only the 66 ready experiments with real URL paths', () => {
   const slugs = getExperimentSlugs();
   assert.deepEqual(
     slugs.sort(),
     [
+      'adc-and-dac',
       'af-amplifier',
       'band-gap-semiconductor',
       'calibration-thermocouple-neutral-temp',
       'coefficient-of-linear-expansion',
       'coefficient-of-viscosity-capillary',
       'compound-pendulum',
+      'counter-and-shift-register',
       'dispersive-power-prism',
       'doppler-effect-ultrasonic',
       'e-by-m-electron',
@@ -137,6 +139,7 @@ test('ready route helpers return only the 63 ready experiments with real URL pat
       'meter-bridge',
       'michelson-interferometer',
       'millikans-oil-drop',
+      'multiplexer-and-demultiplexer',
       'newtons-rings-radius',
       'newtons-rings-wavelength',
       'ohms-law',

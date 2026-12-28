@@ -1046,7 +1046,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     descriptionEn: 'Read, process, and save experimental datasets using text file I/O operations.',
   }),
 
-  // 11. Digital Electronics Lab I (8)
+  // 11. Digital Electronics Lab I (9)
   comingSoonEntry({
     id: 'rc-wave-shaping-op-amp',
     course: 'digital-electronics-i',
@@ -1083,6 +1083,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     course: 'digital-electronics-i',
     englishName: 'Combinational Logic: Adders, Subtractors, Multiplexer, Encoder',
     descriptionEn: 'Verify truth tables for adders, subtractors, multiplexers, and encoders.',
+  }),
+  readyEntry({
+    id: 'multiplexer-and-demultiplexer',
+    course: 'digital-electronics-i',
+    englishName: 'Multiplexer and Demultiplexer',
+    descriptionEn: 'Verify truth tables and channel routing of a 4-to-1 MUX and 1-to-4 DEMUX using select lines S₁S₀.',
+    formula: "Y = Σ m_k(S₁,S₀)·I_k | Y_k = m_k(S₁,S₀)·D_in",
+    component: React.lazy(() =>
+      import('../pages/MuxDemuxPage').then((m) => ({
+        default: m.MuxDemuxPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'ic-555-timer',
@@ -1129,7 +1141,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     descriptionEn: 'Simulate and analyze 1D heat conduction and wave equations numerically.',
   }),
 
-  // 13. Digital Electronics Lab II (4)
+  // 13. Digital Electronics Lab II (5)
   comingSoonEntry({
     id: 'sequential-logic-flip-flops',
     course: 'digital-electronics-ii',
@@ -1148,11 +1160,29 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'Shift Registers',
     descriptionEn: 'Study serial and parallel data shifting using digital shift registers.',
   }),
-  comingSoonEntry({
+  readyEntry({
+    id: 'counter-and-shift-register',
+    course: 'digital-electronics-ii',
+    englishName: 'Counter and Shift Register',
+    descriptionEn: 'Verify a 4-bit JK flip-flop modulo-16 binary counter and right/left shift register with live timing diagram.',
+    formula: 'Mod-16: N = 2⁴ = 16 | Q(t+1) = [Q(t) + 1] mod 16',
+    component: React.lazy(() =>
+      import('../pages/CounterShiftRegisterPage').then((m) => ({
+        default: m.CounterShiftRegisterPage,
+      }))
+    ),
+  }),
+  readyEntry({
     id: 'adc-and-dac',
     course: 'digital-electronics-ii',
     englishName: 'ADC and DAC',
-    descriptionEn: 'Test conversion accuracy of analog-to-digital and digital-to-analog converters.',
+    descriptionEn: 'Measure 4-bit R-2R ladder DAC staircase voltages and 4-bit ADC quantization codes to verify 1 LSB resolution.',
+    formula: 'V_out = V_ref · D / 16 | 1 LSB = V_ref / 16',
+    component: React.lazy(() =>
+      import('../pages/AdcDacPage').then((m) => ({
+        default: m.AdcDacPage,
+      }))
+    ),
   }),
 
   // 14. Solid State Physics Lab (7)
