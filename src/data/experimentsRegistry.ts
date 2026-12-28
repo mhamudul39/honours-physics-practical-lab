@@ -490,6 +490,19 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
+  readyEntry({
+    id: 'dielectric-constant-capacitor',
+    course: 'electricity-magnetism',
+    englishName: 'Dielectric Constant by Capacitor',
+    descriptionEn:
+      'Measure parallel-plate capacitance without (C₀) and with a dielectric slab (C) across micrometer separations d using an LCR meter, plot C versus 1/d, and determine K = C / C₀.',
+    formula: 'K = C / C₀ | C = K ε₀ A / d | K_slope = m / m₀',
+    component: React.lazy(() =>
+      import('../pages/DielectricCapacitorPage').then((m) => ({
+        default: m.DielectricCapacitorPage,
+      }))
+    ),
+  }),
 
   // 4. Basic Electronics Lab (7)
   readyEntry({
@@ -1228,7 +1241,20 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     ),
   }),
 
-  // 14. Solid State Physics Lab (7)
+  // 14. Solid State Physics Lab (8)
+  readyEntry({
+    id: 'four-probe-resistivity',
+    course: 'solid-state-physics',
+    englishName: 'Four Probe Resistivity',
+    descriptionEn:
+      'Measure inner-probe voltage V across outer-probe currents I on a semiconductor wafer with equally spaced collinear probes, apply thickness correction F(W/s), and determine resistivity ρ and conductivity σ.',
+    formula: 'ρ = 2πs (V / I) · F(W/s) | σ = 1 / ρ',
+    component: React.lazy(() =>
+      import('../pages/FourProbePage').then((m) => ({
+        default: m.FourProbePage,
+      }))
+    ),
+  }),
   comingSoonEntry({
     id: 'four-probe-germanium',
     course: 'solid-state-physics',
@@ -1254,11 +1280,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'Ferromagnetic Curie Temperature',
     descriptionEn: 'Measure permeability changes with temperature to locate the Curie temperature.',
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'bh-curve-hysteresis',
     course: 'solid-state-physics',
     englishName: 'B-H Curve and Hysteresis Loop',
-    descriptionEn: 'Plot the magnetic hysteresis loop to determine energy loss, retentivity, and coercivity.',
+    descriptionEn:
+      'Trace the magnetic B–H hysteresis loop of a ferromagnetic core inside an AC solenoid using an RC integrator and X–Y oscilloscope to determine remanence B_r, coercivity H_c, and hysteresis energy loss W_h = ∮ H dB.',
+    formula: 'W_h = ∮ H dB (J/m³) | B_r (H=0) | H_c (B=0)',
+    component: React.lazy(() =>
+      import('../pages/BhHysteresisPage').then((m) => ({
+        default: m.BhHysteresisPage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'hall-effect',
@@ -1286,7 +1319,19 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     descriptionEn: 'Measure capacitance versus temperature to determine dielectric constant and phase transition.',
   }),
 
-  // 15. Spectroscopy and Crystallography Lab (8)
+  // 15. Spectroscopy and Crystallography Lab (9)
+  readyEntry({
+    id: 'x-ray-diffraction-bragg-law',
+    course: 'spectroscopy-crystallography',
+    englishName: 'X-Ray Diffraction and Bragg Law',
+    descriptionEn: 'Determine crystal interplanar lattice spacing d from θ–2θ X-ray diffraction peaks using Bragg’s law (2d sin θ = nλ), plot Intensity vs 2θ, and identify the crystal plane.',
+    formula: '2 d sin θ = n λ | d = n λ / (2 sin θ)',
+    component: React.lazy(() =>
+      import('../pages/XrayBraggPage').then((m) => ({
+        default: m.XrayBraggPage,
+      }))
+    ),
+  }),
   comingSoonEntry({
     id: 'xrd-indexing-cubic-crystal',
     course: 'spectroscopy-crystallography',

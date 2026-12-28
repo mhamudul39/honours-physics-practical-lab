@@ -37,6 +37,10 @@ import numDiffInterpGuide from './guides/numerical-differentiation-interpolation
 import gaussEliminationGuide from './guides/gauss-elimination-linear-equations';
 import odeRungeKuttaGuide from './guides/ode-runge-kutta';
 import curveFittingGuide from './guides/curve-fitting-least-squares';
+import xrayBraggGuide from './guides/x-ray-diffraction-bragg-law';
+import fourProbeGuide from './guides/four-probe-resistivity';
+import bhHysteresisGuide from './guides/bh-curve-hysteresis';
+import dielectricCapacitorGuide from './guides/dielectric-constant-capacitor';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -5001,6 +5005,10 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'gauss-elimination-linear-equations': gaussEliminationGuide,
   'ode-runge-kutta': odeRungeKuttaGuide,
   'curve-fitting-least-squares': curveFittingGuide,
+  'x-ray-diffraction-bragg-law': xrayBraggGuide,
+  'four-probe-resistivity': fourProbeGuide,
+  'bh-curve-hysteresis': bhHysteresisGuide,
+  'dielectric-constant-capacitor': dielectricCapacitorGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

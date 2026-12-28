@@ -220,3 +220,23 @@ export {
   CURVE_FIT_VIVA,
   CURVE_FIT_REPORT,
 } from './content/curve-fitting-least-squares';
+export {
+  XRAY_BRAGG_TEXTS,
+  XRAY_BRAGG_VIVA,
+  XRAY_BRAGG_REPORT,
+} from './content/x-ray-diffraction-bragg-law';
+export {
+  FOUR_PROBE_TEXTS,
+  FOUR_PROBE_VIVA,
+  FOUR_PROBE_REPORT,
+} from './content/four-probe-resistivity';
+export {
+  BH_HYSTERESIS_TEXTS,
+  BH_HYSTERESIS_VIVA,
+  BH_HYSTERESIS_REPORT,
+} from './content/bh-curve-hysteresis';
+export {
+  DIELECTRIC_TEXTS,
+  DIELECTRIC_VIVA,
+  DIELECTRIC_REPORT,
+} from './content/dielectric-constant-capacitor';

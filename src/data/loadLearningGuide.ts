@@ -75,6 +75,10 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'gauss-elimination-linear-equations': () => import('./guides/gauss-elimination-linear-equations'),
   'ode-runge-kutta': () => import('./guides/ode-runge-kutta'),
   'curve-fitting-least-squares': () => import('./guides/curve-fitting-least-squares'),
+  'x-ray-diffraction-bragg-law': () => import('./guides/x-ray-diffraction-bragg-law'),
+  'four-probe-resistivity': () => import('./guides/four-probe-resistivity'),
+  'bh-curve-hysteresis': () => import('./guides/bh-curve-hysteresis'),
+  'dielectric-constant-capacitor': () => import('./guides/dielectric-constant-capacitor'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

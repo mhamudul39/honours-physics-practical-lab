@@ -1391,6 +1391,125 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <text x="139" y="62" textAnchor="middle" fill="#bae6fd" fontSize="6.3" fontFamily="IBM Plex Mono, monospace">Residuals rᵢ</text>
         </svg>
       );
+    case 'four-probe-resistivity':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: Collinear 4 probes on semiconductor wafer */}
+          <rect x="10" y="10" width="90" height="56" rx="5" fill="#0b1120" stroke="#38bdf8" strokeWidth="1.2" />
+          {/* Probe bridge + 4 equally spaced needles */}
+          <rect x="24" y="20" width="62" height="7" rx="2" fill="#1e293b" stroke="#64748b" strokeWidth="1" />
+          {[32, 47, 63, 78].map((px, i) => (
+            <line
+              key={px}
+              x1={px}
+              y1="27"
+              x2={px}
+              y2="43"
+              stroke={i === 0 || i === 3 ? '#38bdf8' : '#fbbf24'}
+              strokeWidth="1.8"
+            />
+          ))}
+          {/* Semiconductor wafer + insulating base */}
+          <rect x="20" y="43" width="70" height="9" rx="1.5" fill="#1e293b" stroke="#10b981" strokeWidth="1.2" />
+          <rect x="16" y="52" width="78" height="4" rx="1" fill="#334155" />
+          <text x="55" y="63" textAnchor="middle" fill="#6ee7b7" fontSize="6.1" fontFamily="IBM Plex Mono, monospace">4-Probe · W/s</text>
+          {/* Right: Linear V vs I plot */}
+          <rect x="106" y="10" width="64" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.2" />
+          <line x1="114" y1="52" x2="162" y2="52" stroke="#475569" strokeWidth="1" />
+          <line x1="114" y1="18" x2="114" y2="52" stroke="#475569" strokeWidth="1" />
+          <line x1="118" y1="48" x2="158" y2="20" stroke="#38bdf8" strokeWidth="1.9" />
+          {[
+            { x: 124, y: 44 },
+            { x: 138, y: 34 },
+            { x: 152, y: 24 },
+          ].map((p, i) => (
+            <circle key={i} cx={p.x} cy={p.y} r="2.4" fill="#fbbf24" />
+          ))}
+          <text x="138" y="62" textAnchor="middle" fill="#fde68a" fontSize="6.1" fontFamily="IBM Plex Mono, monospace">V vs I · ρ, σ</text>
+        </svg>
+      );
+    case 'bh-curve-hysteresis':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: AC Solenoid with Ferromagnetic Core & RC Integrator */}
+          <rect x="10" y="10" width="84" height="56" rx="5" fill="#0b1120" stroke="#38bdf8" strokeWidth="1.2" />
+          {/* Core bar */}
+          <rect x="20" y="28" width="64" height="14" rx="2" fill="#334155" stroke="#94a3b8" strokeWidth="1.2" />
+          {/* Primary coil turns */}
+          {[26, 33, 40, 47, 54, 61, 68, 75].map((cx) => (
+            <line key={cx} x1={cx} y1="24" x2={cx + 3} y2="46" stroke="#f59e0b" strokeWidth="1.6" strokeLinecap="round" />
+          ))}
+          <text x="52" y="60" textAnchor="middle" fill="#7dd3fc" fontSize="6.1" fontFamily="IBM Plex Mono, monospace">Solenoid + Core</text>
+          {/* Right: X-Y Oscilloscope B-H Hysteresis Loop */}
+          <rect x="100" y="10" width="70" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.2" />
+          <line x1="106" y1="36" x2="164" y2="36" stroke="#334155" strokeWidth="0.9" />
+          <line x1="135" y1="15" x2="135" y2="56" stroke="#334155" strokeWidth="0.9" />
+          {/* Closed S-shaped hysteresis loop */}
+          <path
+            d="M 159 19 C 145 19, 134 21, 126 36 C 122 44, 117 51, 111 53 C 125 53, 136 51, 144 36 C 148 28, 153 21, 159 19 Z"
+            fill="#10b981"
+            fillOpacity="0.22"
+            stroke="#34d399"
+            strokeWidth="1.7"
+          />
+          <circle cx="135" cy="24" r="2" fill="#fbbf24" />
+          <circle cx="144" cy="36" r="2" fill="#38bdf8" />
+          <text x="135" y="62" textAnchor="middle" fill="#6ee7b7" fontSize="6.1" fontFamily="IBM Plex Mono, monospace">B–H · ∮ H dB</text>
+        </svg>
+      );
+    case 'dielectric-constant-capacitor':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: Parallel Plates + Dielectric Slab + Micrometer */}
+          <rect x="10" y="10" width="84" height="56" rx="5" fill="#0b1120" stroke="#38bdf8" strokeWidth="1.2" />
+          {/* Two vertical brass plates */}
+          <rect x="26" y="18" width="5" height="32" rx="1" fill="#d97706" stroke="#fde68a" strokeWidth="0.9" />
+          <rect x="52" y="18" width="5" height="32" rx="1" fill="#d97706" stroke="#fde68a" strokeWidth="0.9" />
+          {/* Dielectric slab snugly between plates */}
+          <rect x="32" y="17" width="19" height="34" rx="1.5" fill="#b45309" fillOpacity="0.75" stroke="#fbbf24" strokeWidth="1" />
+          {/* Micrometer thimble on right plate */}
+          <line x1="57" y1="34" x2="70" y2="34" stroke="#94a3b8" strokeWidth="2.4" />
+          <rect x="70" y="28" width="16" height="12" rx="2" fill="#334155" stroke="#fbbf24" strokeWidth="1" />
+          <text x="52" y="61" textAnchor="middle" fill="#7dd3fc" fontSize="6.1" fontFamily="IBM Plex Mono, monospace">C = K ε₀ A / d</text>
+          {/* Right: Dual C vs 1/d lines (with & without dielectric) */}
+          <rect x="100" y="10" width="70" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.2" />
+          <line x1="108" y1="51" x2="162" y2="51" stroke="#475569" strokeWidth="1" />
+          <line x1="108" y1="16" x2="108" y2="51" stroke="#475569" strokeWidth="1" />
+          {/* Steeper dielectric line */}
+          <line x1="112" y1="47" x2="158" y2="18" stroke="#10b981" strokeWidth="1.9" />
+          <circle cx="122" cy="40.5" r="2.1" fill="#10b981" />
+          <circle cx="140" cy="29.5" r="2.1" fill="#10b981" />
+          <circle cx="155" cy="20" r="2.1" fill="#10b981" />
+          {/* Lower air line */}
+          <line x1="112" y1="49.5" x2="158" y2="39" stroke="#38bdf8" strokeWidth="1.6" />
+          <circle cx="122" cy="47.2" r="1.9" fill="#38bdf8" />
+          <circle cx="140" cy="43.1" r="1.9" fill="#38bdf8" />
+          <circle cx="155" cy="39.7" r="1.9" fill="#38bdf8" />
+          <text x="135" y="62" textAnchor="middle" fill="#6ee7b7" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">C vs 1/d · K</text>
+        </svg>
+      );
+    case 'x-ray-diffraction-bragg-law':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: Bragg theta-2theta diffractometer */}
+          <rect x="10" y="10" width="84" height="56" rx="5" fill="#0b1120" stroke="#38bdf8" strokeWidth="1.2" />
+          <circle cx="54" cy="40" r="18" fill="none" stroke="#334155" strokeWidth="1" strokeDasharray="2 2" />
+          {/* Incident & diffracted X-ray rays */}
+          <line x1="16" y1="40" x2="54" y2="40" stroke="#38bdf8" strokeWidth="1.8" />
+          <line x1="54" y1="40" x2="72" y2="22" stroke="#10b981" strokeWidth="2.1" />
+          {/* Tilted crystal sample */}
+          <rect x="44" y="37" width="20" height="6" rx="1.2" fill="#1e293b" stroke="#fbbf24" strokeWidth="1.2" transform="rotate(-22 54 40)" />
+          <rect x="70" y="17" width="9" height="7" rx="1.5" fill="#0f172a" stroke="#10b981" strokeWidth="1.2" transform="rotate(-45 74 20)" />
+          <text x="52" y="62" textAnchor="middle" fill="#7dd3fc" fontSize="6.2" fontFamily="IBM Plex Mono, monospace">2d sin θ = nλ</text>
+          {/* Right: Intensity vs 2-theta Bragg peaks */}
+          <rect x="100" y="10" width="70" height="56" rx="5" fill="#041512" stroke="#fbbf24" strokeWidth="1.2" />
+          <path d="M 106 52 L 114 52 L 119 18 L 124 52 L 135 52 L 140 28 L 145 52 L 154 52 L 158 38 L 164 52" fill="none" stroke="#38bdf8" strokeWidth="1.6" />
+          <circle cx="119" cy="18" r="2.2" fill="#fbbf24" />
+          <circle cx="140" cy="28" r="2.2" fill="#fbbf24" />
+          <circle cx="158" cy="38" r="2.2" fill="#fbbf24" />
+          <text x="135" y="62" textAnchor="middle" fill="#fde68a" fontSize="6.2" fontFamily="IBM Plex Mono, monospace">I vs 2θ Peaks</text>
+        </svg>
+      );
     default:
       return null;
   }
