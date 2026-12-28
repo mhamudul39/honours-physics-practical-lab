@@ -69,6 +69,12 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'counter-and-shift-register': () => import('./guides/counter-and-shift-register'),
   'multiplexer-and-demultiplexer': () => import('./guides/multiplexer-and-demultiplexer'),
   'adc-and-dac': () => import('./guides/adc-and-dac'),
+  'op-amp-inverting-non-inverting': () => import('./guides/op-amp-inverting-non-inverting'),
+  'op-amp-integrator-differentiator': () => import('./guides/op-amp-integrator-differentiator'),
+  'numerical-differentiation-interpolation': () => import('./guides/numerical-differentiation-interpolation'),
+  'gauss-elimination-linear-equations': () => import('./guides/gauss-elimination-linear-equations'),
+  'ode-runge-kutta': () => import('./guides/ode-runge-kutta'),
+  'curve-fitting-least-squares': () => import('./guides/curve-fitting-least-squares'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

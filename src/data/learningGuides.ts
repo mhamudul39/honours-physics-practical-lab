@@ -31,6 +31,12 @@ import stefanBoltzmannGuide from './guides/stefan-boltzmann-law';
 import counterShiftRegisterGuide from './guides/counter-and-shift-register';
 import multiplexerDemultiplexerGuide from './guides/multiplexer-and-demultiplexer';
 import adcDacGuide from './guides/adc-and-dac';
+import opAmpAmplifierGuide from './guides/op-amp-inverting-non-inverting';
+import opAmpIntDiffGuide from './guides/op-amp-integrator-differentiator';
+import numDiffInterpGuide from './guides/numerical-differentiation-interpolation';
+import gaussEliminationGuide from './guides/gauss-elimination-linear-equations';
+import odeRungeKuttaGuide from './guides/ode-runge-kutta';
+import curveFittingGuide from './guides/curve-fitting-least-squares';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -4989,6 +4995,12 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'counter-and-shift-register': counterShiftRegisterGuide,
   'multiplexer-and-demultiplexer': multiplexerDemultiplexerGuide,
   'adc-and-dac': adcDacGuide,
+  'op-amp-inverting-non-inverting': opAmpAmplifierGuide,
+  'op-amp-integrator-differentiator': opAmpIntDiffGuide,
+  'numerical-differentiation-interpolation': numDiffInterpGuide,
+  'gauss-elimination-linear-equations': gaussEliminationGuide,
+  'ode-runge-kutta': odeRungeKuttaGuide,
+  'curve-fitting-least-squares': curveFittingGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

@@ -1237,6 +1237,160 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <line x1="92" y1="50" x2="158" y2="18" stroke="#fbbf24" strokeWidth="1.1" strokeDasharray="3 2" />
         </svg>
       );
+    case 'op-amp-inverting-non-inverting':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: IC 741 Op-Amp with R1 & Rf feedback loop */}
+          <line x1="12" y1="30" x2="26" y2="30" stroke="#38bdf8" strokeWidth="1.5" />
+          <rect x="26" y="25" width="18" height="10" rx="2" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.2" />
+          <line x1="44" y1="30" x2="56" y2="30" stroke="#38bdf8" strokeWidth="1.5" />
+          <path d="M 50 30 L 50 13 L 62 13" fill="none" stroke="#fbbf24" strokeWidth="1.3" />
+          <rect x="62" y="8" width="20" height="10" rx="2" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.2" />
+          <path d="M 82 13 L 94 13 L 94 38" fill="none" stroke="#fbbf24" strokeWidth="1.3" />
+          <polygon points="56,22 56,54 88,38" fill="#0f172a" stroke="#34d399" strokeWidth="1.6" />
+          <text x="61" y="33" fill="#fbbf24" fontSize="8" fontFamily="IBM Plex Mono, monospace" fontWeight="700">−</text>
+          <text x="61" y="48" fill="#38bdf8" fontSize="8" fontFamily="IBM Plex Mono, monospace" fontWeight="700">+</text>
+          <line x1="88" y1="38" x2="100" y2="38" stroke="#34d399" strokeWidth="1.6" />
+          <text x="52" y="67" textAnchor="middle" fill="#bae6fd" fontSize="6.6" fontFamily="IBM Plex Mono, monospace">IC 741 · R_f/R₁</text>
+          {/* Right: Dual-trace 180° inverted sine waves */}
+          <rect x="104" y="10" width="66" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.3" />
+          <line x1="108" y1="38" x2="166" y2="38" stroke="#115e59" strokeWidth="1" />
+          <path d="M 110 38 Q 124 24 138 38 Q 152 52 166 38" fill="none" stroke="#38bdf8" strokeWidth="1.4" strokeDasharray="3 2" />
+          <path d="M 110 38 Q 124 58 138 38 Q 152 18 166 38" fill="none" stroke="#fbbf24" strokeWidth="2" />
+          <text x="137" y="62" textAnchor="middle" fill="#fde68a" fontSize="6.5" fontFamily="IBM Plex Mono, monospace">180° / 0°</text>
+        </svg>
+      );
+    case 'op-amp-integrator-differentiator':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: Op-Amp with R input & C feedback */}
+          <line x1="12" y1="30" x2="24" y2="30" stroke="#38bdf8" strokeWidth="1.5" />
+          <rect x="24" y="25" width="18" height="10" rx="2" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.2" />
+          <line x1="42" y1="30" x2="54" y2="30" stroke="#38bdf8" strokeWidth="1.5" />
+          <path d="M 48 30 L 48 13 L 66 13" fill="none" stroke="#fbbf24" strokeWidth="1.3" />
+          <line x1="66" y1="7" x2="66" y2="19" stroke="#fbbf24" strokeWidth="2.1" />
+          <line x1="72" y1="7" x2="72" y2="19" stroke="#fbbf24" strokeWidth="2.1" />
+          <path d="M 72 13 L 92 13 L 92 38" fill="none" stroke="#fbbf24" strokeWidth="1.3" />
+          <polygon points="54,22 54,54 86,38" fill="#0f172a" stroke="#34d399" strokeWidth="1.6" />
+          <line x1="86" y1="38" x2="98" y2="38" stroke="#34d399" strokeWidth="1.6" />
+          <text x="52" y="67" textAnchor="middle" fill="#fde68a" fontSize="6.6" fontFamily="IBM Plex Mono, monospace">∫ / d/dt · RC</text>
+          {/* Right: Dual-trace Square -> Triangle waveform */}
+          <rect x="104" y="10" width="66" height="56" rx="5" fill="#041512" stroke="#38bdf8" strokeWidth="1.3" />
+          <line x1="108" y1="38" x2="166" y2="38" stroke="#1e293b" strokeWidth="1" />
+          <path d="M 110 24 L 128 24 L 128 52 L 146 52 L 146 24 L 164 24" fill="none" stroke="#38bdf8" strokeWidth="1.3" strokeDasharray="3 2" />
+          <path d="M 110 22 L 128 54 L 146 22 L 164 54" fill="none" stroke="#fbbf24" strokeWidth="2" strokeLinejoin="round" />
+          <text x="137" y="62" textAnchor="middle" fill="#6ee7b7" fontSize="6.3" fontFamily="IBM Plex Mono, monospace">Sq ↔ Tri</text>
+        </svg>
+      );
+    case 'numerical-differentiation-interpolation':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: Finite-difference secant vs curve */}
+          <rect x="10" y="10" width="76" height="56" rx="5" fill="#041512" stroke="#34d399" strokeWidth="1.2" />
+          <path d="M 18 54 Q 44 18 78 24" fill="none" stroke="#94a3b8" strokeWidth="1.4" />
+          <line x1="28" y1="44" x2="68" y2="23" stroke="#10b981" strokeWidth="2" />
+          <line x1="46" y1="31" x2="68" y2="23" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="3 2" />
+          <circle cx="28" cy="44" r="2.4" fill="#10b981" />
+          <circle cx="46" cy="31" r="2.6" fill="#fbbf24" />
+          <circle cx="68" cy="23" r="2.4" fill="#38bdf8" />
+          <text x="48" y="62" textAnchor="middle" fill="#6ee7b7" fontSize="6.4" fontFamily="IBM Plex Mono, monospace">D_f / D_c</text>
+          {/* Right: Lagrange curve through tabulated nodes */}
+          <rect x="94" y="10" width="76" height="56" rx="5" fill="#0b1120" stroke="#fbbf24" strokeWidth="1.2" />
+          <path d="M 102 52 C 118 22, 142 46, 162 18" fill="none" stroke="#fbbf24" strokeWidth="1.9" />
+          <circle cx="102" cy="52" r="2.3" fill="#38bdf8" />
+          <circle cx="120" cy="34" r="2.3" fill="#38bdf8" />
+          <circle cx="142" cy="36" r="2.3" fill="#38bdf8" />
+          <circle cx="162" cy="18" r="2.3" fill="#38bdf8" />
+          <circle cx="131" cy="34" r="3" fill="#10b981" stroke="#f8fafc" strokeWidth="0.9" />
+          <text x="132" y="62" textAnchor="middle" fill="#fde68a" fontSize="6.4" fontFamily="IBM Plex Mono, monospace">Lagrange P_n(x)</text>
+        </svg>
+      );
+    case 'gauss-elimination-linear-equations':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: Augmented matrix [A|b] -> Upper triangular [U|c] */}
+          <rect x="10" y="10" width="90" height="56" rx="5" fill="#0b1120" stroke="#38bdf8" strokeWidth="1.2" />
+          <line x1="74" y1="16" x2="74" y2="54" stroke="#fbbf24" strokeWidth="1.1" strokeDasharray="2 2" />
+          {/* Pivot diagonal */}
+          <rect x="18" y="18" width="14" height="9" rx="1.5" fill="#78350f" stroke="#fbbf24" strokeWidth="0.8" />
+          <rect x="36" y="30" width="14" height="9" rx="1.5" fill="#78350f" stroke="#fbbf24" strokeWidth="0.8" />
+          <rect x="54" y="42" width="14" height="9" rx="1.5" fill="#78350f" stroke="#fbbf24" strokeWidth="0.8" />
+          {/* Eliminated zeros below diagonal */}
+          <text x="25" y="37" textAnchor="middle" fill="#34d399" fontSize="7.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">0</text>
+          <text x="25" y="49" textAnchor="middle" fill="#34d399" fontSize="7.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">0</text>
+          <text x="43" y="49" textAnchor="middle" fill="#34d399" fontSize="7.5" fontFamily="IBM Plex Mono, monospace" fontWeight="700">0</text>
+          {/* Upper entries & b */}
+          <text x="86" y="25" textAnchor="middle" fill="#7dd3fc" fontSize="7" fontFamily="IBM Plex Mono, monospace">c₁</text>
+          <text x="86" y="37" textAnchor="middle" fill="#7dd3fc" fontSize="7" fontFamily="IBM Plex Mono, monospace">c₂</text>
+          <text x="86" y="49" textAnchor="middle" fill="#7dd3fc" fontSize="7" fontFamily="IBM Plex Mono, monospace">c₃</text>
+          <text x="55" y="62" textAnchor="middle" fill="#bae6fd" fontSize="6.3" fontFamily="IBM Plex Mono, monospace">[U | c] Pivot</text>
+          {/* Right: Solution verification bars */}
+          <rect x="108" y="10" width="62" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.2" />
+          <rect x="116" y="30" width="9" height="22" rx="1.5" fill="#38bdf8" />
+          <rect x="126" y="30" width="9" height="22" rx="1.5" fill="#10b981" />
+          <rect x="142" y="20" width="9" height="32" rx="1.5" fill="#38bdf8" />
+          <rect x="152" y="20" width="9" height="32" rx="1.5" fill="#10b981" />
+          <text x="139" y="62" textAnchor="middle" fill="#6ee7b7" fontSize="6.4" fontFamily="IBM Plex Mono, monospace">Ax = b</text>
+        </svg>
+      );
+    case 'ode-runge-kutta':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: RK4 4-slope stage block */}
+          <rect x="10" y="10" width="70" height="56" rx="5" fill="#0b1120" stroke="#34d399" strokeWidth="1.2" />
+          <text x="45" y="23" textAnchor="middle" fill="#7dd3fc" fontSize="6.6" fontFamily="IBM Plex Mono, monospace" fontWeight="700">k₁ k₂ k₃ k₄</text>
+          <rect x="18" y="28" width="12" height="16" rx="2" fill="#0c4a6e" stroke="#38bdf8" strokeWidth="0.9" />
+          <rect x="33" y="25" width="12" height="19" rx="2" fill="#064e3b" stroke="#10b981" strokeWidth="0.9" />
+          <rect x="48" y="25" width="12" height="19" rx="2" fill="#064e3b" stroke="#10b981" strokeWidth="0.9" />
+          <rect x="63" y="28" width="10" height="16" rx="2" fill="#78350f" stroke="#fbbf24" strokeWidth="0.9" />
+          <text x="45" y="59" textAnchor="middle" fill="#6ee7b7" fontSize="6.3" fontFamily="IBM Plex Mono, monospace">RK4 O(h⁴)</text>
+          {/* Right: Euler vs RK4 vs Exact solution curves */}
+          <rect x="88" y="10" width="82" height="56" rx="5" fill="#041512" stroke="#fbbf24" strokeWidth="1.2" />
+          <path d="M 96 54 Q 124 48 162 18" fill="none" stroke="#fbbf24" strokeWidth="2.4" strokeDasharray="3 2" />
+          <path d="M 96 54 Q 124 48 162 18" fill="none" stroke="#10b981" strokeWidth="1.6" />
+          <path d="M 96 54 L 118 50 L 140 42 L 162 30" fill="none" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="4 2" />
+          <circle cx="162" cy="18" r="2.6" fill="#10b981" />
+          <circle cx="162" cy="30" r="2.4" fill="#38bdf8" />
+          <text x="129" y="62" textAnchor="middle" fill="#fde68a" fontSize="6.3" fontFamily="IBM Plex Mono, monospace">Euler vs RK4</text>
+        </svg>
+      );
+    case 'curve-fitting-least-squares':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: Scatter points + fitted curve + vertical residual stems */}
+          <rect x="10" y="10" width="90" height="56" rx="5" fill="#0b1120" stroke="#10b981" strokeWidth="1.2" />
+          <path d="M 18 52 Q 55 44 92 18" fill="none" stroke="#10b981" strokeWidth="2" />
+          {[
+            { x: 22, y: 47, yh: 50 },
+            { x: 38, y: 49, yh: 45 },
+            { x: 54, y: 36, yh: 39 },
+            { x: 70, y: 34, yh: 31 },
+            { x: 86, y: 20, yh: 22 },
+          ].map((p, i) => (
+            <g key={i}>
+              <line x1={p.x} y1={p.y} x2={p.x} y2={p.yh} stroke="#f43f5e" strokeWidth="1.1" strokeDasharray="2 1" />
+              <circle cx={p.x} cy={p.y} r="2.4" fill="#fbbf24" />
+            </g>
+          ))}
+          <text x="55" y="62" textAnchor="middle" fill="#6ee7b7" fontSize="6.3" fontFamily="IBM Plex Mono, monospace">ŷ(x) · R²</text>
+          {/* Right: Residual plot around zero */}
+          <rect x="108" y="10" width="62" height="56" rx="5" fill="#041512" stroke="#38bdf8" strokeWidth="1.2" />
+          <line x1="114" y1="36" x2="164" y2="36" stroke="#fbbf24" strokeWidth="1.1" strokeDasharray="3 2" />
+          {[
+            { x: 119, y: 27 },
+            { x: 130, y: 44 },
+            { x: 141, y: 29 },
+            { x: 152, y: 43 },
+            { x: 161, y: 31 },
+          ].map((r, i) => (
+            <g key={i}>
+              <line x1={r.x} y1="36" x2={r.x} y2={r.y} stroke="#38bdf8" strokeWidth="1.4" />
+              <circle cx={r.x} cy={r.y} r="2.2" fill="#38bdf8" />
+            </g>
+          ))}
+          <text x="139" y="62" textAnchor="middle" fill="#bae6fd" fontSize="6.3" fontFamily="IBM Plex Mono, monospace">Residuals rᵢ</text>
+        </svg>
+      );
     default:
       return null;
   }

@@ -1053,18 +1053,31 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'RC Wave Shaping and Op-Amp',
     descriptionEn: 'Observe waveform shaping using RC networks and operational amplifier circuits.',
   }),
-  comingSoonEntry({
-    id: 'op-amp-inverting-cmrr',
+  readyEntry({
+    id: 'op-amp-inverting-non-inverting',
     course: 'digital-electronics-i',
-    englishName: 'Op-Amp Inverting/Non-Inverting and CMRR',
-    descriptionEn: 'Measure voltage gain and common-mode rejection ratio of an operational amplifier.',
-    formula: 'Aᵥ = −R𝒻 / Rᵢₙ',
+    englishName: 'Op-Amp Inverting and Non-Inverting Amplifier',
+    descriptionEn:
+      'Measure closed-loop voltage gain and phase inversion (180° vs 0°) of an IC 741 operational amplifier in Inverting and Non-Inverting configurations across multiple feedback resistors R_f.',
+    formula: 'Aᵥ = −R𝒻 / R₁ (180°) · Aᵥ = 1 + R𝒻 / R₁ (0°)',
+    component: React.lazy(() =>
+      import('../pages/OpAmpAmplifierPage').then((m) => ({
+        default: m.OpAmpAmplifierPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
-    id: 'differentiator-integrator-summing',
+  readyEntry({
+    id: 'op-amp-integrator-differentiator',
     course: 'digital-electronics-i',
-    englishName: 'Differentiator, Integrator, Summing Amplifier',
-    descriptionEn: 'Build and test op-amp differentiator, integrator, and summing circuits.',
+    englishName: 'Op-Amp Integrator and Differentiator',
+    descriptionEn:
+      'Observe IC 741 Integrator and Differentiator output waveforms (Square → Triangle, Triangle → Square, Sine ±90°) and measure frequency-dependent output amplitude across RC networks.',
+    formula: 'V_out = −(1/RC)∫V_in dt · V_out = −RC dV_in/dt',
+    component: React.lazy(() =>
+      import('../pages/OpAmpIntDiffPage').then((m) => ({
+        default: m.OpAmpIntDiffPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'pulse-generators-astable-monostable',
@@ -1109,30 +1122,60 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     descriptionEn: 'Compare voltage levels, noise margins, and propagation delays of TTL and CMOS gates.',
   }),
 
-  // 12. Numerical Methods Lab (5)
+  // 12. Numerical Methods Lab (6)
   comingSoonEntry({
     id: 'matlab-equations-graphs',
     course: 'numerical-methods',
     englishName: 'MATLAB: Equations and Graphs',
     descriptionEn: 'Find roots of algebraic equations and plot 2D and 3D physics graphs numerically.',
   }),
-  comingSoonEntry({
-    id: 'numerical-integrals-differentiation',
+  readyEntry({
+    id: 'numerical-differentiation-interpolation',
     course: 'numerical-methods',
-    englishName: 'Integrals and Differentiation',
-    descriptionEn: "Compute numerical integrals using trapezoidal and Simpson's rules and finite-difference derivatives.",
+    englishName: 'Numerical Differentiation and Interpolation',
+    descriptionEn: 'Compute forward and central finite-difference derivatives across step sizes h and evaluate Lagrange interpolating polynomials P_n(x) through tabulated data points.',
+    formula: 'D_c = [f(x+h)−f(x−h)]/(2h) | P_n(x) = Σ y_i L_i(x)',
+    component: React.lazy(() =>
+      import('../pages/NumDiffInterpPage').then((m) => ({
+        default: m.NumDiffInterpPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
-    id: 'matrix-algebra',
+  readyEntry({
+    id: 'gauss-elimination-linear-equations',
     course: 'numerical-methods',
-    englishName: 'Matrix Algebra',
-    descriptionEn: 'Solve linear equation systems, matrix inverses, and eigenvalue problems numerically.',
+    englishName: 'Solving Linear Equations by Gauss Elimination',
+    descriptionEn: 'Solve 3×3 and 4×4 linear systems Ax = b by Gauss elimination with partial pivoting, back substitution, and direct substitution residual verification.',
+    formula: 'Ax = b → [U | c] | ‖Ax − b‖∞ ≈ 0',
+    component: React.lazy(() =>
+      import('../pages/GaussEliminationPage').then((m) => ({
+        default: m.GaussEliminationPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
-    id: 'ode-and-pde',
+  readyEntry({
+    id: 'ode-runge-kutta',
     course: 'numerical-methods',
-    englishName: 'ODE and PDE',
-    descriptionEn: 'Solve ordinary and partial differential equations with Runge-Kutta and finite-difference methods.',
+    englishName: 'Ordinary Differential Equation: Runge-Kutta Method',
+    descriptionEn: 'Solve first-order initial-value ODEs dy/dx = f(x, y) by Euler’s method and Classical 4th-Order Runge-Kutta (RK4) and compare global error against exact solutions.',
+    formula: 'y_{n+1} = y_n + (k₁ + 2k₂ + 2k₃ + k₄)/6 | O(h⁴) vs O(h)',
+    component: React.lazy(() =>
+      import('../pages/OdeRungeKuttaPage').then((m) => ({
+        default: m.OdeRungeKuttaPage,
+      }))
+    ),
+  }),
+  readyEntry({
+    id: 'curve-fitting-least-squares',
+    course: 'numerical-methods',
+    englishName: 'Curve Fitting by Least Squares',
+    descriptionEn: 'Fit straight lines and polynomials (linear, quadratic, cubic) to editable (x, y) experimental data via normal equations (XᵀX)a = Xᵀy, R², and residual plots.',
+    formula: '(XᵀX)a = Xᵀy | R² = 1 − SS_res/SS_tot',
+    component: React.lazy(() =>
+      import('../pages/CurveFittingPage').then((m) => ({
+        default: m.CurveFittingPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'heat-and-wave-equation',

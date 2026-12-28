@@ -190,3 +190,33 @@ export {
   ADCDAC_VIVA,
   ADCDAC_REPORT,
 } from './content/adc-and-dac';
+export {
+  OPAMP_AMP_TEXTS,
+  OPAMP_AMP_VIVA,
+  OPAMP_AMP_REPORT,
+} from './content/op-amp-inverting-non-inverting';
+export {
+  OPAMP_INTDIFF_TEXTS,
+  OPAMP_INTDIFF_VIVA,
+  OPAMP_INTDIFF_REPORT,
+} from './content/op-amp-integrator-differentiator';
+export {
+  NUM_DIFF_TEXTS,
+  NUM_DIFF_VIVA,
+  NUM_DIFF_REPORT,
+} from './content/numerical-differentiation-interpolation';
+export {
+  GAUSS_TEXTS,
+  GAUSS_VIVA,
+  GAUSS_REPORT,
+} from './content/gauss-elimination-linear-equations';
+export {
+  ODE_RK_TEXTS,
+  ODE_RK_VIVA,
+  ODE_RK_REPORT,
+} from './content/ode-runge-kutta';
+export {
+  CURVE_FIT_TEXTS,
+  CURVE_FIT_VIVA,
+  CURVE_FIT_REPORT,
+} from './content/curve-fitting-least-squares';
