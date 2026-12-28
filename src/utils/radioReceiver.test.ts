@@ -95,9 +95,11 @@ test('computeReceiverSummary locks until both -3 dB skirts are measured, extract
   assert.ok(unlocked.measuredQ !== null && Math.abs(unlocked.measuredQ - 40) < 3.5);
   assert.ok(unlocked.f0ErrorPct !== null && unlocked.f0ErrorPct < 1.0);
 
-  // Changing C after recording freezes rows & gates Result
+  // Changing C after recording keeps rows & Result visible and frozen under recorded setup
   const mismatched = computeReceiverSummary(rows, 'coil-mw-a', 220);
   assert.equal(mismatched.setupMismatch, true);
-  assert.equal(mismatched.isUnlocked, false);
+  assert.equal(mismatched.isUnlocked, true);
+  assert.equal(mismatched.recordedCapPf, 125);
+  assert.equal(mismatched.measuredQ, unlocked.measuredQ);
   assert.equal(mismatched.totalReadings, 5);
 });

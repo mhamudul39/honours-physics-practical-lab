@@ -38,13 +38,24 @@ export const UjtCharacteristicsGraph: React.FC<UjtCharacteristicsGraphProps> = (
   const toY = (y: number) =>
     pad.top + plotH - ((y - yAxis.min) / Math.max(1e-9, yAxis.max - yAxis.min)) * plotH;
 
-  // Emitter polyline sorted by I_E so the S-shaped negative resistance curve connects cleanly
+  // Separate cutoff points (I_E ≈ 0) from conducting points so we never draw a misleading line along the I_E = 0 axis
+  const { cutoffReadings, conductingReadings } = useMemo(() => {
+    const cutoff = summary.emitterReadings.filter(
+      (r) => r.region === 'Cutoff' || (r.ieMa ?? 0) <= 0.01
+    );
+    const conducting = summary.emitterReadings
+      .filter((r) => r.region !== 'Cutoff' && (r.ieMa ?? 0) > 0.01)
+      .sort((a, b) => (a.ieMa ?? 0) - (b.ieMa ?? 0));
+    return { cutoffReadings: cutoff, conductingReadings: conducting };
+  }, [summary.emitterReadings]);
+
+  // Emitter polyline strictly across conducting points (Peak -> Negative Resistance -> Valley -> Saturation)
   const emitterPath = useMemo(() => {
-    if (summary.emitterReadings.length < 2) return '';
-    return summary.emitterReadings
+    if (conductingReadings.length < 2) return '';
+    return conductingReadings
       .map((r, i) => `${i === 0 ? 'M' : 'L'} ${toX(r.veV ?? 0).toFixed(1)} ${toY(r.ieMa ?? 0).toFixed(1)}`)
       .join(' ');
-  }, [summary.emitterReadings, xAxis, yAxis]);
+  }, [conductingReadings, xAxis, yAxis]);
 
   // Strictly bounded OLS fit for f vs 1/(RC) between minX and maxX (zero extrapolation!)
   const oscFitSegment = useMemo(() => {
@@ -70,7 +81,7 @@ export const UjtCharacteristicsGraph: React.FC<UjtCharacteristicsGraphProps> = (
   }, [summary.oscSlope, summary.oscIntercept, summary.oscRowMetrics, xAxis, yAxis]);
 
   const peakPt =
-    summary.emitterReadings.length >= 2 && summary.peakRow
+    conductingReadings.length >= 2 && summary.peakRow
       ? {
           x: toX(summary.peakRow.veV!),
           y: toY(summary.peakRow.ieMa!),
@@ -80,7 +91,7 @@ export const UjtCharacteristicsGraph: React.FC<UjtCharacteristicsGraphProps> = (
       : null;
 
   const valleyPt =
-    summary.emitterReadings.length >= 2 && summary.valleyRow && summary.measuredVvV !== null
+    conductingReadings.length >= 2 && summary.valleyRow && summary.measuredVvV !== null
       ? {
           x: toX(summary.valleyRow.veV!),
           y: toY(summary.valleyRow.ieMa!),
@@ -214,7 +225,7 @@ export const UjtCharacteristicsGraph: React.FC<UjtCharacteristicsGraphProps> = (
             {tab === 'emitter' ? 'Emitter Current I_E (mA)' : 'Oscillator Frequency f (Hz)'}
           </text>
 
-          {/* Emitter Curve + Peak/Valley Markers */}
+          {/* Emitter Curve (conducting region only) + Cutoff Markers + Peak/Valley Markers */}
           {tab === 'emitter' && (
             <g>
               {emitterPath && (
@@ -226,7 +237,21 @@ export const UjtCharacteristicsGraph: React.FC<UjtCharacteristicsGraphProps> = (
                   data-testid="ujt-emitter-curve"
                 />
               )}
-              {summary.emitterReadings.map((r) => (
+              {cutoffReadings.map((r) => (
+                <circle
+                  key={r.id}
+                  cx={toX(r.veV ?? 0)}
+                  cy={toY(r.ieMa ?? 0)}
+                  r="4.5"
+                  fill="#0b1120"
+                  stroke="#f59e0b"
+                  strokeWidth="2"
+                  data-testid="ujt-cutoff-point"
+                >
+                  <title>{`Cutoff: V_E = ${(r.veV ?? 0).toFixed(2)} V, I_E = ${(r.ieMa ?? 0).toFixed(2)} mA`}</title>
+                </circle>
+              ))}
+              {conductingReadings.map((r) => (
                 <circle
                   key={r.id}
                   cx={toX(r.veV ?? 0)}
@@ -235,7 +260,10 @@ export const UjtCharacteristicsGraph: React.FC<UjtCharacteristicsGraphProps> = (
                   fill="#38bdf8"
                   stroke="#0f172a"
                   strokeWidth="1.4"
-                />
+                  data-testid="ujt-conducting-point"
+                >
+                  <title>{`${r.region ?? 'Conducting'}: V_E = ${(r.veV ?? 0).toFixed(2)} V, I_E = ${(r.ieMa ?? 0).toFixed(2)} mA`}</title>
+                </circle>
               ))}
 
               {/* Peak Point Marker */}
@@ -375,6 +403,51 @@ export const UjtCharacteristicsGraph: React.FC<UjtCharacteristicsGraphProps> = (
             </g>
           )}
         </svg>
+      </div>
+
+      {/* Accurate Legend & Point Summary (strictly reflects plotted points) */}
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400"
+        data-testid="ujt-graph-legend"
+      >
+        {tab === 'emitter' ? (
+          <>
+            <div className="flex flex-wrap items-center gap-4">
+              {cutoffReadings.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-amber-300">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full border-2 border-amber-400 bg-[#0b1120] inline-block"
+                    aria-hidden="true"
+                  />
+                  Cutoff (I_E ≈ 0, unlinked): {cutoffReadings.length} pt
+                  {cutoffReadings.length === 1 ? '' : 's'}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5 text-sky-300">
+                <span className="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block" aria-hidden="true" />
+                Conducting curve (I_E &gt; 0): {conductingReadings.length} pt
+                {conductingReadings.length === 1 ? '' : 's'}
+              </span>
+            </div>
+            <span className="text-slate-300">
+              {peakPt
+                ? `Peak V_P = ${peakPt.veV.toFixed(2)} V${valleyPt ? ` · Valley V_V = ${valleyPt.veV.toFixed(2)} V` : ''}`
+                : 'Record conducting points across Peak & Valley to mark V_P and V_V'}
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="inline-flex items-center gap-1.5 text-emerald-300">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" aria-hidden="true" />
+              Oscillator RC points: {summary.oscRowMetrics.length}
+            </span>
+            <span className="text-slate-300">
+              {summary.oscSlope !== null
+                ? `OLS slope = ${summary.oscSlope.toFixed(4)} across ${summary.oscRowMetrics.length} distinct RC pairs`
+                : 'Record ≥ 2 distinct RC pairs to fit linear slope'}
+            </span>
+          </>
+        )}
       </div>
     </section>
   );

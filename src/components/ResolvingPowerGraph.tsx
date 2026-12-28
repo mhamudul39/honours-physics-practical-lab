@@ -19,8 +19,8 @@ function buildOrderAxis(orders: number[]): { min: number; max: number; ticks: nu
   }
   const minOrd = Math.min(...orders);
   const maxOrd = Math.max(...orders);
-  const min = Math.max(0, minOrd - 1);
-  const max = Math.max(min + 3, maxOrd + 1);
+  const min = Math.max(0, Math.min(1, minOrd) - 1);
+  const max = Math.max(3, maxOrd + 1);
   const ticks: number[] = [];
   for (let m = min; m <= max; m += 1) {
     ticks.push(m);
@@ -43,71 +43,66 @@ export const ResolvingPowerGraph: React.FC<ResolvingPowerGraphProps> = ({ summar
   const toPxX = (m: number) =>
     padL + ((m - xAxis.min) / (xAxis.max - xAxis.min || 1)) * plotW;
 
-  // Tab 1 Y-axis: sin(theta) with generous padding so every point lies strictly inside axes
+  // Tab 1 Y-axis: sin(theta) with clean uniform steps (0.10 or 0.20), never skipped and bounded <= 1.00
   const sinVals =
     readings.length > 0
       ? readings.flatMap((r) => [r.sinThetaD2, r.sinThetaD1])
       : [0.2, 0.9];
-  const minSinRaw = Math.min(...sinVals);
   const maxSinRaw = Math.max(...sinVals);
-  const sinSpan = Math.max(0.25, maxSinRaw - minSinRaw);
-  const ySinAxis = buildAlignedAxis(
-    Math.max(0, minSinRaw - sinSpan * 0.16),
-    Math.min(1.05, maxSinRaw + sinSpan * 0.16),
-    5,
-    { clampMinZero: true, minSpan: 0.3, maxTicks: 6 }
-  );
+  const sinStep = maxSinRaw <= 0.45 ? 0.1 : 0.2;
+  const sinTop = Math.min(1.0, Math.max(sinStep * 4, Math.ceil((maxSinRaw + 0.04) / sinStep) * sinStep));
+  const ySinAxis = buildAlignedAxis(0, sinTop, 5, {
+    clampMinZero: true,
+    fixedStep: sinStep,
+  });
   const toPxYSin = (val: number) =>
     padT + plotH - ((val - ySinAxis.min) / (ySinAxis.max - ySinAxis.min || 1)) * plotH;
 
-  // Tab 2 Y-axis: Δ(sin θ) × 10^4 vs order m (shows tiny sodium doublet separation cleanly!)
+  // Tab 2 Y-axis: Δ(sin θ) × 10^4 vs order m (uniform steps, zero skipped ticks)
   const deltaVals =
     readings.length > 0 ? readings.map((r) => r.deltaSinTheta * 1e4) : [0, 10];
   const maxDeltaRaw = Math.max(...deltaVals, 4);
-  const yDeltaAxis = buildAlignedAxis(0, maxDeltaRaw * 1.22, 5, {
+  const yDeltaAxis = buildAlignedAxis(0, maxDeltaRaw * 1.18, 5, {
     clampMinZero: true,
     minSpan: 4,
-    maxTicks: 6,
+    maxTicks: 8,
   });
   const toPxYDelta = (val: number) =>
     padT + plotH - ((val - yDeltaAxis.min) / (yDeltaAxis.max - yDeltaAxis.min || 1)) * plotH;
 
   // CRITICAL: NO extrapolation past recorded data — line starts strictly at fit.minOrder and ends at fit.maxOrder!
-  const fitD2Segment =
-    summary.fitD2 && !summary.hasSetupMismatch
-      ? {
-          x1: toPxX(summary.fitD2.minOrder),
-          y1: toPxYSin(summary.fitD2.intercept + summary.fitD2.slope * summary.fitD2.minOrder),
-          x2: toPxX(summary.fitD2.maxOrder),
-          y2: toPxYSin(summary.fitD2.intercept + summary.fitD2.slope * summary.fitD2.maxOrder),
-        }
-      : null;
+  const fitD2Segment = summary.fitD2
+    ? {
+        x1: toPxX(summary.fitD2.minOrder),
+        y1: toPxYSin(summary.fitD2.intercept + summary.fitD2.slope * summary.fitD2.minOrder),
+        x2: toPxX(summary.fitD2.maxOrder),
+        y2: toPxYSin(summary.fitD2.intercept + summary.fitD2.slope * summary.fitD2.maxOrder),
+      }
+    : null;
 
-  const fitD1Segment =
-    summary.fitD1 && !summary.hasSetupMismatch
-      ? {
-          x1: toPxX(summary.fitD1.minOrder),
-          y1: toPxYSin(summary.fitD1.intercept + summary.fitD1.slope * summary.fitD1.minOrder),
-          x2: toPxX(summary.fitD1.maxOrder),
-          y2: toPxYSin(summary.fitD1.intercept + summary.fitD1.slope * summary.fitD1.maxOrder),
-        }
-      : null;
+  const fitD1Segment = summary.fitD1
+    ? {
+        x1: toPxX(summary.fitD1.minOrder),
+        y1: toPxYSin(summary.fitD1.intercept + summary.fitD1.slope * summary.fitD1.minOrder),
+        x2: toPxX(summary.fitD1.maxOrder),
+        y2: toPxYSin(summary.fitD1.intercept + summary.fitD1.slope * summary.fitD1.maxOrder),
+      }
+    : null;
 
-  const fitDeltaSegment =
-    summary.fitDeltaSin && !summary.hasSetupMismatch
-      ? {
-          x1: toPxX(summary.fitDeltaSin.minOrder),
-          y1: toPxYDelta(
-            (summary.fitDeltaSin.intercept + summary.fitDeltaSin.slope * summary.fitDeltaSin.minOrder) *
-              1e4
-          ),
-          x2: toPxX(summary.fitDeltaSin.maxOrder),
-          y2: toPxYDelta(
-            (summary.fitDeltaSin.intercept + summary.fitDeltaSin.slope * summary.fitDeltaSin.maxOrder) *
-              1e4
-          ),
-        }
-      : null;
+  const fitDeltaSegment = summary.fitDeltaSin
+    ? {
+        x1: toPxX(summary.fitDeltaSin.minOrder),
+        y1: toPxYDelta(
+          (summary.fitDeltaSin.intercept + summary.fitDeltaSin.slope * summary.fitDeltaSin.minOrder) *
+            1e4
+        ),
+        x2: toPxX(summary.fitDeltaSin.maxOrder),
+        y2: toPxYDelta(
+          (summary.fitDeltaSin.intercept + summary.fitDeltaSin.slope * summary.fitDeltaSin.maxOrder) *
+            1e4
+        ),
+      }
+    : null;
 
   return (
     <section id="graph" className="scroll-mt-20 space-y-3">
@@ -478,9 +473,7 @@ export const ResolvingPowerGraph: React.FC<ResolvingPowerGraphProps> = ({ summar
             </span>
           ) : (
             <span className="text-slate-500">
-              {summary.hasSetupMismatch
-                ? 'Restore recorded setup or clear readings to display fitted slopes'
-                : `Record at least ${summary.minReadingsRequired} distinct orders to display fitted slopes`}
+              Record at least {summary.minReadingsRequired} distinct orders to display fitted slopes
             </span>
           )}
         </div>

@@ -377,8 +377,7 @@ export function computeNewtonWavelengthSummary(params: {
   const distinctRingCount = new Set(activeReadings.map((r) => r.ringNumber)).size;
 
   const totalGates = MIN_NEWTON_RING_READINGS + 1; // 1 known R + 3 distinct dark rings
-  const completedGates =
-    (knownRadiusValid ? 1 : 0) + Math.min(MIN_NEWTON_RING_READINGS, distinctRingCount);
+  const completedGates = (knownRadiusValid ? 1 : 0) + distinctRingCount;
 
   let lockReason: string | null = null;
   if (!knownRadiusValid) {

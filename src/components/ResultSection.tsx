@@ -27,6 +27,8 @@ interface ResultSectionProps {
   requirementLabel?: string;
   /** Optional post-result discussion/comparison (rendered only when enough readings exist). */
   discussion?: React.ReactNode;
+  /** Optional non-locking notice (e.g., setup changed after recording — result stays visible & frozen). */
+  notice?: React.ReactNode;
 }
 
 const toneClass: Record<NonNullable<ResultMetric['tone']>, string> = {
@@ -45,6 +47,7 @@ export const ResultSection: React.FC<ResultSectionProps> = ({
   lockReason,
   requirementLabel = 'distinct readings',
   discussion,
+  notice,
 }) => {
   const needsMoreReadings =
     readingsCount !== undefined && readingsCount < minReadings;
@@ -69,6 +72,16 @@ export const ResultSection: React.FC<ResultSectionProps> = ({
                 : lockReason ??
                   `Complete the required measurement range to unlock the final result (current: ${readingsCount ?? 0}/${minReadings}).`}
             </span>
+          </div>
+        )}
+
+        {!isLocked && notice && (
+          <div
+            data-testid="result-setup-notice"
+            className="flex items-start gap-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-amber-200 leading-relaxed"
+          >
+            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="min-w-0 flex-1">{notice}</div>
           </div>
         )}
 

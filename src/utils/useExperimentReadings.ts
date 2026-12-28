@@ -63,19 +63,63 @@ export function usePersistExperimentSettings<S extends Record<string, unknown>>(
  */
 export function useExperimentReadings<T>(
   experimentSlug: string,
-  options?: { subKey?: string }
+  options?: {
+    subKey?: string;
+    /** Optional key extractor to automatically drop legacy saved duplicate settings on load. */
+    dedupeKey?: (item: T) => string;
+    /** Optional normalizer applied to loaded readings (e.g. reindexing or fixing legacy constants). */
+    normalize?: (items: T[]) => T[];
+  }
 ): [T[], React.Dispatch<React.SetStateAction<T[]>>, () => void] {
   const subKey = options?.subKey;
+  const dedupeKey = options?.dedupeKey;
+  const normalize = options?.normalize;
   const memKey = makeMemoryKey(experimentSlug, subKey);
 
   const [readings, setReadingsState] = useState<T[]>(() => {
+    const cleanLoaded = (raw: T[]): { cleaned: T[]; changed: boolean } => {
+      let list = raw;
+      let changed = false;
+      if (dedupeKey && list.length > 1) {
+        const seen = new Set<string>();
+        const deduped: T[] = [];
+        for (const item of list) {
+          const key = dedupeKey(item);
+          if (!seen.has(key)) {
+            seen.add(key);
+            deduped.push(item);
+          } else {
+            changed = true;
+          }
+        }
+        list = deduped;
+      }
+      if (normalize) {
+        const normalized = normalize(list);
+        if (JSON.stringify(normalized) !== JSON.stringify(list)) {
+          changed = true;
+        }
+        list = normalized;
+      }
+      return { cleaned: list, changed };
+    };
+
     const cached = memoryReadingsStore.get(memKey);
     if (Array.isArray(cached)) {
-      return cached as T[];
+      const { cleaned, changed } = cleanLoaded(cached as T[]);
+      if (changed) {
+        memoryReadingsStore.set(memKey, cleaned);
+        saveStoredReadings(experimentSlug, cleaned, subKey);
+      }
+      return cleaned;
     }
     const restored = loadStoredReadings<T>(experimentSlug, subKey);
-    memoryReadingsStore.set(memKey, restored);
-    return restored;
+    const { cleaned, changed } = cleanLoaded(restored);
+    memoryReadingsStore.set(memKey, cleaned);
+    if (changed) {
+      saveStoredReadings(experimentSlug, cleaned, subKey);
+    }
+    return cleaned;
   });
 
   const setReadings: React.Dispatch<React.SetStateAction<T[]>> = useCallback(

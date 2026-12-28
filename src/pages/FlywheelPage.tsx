@@ -82,8 +82,26 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     n2: number;
     calculatedI: number;
   } | null>(null);
+  const geometricN1 = roundTo(FALL_HEIGHT_M / (2 * Math.PI * AXLE_RADIUS_M), 2);
   const [readings, setReadings, clearStoredReadings] =
-    useExperimentReadings<FlywheelReading>('flywheel');
+    useExperimentReadings<FlywheelReading>('flywheel', {
+      dedupeKey: (r) => r.massKg.toFixed(3),
+      normalize: (items) =>
+        items.map((r, idx) => {
+          const t = roundTo(Math.max(0.5, r.fallTimeS), 2);
+          const n2 = roundTo(Math.max(0.5, r.n2), 1);
+          const n1 = geometricN1;
+          const calculatedI = roundTo(calculateMomentOfInertia(r.massKg, t, n1, n2), 5);
+          return {
+            ...r,
+            index: idx + 1,
+            fallTimeS: t,
+            n1,
+            n2,
+            calculatedI,
+          };
+        }),
+    });
   usePersistExperimentSettings('flywheel', { massKg });
   const [readingWarning, setReadingWarning] = useState<string | null>(null);
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
@@ -136,10 +154,10 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
     () =>
       readings.map((r) => ({
         title: `Reading #${r.index} (m = ${formatMassKg(r.massKg)} kg)`,
-        expression: `n₁ = h/(2πr) = ${FALL_HEIGHT_M}/(2π×${AXLE_RADIUS_M}) = ${r.n1.toFixed(2)} · I = ${formatMassKg(r.massKg)} × (${AXLE_RADIUS_M})² × (9.81×${r.fallTimeS.toFixed(2)}² / (2×${FALL_HEIGHT_M}) − 1) × [${r.n2.toFixed(1)} / (${r.n1.toFixed(2)} + ${r.n2.toFixed(1)})]`,
+        expression: `n₁ = h/(2πr) = ${FALL_HEIGHT_M}/(2π×${AXLE_RADIUS_M}) = ${geometricN1.toFixed(2)} · I = ${formatMassKg(r.massKg)} × (${AXLE_RADIUS_M})² × (9.81×${r.fallTimeS.toFixed(2)}² / (2×${FALL_HEIGHT_M}) − 1) × [${r.n2.toFixed(1)} / (${geometricN1.toFixed(2)} + ${r.n2.toFixed(1)})]`,
         result: `I = ${r.calculatedI.toFixed(5)} kg·m²`,
       })),
-    [readings]
+    [readings, geometricN1]
   );
 
   const calculationSummary = useMemo<string[]>(() => {
@@ -1294,7 +1312,7 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
               <text x={padL + plotW / 2} y={GH - 8} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                 Hanging Mass m (kg)
               </text>
-              <text x={15} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 15 ${padT + plotH / 2})`}>
+              <text x={18} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 18 ${padT + plotH / 2})`}>
                 I (kg·m²)
               </text>
 

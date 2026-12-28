@@ -112,9 +112,11 @@ test('UJT duplicate detection, setup mismatch lock, and full unlock calculation 
     assert.equal(row.measuredFreqHz, recomputed);
   }
 
-  // Changing V_BB after readings locks Result and flags setupMismatch without losing rows
+  // Changing V_BB after readings keeps Result visible and frozen under recorded setup
   const mismatchSummary = computeUjtSummary(readings, '2n2646-std', 12);
   assert.equal(mismatchSummary.setupMismatch, true);
-  assert.equal(mismatchSummary.isUnlocked, false);
+  assert.equal(mismatchSummary.isUnlocked, true);
+  assert.equal(mismatchSummary.recordedVbbV, 10);
+  assert.equal(mismatchSummary.measuredEta, fullSummary.measuredEta);
   assert.equal(mismatchSummary.totalReadings, 7);
 });

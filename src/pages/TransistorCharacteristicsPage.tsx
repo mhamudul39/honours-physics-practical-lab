@@ -947,18 +947,20 @@ export const TransistorCharacteristicsPage: React.FC<
                 </span>
               </button>
 
-              {!validation.allowed && validation.reason && (
-                <p
-                  data-testid="ce-disabled-reason"
-                  className={`text-xs rounded-lg px-3 py-2 border ${
-                    circuitState.overLimit
-                      ? 'text-rose-200 bg-rose-500/15 border-rose-500/40'
-                      : 'text-amber-300 bg-amber-500/10 border-amber-500/30'
-                  }`}
-                >
-                  {validation.reason}
-                </p>
-              )}
+              {!validation.allowed &&
+                validation.reason &&
+                !/duplicate|already recorded/i.test(validation.reason) && (
+                  <p
+                    data-testid="ce-disabled-reason"
+                    className={`text-xs rounded-lg px-3 py-2 border ${
+                      circuitState.overLimit
+                        ? 'text-rose-200 bg-rose-500/15 border-rose-500/40'
+                        : 'text-amber-300 bg-amber-500/10 border-amber-500/30'
+                    }`}
+                  >
+                    {validation.reason}
+                  </p>
+                )}
 
               {statusMessage && (
                 <div
@@ -1086,7 +1088,7 @@ export const TransistorCharacteristicsPage: React.FC<
       {/* Section 6: Result & Percentage Error */}
       <ResultSection
         readingsCount={
-          Math.min(MIN_DISTINCT_IB_VALUES, summary.distinctActiveIbCount) +
+          summary.distinctActiveIbCount +
           (summary.hasOutputVceSweep ? 1 : 0) +
           (summary.hasInputCharacteristics ? 1 : 0)
         }

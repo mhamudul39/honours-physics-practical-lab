@@ -250,13 +250,13 @@ export const SpecificHeatGraphSection: React.FC<
             Mass of Hot Metal Pieces m_m (g)
           </text>
           <text
-            x={20}
+            x={19}
             y={pad.top + plotH / 2}
             textAnchor="middle"
             fill="#cbd5e1"
-            fontSize="12.5"
+            fontSize="11"
             fontFamily="monospace"
-            transform={`rotate(-90 20 ${pad.top + plotH / 2})`}
+            transform={`rotate(-90 19 ${pad.top + plotH / 2})`}
           >
             Final Equilibrium Temp θ (°C)
           </text>

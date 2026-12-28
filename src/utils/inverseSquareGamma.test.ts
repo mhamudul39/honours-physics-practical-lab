@@ -66,9 +66,11 @@ test('Inverse Square Law verifies log-log slope near -2, linearity R^2 > 0.99, a
   assert.ok(summary.linearR2 !== null && summary.linearR2 > 0.995);
   assert.ok((summary.slopeDeviationPct ?? 99) < 2.5);
 
-  // Setup mismatch locks Result without dropping readings
+  // Setup mismatch keeps Result visible and frozen under recorded source
   const mismatch = computeInvSqSummary(readings, 'co60-b', 60);
   assert.equal(mismatch.setupMismatch, true);
-  assert.equal(mismatch.isUnlocked, false);
+  assert.equal(mismatch.isUnlocked, true);
+  assert.equal(mismatch.recordedSourceId, 'cs137-a');
+  assert.equal(mismatch.logLogSlope, summary.logLogSlope);
   assert.equal(mismatch.totalReadings, 6);
 });

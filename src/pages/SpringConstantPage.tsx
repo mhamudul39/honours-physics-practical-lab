@@ -425,7 +425,7 @@ export const SpringConstantPage: React.FC<SpringConstantPageProps> = ({ onBackHo
             Labelled Helical Spring Oscillation Setup
           </h2>
           <span className="text-xs font-mono text-slate-400" data-testid="spring-progress-badge">
-            Progress: {Math.min(MIN_SPRING_READINGS, summary.distinctMassCount)}/{MIN_SPRING_READINGS} distinct masses
+            Progress: {summary.distinctMassCount}/{MIN_SPRING_READINGS} distinct masses
           </span>
         </div>
 
@@ -677,7 +677,7 @@ export const SpringConstantPage: React.FC<SpringConstantPageProps> = ({ onBackHo
 
       {/* Result & Percentage Error */}
       <ResultSection
-        readingsCount={Math.min(MIN_SPRING_READINGS, summary.distinctMassCount)}
+        readingsCount={summary.distinctMassCount}
         minReadings={MIN_SPRING_READINGS}
         locked={!summary.unlocked}
         lockReason={summary.lockReason ?? undefined}

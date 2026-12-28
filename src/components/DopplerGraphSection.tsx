@@ -299,7 +299,7 @@ export const DopplerGraphSection: React.FC<DopplerGraphSectionProps> = ({
                   y={padT + plotH / 2}
                   textAnchor="middle"
                   fill="#cbd5e1"
-                  fontSize="12"
+                  fontSize="10.5"
                   fontWeight="600"
                   transform={`rotate(-90 18 ${padT + plotH / 2})`}
                 >
@@ -474,15 +474,15 @@ export const DopplerGraphSection: React.FC<DopplerGraphSectionProps> = ({
                   Cart Speed v_s (m/s)
                 </text>
                 <text
-                  x="16"
+                  x="18"
                   y={padT + plotH / 2}
                   textAnchor="middle"
                   fill="#cbd5e1"
-                  fontSize="12"
+                  fontSize="10.5"
                   fontWeight="600"
-                  transform={`rotate(-90 16 ${padT + plotH / 2})`}
+                  transform={`rotate(-90 18 ${padT + plotH / 2})`}
                 >
-                  Reciprocal Frequency 1/f&apos; (µs)
+                  Reciprocal Freq 1/f&apos; (µs)
                 </text>
 
                 {readings.length === 0 && (

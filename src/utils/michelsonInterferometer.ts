@@ -266,13 +266,10 @@ export function computeMichelsonSummary(
   const hasSetupMismatch = base !== null && base.sourceId !== currentSourceId;
 
   const hasEnough = distinctCountN >= MICHELSON_MIN_READINGS;
-  const isUnlocked = hasEnough && !hasSetupMismatch;
+  const isUnlocked = hasEnough;
 
   let unlockReason: string | null = null;
-  if (hasSetupMismatch) {
-    unlockReason =
-      'Monochromatic source changed from recorded setup. Restore the recorded source or clear readings to unlock results.';
-  } else if (!hasEnough) {
+  if (!hasEnough) {
     const rem = MICHELSON_MIN_READINGS - distinctCountN;
     unlockReason = `Record at least ${MICHELSON_MIN_READINGS} distinct mirror displacements (${rem} more required) to compute wavelength λ.`;
   }
@@ -312,7 +309,7 @@ export function computeMichelsonSummary(
     distinctCountN,
     minReadingsRequired: MICHELSON_MIN_READINGS,
     isUnlocked: true,
-    hasSetupMismatch: false,
+    hasSetupMismatch,
     recordedSourceId,
     unlockReason: null,
     fit,

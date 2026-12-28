@@ -72,10 +72,12 @@ describe('fetMosfet characteristics and parameter extraction', () => {
     assert.ok(summary.gmErrorPct !== null && summary.gmErrorPct < 5);
     assert.ok(summary.rdErrorPct !== null && summary.rdErrorPct < 6);
 
-    // Device mismatch locks Result
+    // Device mismatch keeps Result visible and frozen under recorded device
     const mismatch = computeFetSummary(readings, 'mosfet-2n7000');
     assert.equal(mismatch.deviceMismatch, true);
-    assert.equal(mismatch.isUnlocked, false);
+    assert.equal(mismatch.isUnlocked, true);
+    assert.equal(mismatch.recordedDeviceId, 'jfet-bfw10');
+    assert.equal(mismatch.measuredVpOrThV, summary.measuredVpOrThV);
   });
 
   it('accurately extracts g_m, r_d, and threshold V_th for Enhancement MOSFET', () => {

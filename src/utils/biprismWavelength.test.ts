@@ -98,7 +98,7 @@ test('summary stays locked until >= 3 distinct fringes AND both d1 and d2 are me
   assert.equal(twoOnly.completedGates, 4);
   assert.equal(twoOnly.totalGates, 5);
 
-  // 4 fringes without d2 -> locked
+  // 4 fringes without d2 -> locked, uncapped progress counter = 4 + 1 = 5
   const missingD2 = computeBiprismSummary({
     readings,
     sourceId: 'sodium',
@@ -107,9 +107,9 @@ test('summary stays locked until >= 3 distinct fringes AND both d1 and d2 are me
     d2Mm: null,
   });
   assert.equal(missingD2.unlocked, false);
-  assert.equal(missingD2.completedGates, 4);
+  assert.equal(missingD2.completedGates, 5);
 
-  // Complete -> unlocked and accurate to within 1.5%
+  // Complete -> unlocked and accurate to within 1.5%, uncapped progress counter = 4 + 2 = 6
   const full = computeBiprismSummary({
     readings,
     sourceId: 'sodium',
@@ -118,7 +118,7 @@ test('summary stays locked until >= 3 distinct fringes AND both d1 and d2 are me
     d2Mm: conj.d2Mm,
   });
   assert.equal(full.unlocked, true);
-  assert.equal(full.completedGates, 5);
+  assert.equal(full.completedGates, 6);
   assert.ok(full.measuredLambdaNm !== null);
   assert.ok(
     Math.abs(full.measuredLambdaNm - 589.0) < 8,

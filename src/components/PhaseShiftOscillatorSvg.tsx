@@ -144,7 +144,9 @@ export const PhaseShiftOscillatorSvg: React.FC<PhaseShiftOscillatorSvgProps> = (
             {live.stageId === 'opamp-741' ? '±12 V DC' : '+12 V DC'}
           </text>
           <line x1="212" y1="46" x2="212" y2="56" stroke={wireV} strokeWidth="1.4" strokeDasharray="2 2" />
-          <line x1="212" y1="73" x2="212" y2="91" stroke={wireV} strokeWidth="1.4" strokeDasharray="2 2" />
+          {live.stageId === 'opamp-741' && (
+            <line x1="212" y1="73" x2="212" y2="91" stroke={wireV} strokeWidth="1.4" strokeDasharray="2 2" />
+          )}
 
           {/* Ground bus at bottom */}
           <line x1="48" y1="244" x2="328" y2="244" stroke="#64748b" strokeWidth="2" />
@@ -158,50 +160,137 @@ export const PhaseShiftOscillatorSvg: React.FC<PhaseShiftOscillatorSvgProps> = (
 
         {/* Inverting Amplifier Stage (180° phase inversion) */}
         <HighlightGroup partKey="amplifierStage">
-          {/* Feedback resistor R_f over amplifier */}
-          <line x1="142" y1="98" x2="142" y2="65" stroke="#94a3b8" strokeWidth="1.5" />
-          <line x1="142" y1="65" x2="184" y2="65" stroke="#94a3b8" strokeWidth="1.5" />
-          <rect x="184" y="56" width="56" height="17" rx="3" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.3" />
-          <text x="212" y="67.5" textAnchor="middle" fill="#7dd3fc" fontSize="8.5" fontFamily="monospace" fontWeight="700">
-            R_f (≥29R)
-          </text>
-          <line x1="240" y1="65" x2="296" y2="65" stroke="#94a3b8" strokeWidth="1.5" />
-          <line x1="296" y1="65" x2="296" y2="110" stroke={wireSig} strokeWidth="1.8" />
+          {live.stageId === 'opamp-741' ? (
+            <g data-testid="pso-opamp-stage">
+              {/* Feedback resistor R_f over amplifier */}
+              <line x1="142" y1="98" x2="142" y2="65" stroke="#94a3b8" strokeWidth="1.5" />
+              <line x1="142" y1="65" x2="184" y2="65" stroke="#94a3b8" strokeWidth="1.5" />
+              <rect x="184" y="56" width="56" height="17" rx="3" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.3" />
+              <text x="212" y="67.5" textAnchor="middle" fill="#7dd3fc" fontSize="8.5" fontFamily="monospace" fontWeight="700">
+                R_f (≥29R)
+              </text>
+              <line x1="240" y1="65" x2="296" y2="65" stroke="#94a3b8" strokeWidth="1.5" />
+              <line x1="296" y1="65" x2="296" y2="110" stroke={wireSig} strokeWidth="1.8" />
 
-          {/* Input resistor R_in */}
-          <rect x="86" y="90" width="40" height="16" rx="3" fill="#1e293b" stroke="#94a3b8" strokeWidth="1.3" />
-          <text x="106" y="101" textAnchor="middle" fill="#cbd5e1" fontSize="8.5" fontFamily="monospace">
-            R_in
-          </text>
-          <line x1="126" y1="98" x2="174" y2="98" stroke={wireFb} strokeWidth="1.8" />
+              {/* Input resistor R_in */}
+              <rect x="86" y="90" width="40" height="16" rx="3" fill="#1e293b" stroke="#94a3b8" strokeWidth="1.3" />
+              <text x="106" y="101" textAnchor="middle" fill="#cbd5e1" fontSize="8.5" fontFamily="monospace">
+                R_in
+              </text>
+              <line x1="126" y1="98" x2="174" y2="98" stroke={wireFb} strokeWidth="1.8" />
 
-          {/* Op-Amp / Inverting Stage Triangle */}
-          <polygon
-            points="174,80 174,140 256,110"
-            fill="#111827"
-            stroke={live.powerOn ? '#10b981' : '#64748b'}
-            strokeWidth="2"
-          />
-          <text x="184" y="100" fill="#fbbf24" fontSize="11" fontFamily="monospace" fontWeight="700">
-            −
-          </text>
-          <text x="184" y="124" fill="#38bdf8" fontSize="11" fontFamily="monospace" fontWeight="700">
-            +
-          </text>
-          <text x="208" y="112" textAnchor="middle" fill="#e2e8f0" fontSize="9.5" fontFamily="monospace" fontWeight="700">
-            180°
-          </text>
-          {/* Non-inverting input grounded */}
-          <line x1="158" y1="120" x2="174" y2="120" stroke="#64748b" strokeWidth="1.6" />
-          <line x1="158" y1="120" x2="158" y2="146" stroke="#64748b" strokeWidth="1.6" />
-          <line x1="150" y1="146" x2="166" y2="146" stroke="#64748b" strokeWidth="1.6" />
+              {/* Op-Amp / Inverting Stage Triangle */}
+              <polygon
+                points="174,80 174,140 256,110"
+                fill="#111827"
+                stroke={live.powerOn ? '#10b981' : '#64748b'}
+                strokeWidth="2"
+              />
+              <text x="184" y="100" fill="#fbbf24" fontSize="11" fontFamily="monospace" fontWeight="700">
+                −
+              </text>
+              <text x="184" y="124" fill="#38bdf8" fontSize="11" fontFamily="monospace" fontWeight="700">
+                +
+              </text>
+              <text x="208" y="112" textAnchor="middle" fill="#e2e8f0" fontSize="9.5" fontFamily="monospace" fontWeight="700">
+                180°
+              </text>
+              {/* Non-inverting input grounded */}
+              <line x1="158" y1="120" x2="174" y2="120" stroke="#64748b" strokeWidth="1.6" />
+              <line x1="158" y1="120" x2="158" y2="146" stroke="#64748b" strokeWidth="1.6" />
+              <line x1="150" y1="146" x2="166" y2="146" stroke="#64748b" strokeWidth="1.6" />
 
-          {/* Amplifier Output wire to Oscilloscope & Feedback Ladder */}
-          <line x1="256" y1="110" x2="354" y2="110" stroke={wireSig} strokeWidth="2.2" />
-          <circle cx="296" cy="110" r="3" fill={wireSig} />
-          <text x="320" y="102" textAnchor="middle" fill="#34d399" fontSize="9" fontFamily="monospace" fontWeight="700">
-            V_out
-          </text>
+              {/* Amplifier Output wire to Oscilloscope & Feedback Ladder */}
+              <line x1="256" y1="110" x2="354" y2="110" stroke={wireSig} strokeWidth="2.2" />
+              <circle cx="296" cy="110" r="3" fill={wireSig} />
+              <text x="320" y="102" textAnchor="middle" fill="#34d399" fontSize="9" fontFamily="monospace" fontWeight="700">
+                V_out
+              </text>
+            </g>
+          ) : (
+            <g data-testid="pso-npn-transistor">
+              {/* +12 V DC rail over base divider and collector resistor */}
+              <line x1="138" y1="52" x2="256" y2="52" stroke={wireV} strokeWidth="1.8" />
+              <circle cx="212" cy="52" r="2.5" fill={wireV} />
+
+              {/* Base bias divider R1 (top) and R2 (bottom) */}
+              <line x1="138" y1="52" x2="138" y2="58" stroke={wireV} strokeWidth="1.5" />
+              <rect x="132" y="58" width="12" height="20" rx="2" fill="#1e293b" stroke="#94a3b8" strokeWidth="1.2" />
+              <text x="127" y="71" textAnchor="end" fill="#cbd5e1" fontSize="8" fontFamily="monospace">
+                R_1
+              </text>
+              <line x1="138" y1="78" x2="138" y2="104" stroke={wireFb} strokeWidth="1.6" />
+              <rect x="132" y="104" width="12" height="19" rx="2" fill="#1e293b" stroke="#94a3b8" strokeWidth="1.2" />
+              <text x="127" y="117" textAnchor="end" fill="#cbd5e1" fontSize="8" fontFamily="monospace">
+                R_2
+              </text>
+              <line x1="138" y1="123" x2="138" y2="134" stroke="#64748b" strokeWidth="1.5" />
+              <line x1="131" y1="134" x2="145" y2="134" stroke="#64748b" strokeWidth="1.5" />
+
+              {/* Feedback return wire from RC ladder into Base (B) */}
+              <line x1="86" y1="98" x2="184" y2="98" stroke={wireFb} strokeWidth="1.8" />
+              <circle cx="138" cy="98" r="2.5" fill={wireFb} />
+
+              {/* Collector resistor R_C from +12 V rail to Collector (C) */}
+              <line x1="256" y1="52" x2="256" y2="60" stroke={wireV} strokeWidth="1.6" />
+              <rect x="249" y="60" width="14" height="24" rx="2" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.3" />
+              <text x="268" y="75" fill="#7dd3fc" fontSize="8.5" fontFamily="monospace" fontWeight="700">
+                R_C
+              </text>
+              <line x1="256" y1="84" x2="256" y2="110" stroke={wireSig} strokeWidth="1.8" />
+
+              {/* NPN Common-Emitter Transistor Q1 symbol */}
+              <circle
+                cx="202"
+                cy="98"
+                r="19"
+                fill="#111827"
+                stroke={live.powerOn ? '#10b981' : '#64748b'}
+                strokeWidth="2"
+              />
+              {/* Base bar */}
+              <line x1="194" y1="87" x2="194" y2="109" stroke="#e2e8f0" strokeWidth="2.6" />
+              {/* Base lead from feedback line */}
+              <line x1="184" y1="98" x2="194" y2="98" stroke={wireFb} strokeWidth="1.8" />
+              {/* Collector diagonal up-right to Collector node */}
+              <line x1="194" y1="92" x2="215" y2="85" stroke="#e2e8f0" strokeWidth="2" />
+              <line x1="215" y1="85" x2="256" y2="85" stroke={wireSig} strokeWidth="1.8" />
+              <line x1="256" y1="85" x2="256" y2="110" stroke={wireSig} strokeWidth="1.8" />
+              {/* Emitter diagonal down-right with outward NPN arrow */}
+              <line x1="194" y1="104" x2="215" y2="112" stroke="#e2e8f0" strokeWidth="2" />
+              <polygon points="214,112 206,105 204,112" fill="#10b981" />
+
+              {/* Emitter resistor R_E to ground (cleanly above RC caption) */}
+              <line x1="215" y1="112" x2="215" y2="119" stroke="#94a3b8" strokeWidth="1.5" />
+              <rect x="209" y="119" width="12" height="14" rx="2" fill="#1e293b" stroke="#94a3b8" strokeWidth="1.2" />
+              <line x1="215" y1="133" x2="215" y2="139" stroke="#64748b" strokeWidth="1.5" />
+              <line x1="208" y1="139" x2="222" y2="139" stroke="#64748b" strokeWidth="1.5" />
+              <text x="226" y="129" fill="#94a3b8" fontSize="8" fontFamily="monospace">
+                R_E
+              </text>
+
+              {/* Terminal & device labels */}
+              <text x="176" y="109" textAnchor="end" fill="#fbbf24" fontSize="8.5" fontFamily="monospace" fontWeight="700">
+                B
+              </text>
+              <text x="234" y="81" textAnchor="middle" fill="#34d399" fontSize="8.5" fontFamily="monospace" fontWeight="700">
+                C
+              </text>
+              <text x="202" y="130" textAnchor="middle" fill="#38bdf8" fontSize="8" fontFamily="monospace" fontWeight="700">
+                E
+              </text>
+              <text x="195" y="71" textAnchor="middle" fill="#e2e8f0" fontSize="8" fontFamily="monospace" fontWeight="700">
+                Q1 NPN CE (180°)
+              </text>
+
+              {/* Collector Output wire to Oscilloscope & Feedback Ladder */}
+              <line x1="256" y1="110" x2="354" y2="110" stroke={wireSig} strokeWidth="2.2" />
+              <circle cx="296" cy="110" r="3" fill={wireSig} />
+              <text x="320" y="102" textAnchor="middle" fill="#34d399" fontSize="9" fontFamily="monospace" fontWeight="700">
+                V_out
+              </text>
+            </g>
+          )}
         </HighlightGroup>
 
         {/* Three-Section RC Phase-Shift Feedback Ladder (180° total: 3 × 60°) */}

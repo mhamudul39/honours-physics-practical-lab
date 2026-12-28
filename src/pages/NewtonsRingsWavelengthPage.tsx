@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   CheckCircle2,
   Crosshair,
   Plus,
@@ -84,7 +85,9 @@ export const NewtonsRingsWavelengthPage: React.FC<NewtonsRingsWavelengthPageProp
   const [showReport, setShowReport] = useState(false);
 
   const [readings, setReadings, clearReadings] =
-    useExperimentReadings<NewtonRingReading>(EXPERIMENT_ID);
+    useExperimentReadings<NewtonRingReading>(EXPERIMENT_ID, {
+      dedupeKey: (r) => String(r.ringNumber),
+    });
 
   usePersistExperimentSettings<StoredNewtonWavelengthSettings>(EXPERIMENT_ID, {
     knownRadiusInput,
@@ -101,10 +104,21 @@ export const NewtonsRingsWavelengthPage: React.FC<NewtonsRingsWavelengthPageProp
     setCapturedRightCm(null);
   }, [selectedRing, knownRadiusCm]);
 
-  const activeLensReadings = useMemo(
-    () => readings.filter((r) => r.lensKey === lensKey),
-    [readings, lensKey]
-  );
+  // Freeze dataset on the first recorded R so changing Known R never hides or recomputes recorded rows
+  const recordedRadiusCm = useMemo(() => {
+    if (readings.length === 0) return null;
+    const match = /^R-([0-9.]+)$/.exec(readings[0].lensKey);
+    if (!match) return knownRadiusCm;
+    const parsed = Number(match[1]);
+    return Number.isFinite(parsed) ? parsed : knownRadiusCm;
+  }, [readings, knownRadiusCm]);
+
+  const hasRadiusMismatch =
+    readings.length > 0 &&
+    recordedRadiusCm !== null &&
+    (knownRadiusCm === null || Math.abs(knownRadiusCm - recordedRadiusCm) > 0.01);
+
+  const frozenRadiusCm = recordedRadiusCm ?? knownRadiusCm;
 
   const targetTangents = useMemo(
     () => computeRingTangentPositionsCm(selectedRing, physicalRadiusCm, SODIUM_WAVELENGTH_NM),
@@ -114,28 +128,49 @@ export const NewtonsRingsWavelengthPage: React.FC<NewtonsRingsWavelengthPageProp
   const nearLeft = Math.abs(microscopeXCm - targetTangents.xLeftCm) <= 0.004;
   const nearRight = Math.abs(microscopeXCm - targetTangents.xRightCm) <= 0.004;
 
-  const validation = useMemo(
-    () =>
-      validateNewtonRingReading({
-        lampOn,
-        ringNumber: selectedRing,
-        xLeftCm: capturedLeftCm,
-        xRightCm: capturedRightCm,
-        lensKey,
-        existingReadings: activeLensReadings,
-        knownRadiusValid: knownRadiusCm !== null,
-      }),
-    [lampOn, selectedRing, capturedLeftCm, capturedRightCm, lensKey, activeLensReadings, knownRadiusCm]
-  );
+  const validation = useMemo(() => {
+    if (hasRadiusMismatch && recordedRadiusCm !== null) {
+      return {
+        canRecord: false,
+        reason: `Known radius R changed from ${recordedRadiusCm.toFixed(2)} cm — restore R = ${recordedRadiusCm.toFixed(2)} cm to record more rings, or clear readings.`,
+      };
+    }
+    return validateNewtonRingReading({
+      lampOn,
+      ringNumber: selectedRing,
+      xLeftCm: capturedLeftCm,
+      xRightCm: capturedRightCm,
+      lensKey: readings[0]?.lensKey ?? lensKey,
+      existingReadings: readings,
+      knownRadiusValid: knownRadiusCm !== null,
+    });
+  }, [
+    hasRadiusMismatch,
+    recordedRadiusCm,
+    lampOn,
+    selectedRing,
+    capturedLeftCm,
+    capturedRightCm,
+    lensKey,
+    readings,
+    knownRadiusCm,
+  ]);
 
   const summary = useMemo(
     () =>
       computeNewtonWavelengthSummary({
-        readings: activeLensReadings,
-        knownRadiusCm,
+        readings,
+        knownRadiusCm: frozenRadiusCm,
       }),
-    [activeLensReadings, knownRadiusCm]
+    [readings, frozenRadiusCm]
   );
+
+  const handleRestoreRecordedRadius = () => {
+    if (recordedRadiusCm !== null) {
+      setKnownRadiusInput(String(recordedRadiusCm));
+      setStatusMessage(`Restored recorded known lens radius R = ${recordedRadiusCm.toFixed(2)} cm.`);
+    }
+  };
 
   const handleCaptureLeft = () => {
     if (knownRadiusCm === null) {
@@ -516,6 +551,29 @@ export const NewtonsRingsWavelengthPage: React.FC<NewtonsRingsWavelengthPageProp
             </div>
           </div>
 
+          {hasRadiusMismatch && recordedRadiusCm !== null && (
+            <div
+              data-testid="nrw-radius-warning"
+              className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+            >
+              <div className="flex items-start gap-2 text-amber-200">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" aria-hidden="true" />
+                <span>
+                  Known radius R changed after recording {readings.length} ring{readings.length === 1 ? '' : 's'}. Your recorded readings and wavelength result remain visible and frozen at{' '}
+                  <strong className="font-mono">R = {recordedRadiusCm.toFixed(2)} cm</strong>. Restore R = {recordedRadiusCm.toFixed(2)} cm to add more rings, or clear the table to measure with a different R.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleRestoreRecordedRadius}
+                data-testid="nrw-restore-radius"
+                className="px-2.5 py-1 rounded-md border border-amber-400/50 bg-amber-500/20 text-amber-100 font-mono text-xs hover:bg-amber-500/30 cursor-pointer"
+              >
+                Restore R = {recordedRadiusCm.toFixed(1)} cm
+              </button>
+            </div>
+          )}
+
           {/* Dark Ring Order Selector */}
           <div className="space-y-1.5">
             <span className="text-xs font-mono uppercase text-slate-400">
@@ -721,7 +779,7 @@ export const NewtonsRingsWavelengthPage: React.FC<NewtonsRingsWavelengthPageProp
         slopeCm2PerRing={summary.slopeCm2PerRing}
         interceptCm2={summary.interceptCm2}
         unlocked={summary.unlocked}
-        subtitleLabel={knownRadiusCm !== null ? `R = ${knownRadiusCm.toFixed(1)} cm` : 'Enter R'}
+        subtitleLabel={frozenRadiusCm !== null ? `R = ${frozenRadiusCm.toFixed(1)} cm` : 'Enter R'}
       />
 
       {/* Step-by-Step Calculation */}
@@ -741,6 +799,11 @@ export const NewtonsRingsWavelengthPage: React.FC<NewtonsRingsWavelengthPageProp
         minReadings={summary.totalGates}
         locked={!summary.unlocked}
         lockReason={summary.lockReason ?? undefined}
+        notice={
+          hasRadiusMismatch && recordedRadiusCm !== null
+            ? `Showing frozen result from your ${summary.distinctRingCount} recorded dark ring(s) at R = ${recordedRadiusCm.toFixed(2)} cm. Current Known R input differs — restore R = ${recordedRadiusCm.toFixed(2)} cm above to record additional rings.`
+            : undefined
+        }
         requirementLabel="required items (1 known radius R + 3 distinct dark ring diameters)"
         items={[
           {
@@ -770,9 +833,9 @@ export const NewtonsRingsWavelengthPage: React.FC<NewtonsRingsWavelengthPageProp
             testId: 'nrw-result-slope',
           },
           {
-            label: 'Entered Known Radius R',
-            value: knownRadiusCm !== null ? `${knownRadiusCm.toFixed(2)} cm` : 'Not set',
-            subValue: 'Student-supplied lens value',
+            label: hasRadiusMismatch ? 'Recorded Known Radius R' : 'Entered Known Radius R',
+            value: frozenRadiusCm !== null ? `${frozenRadiusCm.toFixed(2)} cm` : 'Not set',
+            subValue: hasRadiusMismatch ? 'Frozen from recorded rings' : 'Student-supplied lens value',
             tone: 'sky',
             alwaysShowValue: true,
           },

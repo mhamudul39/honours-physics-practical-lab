@@ -69,15 +69,12 @@ export const TransistorHybridGraph: React.FC<TransistorHybridGraphProps> = ({
       }));
   }, [inputRows]);
 
-  // Output axes (strictly padded so every point sits strictly inside)
+  // Output axes starting cleanly from 0 so low-I_B points (e.g. I_B = 20 μA) are always visible inside the plot
   const outXAxis =
     outputRows.length > 0
       ? (() => {
-          const xs = outputRows.map((r) => r.vceV);
-          const lo = Math.min(...xs);
-          const hi = Math.max(...xs);
-          const span = Math.max(2, hi - lo);
-          return buildAlignedAxis(Math.max(0, lo - span * 0.15), hi + span * 0.15, 5, {
+          const hi = Math.max(10, ...outputRows.map((r) => r.vceV));
+          return buildAlignedAxis(0, hi * 1.08, 5, {
             clampMinZero: true,
             maxTicks: 7,
           });
@@ -87,11 +84,8 @@ export const TransistorHybridGraph: React.FC<TransistorHybridGraphProps> = ({
   const outYAxis =
     outputRows.length > 0
       ? (() => {
-          const ys = outputRows.map((r) => r.icMa);
-          const lo = Math.min(...ys);
-          const hi = Math.max(...ys);
-          const span = Math.max(2, hi - lo);
-          return buildAlignedAxis(Math.max(0, lo - span * 0.18), hi + span * 0.18, 5, {
+          const hi = Math.max(2, ...outputRows.map((r) => r.icMa));
+          return buildAlignedAxis(0, hi * 1.15, 5, {
             clampMinZero: true,
             maxTicks: 7,
           });
@@ -116,11 +110,8 @@ export const TransistorHybridGraph: React.FC<TransistorHybridGraphProps> = ({
   const inYAxis =
     inputRows.length > 0
       ? (() => {
-          const ys = inputRows.map((r) => r.ibUa);
-          const lo = Math.min(...ys);
-          const hi = Math.max(...ys);
-          const span = Math.max(15, hi - lo);
-          return buildAlignedAxis(Math.max(0, lo - span * 0.2), hi + span * 0.2, 5, {
+          const hi = Math.max(20, ...inputRows.map((r) => r.ibUa));
+          return buildAlignedAxis(0, hi * 1.15, 5, {
             clampMinZero: true,
             maxTicks: 7,
           });
@@ -214,31 +205,56 @@ export const TransistorHybridGraph: React.FC<TransistorHybridGraphProps> = ({
                 <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#64748b" strokeWidth="1.4" />
                 <line x1={padL} y1={padT + plotH} x2={padL + plotW} y2={padT + plotH} stroke="#64748b" strokeWidth="1.4" />
 
-                {outputGroups.map((grp) => (
-                  <g key={`og-${grp.key}`}>
-                    {grp.rows.length >= 2 && (
-                      <polyline
-                        fill="none"
-                        stroke={grp.color}
-                        strokeWidth="2.2"
-                        points={grp.rows
-                          .map((r) => `${mapX(r.vceV, outXAxis).toFixed(1)},${mapY(r.icMa, outYAxis).toFixed(1)}`)
-                          .join(' ')}
-                      />
-                    )}
-                    {grp.rows.map((r) => (
-                      <circle
-                        key={r.id}
-                        cx={mapX(r.vceV, outXAxis)}
-                        cy={mapY(r.icMa, outYAxis)}
-                        r="4.8"
+                {outputGroups.map((grp) => {
+                  const lastRow = grp.rows[grp.rows.length - 1];
+                  const lx = mapX(lastRow.vceV, outXAxis);
+                  const ly = mapY(lastRow.icMa, outYAxis);
+                  const labelRight = lx + 56 < padL + plotW;
+                  return (
+                    <g key={`og-${grp.key}`} data-testid={`hparam-out-group-${Math.round(grp.key)}`}>
+                      {grp.rows.length >= 2 && (
+                        <polyline
+                          fill="none"
+                          stroke={grp.color}
+                          strokeWidth="2.2"
+                          points={grp.rows
+                            .map((r) => `${mapX(r.vceV, outXAxis).toFixed(1)},${mapY(r.icMa, outYAxis).toFixed(1)}`)
+                            .join(' ')}
+                        />
+                      )}
+                      {grp.rows.map((r) => {
+                        const px = mapX(r.vceV, outXAxis);
+                        const py = mapY(r.icMa, outYAxis);
+                        return (
+                          <g key={r.id} data-testid={`hparam-out-point-${Math.round(r.ibUa)}`}>
+                            <circle cx={px} cy={py} r="8" fill={grp.color} fillOpacity="0.22" />
+                            <circle
+                              cx={px}
+                              cy={py}
+                              r="5"
+                              fill={grp.color}
+                              stroke="#0f172a"
+                              strokeWidth="1.5"
+                            >
+                              <title>{`I_B = ${r.ibUa.toFixed(1)} μA, V_CE = ${r.vceV.toFixed(1)} V → I_C = ${r.icMa.toFixed(2)} mA`}</title>
+                            </circle>
+                          </g>
+                        );
+                      })}
+                      <text
+                        x={labelRight ? lx + 10 : lx - 10}
+                        y={Math.max(padT + 12, ly - 6)}
+                        textAnchor={labelRight ? 'start' : 'end'}
                         fill={grp.color}
-                        stroke="#0f172a"
-                        strokeWidth="1.4"
-                      />
-                    ))}
-                  </g>
-                ))}
+                        fontSize="10"
+                        fontFamily="monospace"
+                        fontWeight="700"
+                      >
+                        {grp.key.toFixed(0)} μA
+                      </text>
+                    </g>
+                  );
+                })}
 
                 <text x={padL + plotW / 2} y={height - 10} textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontFamily="sans-serif" fontWeight="600">
                   Collector-Emitter Voltage V_CE (V)

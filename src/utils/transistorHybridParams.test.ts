@@ -68,9 +68,11 @@ test('computeHybridSummary stays locked until output and input curves allow extr
   assert.ok(unlocked.hieOhm !== null && Math.abs(unlocked.hieOhm - 1200) < 20);
   assert.ok(unlocked.hoeMicroS !== null && Math.abs(unlocked.hoeMicroS - 40) < 2.5);
 
-  // Changing specimen locks result without hiding any rows
+  // Changing specimen keeps Result visible and frozen under recorded transistor
   const mismatch = computeHybridSummary(all, '2n2222a');
   assert.equal(mismatch.hasSetupMismatch, true);
-  assert.equal(mismatch.isUnlocked, false);
+  assert.equal(mismatch.isUnlocked, true);
+  assert.equal(mismatch.recordedTransistorId, 'bc547b');
+  assert.equal(mismatch.hfe, unlocked.hfe);
   assert.equal(mismatch.totalReadings, 8);
 });

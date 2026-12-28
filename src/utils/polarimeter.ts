@@ -206,7 +206,7 @@ export function computePolarimeterSummary(params: {
   const distinctConcCount = new Set(activeRows.map((r) => r.concentrationGml.toFixed(3))).size;
   const hasBlank = blankAngleDeg !== null;
   const totalGates = MIN_POLARIMETER_SOLUTIONS + 1;
-  const completedGates = (hasBlank ? 1 : 0) + Math.min(MIN_POLARIMETER_SOLUTIONS, distinctConcCount);
+  const completedGates = (hasBlank ? 1 : 0) + distinctConcCount;
 
   let lockReason: string | null = null;
   if (!hasBlank) {

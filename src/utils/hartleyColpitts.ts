@@ -368,14 +368,6 @@ export function computeHcoSummary(
     colpittsFit: null,
   };
 
-  if (benchMismatch) {
-    return {
-      ...lockedBase,
-      unlockReason:
-        'Oscillator bench was changed after recording readings. Restore the recorded bench or clear the table to unlock results.',
-    };
-  }
-
   const hartleyFit = fitMode(hartleyRows);
   const colpittsFit = fitMode(colpittsRows);
 
@@ -399,7 +391,7 @@ export function computeHcoSummary(
     colpittsCount: colpittsRows.length,
     minPerMode: HCO_MIN_PER_MODE,
     recordedBenchId,
-    benchMismatch: false,
+    benchMismatch,
     isUnlocked: true,
     unlockReason: null,
     hartleyFit,

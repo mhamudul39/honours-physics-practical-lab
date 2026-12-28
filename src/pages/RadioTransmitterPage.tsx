@@ -44,21 +44,40 @@ import {
   createTransmitterReading,
   validateTransmitterReading,
 } from '../utils/radioTransmitter';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 
 const EXPERIMENT_ID = 'transistor-radio-transmitter';
 
 export const RadioTransmitterPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<TransmitterReading>(
+    EXPERIMENT_ID,
+    {
+      dedupeKey: (r) => `${r.modAmpV.toFixed(2)}:${r.modFreqKhz.toFixed(2)}`,
+    }
+  );
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        benchId: (readings[0]?.benchId ?? 'tx-mw') as TransmitterBenchId,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // Transmitter +12 V DC supply ALWAYS starts OFF (including after reload)
   const [powerOn, setPowerOn] = useState(false);
-  const [benchId, setBenchId] = useState<TransmitterBenchId>('tx-mw');
+  const [benchId, setBenchId] = useState<TransmitterBenchId>(initialSettings.benchId);
   const [fmInput, setFmInput] = useState('1.0');
   const [vmValue, setVmValue] = useState(0.5);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings, clearReadings] =
-    useExperimentReadings<TransmitterReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { benchId });
 
   const parsedFm = Number.parseFloat(fmInput);
 
@@ -104,7 +123,7 @@ export const RadioTransmitterPage: React.FC<ExperimentPageProps> = ({ onBackHome
     setBenchId(nextBench);
     setStatusMessage(
       readings.length > 0 && readings[0].benchId !== nextBench
-        ? 'Transmitter module changed after recording readings. Existing rows stay frozen; restore the recorded module or clear the table to continue.'
+        ? 'Transmitter module changed after recording readings. Existing rows and Result stay visible and frozen under the recorded module.'
         : `Selected ${TRANSMITTER_BENCHES[nextBench].safeLabel}.`
     );
   };
@@ -496,8 +515,8 @@ export const RadioTransmitterPage: React.FC<ExperimentPageProps> = ({ onBackHome
               <span>
                 Transmitter module changed after recording {summary.totalReadings} reading(s) on{' '}
                 <strong>{TRANSMITTER_BENCHES[summary.recordedBenchId].safeLabel}</strong>. Existing
-                rows stay frozen and Result is locked until you restore the recorded module or clear
-                the table.
+                rows and Result remain visible and frozen under the recorded module. Restore the
+                recorded module to add more readings, or clear the table to start a new series.
               </span>
             </div>
             <button
@@ -559,7 +578,10 @@ export const RadioTransmitterPage: React.FC<ExperimentPageProps> = ({ onBackHome
         </div>
 
         {/* Status / Gate Reason */}
-        {(statusMessage || !validation.ok) && (
+        {(statusMessage ||
+          (!validation.ok &&
+            validation.reason &&
+            !/duplicate|already recorded/i.test(validation.reason))) && (
           <div className="space-y-1">
             {statusMessage && (
               <p
@@ -569,11 +591,13 @@ export const RadioTransmitterPage: React.FC<ExperimentPageProps> = ({ onBackHome
                 {statusMessage}
               </p>
             )}
-            {!validation.ok && validation.reason && (
-              <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="tx-gate-reason">
-                Note: {validation.reason}
-              </p>
-            )}
+            {!validation.ok &&
+              validation.reason &&
+              !/duplicate|already recorded/i.test(validation.reason) && (
+                <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="tx-gate-reason">
+                  Note: {validation.reason}
+                </p>
+              )}
           </div>
         )}
 
@@ -691,6 +715,15 @@ export const RadioTransmitterPage: React.FC<ExperimentPageProps> = ({ onBackHome
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
         requirementLabel="distinct V_m readings"
+        notice={
+          summary.benchMismatch && summary.recordedBenchId ? (
+            <span>
+              <strong>Frozen on recorded module:</strong> Results stay visible and frozen for{' '}
+              <strong>{TRANSMITTER_BENCHES[summary.recordedBenchId].safeLabel}</strong>. Restore the
+              recorded module to add more readings, or clear the table to start fresh.
+            </span>
+          ) : undefined
+        }
         items={[
           {
             label: 'Carrier Frequency f_c',

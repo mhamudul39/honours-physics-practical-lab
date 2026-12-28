@@ -153,9 +153,11 @@ test('computeHcoSummary requires 3 Hartley and 3 Colpitts points, recovers slope
     Math.abs(unlocked.colpittsFit!.experimentalConst - HCO_THEORETICAL_CONST) / HCO_THEORETICAL_CONST < 0.02
   );
 
-  // Changing bench freezes rows and locks Result
+  // Changing bench keeps rows and Result visible and frozen under recorded bench
   const mismatch = computeHcoSummary(all, 'ferrite-core');
   assert.equal(mismatch.benchMismatch, true);
-  assert.equal(mismatch.isUnlocked, false);
+  assert.equal(mismatch.isUnlocked, true);
+  assert.equal(mismatch.recordedBenchId, 'air-core');
+  assert.equal(mismatch.hartleyFit?.experimentalConst, unlocked.hartleyFit?.experimentalConst);
   assert.equal(mismatch.totalReadings, 6);
 });

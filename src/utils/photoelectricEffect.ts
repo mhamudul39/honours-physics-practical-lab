@@ -327,10 +327,7 @@ export function computePeSummary(readings: PeReading[], activeCathodeId: PeCatho
   }
 
   let unlockReason: string | null = null;
-  if (setupMismatch) {
-    unlockReason =
-      'Photocell cathode changed after recording. Restore the recorded photocell or clear the table to unlock results.';
-  } else if (sortedReadings.length < PE_MIN_READINGS) {
+  if (sortedReadings.length < PE_MIN_READINGS) {
     unlockReason = `Record exact stopping potential V₀ for at least ${PE_MIN_READINGS} distinct monochromatic filters to determine h and φ.`;
   } else if (measuredPlanckH1e34 === null || measuredWorkFunctionEv === null || measuredWorkFunctionEv <= 0) {
     unlockReason = 'Stopping potential must increase linearly with light frequency to determine h and φ.';

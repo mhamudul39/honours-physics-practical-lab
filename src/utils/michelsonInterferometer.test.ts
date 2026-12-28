@@ -66,6 +66,8 @@ test('computeMichelsonSummary locks below 3 displacements, recovers lambda = 2 *
 
   const mismatch = computeMichelsonSummary(readings, 'sodium-yellow');
   assert.equal(mismatch.hasSetupMismatch, true);
-  assert.equal(mismatch.isUnlocked, false);
+  assert.equal(mismatch.isUnlocked, true);
+  assert.equal(mismatch.recordedSourceId, 'hene-red');
+  assert.equal(mismatch.lambdaSlopeNm, unlocked.lambdaSlopeNm);
   assert.equal(mismatch.totalReadings, 4);
 });

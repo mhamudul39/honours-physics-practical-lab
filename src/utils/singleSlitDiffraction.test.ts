@@ -69,10 +69,11 @@ test('computeSingleSlitSummary unlocks at >=3 distinct orders, recovers exact wa
   );
   assert.ok(unlocked.percentError !== null && unlocked.percentError < 0.5);
 
-  // Changing slit width after readings freezes setup and locks result without dropping rows
+  // Changing slit width after readings freezes setup and keeps Result visible under recorded slit width
   const mismatch = computeSingleSlitSummary(readings, 'red-laser', 0.4, 1.2);
   assert.equal(mismatch.hasSetupMismatch, true);
-  assert.equal(mismatch.isUnlocked, false);
+  assert.equal(mismatch.isUnlocked, true);
   assert.equal(mismatch.totalReadings, 4);
   assert.equal(mismatch.recordedSlitWidthMm, 0.25);
+  assert.equal(mismatch.lambdaSlopeNm, unlocked.lambdaSlopeNm);
 });

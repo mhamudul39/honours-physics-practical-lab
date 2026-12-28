@@ -470,10 +470,7 @@ export function computeGmSummary(
       : null;
 
   let unlockReason: string | null = null;
-  if (setupMismatch) {
-    unlockReason =
-      'GM tube or counting time changed after recording. Restore the recorded setup or clear the table to unlock results.';
-  } else if (backgroundReadings.length === 0) {
+  if (backgroundReadings.length === 0) {
     unlockReason =
       'Record at least 1 Background count (Source OUT at an active EHT voltage) so net count rate can be computed.';
   } else if (sourceReadings.length < GM_MIN_PLATEAU_POINTS) {

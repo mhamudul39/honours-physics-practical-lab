@@ -41,21 +41,39 @@ import {
   validateGabsReading,
 } from '../utils/gammaAbsorption';
 import type { PrintGraphConfig } from '../utils/printGraphMath';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 
 const EXPERIMENT_ID = 'gamma-absorption-coefficient';
 
 export const GammaAbsorptionPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<GabsReading>(EXPERIMENT_ID, {
+    dedupeKey: (r) => (r.kind === 'background' ? `bg:${r.id}` : `src:${r.thicknessCm.toFixed(2)}`),
+  });
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        materialId: (readings[0]?.materialId ?? 'lead') as GabsMaterialId,
+        gateTimeS: readings[0]?.gateTimeS ?? 60,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // EHT supply always starts OFF (including after reload)
   const [hvOn, setHvOn] = useState(false);
-  const [materialId, setMaterialId] = useState<GabsMaterialId>('lead');
+  const [materialId, setMaterialId] = useState<GabsMaterialId>(initialSettings.materialId);
   const [sourceIn, setSourceIn] = useState(false); // Start Source OUT to record background first
   const [thicknessCm, setThicknessCm] = useState<number>(0);
-  const [gateTimeS, setGateTimeS] = useState<number>(60);
+  const [gateTimeS, setGateTimeS] = useState<number>(initialSettings.gateTimeS);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings, clearReadings] = useExperimentReadings<GabsReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { materialId, gateTimeS });
 
   const mat = GABS_MATERIALS[materialId];
 
@@ -94,7 +112,7 @@ export const GammaAbsorptionPage: React.FC<ExperimentPageProps> = ({ onBackHome 
     setThicknessCm(0);
     if (readings.length > 0 && readings[0].materialId !== nextMat) {
       setStatusMessage(
-        'Absorber material changed after recording readings. Existing rows stay frozen; restore the recorded setup or clear the table.'
+        'Absorber material changed after recording readings. Existing rows and Result stay visible and frozen under the recorded setup.'
       );
     } else {
       setStatusMessage(`Selected ${GABS_MATERIALS[nextMat].safeLabel}.`);
@@ -105,7 +123,7 @@ export const GammaAbsorptionPage: React.FC<ExperimentPageProps> = ({ onBackHome 
     setGateTimeS(nextTime);
     if (readings.length > 0 && readings[0].gateTimeS !== nextTime) {
       setStatusMessage(
-        `Counting time changed to ${nextTime} s after recording. Existing rows stay frozen; restore the recorded setup or clear the table.`
+        `Counting time changed to ${nextTime} s after recording. Existing rows and Result stay visible and frozen under the recorded setup.`
       );
     } else {
       setStatusMessage(`Set fixed scaler counting time t = ${nextTime} s.`);
@@ -527,8 +545,9 @@ export const GammaAbsorptionPage: React.FC<ExperimentPageProps> = ({ onBackHome 
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 Setup changed after recording {summary.totalReadings} reading(s).{' '}
-                <strong>{summary.mismatchDetail}</strong> Existing rows stay frozen and Result is
-                locked until you restore the recorded setup or clear the table.
+                <strong>{summary.mismatchDetail}</strong> Existing rows and Result remain visible and
+                frozen under the recorded setup. Restore the recorded setup to add more readings, or
+                clear the table to start a new series.
               </span>
             </div>
             <button
@@ -589,7 +608,10 @@ export const GammaAbsorptionPage: React.FC<ExperimentPageProps> = ({ onBackHome 
         </div>
 
         {/* Status / Gate Reason */}
-        {(statusMessage || !validation.ok) && (
+        {(statusMessage ||
+          (!validation.ok &&
+            validation.reason &&
+            !/duplicate|already recorded/i.test(validation.reason))) && (
           <div className="space-y-1">
             {statusMessage && (
               <p
@@ -599,11 +621,13 @@ export const GammaAbsorptionPage: React.FC<ExperimentPageProps> = ({ onBackHome 
                 {statusMessage}
               </p>
             )}
-            {!validation.ok && validation.reason && (
-              <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="gabs-gate-reason">
-                Note: {validation.reason}
-              </p>
-            )}
+            {!validation.ok &&
+              validation.reason &&
+              !/duplicate|already recorded/i.test(validation.reason) && (
+                <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="gabs-gate-reason">
+                  Note: {validation.reason}
+                </p>
+              )}
           </div>
         )}
 
@@ -728,6 +752,14 @@ export const GammaAbsorptionPage: React.FC<ExperimentPageProps> = ({ onBackHome 
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
         requirementLabel="Background + ≥3 thicknesses"
+        notice={
+          summary.setupMismatch && summary.mismatchDetail ? (
+            <span>
+              <strong>Frozen on recorded setup:</strong> {summary.mismatchDetail} Your readings and
+              attenuation results stay visible and frozen under the recorded setup.
+            </span>
+          ) : undefined
+        }
         items={[
           {
             label: 'Attenuation Coeff. μ',

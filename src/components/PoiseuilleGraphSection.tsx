@@ -221,13 +221,13 @@ export const PoiseuilleGraphSection: React.FC<PoiseuilleGraphSectionProps> = ({
               Constant Pressure Head h (cm)
             </text>
             <text
-              x={16}
+              x={18}
               y={padT + plotH / 2}
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="11.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
-              transform={`rotate(-90 16 ${padT + plotH / 2})`}
+              transform={`rotate(-90 18 ${padT + plotH / 2})`}
             >
               Flow Rate V/t (mL/s)
             </text>

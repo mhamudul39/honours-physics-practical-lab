@@ -756,14 +756,16 @@ export const RefractiveIndexPrismPage: React.FC<RefractiveIndexPrismPageProps> =
                   : `Record Deviation Reading (${summary.distinctIncidenceCount}/${MIN_PRISM_DEVIATION_READINGS})`}
               </button>
 
-              {!activeValidation.allowed && activeValidation.reason && (
-                <p
-                  data-testid="prism-disabled-reason"
-                  className="text-xs text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-3 py-2"
-                >
-                  {activeValidation.reason}
-                </p>
-              )}
+              {!activeValidation.allowed &&
+                activeValidation.reason &&
+                !/duplicate|already recorded/i.test(activeValidation.reason) && (
+                  <p
+                    data-testid="prism-disabled-reason"
+                    className="text-xs text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-3 py-2"
+                  >
+                    {activeValidation.reason}
+                  </p>
+                )}
 
               {statusMessage && (
                 <p
@@ -914,10 +916,7 @@ export const RefractiveIndexPrismPage: React.FC<RefractiveIndexPrismPageProps> =
 
       {/* Section 6: Result & Percentage Error */}
       <ResultSection
-        readingsCount={
-          Math.min(1, summary.angleTrialsCount) +
-          Math.min(MIN_PRISM_DEVIATION_READINGS, summary.distinctIncidenceCount)
-        }
+        readingsCount={summary.angleTrialsCount + summary.distinctIncidenceCount}
         minReadings={1 + MIN_PRISM_DEVIATION_READINGS}
         locked={!unlocked}
         lockReason={

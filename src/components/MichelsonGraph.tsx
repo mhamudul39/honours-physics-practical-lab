@@ -261,9 +261,7 @@ export const MichelsonGraph: React.FC<MichelsonGraphProps> = ({ readings, summar
             </span>
           ) : (
             <span className="text-slate-500">
-              {summary.hasSetupMismatch
-                ? 'Restore recorded source or clear readings to display fitted slope'
-                : `Record at least ${summary.minReadingsRequired} distinct displacements to display fitted slope`}
+              Record at least {summary.minReadingsRequired} distinct displacements to display fitted slope
             </span>
           )}
         </div>

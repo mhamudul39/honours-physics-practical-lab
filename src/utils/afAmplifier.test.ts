@@ -100,9 +100,11 @@ test('computeAfSummary locks below 3 points or without both -3 dB crossings, the
   assert.ok(sFull.upperCutoffHz !== null && Math.abs(sFull.upperCutoffHz - 40000) < 1500);
   assert.ok(sFull.bandwidthErrorPct !== null && sFull.bandwidthErrorPct < 4);
 
-  // Changing stage after readings must freeze count and gate result
+  // Changing stage after readings must keep Result visible and frozen under recorded stage
   const sMismatch = computeAfSummary(readings, 'stage-b');
   assert.equal(sMismatch.stageMismatch, true);
-  assert.equal(sMismatch.isUnlocked, false);
+  assert.equal(sMismatch.isUnlocked, true);
+  assert.equal(sMismatch.recordedStageId, 'stage-a');
+  assert.equal(sMismatch.midbandGain, sFull.midbandGain);
   assert.equal(sMismatch.totalReadings, 5);
 });

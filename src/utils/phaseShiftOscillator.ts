@@ -298,14 +298,6 @@ export function computePsoSummary(
     constErrorPct: null,
   };
 
-  if (stageMismatch) {
-    return {
-      ...lockedBase,
-      unlockReason:
-        'Oscillator stage was changed after recording readings. Restore the recorded stage or clear the table to unlock results.',
-    };
-  }
-
   const fit = computePsoFit(readings);
 
   if (totalReadings < PSO_MIN_READINGS || !fit) {
@@ -333,7 +325,7 @@ export function computePsoSummary(
     totalReadings,
     minReadingsRequired: PSO_MIN_READINGS,
     recordedStageId,
-    stageMismatch: false,
+    stageMismatch,
     isUnlocked: true,
     unlockReason: null,
     fit,

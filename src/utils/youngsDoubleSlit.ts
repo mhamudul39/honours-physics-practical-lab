@@ -454,9 +454,9 @@ export function computeYoungsSummary(
     unlockReason = `Record at least ${YOUNGS_MIN_READINGS} distinct bright fringe orders to unlock the slope fit and wavelength result (current: ${distinctOrders}/${YOUNGS_MIN_READINGS}).`;
   }
 
-  // Always compute wavelength using the current entered d & D (or dataset values) so changing d updates clearly while warning!
-  const effectiveD = currentSetup.slitSepMm;
-  const effectiveDist = currentSetup.screenDistCm;
+  // Freeze wavelength calculation on the recorded dataset d & D (never recompute with modified live controls)
+  const effectiveD = datasetSlitSepMm ?? currentSetup.slitSepMm;
+  const effectiveDist = datasetScreenDistCm ?? currentSetup.screenDistCm;
   const wavelengthNm =
     isUnlocked && slopeFit
       ? calculateWavelengthNm(slopeFit.slopeBetaMm, effectiveD, effectiveDist)

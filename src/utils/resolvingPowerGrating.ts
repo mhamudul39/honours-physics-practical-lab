@@ -460,20 +460,17 @@ export function computeGratingSummary(
     evaluatedReadings.map((r) => ({ order: r.order, y: r.deltaSinTheta }))
   );
 
-  // Gate final result if fewer than 3 distinct orders OR if setup constants were changed
+  // Gate final result only if fewer than 3 distinct orders; keep frozen result visible on setup mismatch
   const hasEnoughOrders =
     totalReadings >= GRATING_MIN_READINGS &&
     distinctOrders >= GRATING_MIN_READINGS &&
     fitD2 !== null &&
     fitD1 !== null;
 
-  const isUnlocked = hasEnoughOrders && !hasSetupMismatch;
+  const isUnlocked = hasEnoughOrders;
 
   let unlockReason: string | null = null;
-  if (hasSetupMismatch) {
-    unlockReason =
-      'Setup constant (N or W) was modified after recording readings. Restore the recorded setup or clear readings to unlock the final result.';
-  } else if (!hasEnoughOrders) {
+  if (!hasEnoughOrders) {
     unlockReason = `Record at least ${GRATING_MIN_READINGS} distinct diffraction orders (e.g. m = 1, 2, 3) to unlock resolving power and wavelength results (current: ${distinctOrders}/${GRATING_MIN_READINGS}).`;
   }
 
@@ -488,7 +485,9 @@ export function computeGratingSummary(
   const meanLambdaNm =
     lambdaD2Nm !== null && lambdaD1Nm !== null ? (lambdaD2Nm + lambdaD1Nm) / 2 : null;
   const measuredDeltaLambdaNm =
-    lambdaD2Nm !== null && lambdaD1Nm !== null ? Math.max(0, lambdaD1Nm - lambdaD2Nm) : null;
+    lambdaD2Nm !== null && lambdaD1Nm !== null
+      ? Math.max(0, Number(lambdaD1Nm.toFixed(2)) - Number(lambdaD2Nm.toFixed(2)))
+      : null;
 
   const frozenTotalLines =
     isUnlocked && recordedLinesPerCm !== null && recordedWidthCm !== null

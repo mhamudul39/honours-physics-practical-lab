@@ -322,10 +322,7 @@ export function computeBiprismSummary(params: {
   const dMm = hasD1 && hasD2 ? Math.sqrt(d1Mm * d2Mm) : null;
 
   const totalGates = MIN_BIPRISM_FRINGE_READINGS + 2; // 3 fringes + d1 + d2
-  const completedGates =
-    Math.min(distinctFringes, MIN_BIPRISM_FRINGE_READINGS) +
-    (hasD1 ? 1 : 0) +
-    (hasD2 ? 1 : 0);
+  const completedGates = distinctFringes + (hasD1 ? 1 : 0) + (hasD2 ? 1 : 0);
 
   let slopeBetaMm: number | null = null;
   let interceptMm: number | null = null;

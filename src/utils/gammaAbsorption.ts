@@ -377,10 +377,7 @@ export function computeGabsSummary(
   }
 
   let unlockReason: string | null = null;
-  if (setupMismatch) {
-    unlockReason =
-      'Absorber material or counting time changed after recording. Restore the recorded setup or clear the table to unlock results.';
-  } else if (backgroundReadings.length === 0) {
+  if (backgroundReadings.length === 0) {
     unlockReason =
       'Record at least 1 Background count (Source OUT) so net transmitted count rates can be computed.';
   } else if (validForFit.length < GABS_MIN_SOURCE_READINGS) {

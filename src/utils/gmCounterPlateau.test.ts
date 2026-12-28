@@ -102,9 +102,11 @@ test('GM Counter requires background + plateau sweep, detects plateau accurately
   const recomputedSlope = Math.round((((r2 - r1) / rAvg) * (100 / 200) * 100) * 100) / 100;
   assert.equal(summary.plateauSlopePctPer100V, recomputedSlope);
 
-  // Changing gate time locks Result and preserves all rows
+  // Changing gate time keeps Result visible and frozen under recorded setup
   const mismatch = computeGmSummary(readings, 'gm-tube-a', 30);
   assert.equal(mismatch.setupMismatch, true);
-  assert.equal(mismatch.isUnlocked, false);
+  assert.equal(mismatch.isUnlocked, true);
+  assert.equal(mismatch.recordedGateTimeS, 60);
+  assert.equal(mismatch.plateauLengthV, summary.plateauLengthV);
   assert.equal(mismatch.totalReadings, readings.length);
 });

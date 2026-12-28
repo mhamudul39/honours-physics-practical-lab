@@ -565,10 +565,7 @@ export function computeUjtSummary(
   const theoreticalOscSlope = roundTo(1 / Math.log(1 / (1 - theoreticalEta)), 4);
 
   let unlockReason: string | null = null;
-  if (setupMismatch) {
-    unlockReason =
-      'UJT module or V_BB changed after recording. Restore the recorded setup or clear the table to unlock results.';
-  } else if (emitterReadings.length < UJT_MIN_EMITTER_READINGS) {
+  if (emitterReadings.length < UJT_MIN_EMITTER_READINGS) {
     unlockReason = `Record at least ${UJT_MIN_EMITTER_READINGS} distinct Emitter readings (including Peak & Valley points) to determine V_P and η.`;
   } else if (!hasValidNegativeDrop) {
     unlockReason =

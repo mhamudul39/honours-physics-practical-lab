@@ -904,14 +904,16 @@ export const SpecificResistancePage: React.FC<SpecificResistancePageProps> = ({
               {SPECIFIC_RESISTANCE_TEXTS.addReadingButton}
             </button>
 
-            {!liveValidation.allowed && liveValidation.warning && (
-              <span
-                data-testid="sr-add-disabled-reason"
-                className="text-xs text-amber-300/90 leading-snug"
-              >
-                {liveValidation.warning}
-              </span>
-            )}
+            {!liveValidation.allowed &&
+              liveValidation.warning &&
+              !/duplicate|already recorded/i.test(liveValidation.warning) && (
+                <span
+                  data-testid="sr-add-disabled-reason"
+                  className="text-xs text-amber-300/90 leading-snug"
+                >
+                  {liveValidation.warning}
+                </span>
+              )}
           </div>
 
           {/* Explicit Click Alert */}

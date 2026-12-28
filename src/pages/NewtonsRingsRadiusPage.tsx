@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   CheckCircle2,
   Crosshair,
   Plus,
@@ -89,7 +90,9 @@ export const NewtonsRingsRadiusPage: React.FC<NewtonsRingsRadiusPageProps> = ({
   const [showReport, setShowReport] = useState(false);
 
   const [readings, setReadings, clearReadings] =
-    useExperimentReadings<NewtonRingReading>(EXPERIMENT_ID);
+    useExperimentReadings<NewtonRingReading>(EXPERIMENT_ID, {
+      dedupeKey: (r) => `${r.lensKey}:${r.ringNumber}`,
+    });
 
   usePersistExperimentSettings<StoredNewtonRadiusSettings>(EXPERIMENT_ID, {
     lensId,
@@ -103,6 +106,15 @@ export const NewtonsRingsRadiusPage: React.FC<NewtonsRingsRadiusPageProps> = ({
     setStatusMessage(null);
   }, [lensId, selectedRing]);
 
+  const recordedLensId: NewtonLensId = useMemo(() => {
+    if (readings.length > 0 && readings[0].lensKey in NEWTON_LENSES) {
+      return readings[0].lensKey as NewtonLensId;
+    }
+    return lensId;
+  }, [readings, lensId]);
+
+  const hasLensMismatch = readings.length > 0 && recordedLensId !== lensId;
+  const recordedLensSpec = useMemo(() => getNewtonLens(recordedLensId), [recordedLensId]);
   const lensSpec = useMemo(() => getNewtonLens(lensId), [lensId]);
   const targetTangents = useMemo(
     () => computeRingTangentPositionsCm(selectedRing, lensSpec.trueRadiusCm, SODIUM_WAVELENGTH_NM),
@@ -112,23 +124,32 @@ export const NewtonsRingsRadiusPage: React.FC<NewtonsRingsRadiusPageProps> = ({
   const nearLeft = Math.abs(microscopeXCm - targetTangents.xLeftCm) <= 0.004;
   const nearRight = Math.abs(microscopeXCm - targetTangents.xRightCm) <= 0.004;
 
-  const validation = useMemo(
-    () =>
-      validateNewtonRingReading({
-        lampOn,
-        ringNumber: selectedRing,
-        xLeftCm: capturedLeftCm,
-        xRightCm: capturedRightCm,
-        lensKey: lensId,
-        existingReadings: readings,
-      }),
-    [lampOn, selectedRing, capturedLeftCm, capturedRightCm, lensId, readings]
-  );
+  const validation = useMemo(() => {
+    if (hasLensMismatch) {
+      return {
+        canRecord: false,
+        reason: `Lens changed from ${recordedLensSpec.shortLabel} — restore ${recordedLensSpec.shortLabel} to record more rings, or clear readings.`,
+      };
+    }
+    return validateNewtonRingReading({
+      lampOn,
+      ringNumber: selectedRing,
+      xLeftCm: capturedLeftCm,
+      xRightCm: capturedRightCm,
+      lensKey: lensId,
+      existingReadings: readings,
+    });
+  }, [hasLensMismatch, recordedLensSpec.shortLabel, lampOn, selectedRing, capturedLeftCm, capturedRightCm, lensId, readings]);
 
   const summary = useMemo(
-    () => computeNewtonRadiusSummary({ readings, lensId }),
-    [readings, lensId]
+    () => computeNewtonRadiusSummary({ readings, lensId: recordedLensId }),
+    [readings, recordedLensId]
   );
+
+  const handleRestoreRecordedLens = () => {
+    setLensId(recordedLensId);
+    setStatusMessage(`Restored recorded lens (${recordedLensSpec.shortLabel}).`);
+  };
 
   const handleCaptureLeft = () => {
     if (!lampOn) {
@@ -411,7 +432,7 @@ export const NewtonsRingsRadiusPage: React.FC<NewtonsRingsRadiusPageProps> = ({
             Labelled Newton&apos;s Rings Optical Apparatus
           </h2>
           <span className="text-xs font-mono text-slate-400" data-testid="nrr-progress-badge">
-            Progress: {Math.min(MIN_NEWTON_RING_READINGS, summary.distinctRingCount)}/{MIN_NEWTON_RING_READINGS} distinct rings
+            Progress: {summary.distinctRingCount}/{MIN_NEWTON_RING_READINGS} distinct rings
           </span>
         </div>
 
@@ -492,6 +513,29 @@ export const NewtonsRingsRadiusPage: React.FC<NewtonsRingsRadiusPageProps> = ({
               </div>
             </div>
           </div>
+
+          {hasLensMismatch && (
+            <div
+              data-testid="nrr-lens-warning"
+              className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+            >
+              <div className="flex items-start gap-2 text-amber-200">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" aria-hidden="true" />
+                <span>
+                  Selected lens changed after recording {readings.length} ring{readings.length === 1 ? '' : 's'}. Your recorded readings and radius result remain visible and frozen for{' '}
+                  <strong className="font-mono">{recordedLensSpec.shortLabel}</strong>. Restore {recordedLensSpec.shortLabel} to record more rings, or clear the table to test a new lens.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleRestoreRecordedLens}
+                data-testid="nrr-restore-lens"
+                className="px-2.5 py-1 rounded-md border border-amber-400/50 bg-amber-500/20 text-amber-100 font-mono text-xs hover:bg-amber-500/30 cursor-pointer"
+              >
+                Restore {recordedLensSpec.shortLabel}
+              </button>
+            </div>
+          )}
 
           {/* Dark Ring Order Selector */}
           <div className="space-y-1.5">
@@ -698,7 +742,7 @@ export const NewtonsRingsRadiusPage: React.FC<NewtonsRingsRadiusPageProps> = ({
         slopeCm2PerRing={summary.slopeCm2PerRing}
         interceptCm2={summary.interceptCm2}
         unlocked={summary.unlocked}
-        subtitleLabel={lensSpec.shortLabel}
+        subtitleLabel={recordedLensSpec.shortLabel}
       />
 
       {/* Step-by-Step Calculation */}
@@ -714,21 +758,26 @@ export const NewtonsRingsRadiusPage: React.FC<NewtonsRingsRadiusPageProps> = ({
 
       {/* Result & Percentage Error */}
       <ResultSection
-        readingsCount={Math.min(MIN_NEWTON_RING_READINGS, summary.distinctRingCount)}
+        readingsCount={summary.distinctRingCount}
         minReadings={MIN_NEWTON_RING_READINGS}
         locked={!summary.unlocked}
         lockReason={summary.lockReason ?? undefined}
+        notice={
+          hasLensMismatch
+            ? `Showing frozen result from your ${summary.distinctRingCount} recorded dark ring(s) for ${recordedLensSpec.shortLabel}. Current selected lens (${lensSpec.shortLabel}) differs — restore ${recordedLensSpec.shortLabel} above to record additional rings.`
+            : undefined
+        }
         requirementLabel="distinct dark ring diameter readings"
         items={[
           {
-            label: `Radius of Curvature R (${lensSpec.shortLabel})`,
+            label: `Radius of Curvature R (${recordedLensSpec.shortLabel})`,
             value:
               summary.unlocked && summary.measuredRadiusCm !== null
                 ? `${summary.measuredRadiusCm.toFixed(2)} cm`
                 : '—',
             subValue:
               summary.unlocked && summary.percentageError !== null
-                ? `Ref (${lensSpec.referenceLabel}): ${summary.standardRadiusCm.toFixed(1)} cm · |R − R_ref| / R_ref = ${summary.percentageError.toFixed(2)}%`
+                ? `Ref (${recordedLensSpec.referenceLabel}): ${summary.standardRadiusCm.toFixed(1)} cm · |R − R_ref| / R_ref = ${summary.percentageError.toFixed(2)}%`
                 : undefined,
             tone: 'emerald',
             testId: 'nrr-result-radius',

@@ -42,21 +42,42 @@ import {
   validateInvSqReading,
 } from '../utils/inverseSquareGamma';
 import type { PrintGraphConfig } from '../utils/printGraphMath';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 
 const EXPERIMENT_ID = 'inverse-square-law-gamma';
 
 export const InverseSquareGammaPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<InvSqReading>(
+    EXPERIMENT_ID,
+    {
+      dedupeKey: (r) => (r.kind === 'background' ? `bg:${r.id}` : `src:${r.distanceCm.toFixed(1)}`),
+    }
+  );
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        sourceId: (readings[0]?.sourceId ?? 'cs137-a') as InvSqSourceId,
+        gateTimeS: readings[0]?.gateTimeS ?? 60,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // EHT supply always starts OFF (including after reload)
   const [hvOn, setHvOn] = useState(false);
-  const [sourceId, setSourceId] = useState<InvSqSourceId>('cs137-a');
+  const [sourceId, setSourceId] = useState<InvSqSourceId>(initialSettings.sourceId);
   const [sourceIn, setSourceIn] = useState(false); // Start Source OUT to record background first
   const [distanceCm, setDistanceCm] = useState<number>(10);
-  const [gateTimeS, setGateTimeS] = useState<number>(60);
+  const [gateTimeS, setGateTimeS] = useState<number>(initialSettings.gateTimeS);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings, clearReadings] = useExperimentReadings<InvSqReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { sourceId, gateTimeS });
 
   const live = useMemo(
     () =>
@@ -92,7 +113,7 @@ export const InverseSquareGammaPage: React.FC<ExperimentPageProps> = ({ onBackHo
     setSourceId(nextSrc);
     if (readings.length > 0 && readings[0].sourceId !== nextSrc) {
       setStatusMessage(
-        'Gamma source changed after recording readings. Existing rows stay frozen; restore the recorded setup or clear the table.'
+        'Gamma source changed after recording readings. Existing rows and Result stay visible and frozen under the recorded setup.'
       );
     } else {
       setStatusMessage(`Selected ${INV_SQ_SOURCES[nextSrc].safeLabel}.`);
@@ -103,7 +124,7 @@ export const InverseSquareGammaPage: React.FC<ExperimentPageProps> = ({ onBackHo
     setGateTimeS(nextTime);
     if (readings.length > 0 && readings[0].gateTimeS !== nextTime) {
       setStatusMessage(
-        `Counting time changed to ${nextTime} s after recording. Existing rows stay frozen; restore the recorded setup or clear the table.`
+        `Counting time changed to ${nextTime} s after recording. Existing rows and Result stay visible and frozen under the recorded setup.`
       );
     } else {
       setStatusMessage(`Set fixed scaler counting time t = ${nextTime} s.`);
@@ -528,8 +549,9 @@ export const InverseSquareGammaPage: React.FC<ExperimentPageProps> = ({ onBackHo
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 Setup changed after recording {summary.totalReadings} reading(s).{' '}
-                <strong>{summary.mismatchDetail}</strong> Existing rows stay frozen and Result is
-                locked until you restore the recorded setup or clear the table.
+                <strong>{summary.mismatchDetail}</strong> Existing rows and Result remain visible and
+                frozen under the recorded setup. Restore the recorded setup to add more readings, or
+                clear the table to start a new series.
               </span>
             </div>
             <button
@@ -590,7 +612,10 @@ export const InverseSquareGammaPage: React.FC<ExperimentPageProps> = ({ onBackHo
         </div>
 
         {/* Status / Gate Reason */}
-        {(statusMessage || !validation.ok) && (
+        {(statusMessage ||
+          (!validation.ok &&
+            validation.reason &&
+            !/duplicate|already recorded/i.test(validation.reason))) && (
           <div className="space-y-1">
             {statusMessage && (
               <p
@@ -600,11 +625,13 @@ export const InverseSquareGammaPage: React.FC<ExperimentPageProps> = ({ onBackHo
                 {statusMessage}
               </p>
             )}
-            {!validation.ok && validation.reason && (
-              <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="invsq-gate-reason">
-                Note: {validation.reason}
-              </p>
-            )}
+            {!validation.ok &&
+              validation.reason &&
+              !/duplicate|already recorded/i.test(validation.reason) && (
+                <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="invsq-gate-reason">
+                  Note: {validation.reason}
+                </p>
+              )}
           </div>
         )}
 
@@ -732,6 +759,14 @@ export const InverseSquareGammaPage: React.FC<ExperimentPageProps> = ({ onBackHo
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
         requirementLabel="Background + ≥3 distinct distances"
+        notice={
+          summary.setupMismatch && summary.mismatchDetail ? (
+            <span>
+              <strong>Frozen on recorded setup:</strong> {summary.mismatchDetail} Your readings and
+              inverse-square results stay visible and frozen under the recorded setup.
+            </span>
+          ) : undefined
+        }
         items={[
           {
             label: 'Log–Log Slope n',

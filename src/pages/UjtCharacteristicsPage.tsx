@@ -45,23 +45,44 @@ import {
   createUjtReading,
   validateUjtReading,
 } from '../utils/ujtCharacteristics';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 
 const EXPERIMENT_ID = 'ujt-characteristics';
 
 export const UjtCharacteristicsPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<UjtReading>(EXPERIMENT_ID, {
+    dedupeKey: (r) =>
+      r.mode === 'emitter'
+        ? `em:${r.deviceId}:${r.vbbV.toFixed(1)}:${(r.ieMa ?? 0).toFixed(2)}`
+        : `osc:${r.deviceId}:${r.vbbV.toFixed(1)}:${r.rtKohm ?? 0}:${r.ctUf ?? 0}`,
+  });
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        deviceId: (readings[0]?.deviceId ?? '2n2646-std') as UjtDeviceId,
+        vbbV: readings[0]?.vbbV ?? 10,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // DC interbase supply V_BB ALWAYS starts OFF (including after reload)
   const [powerOn, setPowerOn] = useState(false);
-  const [deviceId, setDeviceId] = useState<UjtDeviceId>('2n2646-std');
+  const [deviceId, setDeviceId] = useState<UjtDeviceId>(initialSettings.deviceId);
   const [mode, setMode] = useState<UjtMode>('emitter');
-  const [vbbV, setVbbV] = useState<number>(10);
+  const [vbbV, setVbbV] = useState<number>(initialSettings.vbbV);
   const [ieMa, setIeMa] = useState<number>(0.2);
   const [rtKohm, setRtKohm] = useState<number>(22);
   const [ctUf, setCtUf] = useState<number>(0.1);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings, clearReadings] = useExperimentReadings<UjtReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { deviceId, vbbV });
 
   const live = useMemo(
     () =>
@@ -99,7 +120,7 @@ export const UjtCharacteristicsPage: React.FC<ExperimentPageProps> = ({ onBackHo
     setDeviceId(nextDevice);
     if (readings.length > 0 && readings[0].deviceId !== nextDevice) {
       setStatusMessage(
-        'UJT module changed after recording readings. Existing rows stay frozen; restore the recorded setup or clear the table to continue.'
+        'UJT module changed after recording readings. Existing rows and Result remain visible and frozen under the recorded setup.'
       );
     } else {
       setStatusMessage(`Selected ${UJT_DEVICES[nextDevice].safeLabel}.`);
@@ -110,7 +131,7 @@ export const UjtCharacteristicsPage: React.FC<ExperimentPageProps> = ({ onBackHo
     setVbbV(nextVbb);
     if (readings.length > 0 && Math.abs(readings[0].vbbV - nextVbb) > 0.05) {
       setStatusMessage(
-        `Interbase voltage V_BB changed to ${nextVbb} V after recording readings. Existing rows stay frozen; restore the recorded setup or clear the table.`
+        `Interbase voltage V_BB changed to ${nextVbb} V after recording readings. Existing rows and Result remain visible and frozen under the recorded setup.`
       );
     } else {
       setStatusMessage(`Set interbase supply V_BB = ${nextVbb.toFixed(1)} V.`);
@@ -282,18 +303,34 @@ export const UjtCharacteristicsPage: React.FC<ExperimentPageProps> = ({ onBackHo
 
   const reportGraph: PrintGraphConfig | undefined = useMemo(() => {
     if (summary.emitterReadings.length >= 2) {
+      const conducting = summary.emitterReadings
+        .filter((r) => r.region !== 'Cutoff' && (r.ieMa ?? 0) > 0.01)
+        .sort((a, b) => (a.ieMa ?? 0) - (b.ieMa ?? 0));
+      const cutoff = summary.emitterReadings.filter(
+        (r) => r.region === 'Cutoff' || (r.ieMa ?? 0) <= 0.01
+      );
+      const series: PrintGraphConfig['series'] = [];
+      if (conducting.length > 0) {
+        series.push({
+          name: 'Conducting Region (Peak → Valley → Sat.)',
+          kind: conducting.length >= 2 ? 'line' : 'scatter',
+          color: '#0284c7',
+          points: conducting.map((r) => ({ x: r.veV!, y: r.ieMa! })),
+        });
+      }
+      if (cutoff.length > 0) {
+        series.push({
+          name: 'Cutoff Points (I_E ≈ 0)',
+          kind: 'scatter',
+          color: '#d97706',
+          points: cutoff.map((r) => ({ x: r.veV!, y: r.ieMa! })),
+        });
+      }
       return {
         title: 'UJT Emitter Characteristic: I_E (mA) vs V_E (V)',
         xLabel: 'Emitter Voltage V_E (V)',
         yLabel: 'Emitter Current I_E (mA)',
-        series: [
-          {
-            name: 'Emitter Curve',
-            kind: 'line',
-            color: '#0284c7',
-            points: summary.emitterReadings.map((r) => ({ x: r.veV!, y: r.ieMa! })),
-          },
-        ],
+        series,
       };
     }
     if (summary.oscRowMetrics.length >= 2) {
@@ -564,8 +601,9 @@ export const UjtCharacteristicsPage: React.FC<ExperimentPageProps> = ({ onBackHo
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 Setup changed after recording {summary.totalReadings} reading(s).{' '}
-                <strong>{summary.mismatchDetail}</strong> Existing rows stay frozen and Result is
-                locked until you restore the recorded setup or clear the table.
+                <strong>{summary.mismatchDetail}</strong> Existing rows and Result remain visible and
+                frozen under the recorded setup. Restore the recorded setup to add more readings, or
+                clear the table to start a new series.
               </span>
             </div>
             <button
@@ -689,7 +727,10 @@ export const UjtCharacteristicsPage: React.FC<ExperimentPageProps> = ({ onBackHo
         )}
 
         {/* Status / Gate Reason */}
-        {(statusMessage || !validation.ok) && (
+        {(statusMessage ||
+          (!validation.ok &&
+            validation.reason &&
+            !/duplicate|already recorded/i.test(validation.reason))) && (
           <div className="space-y-1">
             {statusMessage && (
               <p
@@ -699,11 +740,13 @@ export const UjtCharacteristicsPage: React.FC<ExperimentPageProps> = ({ onBackHo
                 {statusMessage}
               </p>
             )}
-            {!validation.ok && validation.reason && (
-              <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="ujt-gate-reason">
-                Note: {validation.reason}
-              </p>
-            )}
+            {!validation.ok &&
+              validation.reason &&
+              !/duplicate|already recorded/i.test(validation.reason) && (
+                <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="ujt-gate-reason">
+                  Note: {validation.reason}
+                </p>
+              )}
           </div>
         )}
 
@@ -837,6 +880,14 @@ export const UjtCharacteristicsPage: React.FC<ExperimentPageProps> = ({ onBackHo
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
         requirementLabel="Emitter & Oscillator readings"
+        notice={
+          summary.setupMismatch && summary.mismatchDetail ? (
+            <span>
+              <strong>Frozen on recorded setup:</strong> {summary.mismatchDetail} Your readings and
+              UJT parameters remain visible and frozen under the recorded setup.
+            </span>
+          ) : undefined
+        }
         items={[
           {
             label: 'Intrinsic Stand-off Ratio η',

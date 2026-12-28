@@ -166,7 +166,7 @@ export const TransistorAmplifierGraphSection: React.FC<
             y={PAD.top + plotH / 2}
             textAnchor="middle"
             fill="#cbd5e1"
-            fontSize="12.5"
+            fontSize="10.5"
             fontFamily="IBM Plex Mono, monospace"
             fontWeight="600"
             transform={`rotate(-90 18 ${PAD.top + plotH / 2})`}

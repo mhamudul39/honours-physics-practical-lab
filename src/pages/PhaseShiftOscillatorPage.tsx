@@ -44,20 +44,37 @@ import {
   createPsoReading,
   validatePsoReading,
 } from '../utils/phaseShiftOscillator';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 
 const EXPERIMENT_ID = 'phase-shift-oscillator';
 
 export const PhaseShiftOscillatorPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<PsoReading>(EXPERIMENT_ID, {
+    dedupeKey: (r) => `${r.stageId}:${r.rKohm.toFixed(1)}:${r.cNf.toFixed(1)}`,
+  });
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        stageId: (readings[0]?.stageId ?? 'opamp-741') as PsoStageId,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // DC power supply ALWAYS starts OFF (including after reload)
   const [powerOn, setPowerOn] = useState(false);
-  const [stageId, setStageId] = useState<PsoStageId>('opamp-741');
+  const [stageId, setStageId] = useState<PsoStageId>(initialSettings.stageId);
   const [rInput, setRInput] = useState('10.0');
   const [cInput, setCInput] = useState('10.0');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings, clearReadings] = useExperimentReadings<PsoReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { stageId });
 
   const parsedR = Number.parseFloat(rInput);
   const parsedC = Number.parseFloat(cInput);
@@ -99,7 +116,7 @@ export const PhaseShiftOscillatorPage: React.FC<ExperimentPageProps> = ({ onBack
     setStageId(nextStage);
     setStatusMessage(
       readings.length > 0 && readings[0].stageId !== nextStage
-        ? 'Oscillator stage changed after recording readings. Existing rows stay frozen; restore the recorded stage or clear the table to unlock results.'
+        ? 'Oscillator stage changed after recording readings. Existing rows and Result remain visible and frozen under the recorded stage.'
         : `Selected ${PSO_STAGES[nextStage].safeLabel}.`
     );
   };
@@ -412,8 +429,8 @@ export const PhaseShiftOscillatorPage: React.FC<ExperimentPageProps> = ({ onBack
             <div className="flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
-                Your {readings.length} recorded reading{readings.length === 1 ? '' : 's'} belong to{' '}
-                <strong>{PSO_STAGES[summary.recordedStageId].safeLabel}</strong>. Recorded rows stay frozen and final results stay locked until you restore the recorded stage or clear the table.
+                Your {readings.length} recorded reading{readings.length === 1 ? '' : 's'} and Result remain visible and frozen under{' '}
+                <strong>{PSO_STAGES[summary.recordedStageId].safeLabel}</strong>. Restore the recorded stage to add more rows, or clear the table to start a new dataset.
               </span>
             </div>
             <button
@@ -517,7 +534,9 @@ export const PhaseShiftOscillatorPage: React.FC<ExperimentPageProps> = ({ onBack
               <span className="text-amber-200" data-testid="pso-status-msg">
                 {statusMessage}
               </span>
-            ) : !validation.ok ? (
+            ) : !validation.ok &&
+              validation.reason &&
+              !/duplicate|already recorded/i.test(validation.reason) ? (
               <span className="text-slate-400" data-testid="pso-gate-reason">
                 {validation.reason}
               </span>
@@ -639,6 +658,16 @@ export const PhaseShiftOscillatorPage: React.FC<ExperimentPageProps> = ({ onBack
         minReadings={summary.minReadingsRequired}
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
+        notice={
+          summary.stageMismatch && summary.recordedStageId ? (
+            <span>
+              <strong>
+                Frozen on recorded stage ({PSO_STAGES[summary.recordedStageId].safeLabel}):
+              </strong>{' '}
+              The selector now shows {PSO_STAGES[stageId].safeLabel}, but your readings and oscillator results remain visible and frozen under the recorded stage.
+            </span>
+          ) : undefined
+        }
         items={[
           {
             label: 'Measured Frequency (Latest Setting)',

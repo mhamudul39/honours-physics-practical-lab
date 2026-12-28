@@ -830,14 +830,16 @@ export const FullWaveRectifierPage: React.FC<FullWaveRectifierPageProps> = ({
                 {FULL_WAVE_TEXTS.addReadingButton} ({topology === 'bridge' ? 'Bridge' : 'CT'} · {filterOn ? 'C ON' : 'C OFF'})
               </button>
 
-              {!validation.allowed && validation.reason && (
-                <p
-                  data-testid="fw-disabled-reason"
-                  className="text-xs text-amber-300/95 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2"
-                >
-                  {validation.reason}
-                </p>
-              )}
+              {!validation.allowed &&
+                validation.reason &&
+                !/duplicate|already recorded/i.test(validation.reason) && (
+                  <p
+                    data-testid="fw-disabled-reason"
+                    className="text-xs text-amber-300/95 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2"
+                  >
+                    {validation.reason}
+                  </p>
+                )}
 
               {statusMessage && (
                 <div

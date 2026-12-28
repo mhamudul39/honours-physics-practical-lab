@@ -40,21 +40,39 @@ import {
   validateGmReading,
 } from '../utils/gmCounterPlateau';
 import type { PrintGraphConfig } from '../utils/printGraphMath';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 
 const EXPERIMENT_ID = 'gm-counter-plateau';
 
 export const GmCounterPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<GmReading>(EXPERIMENT_ID, {
+    dedupeKey: (r) => `${r.kind}:${Math.round(r.voltageV)}`,
+  });
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        tubeId: (readings[0]?.tubeId ?? 'gm-tube-a') as GmTubeId,
+        gateTimeS: readings[0]?.gateTimeS ?? 60,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // EHT High Voltage supply ALWAYS starts OFF (including after reload)
   const [hvOn, setHvOn] = useState(false);
-  const [tubeId, setTubeId] = useState<GmTubeId>('gm-tube-a');
+  const [tubeId, setTubeId] = useState<GmTubeId>(initialSettings.tubeId);
   const [sourceIn, setSourceIn] = useState(false); // Start Source OUT so student measures background first
   const [voltageV, setVoltageV] = useState<number>(460);
-  const [gateTimeS, setGateTimeS] = useState<number>(60);
+  const [gateTimeS, setGateTimeS] = useState<number>(initialSettings.gateTimeS);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings, clearReadings] = useExperimentReadings<GmReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { tubeId, gateTimeS });
 
   const tube = GM_TUBES[tubeId];
 
@@ -92,7 +110,7 @@ export const GmCounterPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => 
     setTubeId(nextTube);
     if (readings.length > 0 && readings[0].tubeId !== nextTube) {
       setStatusMessage(
-        'G-M tube changed after recording readings. Existing rows stay frozen; restore the recorded setup or clear the table to continue.'
+        'G-M tube changed after recording readings. Existing rows and Result remain visible and frozen under the recorded setup.'
       );
     } else {
       setStatusMessage(`Selected ${GM_TUBES[nextTube].safeLabel}.`);
@@ -103,7 +121,7 @@ export const GmCounterPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => 
     setGateTimeS(nextTime);
     if (readings.length > 0 && readings[0].gateTimeS !== nextTime) {
       setStatusMessage(
-        `Counting time changed to ${nextTime} s after recording readings. Existing rows stay frozen; restore the recorded setup or clear the table.`
+        `Counting time changed to ${nextTime} s after recording readings. Existing rows and Result remain visible and frozen under the recorded setup.`
       );
     } else {
       setStatusMessage(`Set fixed scaler gate time t = ${nextTime} s.`);
@@ -512,8 +530,9 @@ export const GmCounterPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => 
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 Setup changed after recording {summary.totalReadings} reading(s).{' '}
-                <strong>{summary.mismatchDetail}</strong> Existing rows stay frozen and Result is
-                locked until you restore the recorded setup or clear the table.
+                <strong>{summary.mismatchDetail}</strong> Existing rows and Result remain visible and
+                frozen under the recorded setup. Restore the recorded setup to add more readings, or
+                clear the table to start a new series.
               </span>
             </div>
             <button
@@ -566,7 +585,10 @@ export const GmCounterPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => 
         </div>
 
         {/* Status / Gate Reason */}
-        {(statusMessage || !validation.ok) && (
+        {(statusMessage ||
+          (!validation.ok &&
+            validation.reason &&
+            !/duplicate|already recorded/i.test(validation.reason))) && (
           <div className="space-y-1">
             {statusMessage && (
               <p
@@ -576,11 +598,13 @@ export const GmCounterPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => 
                 {statusMessage}
               </p>
             )}
-            {!validation.ok && validation.reason && (
-              <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="gm-gate-reason">
-                Note: {validation.reason}
-              </p>
-            )}
+            {!validation.ok &&
+              validation.reason &&
+              !/duplicate|already recorded/i.test(validation.reason) && (
+                <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="gm-gate-reason">
+                  Note: {validation.reason}
+                </p>
+              )}
           </div>
         )}
 
@@ -710,6 +734,14 @@ export const GmCounterPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => 
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
         requirementLabel="Background + Plateau readings"
+        notice={
+          summary.setupMismatch && summary.mismatchDetail ? (
+            <span>
+              <strong>Frozen on recorded setup:</strong> {summary.mismatchDetail} Your readings and
+              plateau results stay visible and frozen under the recorded setup.
+            </span>
+          ) : undefined
+        }
         items={[
           {
             label: 'Plateau Length (V₂ − V₁)',

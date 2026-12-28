@@ -45,15 +45,34 @@ import {
   formatHcoFreqKhz,
   validateHcoReading,
 } from '../utils/hartleyColpitts';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 
 const EXPERIMENT_ID = 'hartley-colpitts-oscillator';
 
 export const HartleyColpittsPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<HcoReading>(EXPERIMENT_ID, {
+    dedupeKey: (r) => `${r.mode}:${r.lEqMh.toFixed(2)}:${r.cEqNf.toFixed(2)}`,
+  });
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        benchId: (readings[0]?.benchId ?? 'air-core') as HcoBenchId,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // DC power supply ALWAYS starts OFF (including after reload)
   const [powerOn, setPowerOn] = useState(false);
-  const [benchId, setBenchId] = useState<HcoBenchId>('air-core');
+  const [benchId, setBenchId] = useState<HcoBenchId>(initialSettings.benchId);
   const [mode, setMode] = useState<HcoMode>('hartley');
+
+  usePersistExperimentSettings(EXPERIMENT_ID, { benchId });
 
   // Hartley inputs
   const [l1Input, setL1Input] = useState('0.40');
@@ -67,8 +86,6 @@ export const HartleyColpittsPage: React.FC<ExperimentPageProps> = ({ onBackHome 
 
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
-
-  const [readings, setReadings, clearReadings] = useExperimentReadings<HcoReading>(EXPERIMENT_ID);
 
   const live = useMemo(
     () =>
@@ -112,7 +129,7 @@ export const HartleyColpittsPage: React.FC<ExperimentPageProps> = ({ onBackHome 
     setBenchId(nextBench);
     setStatusMessage(
       readings.length > 0 && readings[0].benchId !== nextBench
-        ? 'Oscillator bench changed after recording readings. Existing rows stay frozen; restore the recorded bench or clear the table to unlock results.'
+        ? 'Oscillator bench changed after recording readings. Existing rows and Result stay visible and frozen under the recorded bench.'
         : `Selected ${HCO_BENCHES[nextBench].safeLabel}.`
     );
   };
@@ -486,7 +503,9 @@ export const HartleyColpittsPage: React.FC<ExperimentPageProps> = ({ onBackHome 
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 Your {readings.length} recorded reading{readings.length === 1 ? '' : 's'} belong to{' '}
-                <strong>{HCO_BENCHES[summary.recordedBenchId].safeLabel}</strong>. Recorded rows stay frozen and final results stay locked until you restore the recorded bench or clear the table.
+                <strong>{HCO_BENCHES[summary.recordedBenchId].safeLabel}</strong>. Existing rows and
+                Result remain visible and frozen under the recorded bench. Restore the recorded bench
+                to add more readings, or clear the table to start a new series.
               </span>
             </div>
             <button
@@ -654,7 +673,9 @@ export const HartleyColpittsPage: React.FC<ExperimentPageProps> = ({ onBackHome 
               <span className="text-amber-200" data-testid="hco-status-msg">
                 {statusMessage}
               </span>
-            ) : !validation.ok ? (
+            ) : !validation.ok &&
+              validation.reason &&
+              !/duplicate|already recorded/i.test(validation.reason) ? (
               <span className="text-slate-400" data-testid="hco-gate-reason">
                 {validation.reason}
               </span>
@@ -790,6 +811,15 @@ export const HartleyColpittsPage: React.FC<ExperimentPageProps> = ({ onBackHome 
         minReadings={summary.minPerMode * 2}
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
+        notice={
+          summary.benchMismatch && summary.recordedBenchId ? (
+            <span>
+              <strong>Frozen on recorded bench:</strong> Results stay visible and frozen for{' '}
+              <strong>{HCO_BENCHES[summary.recordedBenchId].safeLabel}</strong>. Restore the recorded
+              bench to add more readings, or clear the table to start fresh.
+            </span>
+          ) : undefined
+        }
         items={[
           {
             label: 'Hartley Frequency & Error',

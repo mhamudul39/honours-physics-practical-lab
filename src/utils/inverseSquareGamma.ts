@@ -374,10 +374,7 @@ export function computeInvSqSummary(
   }
 
   let unlockReason: string | null = null;
-  if (setupMismatch) {
-    unlockReason =
-      'Gamma source or counting time changed after recording. Restore the recorded setup or clear the table to unlock results.';
-  } else if (backgroundReadings.length === 0) {
+  if (backgroundReadings.length === 0) {
     unlockReason =
       'Record at least 1 Background count (Source OUT) so corrected net count rates can be computed.';
   } else if (validForFit.length < INV_SQ_MIN_SOURCE_READINGS) {

@@ -405,17 +405,13 @@ export function computeHybridSummary(
   if (hieOhm === null) missingParts.push('≥2 active input readings at one fixed V_CE (for h_ie)');
 
   const isUnlocked =
-    !hasSetupMismatch &&
     totalReadings >= HYBRID_MIN_READINGS &&
     hfe !== null &&
     hieOhm !== null &&
     hoeSiemens !== null;
 
   let unlockReason: string | null = null;
-  if (hasSetupMismatch) {
-    unlockReason =
-      'Transistor specimen changed from recorded setup. Restore the recorded specimen or clear readings to unlock h-parameters.';
-  } else if (!isUnlocked) {
+  if (!isUnlocked) {
     unlockReason =
       missingParts.length > 0
         ? `To extract all h-parameters, record: ${missingParts.join('; ')}.`
@@ -456,7 +452,7 @@ export function computeHybridSummary(
     inputReadingsCount: inputRows.length,
     minReadingsRequired: HYBRID_MIN_READINGS,
     isUnlocked: true,
-    hasSetupMismatch: false,
+    hasSetupMismatch,
     recordedTransistorId,
     unlockReason: null,
     hfe,

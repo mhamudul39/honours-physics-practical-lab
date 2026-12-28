@@ -78,8 +78,10 @@ export const OhmsLawPage: React.FC<OhmsLawPageProps> = ({ onBackHome }) => {
   // Plug key always starts OPEN for circuit safety, including after reload
   const [keyClosed, setKeyClosed] = useState<boolean>(false);
 
-  const [readings, setReadings, clearReadings] =
-    useExperimentReadings<OhmReading>(SLUG);
+  const [readings, setReadings, clearReadings] = useExperimentReadings<OhmReading>(SLUG, {
+    dedupeKey: (r) => `${r.resistorId}:${Math.round(r.rheostatOhm)}`,
+    normalize: (loaded) => loaded.map((r, idx) => ({ ...r, index: idx + 1 })),
+  });
 
   usePersistExperimentSettings(SLUG, {
     resistorId,
@@ -103,10 +105,20 @@ export const OhmsLawPage: React.FC<OhmsLawPageProps> = ({ onBackHome }) => {
   const summary = useMemo(() => computeOhmSummary(readings), [readings]);
   const resultUnlocked = isOhmResultUnlocked(summary);
   const activeResistor = OHM_RESISTORS[resistorId];
+  const recordedResistorId = readings.length > 0 ? readings[0].resistorId : null;
+  const hasResistorMismatch =
+    recordedResistorId !== null && recordedResistorId !== resistorId;
 
   const handleSelectResistor = (nextId: OhmResistorId) => {
     setResistorId(nextId);
     setWarningMsg(null);
+  };
+
+  const handleRestoreRecordedResistor = () => {
+    if (recordedResistorId) {
+      setResistorId(recordedResistorId);
+      setWarningMsg(null);
+    }
   };
 
   const handleSetRheostat = (nextOhm: number) => {
@@ -538,6 +550,30 @@ export const OhmsLawPage: React.FC<OhmsLawPageProps> = ({ onBackHome }) => {
                 );
               })}
             </div>
+
+            {hasResistorMismatch && recordedResistorId && (
+              <div
+                data-testid="ohm-constant-warning"
+                className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-amber-500/45 bg-amber-950/35 px-3.5 py-2.5 text-xs text-amber-200"
+              >
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>
+                    Test resistor coil changed after recording {readings.length} reading(s). Existing rows and Result remain visible and frozen for{' '}
+                    <strong>{OHM_RESISTORS[recordedResistorId].label}</strong>. Restore the recorded coil to add more rows, or clear the table to measure{' '}
+                    <strong>{activeResistor.label}</strong>.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleRestoreRecordedResistor}
+                  data-testid="ohm-restore-setup"
+                  className="px-3 py-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono font-bold text-xs cursor-pointer shrink-0"
+                >
+                  Restore {OHM_RESISTORS[recordedResistorId].shortLabel}
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Sliding Rheostat Control */}
@@ -624,14 +660,16 @@ export const OhmsLawPage: React.FC<OhmsLawPageProps> = ({ onBackHome }) => {
               {OHMS_LAW_TEXTS.addReadingButton}
             </button>
 
-            {!liveValidation.allowed && liveValidation.warning && (
-              <span
-                data-testid="ohm-add-disabled-reason"
-                className="text-xs text-amber-300/90 leading-snug"
-              >
-                {liveValidation.warning}
-              </span>
-            )}
+            {!liveValidation.allowed &&
+              liveValidation.warning &&
+              !liveValidation.isDuplicate && (
+                <span
+                  data-testid="ohm-add-disabled-reason"
+                  className="text-xs text-amber-300/90 leading-snug"
+                >
+                  {liveValidation.warning}
+                </span>
+              )}
           </div>
 
           {/* Explicit Click Alert */}
@@ -751,6 +789,7 @@ export const OhmsLawPage: React.FC<OhmsLawPageProps> = ({ onBackHome }) => {
         formula={OHMS_LAW_REPORT.formula}
         steps={calculationSteps}
         summaryLines={calculationSummary}
+        emptyText={`Record at least ${MIN_READINGS_FOR_OHMS_LAW} distinct (I, V) readings above to compute R = V / I, mean resistance, and graph slope step by step.`}
       />
 
       {/* Section 6: Result and Percentage Error — strictly locked before 3 distinct readings */}
@@ -758,6 +797,14 @@ export const OhmsLawPage: React.FC<OhmsLawPageProps> = ({ onBackHome }) => {
         readingsCount={summary.distinctCount}
         minReadings={MIN_READINGS_FOR_OHMS_LAW}
         locked={!resultUnlocked}
+        notice={
+          hasResistorMismatch && recordedResistorId ? (
+            <span>
+              <strong>Frozen on recorded setup ({OHM_RESISTORS[recordedResistorId].label}):</strong>{' '}
+              The live selector now points to {activeResistor.label}, but these results remain calculated strictly from your {summary.distinctCount} recorded readings for {OHM_RESISTORS[recordedResistorId].label}.
+            </span>
+          ) : undefined
+        }
         items={[
           {
             label: 'Graph Slope Resistance (R)',

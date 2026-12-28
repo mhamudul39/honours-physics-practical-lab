@@ -375,12 +375,10 @@ export function computeSingleSlitSummary(
       Math.abs(base.screenDistanceM - currentScreenDistanceM) > 1e-6);
 
   const hasEnough = distinctOrderCount >= SINGLE_SLIT_MIN_READINGS;
-  const isUnlocked = hasEnough && !hasSetupMismatch;
+  const isUnlocked = hasEnough;
 
   let unlockReason: string | null = null;
-  if (hasSetupMismatch && base) {
-    unlockReason = `Apparatus constants changed from recorded setup (a = ${base.slitWidthMm.toFixed(2)} mm, D = ${base.screenDistanceM.toFixed(2)} m). Restore the recorded setup or clear readings to unlock results.`;
-  } else if (!hasEnough) {
+  if (!hasEnough) {
     const rem = SINGLE_SLIT_MIN_READINGS - distinctOrderCount;
     unlockReason = `Record at least ${SINGLE_SLIT_MIN_READINGS} distinct dark minimum orders (${rem} more required) to compute wavelength λ.`;
   }
@@ -430,7 +428,7 @@ export function computeSingleSlitSummary(
     distinctOrderCount,
     minReadingsRequired: SINGLE_SLIT_MIN_READINGS,
     isUnlocked: true,
-    hasSetupMismatch: false,
+    hasSetupMismatch,
     recordedSourceId,
     recordedSlitWidthMm,
     recordedScreenDistanceM,

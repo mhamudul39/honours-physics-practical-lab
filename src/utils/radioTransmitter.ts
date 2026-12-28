@@ -326,38 +326,13 @@ export function computeTransmitterSummary(
   const mValues = readings.map((r) => computeModIndexFromEnvelope(r.aMaxV, r.aMinV));
   const meanModIndex = mValues.reduce((s, v) => s + v, 0) / mValues.length;
 
-  if (benchMismatch) {
-    return {
-      totalReadings,
-      distinctVmCount,
-      minReadingsRequired: TX_MIN_READINGS,
-      recordedBenchId,
-      benchMismatch: true,
-      isUnlocked: false,
-      unlockReason: 'Transmitter module mismatch. Restore the recorded module or clear the table to unlock results.',
-      carrierFreqKhz: latest.carrierFreqKhz,
-      latestModFreqKhz: latest.modFreqKhz,
-      latestLsbKhz: latest.lsbKhz,
-      latestUsbKhz: latest.usbKhz,
-      latestBandwidthKhz: roundTo(2 * latest.modFreqKhz, 2),
-      latestModIndex: computeModIndexFromEnvelope(latest.aMaxV, latest.aMinV),
-      meanModIndex,
-      olsSlopePerV: null,
-      olsIntercept: null,
-      fitMinVm: null,
-      fitMaxVm: null,
-      nominalSensitivityPerV: null,
-      sensitivityErrorPct: null,
-    };
-  }
-
   if (distinctVmCount < TX_MIN_READINGS) {
     return {
       totalReadings,
       distinctVmCount,
       minReadingsRequired: TX_MIN_READINGS,
       recordedBenchId,
-      benchMismatch: false,
+      benchMismatch,
       isUnlocked: false,
       unlockReason: `Record ${TX_MIN_READINGS - distinctVmCount} more distinct V_m reading(s) to compute modulation linearity and unlock final results.`,
       carrierFreqKhz: latest.carrierFreqKhz,
@@ -405,7 +380,7 @@ export function computeTransmitterSummary(
     distinctVmCount,
     minReadingsRequired: TX_MIN_READINGS,
     recordedBenchId,
-    benchMismatch: false,
+    benchMismatch,
     isUnlocked: true,
     unlockReason: null,
     carrierFreqKhz: latest.carrierFreqKhz,

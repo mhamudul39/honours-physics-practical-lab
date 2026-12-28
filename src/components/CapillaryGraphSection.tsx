@@ -203,13 +203,13 @@ export const CapillaryGraphSection: React.FC<CapillaryGraphSectionProps> = ({
               Inverse Tube Radius 1/r (mm⁻¹)
             </text>
             <text
-              x={16}
+              x={18}
               y={padT + plotH / 2}
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="11.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
-              transform={`rotate(-90 16 ${padT + plotH / 2})`}
+              transform={`rotate(-90 18 ${padT + plotH / 2})`}
             >
               Capillary Rise h (cm)
             </text>

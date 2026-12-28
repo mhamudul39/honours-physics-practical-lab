@@ -40,21 +40,38 @@ import {
   validateFetReading,
 } from '../utils/fetMosfet';
 import type { PrintGraphConfig } from '../utils/printGraphMath';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 
 const EXPERIMENT_ID = 'fet-mosfet-characteristics';
 
 export const FetMosfetPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<FetReading>(EXPERIMENT_ID, {
+    dedupeKey: (r) => `${r.mode}:${r.vgsV.toFixed(2)}:${r.vdsV.toFixed(2)}`,
+  });
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        deviceId: (readings[0]?.deviceId ?? 'jfet-bfw10') as FetDeviceId,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // Both gate (V_GG) and drain (V_DD) DC supplies ALWAYS start OFF (including after reload)
   const [powerOn, setPowerOn] = useState(false);
-  const [deviceId, setDeviceId] = useState<FetDeviceId>('jfet-bfw10');
+  const [deviceId, setDeviceId] = useState<FetDeviceId>(initialSettings.deviceId);
   const [mode, setMode] = useState<FetSweepMode>('drain');
-  const [vgsV, setVgsV] = useState(FET_DEVICES['jfet-bfw10'].defaultVgsV);
-  const [vdsV, setVdsV] = useState(FET_DEVICES['jfet-bfw10'].defaultVdsV);
+  const [vgsV, setVgsV] = useState(FET_DEVICES[initialSettings.deviceId].defaultVgsV);
+  const [vdsV, setVdsV] = useState(FET_DEVICES[initialSettings.deviceId].defaultVdsV);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings, clearReadings] = useExperimentReadings<FetReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { deviceId });
 
   const device = FET_DEVICES[deviceId];
 
@@ -95,7 +112,7 @@ export const FetMosfetPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => 
     setVdsV(FET_DEVICES[nextDevice].defaultVdsV);
     setStatusMessage(
       readings.length > 0 && readings[0].deviceId !== nextDevice
-        ? 'Transistor device changed after recording readings. Existing rows stay frozen; restore the recorded device or clear the table to continue.'
+        ? 'Transistor device changed after recording readings. Existing rows and Result stay visible and frozen under the recorded device.'
         : `Selected ${FET_DEVICES[nextDevice].safeLabel}.`
     );
   };
@@ -505,8 +522,8 @@ export const FetMosfetPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => 
               <span>
                 Device changed after recording {summary.totalReadings} reading(s) on{' '}
                 <strong>{FET_DEVICES[summary.recordedDeviceId].safeLabel}</strong>. Existing rows
-                stay frozen and Result is locked until you restore the recorded device or clear the
-                table.
+                and Result remain visible and frozen under the recorded device. Restore the recorded
+                device to add more readings, or clear the table to start a new series.
               </span>
             </div>
             <button
@@ -604,7 +621,10 @@ export const FetMosfetPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => 
         </div>
 
         {/* Status / Gate Reason */}
-        {(statusMessage || !validation.ok) && (
+        {(statusMessage ||
+          (!validation.ok &&
+            validation.reason &&
+            !/duplicate|already recorded/i.test(validation.reason))) && (
           <div className="space-y-1">
             {statusMessage && (
               <p
@@ -614,11 +634,13 @@ export const FetMosfetPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => 
                 {statusMessage}
               </p>
             )}
-            {!validation.ok && validation.reason && (
-              <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="fet-gate-reason">
-                Note: {validation.reason}
-              </p>
-            )}
+            {!validation.ok &&
+              validation.reason &&
+              !/duplicate|already recorded/i.test(validation.reason) && (
+                <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="fet-gate-reason">
+                  Note: {validation.reason}
+                </p>
+              )}
           </div>
         )}
 
@@ -738,6 +760,15 @@ export const FetMosfetPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => 
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
         requirementLabel="Drain & Transfer readings"
+        notice={
+          summary.deviceMismatch && summary.recordedDeviceId ? (
+            <span>
+              <strong>Frozen on recorded device:</strong> Results stay visible and frozen for{' '}
+              <strong>{FET_DEVICES[summary.recordedDeviceId].safeLabel}</strong>. Restore the
+              recorded device to add more readings, or clear the table to start fresh.
+            </span>
+          ) : undefined
+        }
         items={[
           {
             label: 'Transconductance g_m',

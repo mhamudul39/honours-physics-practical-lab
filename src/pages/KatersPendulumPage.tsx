@@ -1025,7 +1025,7 @@ export const KatersPendulumPage: React.FC<KatersPendulumPageProps> = ({
               <text x={padL + plotW / 2} y={GH - 8} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                 Position x (cm)
               </text>
-              <text x={14} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 14 ${padT + plotH / 2})`}>
+              <text x={17} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 17 ${padT + plotH / 2})`}>
                 T (s)
               </text>
 

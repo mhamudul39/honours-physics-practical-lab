@@ -21,7 +21,11 @@ import { MobileStickyBar } from '../components/MobileStickyBar';
 import { ResolvingPowerGratingSvg } from '../components/ResolvingPowerGratingSvg';
 import { ResolvingPowerGraph } from '../components/ResolvingPowerGraph';
 import type { PrintGraphSeries } from '../utils/printGraphMath';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import {
   RESOLVING_POWER_REPORT,
   RESOLVING_POWER_TEXTS,
@@ -54,18 +58,31 @@ const WIDTH_PRESETS_CM = [0.1, 0.2, 0.3, 0.4, 0.5];
 export const ResolvingPowerGratingPage: React.FC<ResolvingPowerGratingPageProps> = ({
   onBackHome,
 }) => {
+  const initialSetup = useMemo(
+    () =>
+      loadInitialSettings('resolving-power-grating', {
+        linesPerCmInput: String(GRATING_DEFAULT_LINES_PER_CM),
+        widthCm: GRATING_DEFAULT_WIDTH_CM,
+      }),
+    []
+  );
   // Sodium lamp ALWAYS starts power OFF (including after reload)
   const [powerOn, setPowerOn] = useState(false);
-  const [linesPerCmInput, setLinesPerCmInput] = useState<string>(
-    String(GRATING_DEFAULT_LINES_PER_CM)
-  );
-  const [widthCm, setWidthCm] = useState<number>(GRATING_DEFAULT_WIDTH_CM);
+  const [linesPerCmInput, setLinesPerCmInput] = useState<string>(initialSetup.linesPerCmInput);
+  const [widthCm, setWidthCm] = useState<number>(initialSetup.widthCm);
   const [telescopeAngleDeg, setTelescopeAngleDeg] = useState<number>(0);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
   const [readings, setReadings, clearReadings] =
-    useExperimentReadings<GratingReading>('resolving-power-grating');
+    useExperimentReadings<GratingReading>('resolving-power-grating', {
+      dedupeKey: (r) => String(r.order),
+    });
+
+  usePersistExperimentSettings('resolving-power-grating', {
+    linesPerCmInput,
+    widthCm,
+  });
 
   const parsedN = Number(linesPerCmInput);
   const isNValid =
@@ -604,8 +621,9 @@ export const ResolvingPowerGratingPage: React.FC<ResolvingPowerGratingPageProps>
                 <span>
                   Setup constant changed ({summary.mismatchDetails.join(', ')}) after recording{' '}
                   {summary.totalReadings} reading{summary.totalReadings === 1 ? '' : 's'}. Existing
-                  readings stay frozen below and the final result is locked until you restore the
-                  recorded setup or clear readings.
+                  readings and the final result stay visible and frozen at the recorded setup
+                  (N = {summary.recordedLinesPerCm} lines/cm, W = {summary.recordedWidthCm?.toFixed(2)} cm).
+                  Restore the recorded setup to record more orders, or clear readings to start fresh.
                 </span>
               </div>
               <button
@@ -830,12 +848,19 @@ export const ResolvingPowerGratingPage: React.FC<ResolvingPowerGratingPageProps>
         emptyText="Record diffraction order readings in the table above to compute resolving power R, Δλ_min, and sodium doublet wavelengths step by step."
       />
 
-      {/* Result & Percentage Error (strictly locked below 3 distinct orders OR during setup mismatch) */}
+      {/* Result & Percentage Error (frozen on recorded setup when constants change) */}
       <ResultSection
         readingsCount={summary.totalReadings}
         minReadings={summary.minReadingsRequired}
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
+        notice={
+          summary.hasSetupMismatch &&
+          summary.recordedLinesPerCm !== null &&
+          summary.recordedWidthCm !== null
+            ? `Showing frozen result from your ${summary.totalReadings} recorded order(s) at N = ${summary.recordedLinesPerCm} lines/cm, W = ${summary.recordedWidthCm.toFixed(2)} cm. Current setup controls differ — restore the recorded setup above to add more orders.`
+            : undefined
+        }
         items={[
           {
             label:
@@ -878,7 +903,7 @@ export const ResolvingPowerGratingPage: React.FC<ResolvingPowerGratingPageProps>
               summary.isUnlocked &&
               summary.lambdaD2Nm !== null &&
               summary.lambdaD1Nm !== null
-                ? `${summary.lambdaD2Nm.toFixed(1)} / ${summary.lambdaD1Nm.toFixed(1)} nm`
+                ? `${summary.lambdaD2Nm.toFixed(2)} / ${summary.lambdaD1Nm.toFixed(2)} nm`
                 : '—',
             subValue:
               summary.isUnlocked && summary.percentErrorMean !== null

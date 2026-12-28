@@ -295,14 +295,6 @@ export function computeAfSummary(
     bandwidthErrorPct: null,
   };
 
-  if (stageMismatch) {
-    return {
-      ...lockedBase,
-      unlockReason:
-        'Amplifier stage was changed after recording readings. Restore the recorded stage or clear the table to unlock results.',
-    };
-  }
-
   if (totalReadings < AF_MIN_READINGS) {
     return {
       ...lockedBase,
@@ -387,7 +379,7 @@ export function computeAfSummary(
     totalReadings,
     minReadingsRequired: AF_MIN_READINGS,
     recordedStageId,
-    stageMismatch: false,
+    stageMismatch,
     isUnlocked: true,
     unlockReason: null,
     midbandGain,

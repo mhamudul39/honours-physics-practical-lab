@@ -272,8 +272,8 @@ export function computeCompoundSummary(
   const minL = Math.min(...distinctLs);
   const maxL = Math.max(...distinctLs);
 
-  // Need readings spanning both inner (l < k) and outer (l > k) branches for reliable conjugate fit
-  const canFitConjugate = distinctLs.length >= 2 && minL <= 26 && maxL >= 31;
+  // Need readings spanning both inner (l <= 25 cm) and outer (l >= 30 cm) branches for reliable conjugate fit
+  const canFitConjugate = distinctLs.length >= 2 && minL <= 25 && maxL >= 30;
 
   if (canFitConjugate) {
     const n = readings.length;

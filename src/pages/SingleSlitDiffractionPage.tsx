@@ -35,7 +35,11 @@ import {
   computeSingleSlitSummary,
   validateSingleSlitReading,
 } from '../utils/singleSlitDiffraction';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import { CalculationSection, CalculationStep } from '../components/CalculationSection';
 import { ConfirmClearButton } from '../components/ConfirmClearButton';
 import { ExperimentShell } from '../components/ExperimentShell';
@@ -53,18 +57,33 @@ const SLUG = 'single-slit-diffraction';
 const DISTANCE_PRESETS_M = [0.8, 1.0, 1.2, 1.5, 1.8] as const;
 
 export const SingleSlitDiffractionPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const initialSetup = useMemo(
+    () =>
+      loadInitialSettings(SLUG, {
+        sourceId: 'red-laser' as SingleSlitSourceId,
+        slitWidthInput: SINGLE_SLIT_DEFAULT_A_MM.toFixed(2),
+        screenDistanceM: SINGLE_SLIT_DEFAULT_D_M,
+      }),
+    []
+  );
   // Source starts strictly OFF (including on reload)
   const [powerOn, setPowerOn] = useState(false);
-  const [sourceId, setSourceId] = useState<SingleSlitSourceId>('red-laser');
-  const [slitWidthInput, setSlitWidthInput] = useState<string>(
-    SINGLE_SLIT_DEFAULT_A_MM.toFixed(2)
-  );
-  const [screenDistanceM, setScreenDistanceM] = useState<number>(SINGLE_SLIT_DEFAULT_D_M);
+  const [sourceId, setSourceId] = useState<SingleSlitSourceId>(initialSetup.sourceId);
+  const [slitWidthInput, setSlitWidthInput] = useState<string>(initialSetup.slitWidthInput);
+  const [screenDistanceM, setScreenDistanceM] = useState<number>(initialSetup.screenDistanceM);
   const [eyepiecePosMm, setEyepiecePosMm] = useState<number>(0);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings, clearReadings] = useExperimentReadings<SingleSlitReading>(SLUG);
+  const [readings, setReadings, clearReadings] = useExperimentReadings<SingleSlitReading>(SLUG, {
+    dedupeKey: (r) => String(r.order),
+  });
+
+  usePersistExperimentSettings(SLUG, {
+    sourceId,
+    slitWidthInput,
+    screenDistanceM,
+  });
 
   const parsedSlitWidthMm = useMemo(() => {
     const num = Number(slitWidthInput);
@@ -565,12 +584,12 @@ export const SingleSlitDiffractionPage: React.FC<ExperimentPageProps> = ({ onBac
               <div className="flex items-start gap-2 text-amber-200">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
                 <span>
-                  Constants changed after recording. Your {readings.length} recorded reading(s) remain frozen at{' '}
+                  Constants changed after recording. Your {readings.length} recorded reading(s) and final result remain visible and frozen at{' '}
                   <strong className="font-mono">
                     a = {summary.recordedSlitWidthMm.toFixed(2)} mm, D ={' '}
                     {summary.recordedScreenDistanceM.toFixed(2)} m
-                  </strong>{' '}
-                  and final results are locked until you restore the recorded setup or clear the table.
+                  </strong>
+                  . Restore the recorded setup to add more readings, or clear the table to start a new setup.
                 </span>
               </div>
               <button
@@ -766,6 +785,13 @@ export const SingleSlitDiffractionPage: React.FC<ExperimentPageProps> = ({ onBac
         minReadings={summary.minReadingsRequired}
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
+        notice={
+          summary.hasSetupMismatch &&
+          summary.recordedSlitWidthMm !== null &&
+          summary.recordedScreenDistanceM !== null
+            ? `Showing frozen result from your ${summary.totalReadings} recorded reading(s) at a = ${summary.recordedSlitWidthMm.toFixed(2)} mm, D = ${summary.recordedScreenDistanceM.toFixed(2)} m. Current setup controls differ — restore the recorded setup above to add more orders.`
+            : undefined
+        }
         items={[
           {
             label: 'Measured Wavelength λ (from Slope)',

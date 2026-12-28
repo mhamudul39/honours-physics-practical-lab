@@ -33,7 +33,11 @@ import {
   computeHybridSummary,
   validateHybridReading,
 } from '../utils/transistorHybridParams';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import { CalculationSection, CalculationStep } from '../components/CalculationSection';
 import { ConfirmClearButton } from '../components/ConfirmClearButton';
 import { ExperimentShell } from '../components/ExperimentShell';
@@ -49,9 +53,27 @@ import { TransistorHybridSvg } from '../components/TransistorHybridSvg';
 const SLUG = 'transistor-ce-hybrid-params';
 
 export const TransistorHybridParamsPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<HybridReading>(SLUG, {
+    dedupeKey: (r) =>
+      r.mode === 'output'
+        ? `out:${r.transistorId}:${r.ibUa.toFixed(1)}:${r.vceV.toFixed(1)}`
+        : `in:${r.transistorId}:${r.vceV.toFixed(1)}:${r.vbeV.toFixed(3)}`,
+  });
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(SLUG, {
+        transistorId: (readings[0]?.transistorId ?? 'bc547b') as HybridTransistorId,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // DC bias power supplies start strictly OFF (including on reload)
   const [powerOn, setPowerOn] = useState(false);
-  const [transistorId, setTransistorId] = useState<HybridTransistorId>('bc547b');
+  const [transistorId, setTransistorId] = useState<HybridTransistorId>(
+    initialSettings.transistorId
+  );
   const [mode, setMode] = useState<HybridCurveMode>('output');
   const [selectedIbUa, setSelectedIbUa] = useState<number>(HYBRID_Q_IB_UA);
   const [selectedVceV, setSelectedVceV] = useState<number>(HYBRID_Q_VCE_V);
@@ -59,7 +81,7 @@ export const TransistorHybridParamsPage: React.FC<ExperimentPageProps> = ({ onBa
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings, clearReadings] = useExperimentReadings<HybridReading>(SLUG);
+  usePersistExperimentSettings(SLUG, { transistorId });
 
   const live = useMemo(
     () =>
@@ -462,11 +484,11 @@ export const TransistorHybridParamsPage: React.FC<ExperimentPageProps> = ({ onBa
             <div className="flex items-start gap-2 text-amber-200">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
               <span>
-                Transistor specimen changed after recording. Your {readings.length} recorded reading(s) remain frozen under{' '}
+                Transistor specimen changed after recording. Your {readings.length} recorded reading(s) and Result remain visible and frozen under{' '}
                 <strong className="font-mono">
                   {HYBRID_TRANSISTORS[summary.recordedTransistorId].label}
-                </strong>{' '}
-                and hybrid parameters are locked until you restore the recorded specimen or clear the table.
+                </strong>
+                . Restore the recorded specimen to record more rows, or clear the table to start a new dataset.
               </span>
             </div>
             <button
@@ -629,7 +651,9 @@ export const TransistorHybridParamsPage: React.FC<ExperimentPageProps> = ({ onBa
               <span className="text-amber-200" data-testid="hparam-status-msg">
                 {statusMessage}
               </span>
-            ) : !validation.ok ? (
+            ) : !validation.ok &&
+              validation.reason &&
+              !/duplicate|already recorded/i.test(validation.reason) ? (
               <span className="text-slate-400" data-testid="hparam-gate-reason">
                 {validation.reason}
               </span>
@@ -757,6 +781,16 @@ export const TransistorHybridParamsPage: React.FC<ExperimentPageProps> = ({ onBa
         minReadings={summary.minReadingsRequired}
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
+        notice={
+          summary.hasSetupMismatch && summary.recordedTransistorId ? (
+            <span>
+              <strong>
+                Frozen on recorded specimen ({HYBRID_TRANSISTORS[summary.recordedTransistorId].label}):
+              </strong>{' '}
+              The selector now shows {HYBRID_TRANSISTORS[transistorId].label}, but your readings and h-parameters remain frozen under the recorded specimen.
+            </span>
+          ) : undefined
+        }
         items={[
           {
             label: 'Forward Current Gain h_fe',

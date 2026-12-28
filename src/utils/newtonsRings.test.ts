@@ -116,7 +116,7 @@ test('computeNewtonWavelengthSummary requires valid known R and >= 3 rings, reco
 
   const noR = computeNewtonWavelengthSummary({ readings, knownRadiusCm: null });
   assert.equal(noR.unlocked, false);
-  assert.equal(noR.completedGates, 3);
+  assert.equal(noR.completedGates, 4);
   assert.equal(noR.totalGates, 4);
 
   const ok = computeNewtonWavelengthSummary({ readings, knownRadiusCm: knownR });

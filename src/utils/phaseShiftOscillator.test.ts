@@ -61,6 +61,8 @@ test('computePsoSummary locks below 3 distinct RC settings, recovers slope 1/(2 
 
   const mismatch = computePsoSummary(rows, 'bjt-ce');
   assert.equal(mismatch.stageMismatch, true);
-  assert.equal(mismatch.isUnlocked, false);
+  assert.equal(mismatch.isUnlocked, true);
+  assert.equal(mismatch.recordedStageId, 'opamp-741');
+  assert.equal(mismatch.fit?.experimentalConst, s3.fit?.experimentalConst);
   assert.equal(mismatch.totalReadings, 3);
 });

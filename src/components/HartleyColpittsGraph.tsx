@@ -173,20 +173,20 @@ export const HartleyColpittsGraph: React.FC<HartleyColpittsGraphProps> = ({
                 : '1 / √(L C_eq) (× 10⁵ s⁻¹)'}
             </text>
             <text
-              x={16}
+              x={18}
               y={padT + plotH / 2}
               textAnchor="middle"
               fill="#e2e8f0"
               fontSize="11"
               fontFamily="sans-serif"
               fontWeight="600"
-              transform={`rotate(-90 16 ${padT + plotH / 2})`}
+              transform={`rotate(-90 18 ${padT + plotH / 2})`}
             >
               Measured Frequency f (kHz)
             </text>
 
             {/* Best-fit line strictly within recorded range [minX, maxX] */}
-            {activeFit && !summary.benchMismatch && (
+            {activeFit && (
               <line
                 x1={toX(activeFit.minX)}
                 y1={toY(activeFit.slopeKhzPer1e5 * activeFit.minX + activeFit.interceptKhz)}
@@ -236,7 +236,7 @@ export const HartleyColpittsGraph: React.FC<HartleyColpittsGraphProps> = ({
               />
               {isHartley ? 'Hartley Measured f = 1/T' : 'Colpitts Measured f = 1/T'}
             </span>
-            {activeFit && !summary.benchMismatch && (
+            {activeFit && (
               <span className="inline-flex items-center gap-1.5 text-amber-300">
                 <span className="w-4 h-0.5 bg-amber-400 inline-block" />
                 Best-Fit Line (Recorded Range Only)

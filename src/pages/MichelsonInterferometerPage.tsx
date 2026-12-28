@@ -31,7 +31,11 @@ import {
   computeMichelsonSummary,
   validateMichelsonReading,
 } from '../utils/michelsonInterferometer';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import { CalculationSection, CalculationStep } from '../components/CalculationSection';
 import { ConfirmClearButton } from '../components/ConfirmClearButton';
 import { ExperimentShell } from '../components/ExperimentShell';
@@ -47,14 +51,22 @@ import { ResultSection } from '../components/ResultSection';
 const SLUG = 'michelson-interferometer';
 
 export const MichelsonInterferometerPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const initialSetup = useMemo(
+    () => loadInitialSettings(SLUG, { sourceId: 'hene-red' as MichelsonSourceId }),
+    []
+  );
   // Light source starts strictly OFF (including after reload)
   const [powerOn, setPowerOn] = useState(false);
-  const [sourceId, setSourceId] = useState<MichelsonSourceId>('hene-red');
+  const [sourceId, setSourceId] = useState<MichelsonSourceId>(initialSetup.sourceId);
   const [displacementUm, setDisplacementUm] = useState<number>(0);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings, clearReadings] = useExperimentReadings<MichelsonReading>(SLUG);
+  const [readings, setReadings, clearReadings] = useExperimentReadings<MichelsonReading>(SLUG, {
+    dedupeKey: (r) => String(r.fringeCountN),
+  });
+
+  usePersistExperimentSettings(SLUG, { sourceId });
 
   const live = useMemo(
     () => computeMichelsonLiveState(powerOn, sourceId, displacementUm),
@@ -442,11 +454,11 @@ export const MichelsonInterferometerPage: React.FC<ExperimentPageProps> = ({ onB
             <div className="flex items-start gap-2 text-amber-200">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
               <span>
-                Light source changed after recording. Your {readings.length} recorded reading(s) remain frozen under{' '}
+                Light source changed after recording. Your {readings.length} recorded reading(s) and final result remain visible and frozen under{' '}
                 <strong className="font-mono">
                   {MICHELSON_SOURCES[summary.recordedSourceId].label}
-                </strong>{' '}
-                and final results are locked until you restore the recorded source or clear the table.
+                </strong>
+                . Restore the recorded source to add more readings, or clear the table to start a new source.
               </span>
             </div>
             <button
@@ -640,6 +652,11 @@ export const MichelsonInterferometerPage: React.FC<ExperimentPageProps> = ({ onB
         minReadings={summary.minReadingsRequired}
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
+        notice={
+          summary.hasSetupMismatch && summary.recordedSourceId
+            ? `Showing frozen result from your ${summary.totalReadings} recorded reading(s) under ${MICHELSON_SOURCES[summary.recordedSourceId].label}. Current light source differs — restore the recorded source above to add more readings.`
+            : undefined
+        }
         items={[
           {
             label: 'Measured Wavelength λ (2 × Slope)',

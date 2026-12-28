@@ -399,32 +399,6 @@ export function computeFetSummary(
   const bestTransferVdsV = bestTransferGroup.length > 0 ? bestTransferGroup[0].vdsV : null;
   const bestTransferActiveCount = bestTransferGroup.length;
 
-  if (deviceMismatch) {
-    return {
-      totalReadings,
-      drainReadingsCount: drainReadings.length,
-      transferReadingsCount: transferReadings.length,
-      bestDrainSatCount,
-      bestDrainVgsV,
-      bestTransferActiveCount,
-      bestTransferVdsV,
-      recordedDeviceId,
-      deviceMismatch: true,
-      isUnlocked: false,
-      unlockReason:
-        'Device changed after recording readings. Restore the recorded transistor or clear the table to unlock results.',
-      measuredGmMs: null,
-      theoreticalGmMs: null,
-      gmErrorPct: null,
-      measuredRdOhm: null,
-      theoreticalRdOhm: null,
-      rdErrorPct: null,
-      measuredVpOrThV: null,
-      theoreticalVpOrThV: null,
-      vpErrorPct: null,
-    };
-  }
-
   // Dynamic drain resistance r_d from saturation drain group
   let measuredRdOhm: number | null = null;
   let theoreticalRdOhm: number | null = null;
@@ -509,7 +483,7 @@ export function computeFetSummary(
     bestTransferActiveCount,
     bestTransferVdsV,
     recordedDeviceId,
-    deviceMismatch: false,
+    deviceMismatch,
     isUnlocked,
     unlockReason: isUnlocked
       ? null

@@ -19,15 +19,17 @@ const DEFAULT_COLORS = ['#0f172a', '#0369a1', '#b45309', '#15803d'];
  */
 export const PrintReportGraph: React.FC<PrintReportGraphProps> = ({ graph }) => {
   const width = 680;
-  const height = 245;
-  const padLeft = 68;
+  const height = 280;
+  const padLeft = 72;
   const padRight = 24;
-  const padTop = 26;
+  const padTop = 24;
   const padBottom = 46;
   const plotLeft = padLeft;
   const plotRight = width - padRight;
   const plotTop = padTop;
   const plotBottom = height - padBottom;
+  const yLabelFontSize =
+    graph.yLabel.length > 36 ? 9.5 : graph.yLabel.length > 26 ? 10.5 : 11;
 
   const allPoints = graph.series.flatMap((s) =>
     s.points.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y))
@@ -194,20 +196,20 @@ export const PrintReportGraph: React.FC<PrintReportGraphProps> = ({ graph }) => 
           x={(plotLeft + plotRight) / 2}
           y={height - 8}
           textAnchor="middle"
-          fontSize="11.5"
+          fontSize="11"
           fontWeight="600"
           fill="#0f172a"
         >
           {graph.xLabel}
         </text>
         <text
-          x={18}
+          x={17}
           y={(plotTop + plotBottom) / 2}
           textAnchor="middle"
-          fontSize="11.5"
+          fontSize={yLabelFontSize}
           fontWeight="600"
           fill="#0f172a"
-          transform={`rotate(-90 18 ${(plotTop + plotBottom) / 2})`}
+          transform={`rotate(-90 17 ${(plotTop + plotBottom) / 2})`}
         >
           {graph.yLabel}
         </text>

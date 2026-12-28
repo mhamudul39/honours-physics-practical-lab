@@ -44,21 +44,38 @@ import {
   validatePeReading,
 } from '../utils/photoelectricEffect';
 import type { PrintGraphConfig } from '../utils/printGraphMath';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 
 const EXPERIMENT_ID = 'photoelectric-effect';
 
 export const PhotoelectricEffectPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<PeReading>(EXPERIMENT_ID, {
+    dedupeKey: (r) => `${r.wavelengthNm}`,
+  });
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        cathodeId: (readings[0]?.cathodeId ?? 'tube-a') as PeCathodeId,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // Mercury lamp & retarding DC supply ALWAYS start OFF (including after reload)
   const [powerOn, setPowerOn] = useState(false);
-  const [cathodeId, setCathodeId] = useState<PeCathodeId>('tube-a');
+  const [cathodeId, setCathodeId] = useState<PeCathodeId>(initialSettings.cathodeId);
   const [wavelengthNm, setWavelengthNm] = useState<number>(365);
   const [retardingVoltageV, setRetardingVoltageV] = useState<number>(0);
   const [intensityPct, setIntensityPct] = useState<number>(100);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings, clearReadings] = useExperimentReadings<PeReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { cathodeId });
 
   const live = useMemo(
     () =>
@@ -92,7 +109,7 @@ export const PhotoelectricEffectPage: React.FC<ExperimentPageProps> = ({ onBackH
     setRetardingVoltageV(0);
     if (readings.length > 0 && readings[0].cathodeId !== nextCathode) {
       setStatusMessage(
-        'Photocell cathode changed after recording. Existing rows stay frozen; restore the recorded photocell or clear the table.'
+        'Photocell cathode changed after recording. Existing rows and Result stay visible and frozen under the recorded photocell.'
       );
     } else {
       setStatusMessage(`Installed ${PE_CATHODES[nextCathode].safeLabel}.`);
@@ -484,8 +501,9 @@ export const PhotoelectricEffectPage: React.FC<ExperimentPageProps> = ({ onBackH
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 Photocell changed after recording {summary.totalReadings} reading(s).{' '}
-                <strong>{summary.mismatchDetail}</strong> Existing rows stay frozen and Result is
-                locked until you restore the recorded photocell or clear the table.
+                <strong>{summary.mismatchDetail}</strong> Existing rows and Result remain visible and
+                frozen under the recorded photocell. Restore the recorded photocell to add more
+                readings, or clear the table to start a new series.
               </span>
             </div>
             <button
@@ -603,7 +621,10 @@ export const PhotoelectricEffectPage: React.FC<ExperimentPageProps> = ({ onBackH
         </div>
 
         {/* Status / Gate Reason */}
-        {(statusMessage || !validation.ok) && (
+        {(statusMessage ||
+          (!validation.ok &&
+            validation.reason &&
+            !/duplicate|already recorded/i.test(validation.reason))) && (
           <div className="space-y-1">
             {statusMessage && (
               <p
@@ -613,11 +634,13 @@ export const PhotoelectricEffectPage: React.FC<ExperimentPageProps> = ({ onBackH
                 {statusMessage}
               </p>
             )}
-            {!validation.ok && validation.reason && (
-              <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="pe-gate-reason">
-                Note: {validation.reason}
-              </p>
-            )}
+            {!validation.ok &&
+              validation.reason &&
+              !/duplicate|already recorded/i.test(validation.reason) && (
+                <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="pe-gate-reason">
+                  Note: {validation.reason}
+                </p>
+              )}
           </div>
         )}
 
@@ -731,6 +754,14 @@ export const PhotoelectricEffectPage: React.FC<ExperimentPageProps> = ({ onBackH
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
         requirementLabel="Distinct spectral wavelengths"
+        notice={
+          summary.setupMismatch && summary.mismatchDetail ? (
+            <span>
+              <strong>Frozen on recorded photocell:</strong> {summary.mismatchDetail} Your readings
+              and photoelectric results stay visible and frozen under the recorded photocell.
+            </span>
+          ) : undefined
+        }
         items={[
           {
             label: "Planck's Constant h",

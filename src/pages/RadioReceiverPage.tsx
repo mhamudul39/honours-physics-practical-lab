@@ -43,20 +43,41 @@ import {
   createReceiverReading,
   validateReceiverReading,
 } from '../utils/radioReceiver';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 
 const EXPERIMENT_ID = 'transistor-radio-receiver';
 
 export const RadioReceiverPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<ReceiverReading>(
+    EXPERIMENT_ID,
+    {
+      dedupeKey: (r) => `${Math.round(r.signalFreqKhz)}`,
+    }
+  );
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        benchId: (readings[0]?.benchId ?? 'coil-mw-a') as ReceiverBenchId,
+        capInput: readings[0] ? String(Math.round(readings[0].tuningCapPf)) : '125',
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // Receiver +9 V DC supply ALWAYS starts OFF (including after reload)
   const [powerOn, setPowerOn] = useState(false);
-  const [benchId, setBenchId] = useState<ReceiverBenchId>('coil-mw-a');
-  const [capInput, setCapInput] = useState('125');
+  const [benchId, setBenchId] = useState<ReceiverBenchId>(initialSettings.benchId);
+  const [capInput, setCapInput] = useState(initialSettings.capInput);
   const [freqKhz, setFreqKhz] = useState(1006);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings, clearReadings] = useExperimentReadings<ReceiverReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { benchId, capInput });
 
   const parsedCap = Number.parseFloat(capInput);
 
@@ -102,7 +123,7 @@ export const RadioReceiverPage: React.FC<ExperimentPageProps> = ({ onBackHome })
     setBenchId(nextBench);
     setStatusMessage(
       readings.length > 0 && readings[0].benchId !== nextBench
-        ? 'Tank coil changed after recording readings. Existing rows stay frozen; restore the recorded setup or clear the table to continue.'
+        ? 'Tank coil changed after recording readings. Existing rows and Result stay visible and frozen under the recorded setup.'
         : `Selected ${RECEIVER_BENCHES[nextBench].safeLabel}.`
     );
   };
@@ -456,7 +477,9 @@ export const RadioReceiverPage: React.FC<ExperimentPageProps> = ({ onBackHome })
                   {RECEIVER_BENCHES[summary.recordedBenchId].safeLabel} at C ={' '}
                   {summary.recordedCapPf.toFixed(0)} pF
                 </strong>
-                . Existing rows stay frozen and Result is locked until you restore the recorded tuning setup or clear the table.
+                . Existing rows and Result remain visible and frozen under the recorded setup.
+                Restore the recorded setup to add more readings, or clear the table to start a new
+                series.
               </span>
             </div>
             <button
@@ -533,7 +556,10 @@ export const RadioReceiverPage: React.FC<ExperimentPageProps> = ({ onBackHome })
         </div>
 
         {/* Status / Reason Message */}
-        {(statusMessage || !validation.ok) && (
+        {(statusMessage ||
+          (!validation.ok &&
+            validation.reason &&
+            !/duplicate|already recorded/i.test(validation.reason))) && (
           <div className="space-y-1">
             {statusMessage && (
               <p
@@ -543,11 +569,13 @@ export const RadioReceiverPage: React.FC<ExperimentPageProps> = ({ onBackHome })
                 {statusMessage}
               </p>
             )}
-            {!validation.ok && validation.reason && (
-              <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="rx-gate-reason">
-                Note: {validation.reason}
-              </p>
-            )}
+            {!validation.ok &&
+              validation.reason &&
+              !/duplicate|already recorded/i.test(validation.reason) && (
+                <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="rx-gate-reason">
+                  Note: {validation.reason}
+                </p>
+              )}
           </div>
         )}
 
@@ -653,6 +681,18 @@ export const RadioReceiverPage: React.FC<ExperimentPageProps> = ({ onBackHome })
         minReadings={summary.minReadingsRequired}
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
+        notice={
+          summary.setupMismatch && summary.recordedBenchId && summary.recordedCapPf !== null ? (
+            <span>
+              <strong>Frozen on recorded setup:</strong> Results stay visible and frozen for{' '}
+              <strong>
+                {RECEIVER_BENCHES[summary.recordedBenchId].safeLabel} (C ={' '}
+                {summary.recordedCapPf.toFixed(0)} pF)
+              </strong>
+              . Restore the recorded setup to add more readings, or clear the table to start fresh.
+            </span>
+          ) : undefined
+        }
         items={[
           {
             label: 'Tuned Resonant Frequency f₀',

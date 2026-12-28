@@ -166,13 +166,13 @@ test('computeGratingSummary locks below 3 distinct orders, recovers sodium doubl
   assert.equal(s4.isDoubletResolvedFirstOrder, true);
   assert.equal(s4.isDoubletResolvedHighestOrder, true);
 
-  // Changing N after readings MUST NOT hide or recompute rows, AND must warn + gate result until restored or cleared!
+  // Changing N after readings MUST NOT hide or recompute rows, AND must keep Result visible and frozen at recorded setup!
   const sChanged = computeGratingSummary(fourReadings, { linesPerCm: 5000, widthCm: W });
   assert.equal(sChanged.totalReadings, 4);
   assert.equal(sChanged.evaluatedReadings.length, 4);
   assert.equal(sChanged.evaluatedReadings[0].linesPerCm, 4000); // frozen, NOT recomputed!
   assert.equal(sChanged.hasSetupMismatch, true);
-  assert.equal(sChanged.isUnlocked, false); // gated until restore or clear!
-  assert.equal(sChanged.lambdaD2Nm, null);
-  assert.match(sChanged.unlockReason ?? '', /restore|clear/i);
+  assert.equal(sChanged.isUnlocked, true); // visible and frozen!
+  assert.equal(sChanged.lambdaD2Nm, s4.lambdaD2Nm);
+  assert.equal(sChanged.lambdaD1Nm, s4.lambdaD1Nm);
 });

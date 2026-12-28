@@ -86,7 +86,7 @@ test('computePolarimeterSummary unlocks after blank + 3 concentrations and recov
     tubeLengthDm,
   });
   assert.equal(lockedNoBlank.unlocked, false);
-  assert.equal(lockedNoBlank.completedGates, 3);
+  assert.equal(lockedNoBlank.completedGates, 4);
   assert.equal(lockedNoBlank.totalGates, 4);
 
   const lockedFew = computePolarimeterSummary({

@@ -23,7 +23,11 @@ import { MobileStickyBar } from '../components/MobileStickyBar';
 import { YoungsDoubleSlitSvg } from '../components/YoungsDoubleSlitSvg';
 import { YoungsDoubleSlitGraph } from '../components/YoungsDoubleSlitGraph';
 import type { PrintGraphSeries } from '../utils/printGraphMath';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import {
   YOUNGS_DOUBLE_SLIT_REPORT,
   YOUNGS_DOUBLE_SLIT_TEXTS,
@@ -58,17 +62,34 @@ const SCREEN_DIST_PRESETS_CM = [60, 80, 100, 120, 140];
 const SOURCE_IDS: YoungsLightSourceId[] = ['sodium', 'helium-neon', 'mercury-green'];
 
 export const YoungsDoubleSlitPage: React.FC<YoungsDoubleSlitPageProps> = ({ onBackHome }) => {
+  const initialSetup = useMemo(
+    () =>
+      loadInitialSettings('youngs-double-slit', {
+        sourceId: YOUNGS_DEFAULT_SOURCE as YoungsLightSourceId,
+        slitSepInput: YOUNGS_DEFAULT_D_SLIT_MM.toFixed(2),
+        screenDistCm: YOUNGS_DEFAULT_SCREEN_DIST_CM,
+      }),
+    []
+  );
   // Always starts Power OFF on initial mount and after page reload
   const [powerOn, setPowerOn] = useState(false);
-  const [sourceId, setSourceId] = useState<YoungsLightSourceId>(YOUNGS_DEFAULT_SOURCE);
-  const [slitSepInput, setSlitSepInput] = useState<string>(YOUNGS_DEFAULT_D_SLIT_MM.toFixed(2));
-  const [screenDistCm, setScreenDistCm] = useState<number>(YOUNGS_DEFAULT_SCREEN_DIST_CM);
+  const [sourceId, setSourceId] = useState<YoungsLightSourceId>(initialSetup.sourceId);
+  const [slitSepInput, setSlitSepInput] = useState<string>(initialSetup.slitSepInput);
+  const [screenDistCm, setScreenDistCm] = useState<number>(initialSetup.screenDistCm);
   const [micrometerMm, setMicrometerMm] = useState<number>(YOUNGS_CENTRAL_ZERO_MM);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [showPrintModal, setShowPrintModal] = useState(false);
 
   const [readings, setReadings, clearReadings] =
-    useExperimentReadings<YoungsReading>('youngs-double-slit');
+    useExperimentReadings<YoungsReading>('youngs-double-slit', {
+      dedupeKey: (r) => String(r.fringeOrder),
+    });
+
+  usePersistExperimentSettings('youngs-double-slit', {
+    sourceId,
+    slitSepInput,
+    screenDistCm,
+  });
 
   const parsedD = Number(slitSepInput);
   const effectiveSlitSepMm =
@@ -234,10 +255,11 @@ export const YoungsDoubleSlitPage: React.FC<YoungsDoubleSlitPageProps> = ({ onBa
     }
 
     if (summary.isUnlocked && summary.slopeFit && summary.wavelengthNm !== null) {
-      const dMm = effectiveSlitSepMm;
-      const distMm = screenDistCm * 10;
+      const dMm = summary.datasetSlitSepMm ?? effectiveSlitSepMm;
+      const distCm = summary.datasetScreenDistCm ?? screenDistCm;
+      const distMm = distCm * 10;
       steps.push({
-        title: '3. Wavelength of Monochromatic Light from λ = β · d / D',
+        title: '3. Wavelength of Monochromatic Light from λ = β · d / D (Recorded Setup)',
         expression: `λ = (${summary.slopeFit.slopeBetaMm.toFixed(4)} mm × ${dMm.toFixed(2)} mm) / ${distMm.toFixed(0)} mm × 10⁶ nm/mm`,
         result: `λ = ${summary.wavelengthNm.toFixed(1)} nm`,
       });
@@ -271,9 +293,11 @@ export const YoungsDoubleSlitPage: React.FC<YoungsDoubleSlitPageProps> = ({ onBa
     ) {
       return [];
     }
+    const frozenD = summary.datasetSlitSepMm ?? effectiveSlitSepMm;
+    const frozenDist = summary.datasetScreenDistCm ?? screenDistCm;
     return [
       `Fringe Width from x_n vs n slope: β = ${summary.slopeFit.slopeBetaMm.toFixed(4)} mm/fringe (R² = ${summary.slopeFit.rSquared.toFixed(5)})`,
-      `Determined Wavelength: λ = ${summary.wavelengthNm.toFixed(1)} nm (with d = ${effectiveSlitSepMm.toFixed(2)} mm, D = ${screenDistCm.toFixed(1)} cm)`,
+      `Determined Wavelength: λ = ${summary.wavelengthNm.toFixed(1)} nm (frozen recorded setup: d = ${frozenD.toFixed(2)} mm, D = ${frozenDist.toFixed(1)} cm)`,
       `Reference (${summary.referenceLabel}): ${summary.referenceWavelengthNm.toFixed(1)} nm · Percentage Error: ${summary.percentError.toFixed(2)}%`,
     ];
   }, [summary, effectiveSlitSepMm, screenDistCm]);
@@ -568,9 +592,11 @@ export const YoungsDoubleSlitPage: React.FC<YoungsDoubleSlitPageProps> = ({ onBa
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" aria-hidden="true" />
                 <span>
                   Setup constant changed ({summary.mismatchDetails.join(', ')}) after recording{' '}
-                  {summary.totalReadings} reading{summary.totalReadings === 1 ? '' : 's'}. Your
-                  recorded readings remain visible below; restore the original setup or clear
-                  readings before mixing setups.
+                  {summary.totalReadings} reading{summary.totalReadings === 1 ? '' : 's'}. Recorded
+                  readings and the calculated result stay visible and frozen at d ={' '}
+                  {summary.datasetSlitSepMm?.toFixed(2)} mm, D ={' '}
+                  {summary.datasetScreenDistCm?.toFixed(1)} cm. Restore the recorded setup to add
+                  more fringes, or clear readings to start a new setup.
                 </span>
               </div>
               <button
@@ -837,12 +863,19 @@ export const YoungsDoubleSlitPage: React.FC<YoungsDoubleSlitPageProps> = ({ onBa
         emptyText="Record bright fringe positions in the table above to compute fringe width β and wavelength λ step by step."
       />
 
-      {/* Result & Percentage Error (strictly locked below 3 distinct bright fringes) */}
+      {/* Result & Percentage Error (frozen on recorded setup when constants change) */}
       <ResultSection
         readingsCount={summary.totalReadings}
         minReadings={summary.minReadingsRequired}
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
+        notice={
+          summary.hasSetupMismatch &&
+          summary.datasetSlitSepMm !== null &&
+          summary.datasetScreenDistCm !== null
+            ? `Showing frozen result from your ${summary.totalReadings} recorded fringe(s) at d = ${summary.datasetSlitSepMm.toFixed(2)} mm, D = ${summary.datasetScreenDistCm.toFixed(1)} cm. Current setup controls differ — restore the recorded setup above to add more fringes.`
+            : undefined
+        }
         items={[
           {
             label: 'Measured Wavelength (λ)',

@@ -240,13 +240,13 @@ export const BendingGraphSection: React.FC<BendingGraphSectionProps> = ({
               Central Load W = M·g (N)
             </text>
             <text
-              x={16}
+              x={18}
               y={padT + plotH / 2}
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="11.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
-              transform={`rotate(-90 16 ${padT + plotH / 2})`}
+              transform={`rotate(-90 18 ${padT + plotH / 2})`}
             >
               Depression δ (mm)
             </text>

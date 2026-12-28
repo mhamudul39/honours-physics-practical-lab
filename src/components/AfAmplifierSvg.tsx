@@ -223,7 +223,7 @@ export const AfAmplifierSvg: React.FC<AfAmplifierSvgProps> = ({ live }) => {
           <line x1="252" y1="110" x2="300" y2="110" stroke={wireOut} strokeWidth="2" />
           <line x1="300" y1="98" x2="300" y2="122" stroke="#34d399" strokeWidth="2.2" />
           <line x1="307" y1="98" x2="307" y2="122" stroke="#34d399" strokeWidth="2.2" />
-          <text x="303" y="92" textAnchor="middle" fill="#6ee7b7" fontSize="9" fontFamily="monospace" fontWeight="700">
+          <text x="303" y="136" textAnchor="middle" fill="#6ee7b7" fontSize="9" fontFamily="monospace" fontWeight="700" data-testid="af-label-c2">
             C_2
           </text>
           <line x1="307" y1="110" x2="356" y2="110" stroke={wireOut} strokeWidth="2" />
@@ -260,7 +260,7 @@ export const AfAmplifierSvg: React.FC<AfAmplifierSvgProps> = ({ live }) => {
           {/* R_C collector resistor */}
           <line x1="252" y1="44" x2="252" y2="62" stroke={wireV} strokeWidth="1.8" />
           <rect x="244" y="62" width="16" height="34" rx="2" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.3" />
-          <text x="276" y="83" fill="#7dd3fc" fontSize="9" fontFamily="monospace" fontWeight="700">
+          <text x="238" y="83" textAnchor="end" fill="#7dd3fc" fontSize="9" fontFamily="monospace" fontWeight="700" data-testid="af-label-rc">
             R_C
           </text>
           <line x1="252" y1="96" x2="252" y2="122" stroke={wireOut} strokeWidth="1.8" />

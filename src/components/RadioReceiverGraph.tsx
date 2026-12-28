@@ -129,16 +129,16 @@ export const RadioReceiverGraph: React.FC<RadioReceiverGraphProps> = ({
               Test Station Frequency f (kHz)
             </text>
             <text
-              x={16}
+              x={18}
               y={padT + plotH / 2}
               textAnchor="middle"
               fill="#e2e8f0"
-              fontSize="11"
+              fontSize="10.5"
               fontFamily="sans-serif"
               fontWeight="600"
-              transform={`rotate(-90 16 ${padT + plotH / 2})`}
+              transform={`rotate(-90 18 ${padT + plotH / 2})`}
             >
-              Audio Output Voltage V_out (mV)
+              Audio Output V_out (mV)
             </text>
 
             {/* Peak & -3 dB Bandwidth Markers (only once unlocked) */}

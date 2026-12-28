@@ -1232,7 +1232,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
               <text x={padL + plotW / 2} y={GH - 8} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                 1 / ℓ (m⁻¹)
               </text>
-              <text x={15} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 15 ${padT + plotH / 2})`}>
+              <text x={18} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 18 ${padT + plotH / 2})`}>
                 n (Hz)
               </text>
               {/* Reference straight line for active T, d, ρ shown once >= 3 readings */}

@@ -190,13 +190,13 @@ export const SearleCopperGraphSection: React.FC<SearleCopperGraphSectionProps> =
               Cooling Water Flow Rate m/t (g/s)
             </text>
             <text
-              x={16}
+              x={18}
               y={padT + plotH / 2}
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="11.5"
+              fontSize="10.5"
               fontFamily="IBM Plex Mono, monospace"
-              transform={`rotate(-90 16 ${padT + plotH / 2})`}
+              transform={`rotate(-90 18 ${padT + plotH / 2})`}
             >
               Water Temp Rise θ₂ − θ₁ (°C)
             </text>

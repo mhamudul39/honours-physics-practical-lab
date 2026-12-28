@@ -566,14 +566,16 @@ export const TransistorAmplifierPage: React.FC<TransistorAmplifierPageProps> = (
                 Record Reading ({summary.distinctFrequencyCount}/{MIN_AMP_FREQUENCIES} min frequencies)
               </button>
 
-              {!validation.allowed && validation.reason && (
-                <p
-                  data-testid="amp-disabled-reason"
-                  className="text-xs text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-3 py-2"
-                >
-                  {validation.reason}
-                </p>
-              )}
+              {!validation.allowed &&
+                validation.reason &&
+                !/duplicate|already recorded/i.test(validation.reason) && (
+                  <p
+                    data-testid="amp-disabled-reason"
+                    className="text-xs text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-3 py-2"
+                  >
+                    {validation.reason}
+                  </p>
+                )}
 
               {statusMessage && (
                 <p

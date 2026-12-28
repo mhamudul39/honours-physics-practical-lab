@@ -73,12 +73,17 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
   const [loadKg, setLoadKg] = useState<number>(initialSettings.loadKg);
   const [loadCycle, setLoadCycle] = useState<LoadCycle>(initialSettings.loadCycle);
   const [readings, setReadings, clearReadings] =
-    useExperimentReadings<SearlesReading>('searles-apparatus');
+    useExperimentReadings<SearlesReading>('searles-apparatus', {
+      dedupeKey: (r) => `${r.loadKg.toFixed(1)}:${r.cycle}`,
+    });
   const [torsionLengthCm, setTorsionLengthCm] = useState<number>(
     initialSettings.torsionLengthCm
   );
   const [torsionReadings, setTorsionReadings, clearTorsionReadings] =
-    useExperimentReadings<TorsionReading>('searles-apparatus', { subKey: 'torsion' });
+    useExperimentReadings<TorsionReading>('searles-apparatus', {
+      subKey: 'torsion',
+      dedupeKey: (r) => `${r.lengthCm.toFixed(1)}`,
+    });
   usePersistExperimentSettings('searles-apparatus', {
     loadKg,
     loadCycle,
@@ -133,6 +138,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
         setTorsionElapsedS(measured10s);
         setCapturedTorsion10s(measured10s);
         setTorsionTiming(false);
+        setTorsionWarning(null);
         return;
       }
       setTorsionOscCount(oscDone);
@@ -167,14 +173,23 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
   );
 
   const calculationSteps = useMemo<CalculationStep[]>(() => {
-    const steps: CalculationStep[] = summary.pairedRows.map((row, idx) => {
+    const steps: CalculationStep[] = summary.pairedRows.map((row) => {
       const eM = row.meanExtensionMm / 1000;
+      const matchingRows = readings
+        .filter((r) => Math.abs(r.loadKg - row.loadKg) < 0.05)
+        .sort((a, b) => a.index - b.index);
+      const refLabel =
+        matchingRows.length > 1
+          ? `Readings ${matchingRows.map((r) => `#${r.index}`).join(' & ')}`
+          : matchingRows.length === 1
+          ? `Reading #${matchingRows[0].index}`
+          : '';
       const pairText =
         row.loadingMm !== null && row.unloadingMm !== null
           ? `e_mean = (${row.loadingMm.toFixed(3)} + ${row.unloadingMm.toFixed(3)}) / 2 = ${row.meanExtensionMm.toFixed(3)} mm`
           : `e = ${row.meanExtensionMm.toFixed(3)} mm`;
       return {
-        title: `Load M = ${row.loadKg.toFixed(1)} kg (#${idx + 1}, Added Load above ${DEAD_LOAD_KG.toFixed(1)} kg Dead Load)`,
+        title: `${refLabel ? `${refLabel} — ` : ''}Load M = ${row.loadKg.toFixed(1)} kg (Added Load above ${DEAD_LOAD_KG.toFixed(1)} kg Dead Load)`,
         expression: `${pairText} → Y = (${row.loadKg.toFixed(1)} × 9.81 × 2.00) / (π × (2.5×10⁻⁴)² × ${eM.toExponential(3)})`,
         result: `Y = ${formatSciPa(row.calculatedYPa)}`,
       };
@@ -1077,7 +1092,7 @@ export const SearlesApparatusPage: React.FC<SearlesApparatusPageProps> = ({
               <text x={padL + plotW / 2} y={GH - 8} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                 Added Load M (kg)
               </text>
-              <text x={15} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 15 ${padT + plotH / 2})`}>
+              <text x={18} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 18 ${padT + plotH / 2})`}>
                 Extension e (mm)
               </text>
 

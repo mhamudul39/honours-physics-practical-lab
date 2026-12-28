@@ -87,7 +87,9 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
 
   // Recorded table & interactive conjugate line T (persisted in localStorage)
   const [readings, setReadings, clearReadings] =
-    useExperimentReadings<CompoundReading>('compound-pendulum');
+    useExperimentReadings<CompoundReading>('compound-pendulum', {
+      dedupeKey: (r) => `${r.side}:${r.lCm.toFixed(1)}`,
+    });
   const [refPeriodOverride, setRefPeriodOverride] = useState<number | undefined>(
     initialSettings.refPeriodOverride
   );
@@ -183,6 +185,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
             setOscillationCount(OSCILLATIONS_COUNT);
             setCaptured20Sec(measured);
             setStopwatchRunning(false);
+            setWarningMsg(null);
           } else {
             setStopwatchSec(swElapsedRef.current);
             setOscillationCount(completed);
@@ -336,7 +339,7 @@ export const CompoundPendulumPage: React.FC<CompoundPendulumPageProps> = ({
     }
     if (summary.method !== 'conjugate' || summary.calculatedG === null || summary.gPercentError === null) {
       return [
-        'To find g and k by the conjugate graph method, take readings from both regions: ℓ ≤ 26 cm and ℓ ≥ 31 cm.',
+        'To find g and k by the conjugate graph method, take readings from both regions: at least one inner hole (ℓ ≤ 25 cm) and one outer hole (ℓ ≥ 30 cm).',
       ];
     }
     const lines = [

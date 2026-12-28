@@ -50,12 +50,15 @@ export const NewtonsRingsSvg: React.FC<NewtonsRingsSvgProps> = ({
   });
 
   const eyepieceRadius = 74;
-  const sideLabel =
-    Math.abs(microscopeXCm - NEWTON_CENTER_X_CM) < 0.015
-      ? 'Center Spot'
-      : microscopeXCm < NEWTON_CENTER_X_CM
-      ? 'Left Side'
-      : 'Right Side';
+  const isCenterSpot = Math.abs(microscopeXCm - NEWTON_CENTER_X_CM) < 0.015;
+  const sideLabel = isCenterSpot
+    ? 'Center Spot'
+    : microscopeXCm < NEWTON_CENTER_X_CM
+    ? 'Left Side'
+    : 'Right Side';
+  const ringCaptionText = isCenterSpot
+    ? 'Dark n = 0 (Center)'
+    : `Dark n = ${selectedRing} (${microscopeXCm < NEWTON_CENTER_X_CM ? 'Left' : 'Right'})`;
 
   const renderEyepiece = (cx: number, cy: number, r: number) => (
     <g>
@@ -155,12 +158,12 @@ export const NewtonsRingsSvg: React.FC<NewtonsRingsSvgProps> = ({
         <MobileReadoutPanel
           title="Eyepiece & Vernier"
           status={{
-            text: lampOn ? `Ring n = ${selectedRing}` : 'LAMP OFF',
+            text: lampOn ? (isCenterSpot ? 'Center n = 0' : `Ring n = ${selectedRing}`) : 'LAMP OFF',
             tone: lampOn ? 'amber' : 'rose',
           }}
           items={[
             { label: 'Vernier x', value: `${microscopeXCm.toFixed(3)} cm`, tone: 'amber' },
-            { label: 'Side', value: sideLabel, tone: 'sky' },
+            { label: 'Spot / Side', value: isCenterSpot ? 'Dark n = 0 (Center)' : sideLabel, tone: 'sky' },
             {
               label: 'Left x_L',
               value: capturedLeftCm !== null ? `${capturedLeftCm.toFixed(3)} cm` : '—',
@@ -355,24 +358,26 @@ export const NewtonsRingsSvg: React.FC<NewtonsRingsSvgProps> = ({
             </text>
             {renderEyepiece(668, 134, eyepieceRadius)}
 
-            <g fontFamily="monospace" fontSize="12">
-              <text x="554" y="238" fill="#94a3b8">Vernier x:</text>
-              <text x="782" y="238" textAnchor="end" fill="#fbbf24" fontWeight="700">
+            <g fontFamily="monospace" fontSize="11.5">
+              <text x="550" y="238" fill="#94a3b8">Vernier x:</text>
+              <text x="786" y="238" textAnchor="end" fill="#fbbf24" fontWeight="700">
                 {microscopeXCm.toFixed(3)} cm
               </text>
 
-              <text x="554" y="258" fill="#94a3b8">Target Ring:</text>
-              <text x="782" y="258" textAnchor="end" fill="#e2e8f0">
-                Dark n = {selectedRing} ({sideLabel})
+              <text x="550" y="258" fill="#94a3b8">
+                {isCenterSpot ? 'Center Spot:' : 'Target Ring:'}
+              </text>
+              <text x="786" y="258" textAnchor="end" fill="#e2e8f0" data-testid="nr-eyepiece-ring-caption">
+                {ringCaptionText}
               </text>
 
-              <text x="554" y="278" fill="#94a3b8">Left x_L:</text>
-              <text x="782" y="278" textAnchor="end" fill="#34d399">
+              <text x="550" y="278" fill="#94a3b8">Left x_L:</text>
+              <text x="786" y="278" textAnchor="end" fill="#34d399">
                 {capturedLeftCm !== null ? `${capturedLeftCm.toFixed(3)} cm` : 'Not captured'}
               </text>
 
-              <text x="554" y="298" fill="#94a3b8">Right x_R:</text>
-              <text x="782" y="298" textAnchor="end" fill="#34d399">
+              <text x="550" y="298" fill="#94a3b8">Right x_R:</text>
+              <text x="786" y="298" textAnchor="end" fill="#34d399">
                 {capturedRightCm !== null ? `${capturedRightCm.toFixed(3)} cm` : 'Not captured'}
               </text>
             </g>

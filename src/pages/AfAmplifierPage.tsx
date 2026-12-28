@@ -42,7 +42,11 @@ import {
   formatAfFrequency,
   validateAfReading,
 } from '../utils/afAmplifier';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 
 const EXPERIMENT_ID = 'af-amplifier';
 
@@ -64,15 +68,28 @@ function sliderToFreq(pos: number): number {
 }
 
 export const AfAmplifierPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<AfReading>(EXPERIMENT_ID, {
+    dedupeKey: (r) => `${r.stageId}:${Math.round(r.frequencyHz)}`,
+  });
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        stageId: (readings[0]?.stageId ?? 'stage-a') as AfStageId,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // Circuit DC power supply ALWAYS starts OFF (including after reload)
   const [powerOn, setPowerOn] = useState(false);
-  const [stageId, setStageId] = useState<AfStageId>('stage-a');
+  const [stageId, setStageId] = useState<AfStageId>(initialSettings.stageId);
   const [frequencyHz, setFrequencyHz] = useState(1000);
   const [vinInput, setVinInput] = useState('20.0');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings, clearReadings] = useExperimentReadings<AfReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { stageId });
 
   const parsedVin = Number.parseFloat(vinInput);
   const effectiveVinMv = Number.isFinite(parsedVin) ? parsedVin : 20.0;
@@ -119,7 +136,7 @@ export const AfAmplifierPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
     setStageId(nextStage);
     setStatusMessage(
       readings.length > 0 && readings[0].stageId !== nextStage
-        ? 'Amplifier stage changed after recording readings. Existing rows stay frozen; restore the recorded stage or clear the table to continue.'
+        ? 'Amplifier stage changed after recording readings. Existing rows and Result remain visible and frozen under the recorded stage.'
         : `Selected ${AF_STAGES[nextStage].safeLabel}.`
     );
   };
@@ -471,8 +488,8 @@ export const AfAmplifierPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
             <div className="flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
-                Your {readings.length} recorded reading{readings.length === 1 ? '' : 's'} belong to{' '}
-                <strong>{AF_STAGES[summary.recordedStageId].safeLabel}</strong>. Recorded rows remain frozen and final results stay locked until you restore the recorded stage or clear the table.
+                Your {readings.length} recorded reading{readings.length === 1 ? '' : 's'} and Result remain visible and frozen under{' '}
+                <strong>{AF_STAGES[summary.recordedStageId].safeLabel}</strong>. Restore the recorded stage to add more rows, or clear the table to start a new dataset.
               </span>
             </div>
             <button
@@ -543,7 +560,9 @@ export const AfAmplifierPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
               <span className="text-amber-200" data-testid="af-status-msg">
                 {statusMessage}
               </span>
-            ) : !validation.ok ? (
+            ) : !validation.ok &&
+              validation.reason &&
+              !/duplicate|already recorded/i.test(validation.reason) ? (
               <span className="text-slate-400" data-testid="af-gate-reason">
                 {validation.reason}
               </span>
@@ -665,6 +684,16 @@ export const AfAmplifierPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
         minReadings={summary.minReadingsRequired}
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
+        notice={
+          summary.stageMismatch && summary.recordedStageId ? (
+            <span>
+              <strong>
+                Frozen on recorded stage ({AF_STAGES[summary.recordedStageId].safeLabel}):
+              </strong>{' '}
+              The selector now shows {AF_STAGES[stageId].safeLabel}, but your readings and amplifier bandwidth results remain visible and frozen under the recorded stage.
+            </span>
+          ) : undefined
+        }
         items={[
           {
             label: 'Midband Voltage Gain A_v',

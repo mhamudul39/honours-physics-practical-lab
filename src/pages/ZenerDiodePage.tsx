@@ -852,14 +852,16 @@ export const ZenerDiodePage: React.FC<ZenerDiodePageProps> = ({
                 {ZENER_DIODE_TEXTS.addReadingButton} ({biasMode === 'reverse' ? 'Reverse' : 'Forward'})
               </button>
 
-              {!validation.allowed && validation.reason && (
-                <p
-                  data-testid="zd-disabled-reason"
-                  className="text-xs text-amber-300/95 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2"
-                >
-                  {validation.reason}
-                </p>
-              )}
+              {!validation.allowed &&
+                validation.reason &&
+                !/duplicate|already recorded/i.test(validation.reason) && (
+                  <p
+                    data-testid="zd-disabled-reason"
+                    className="text-xs text-amber-300/95 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2"
+                  >
+                    {validation.reason}
+                  </p>
+                )}
 
               {statusMessage && (
                 <div

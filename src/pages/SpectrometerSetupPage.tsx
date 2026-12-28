@@ -736,14 +736,16 @@ export const SpectrometerSetupPage: React.FC<SpectrometerSetupPageProps> = ({
                 </button>
               </div>
 
-              {!recordValidation.allowed && recordValidation.reason && (
-                <p
-                  data-testid="spec-disabled-reason"
-                  className="text-xs text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-3 py-2"
-                >
-                  {recordValidation.reason}
-                </p>
-              )}
+              {!recordValidation.allowed &&
+                recordValidation.reason &&
+                !/duplicate|already recorded/i.test(recordValidation.reason) && (
+                  <p
+                    data-testid="spec-disabled-reason"
+                    className="text-xs text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-3 py-2"
+                  >
+                    {recordValidation.reason}
+                  </p>
+                )}
 
               {statusMessage && (
                 <p

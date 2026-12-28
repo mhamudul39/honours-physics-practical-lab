@@ -258,9 +258,7 @@ export const SingleSlitGraph: React.FC<SingleSlitGraphProps> = ({ readings, summ
             </span>
           ) : (
             <span className="text-slate-500">
-              {summary.hasSetupMismatch
-                ? 'Restore recorded setup or clear readings to display fitted slope'
-                : `Record at least ${summary.minReadingsRequired} distinct orders to display fitted slope`}
+              Record at least {summary.minReadingsRequired} distinct orders to display fitted slope
             </span>
           )}
         </div>

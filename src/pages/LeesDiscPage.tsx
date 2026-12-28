@@ -63,7 +63,9 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
   const [coolTimeSec, setCoolTimeSec] = useState<number>(0);
   const [flameTick, setFlameTick] = useState<number>(0);
   const [readings, setReadings, clearStoredReadings] =
-    useExperimentReadings<LeesCoolingReading>('lees-disc');
+    useExperimentReadings<LeesCoolingReading>('lees-disc', {
+      dedupeKey: (r) => String(r.timeSec),
+    });
   const [readingWarning, setReadingWarning] = useState<string | null>(null);
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState<boolean>(false);
@@ -601,10 +603,27 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
 
               <rect width="920" height="460" fill="#0d1526" />
 
-              {/* Suspension cords & top support bar */}
-              <line x1="280" y1="30" x2="280" y2="230" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="3 2" />
-              <line x1="480" y1="30" x2="480" y2="230" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="3 2" />
-              <rect x="240" y="22" width="280" height="12" rx="3" fill="#334155" stroke="#64748b" />
+              {/* Grounded laboratory bench & connected retort suspension stand */}
+              <g data-testid="lees-retort-stand">
+                {/* Lab bench tabletop supporting both burner and stand base */}
+                <rect x="24" y="414" width="612" height="8" rx="3" fill="#1e293b" stroke="#334155" strokeWidth="1" />
+                {/* Heavy cast-iron retort stand base on bench */}
+                <rect x="526" y="400" width="108" height="14" rx="3" fill="#334155" stroke="#64748b" strokeWidth="1.2" />
+                <rect x="616" y="392" width="18" height="8" rx="2" fill="#475569" stroke="#94a3b8" strokeWidth="1" />
+                {/* Vertical steel retort stand rod anchored in base up to bosshead clamp */}
+                <rect x="620" y="20" width="10" height="372" rx="2" fill="url(#ldMetal)" stroke="#64748b" strokeWidth="1" />
+                {/* Horizontal suspension crossbar clamped to vertical stand rod */}
+                <rect x="256" y="24" width="364" height="10" rx="3" fill="#334155" stroke="#64748b" strokeWidth="1.2" />
+                {/* Bosshead clamp & thumbscrew joining vertical rod to crossbar */}
+                <rect x="612" y="19" width="24" height="20" rx="3" fill="#475569" stroke="#94a3b8" strokeWidth="1.2" />
+                <circle cx="624" cy="29" r="3" fill="#cbd5e1" />
+                {/* Top crossbar suspension hooks */}
+                <circle cx="268" cy="36" r="3.5" fill="none" stroke="#cbd5e1" strokeWidth="1.6" />
+                <circle cx="492" cy="36" r="3.5" fill="none" stroke="#cbd5e1" strokeWidth="1.6" />
+                {/* Taut suspension cords from crossbar hooks down to brass disc side lugs */}
+                <line x1="268" y1="39.5" x2="268" y2="236" stroke="#cbd5e1" strokeWidth="1.8" />
+                <line x1="492" y1="39.5" x2="492" y2="236" stroke="#cbd5e1" strokeWidth="1.8" />
+              </g>
 
               {/* Heating/Idle Setup: Steam Chamber + Specimen Disc + Thermometer 1 + Burner */}
               {!isCooling ? (
@@ -675,8 +694,13 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                 </g>
               )}
 
-              {/* Heavy Brass Disc (always suspended) */}
+              {/* Heavy Brass Disc (always suspended via bolted brass side lugs) */}
               <HighlightGroup partKey="disc">
+                {/* Side suspension lugs & eyelet rings welded to brass disc */}
+                <rect x="263" y="233" width="15" height="12" rx="2" fill="url(#ldBrass)" stroke="#78350f" strokeWidth="1.2" />
+                <circle cx="268" cy="239" r="3.2" fill="#0d1526" stroke="#fde68a" strokeWidth="1.4" />
+                <rect x="482" y="233" width="15" height="12" rx="2" fill="url(#ldBrass)" stroke="#78350f" strokeWidth="1.2" />
+                <circle cx="492" cy="239" r="3.2" fill="#0d1526" stroke="#fde68a" strokeWidth="1.4" />
                 <rect
                   x="276"
                   y="220"
@@ -1061,7 +1085,7 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
               <text x={padL + plotW / 2} y={GH - 8} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
                 Time t (s)
               </text>
-              <text x={15} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 15 ${padT + plotH / 2})`}>
+              <text x={18} y={padT + plotH / 2} textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace" transform={`rotate(-90 18 ${padT + plotH / 2})`}>
                 Disc Temp T (°C)
               </text>
 

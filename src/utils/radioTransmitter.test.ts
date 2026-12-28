@@ -76,10 +76,12 @@ describe('radioTransmitter physics and validation', () => {
     assert.ok(Math.abs(summary.olsSlopePerV! - 0.4) < 0.02);
     assert.ok(summary.sensitivityErrorPct !== null && summary.sensitivityErrorPct < 5);
 
-    // Bench mismatch locks Result
+    // Bench mismatch keeps Result visible and frozen under recorded module
     const mismatch = computeTransmitterSummary(readings, 'tx-sw');
     assert.equal(mismatch.benchMismatch, true);
-    assert.equal(mismatch.isUnlocked, false);
+    assert.equal(mismatch.isUnlocked, true);
+    assert.equal(mismatch.recordedBenchId, 'tx-mw');
+    assert.equal(mismatch.olsSlopePerV, summary.olsSlopePerV);
   });
 
   it('ensures safe pre-measurement labels do not leak carrier frequency or sensitivity', () => {

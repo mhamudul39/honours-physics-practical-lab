@@ -359,35 +359,11 @@ export function computeReceiverSummary(
     }
   }
 
-  if (setupMismatch) {
-    return {
-      totalReadings,
-      minReadingsRequired,
-      setupMismatch: true,
-      recordedBenchId,
-      recordedCapPf,
-      isUnlocked: false,
-      unlockReason:
-        'Receiver coil or tuning capacitance C changed after recording. Restore the recorded tuning setup or clear readings to unlock results.',
-      peakVoltageMv,
-      measuredF0Khz,
-      cutoffVoltageMv,
-      lowerCutoffKhz: null,
-      upperCutoffKhz: null,
-      bandwidthKhz: null,
-      measuredQ: null,
-      theoreticalF0Khz: null,
-      nominalQ: null,
-      f0ErrorPct: null,
-      qErrorPct: null,
-    };
-  }
-
   if (totalReadings < minReadingsRequired) {
     return {
       totalReadings,
       minReadingsRequired,
-      setupMismatch: false,
+      setupMismatch,
       recordedBenchId,
       recordedCapPf,
       isUnlocked: false,
@@ -410,7 +386,7 @@ export function computeReceiverSummary(
     return {
       totalReadings,
       minReadingsRequired,
-      setupMismatch: false,
+      setupMismatch,
       recordedBenchId,
       recordedCapPf,
       isUnlocked: false,
@@ -446,7 +422,7 @@ export function computeReceiverSummary(
   return {
     totalReadings,
     minReadingsRequired,
-    setupMismatch: false,
+    setupMismatch,
     recordedBenchId,
     recordedCapPf,
     isUnlocked: true,

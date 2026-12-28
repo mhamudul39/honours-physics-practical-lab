@@ -265,13 +265,13 @@ export const ThermoEmfGraphSection: React.FC<ThermoEmfGraphSectionProps> = ({
               Hot Junction Temperature t (°C) · Cold = 0°C
             </text>
             <text
-              x={16}
+              x={18}
               y={padT + plotH / 2}
               textAnchor="middle"
               fill="#94a3b8"
-              fontSize="11.5"
+              fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
-              transform={`rotate(-90 16 ${padT + plotH / 2})`}
+              transform={`rotate(-90 18 ${padT + plotH / 2})`}
             >
               Thermo-emf E (mV)
             </text>
