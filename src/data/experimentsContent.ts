@@ -150,3 +150,28 @@ export {
   PE_VIVA,
   PE_REPORT,
 } from './content/photoelectric-effect';
+export {
+  BG_TEXTS,
+  BG_VIVA,
+  BG_REPORT,
+} from './content/band-gap-semiconductor';
+export {
+  HALL_TEXTS,
+  HALL_VIVA,
+  HALL_REPORT,
+} from './content/hall-effect';
+export {
+  FH_TEXTS,
+  FH_VIVA,
+  FH_REPORT,
+} from './content/franck-hertz-experiment';
+export {
+  THOMSON_TEXTS,
+  THOMSON_VIVA,
+  THOMSON_REPORT,
+} from './content/e-by-m-electron';
+export {
+  SB_TEXTS,
+  SB_VIVA,
+  SB_REPORT,
+} from './content/stefan-boltzmann-law';

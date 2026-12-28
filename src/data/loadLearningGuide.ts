@@ -61,6 +61,11 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'inverse-square-law-gamma': () => import('./guides/inverse-square-law-gamma'),
   'gamma-absorption-coefficient': () => import('./guides/gamma-absorption-coefficient'),
   'photoelectric-effect': () => import('./guides/photoelectric-effect'),
+  'band-gap-semiconductor': () => import('./guides/band-gap-semiconductor'),
+  'hall-effect': () => import('./guides/hall-effect'),
+  'franck-hertz-experiment': () => import('./guides/franck-hertz-experiment'),
+  'e-by-m-electron': () => import('./guides/e-by-m-electron'),
+  'stefan-boltzmann-law': () => import('./guides/stefan-boltzmann-law'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

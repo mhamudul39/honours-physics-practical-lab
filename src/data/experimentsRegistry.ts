@@ -398,6 +398,19 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
+  readyEntry({
+    id: 'stefan-boltzmann-law',
+    course: 'thermal-physics',
+    englishName: 'Stefan-Boltzmann Law',
+    descriptionEn:
+      'Measure steady-state electrical power P = V·I of a glowing emitter in an evacuated chamber across absolute temperatures to plot log₁₀(P) vs log₁₀(T), verify P ∝ T⁴, and find σ.',
+    formula: 'P = εσA(T⁴ − T₀⁴) · log₁₀(P) = 4 log₁₀(T) + C',
+    component: React.lazy(() =>
+      import('../pages/StefanBoltzmannPage').then((m) => ({
+        default: m.StefanBoltzmannPage,
+      }))
+    ),
+  }),
 
   // 3. Electricity and Magnetism Lab (6)
   readyEntry({
@@ -962,18 +975,37 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
+  readyEntry({
+    id: 'franck-hertz-experiment',
+    course: 'modern-physics',
+    englishName: 'Franck-Hertz Experiment',
+    descriptionEn:
+      'Sweep accelerating voltage in a mercury or neon Franck-Hertz tube to observe periodic collector current peaks and dips and determine the first atomic excitation potential.',
+    formula: 'ΔE = eΔV = e(V_{p,n+1} − V_{p,n})',
+    component: React.lazy(() =>
+      import('../pages/FranckHertzPage').then((m) => ({
+        default: m.FranckHertzPage,
+      }))
+    ),
+  }),
   comingSoonEntry({
     id: 'beta-max-energy-foil',
     course: 'modern-physics',
     englishName: 'Beta Maximum Energy and Foil Thickness',
     descriptionEn: 'Use metal foil absorption curves to find beta particle range and maximum energy.',
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'e-by-m-electron',
     course: 'modern-physics',
-    englishName: 'e/m of Electron',
-    descriptionEn: 'Measure the circular path of electrons in a magnetic field to find specific charge e/m.',
-    formula: 'e/m = 2V / (B²r²)',
+    englishName: 'Determination of e/m by Thomson Method',
+    descriptionEn:
+      'Measure the circular radius of an electron beam in a uniform Helmholtz magnetic field at constant anode voltage, plot 1/r² vs B², and determine specific charge e/m.',
+    formula: 'e/m = 2V / (B²r²) · 1/r² = [(e/m)/(2V)]B²',
+    component: React.lazy(() =>
+      import('../pages/ThomsonEmPage').then((m) => ({
+        default: m.ThomsonEmPage,
+      }))
+    ),
   }),
 
   // 10. Computer Programming Lab (6)
@@ -1130,11 +1162,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'Four-Probe Resistivity and Band Gap of Germanium',
     descriptionEn: 'Measure resistivity versus temperature to find the energy band gap of germanium.',
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'band-gap-semiconductor',
     course: 'solid-state-physics',
     englishName: 'Band Gap of Semiconductor',
-    descriptionEn: 'Determine semiconductor band gap from reverse saturation current versus temperature.',
+    descriptionEn:
+      'Measure reverse saturation current of a germanium p-n junction diode across oil-bath temperatures, plot ln(I_s) vs 1000/T, and determine the forbidden energy band gap E_g.',
+    formula: 'ln(I_s) = −(E_g / 2k_B)(1/T) + C · E_g = −2k_B × slope',
+    component: React.lazy(() =>
+      import('../pages/BandGapSemiconductorPage').then((m) => ({
+        default: m.BandGapSemiconductorPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'ferromagnetic-curie-temp',
@@ -1148,12 +1187,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'B-H Curve and Hysteresis Loop',
     descriptionEn: 'Plot the magnetic hysteresis loop to determine energy loss, retentivity, and coercivity.',
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'hall-effect',
     course: 'solid-state-physics',
     englishName: 'Hall Effect',
-    descriptionEn: 'Measure Hall voltage to determine carrier type, concentration, and Hall coefficient.',
-    formula: 'Rₕ = Vₕt / (IB)',
+    descriptionEn:
+      'Measure signed Hall voltage V_H across a semiconductor slab versus magnetic field B at constant probe current to determine Hall coefficient R_H, carrier density n, and carrier type.',
+    formula: 'R_H = V_H t / (I B) · n = 1 / (e |R_H|)',
+    component: React.lazy(() =>
+      import('../pages/HallEffectPage').then((m) => ({
+        default: m.HallEffectPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'magnetoresistance',

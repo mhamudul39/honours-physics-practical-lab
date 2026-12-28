@@ -23,6 +23,11 @@ import gmCounterPlateauGuide from './guides/gm-counter-plateau';
 import inverseSquareGammaGuide from './guides/inverse-square-law-gamma';
 import gammaAbsorptionGuide from './guides/gamma-absorption-coefficient';
 import photoelectricEffectGuide from './guides/photoelectric-effect';
+import bandGapSemiconductorGuide from './guides/band-gap-semiconductor';
+import hallEffectGuide from './guides/hall-effect';
+import franckHertzGuide from './guides/franck-hertz-experiment';
+import thomsonEmGuide from './guides/e-by-m-electron';
+import stefanBoltzmannGuide from './guides/stefan-boltzmann-law';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -4973,6 +4978,11 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'inverse-square-law-gamma': inverseSquareGammaGuide,
   'gamma-absorption-coefficient': gammaAbsorptionGuide,
   'photoelectric-effect': photoelectricEffectGuide,
+  'band-gap-semiconductor': bandGapSemiconductorGuide,
+  'hall-effect': hallEffectGuide,
+  'franck-hertz-experiment': franckHertzGuide,
+  'e-by-m-electron': thomsonEmGuide,
+  'stefan-boltzmann-law': stefanBoltzmannGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

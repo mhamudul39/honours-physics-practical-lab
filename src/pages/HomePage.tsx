@@ -1093,6 +1093,98 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <circle cx="152" cy="21" r="2.5" fill="#a855f7" />
         </svg>
       );
+    case 'band-gap-semiconductor':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Heated oil bath + Ge diode left */}
+          <rect x="16" y="16" width="52" height="40" rx="5" fill="#1c1917" stroke="#f59e0b" strokeWidth="1.3" />
+          <rect x="20" y="28" width="44" height="24" rx="3" fill="#b45309" fillOpacity="0.35" />
+          <line x1="42" y1="20" x2="42" y2="48" stroke="#38bdf8" strokeWidth="1.6" />
+          <polygon points="36,34 48,34 42,42" fill="#38bdf8" />
+          <line x1="36" y1="42" x2="48" y2="42" stroke="#e2e8f0" strokeWidth="1.5" />
+          {/* Arrhenius straight line ln(Is) vs 1000/T right */}
+          <rect x="82" y="10" width="84" height="48" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <line x1="92" y1="18" x2="156" y2="50" stroke="#34d399" strokeWidth="1.8" />
+          <circle cx="96" cy="20" r="2.3" fill="#f59e0b" />
+          <circle cx="116" cy="30" r="2.3" fill="#f59e0b" />
+          <circle cx="136" cy="40" r="2.3" fill="#f59e0b" />
+          <circle cx="152" cy="48" r="2.3" fill="#f59e0b" />
+        </svg>
+      );
+    case 'hall-effect':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Magnet poles + Hall slab left */}
+          <rect x="16" y="10" width="54" height="10" rx="2" fill="#7f1d1d" stroke="#f87171" strokeWidth="1.1" />
+          <rect x="16" y="48" width="54" height="10" rx="2" fill="#1e3a8a" stroke="#60a5fa" strokeWidth="1.1" />
+          <rect x="24" y="27" width="38" height="14" rx="2" fill="#0f172a" stroke="#34d399" strokeWidth="1.4" />
+          <line x1="12" y1="34" x2="74" y2="34" stroke="#f59e0b" strokeWidth="1.3" strokeDasharray="3 2" />
+          {/* Linear V_H vs B graph right */}
+          <rect x="88" y="10" width="78" height="48" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <line x1="96" y1="34" x2="158" y2="34" stroke="#334155" strokeWidth="1" />
+          <line x1="98" y1="34" x2="156" y2="18" stroke="#38bdf8" strokeWidth="1.8" />
+          <circle cx="116" cy="29" r="2.2" fill="#34d399" />
+          <circle cx="136" cy="23.5" r="2.2" fill="#34d399" />
+          <circle cx="154" cy="18.5" r="2.2" fill="#34d399" />
+        </svg>
+      );
+    case 'franck-hertz-experiment':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Tube with luminous bands left */}
+          <rect x="12" y="18" width="60" height="32" rx="12" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.3" />
+          <rect x="28" y="22" width="5" height="24" rx="2" fill="#a855f7" fillOpacity="0.45" />
+          <rect x="42" y="22" width="5" height="24" rx="2" fill="#a855f7" fillOpacity="0.45" />
+          <line x1="20" y1="24" x2="20" y2="44" stroke="#fb923c" strokeWidth="2" />
+          <line x1="56" y1="22" x2="56" y2="46" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="3 2" />
+          <rect x="63" y="25" width="3" height="18" fill="#34d399" />
+          {/* Periodic peaks & dips curve right */}
+          <rect x="82" y="10" width="84" height="48" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <polyline
+            fill="none"
+            stroke="#38bdf8"
+            strokeWidth="1.8"
+            points="88,52 100,32 106,44 120,24 128,38 142,18 150,32 160,14"
+          />
+          <circle cx="100" cy="32" r="2.2" fill="#f59e0b" />
+          <circle cx="120" cy="24" r="2.2" fill="#f59e0b" />
+          <circle cx="142" cy="18" r="2.2" fill="#f59e0b" />
+        </svg>
+      );
+    case 'e-by-m-electron':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Helmholtz coil + glowing circular electron beam left */}
+          <circle cx="46" cy="34" r="24" fill="none" stroke="#f59e0b" strokeWidth="2.4" strokeDasharray="5 2" />
+          <circle cx="46" cy="34" r="19" fill="#060c1a" stroke="#94a3b8" strokeWidth="1.2" />
+          <circle cx="46" cy="31" r="10.5" fill="none" stroke="#38bdf8" strokeWidth="2" />
+          <line x1="46" y1="31" x2="56.5" y2="31" stroke="#34d399" strokeWidth="1.2" strokeDasharray="2 1.5" />
+          {/* Linear 1/r^2 vs B^2 graph right */}
+          <rect x="84" y="10" width="82" height="48" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <line x1="94" y1="50" x2="156" y2="18" stroke="#34d399" strokeWidth="1.8" />
+          <circle cx="104" cy="45" r="2.3" fill="#38bdf8" />
+          <circle cx="126" cy="33.5" r="2.3" fill="#38bdf8" />
+          <circle cx="148" cy="22" r="2.3" fill="#38bdf8" />
+        </svg>
+      );
+    case 'stefan-boltzmann-law':
+      return (
+        <svg viewBox="0 0 180 68" className="w-full h-16" aria-hidden="true">
+          {/* Evacuated chamber with glowing disc left */}
+          <rect x="16" y="12" width="56" height="44" rx="6" fill="#060c1a" stroke="#64748b" strokeWidth="1.3" />
+          <circle cx="44" cy="34" r="11" fill="#f97316" stroke="#fde047" strokeWidth="1.6" />
+          <line x1="25" y1="34" x2="31" y2="34" stroke="#fbbf24" strokeWidth="1.3" strokeDasharray="2 1.5" />
+          <line x1="57" y1="34" x2="63" y2="34" stroke="#fbbf24" strokeWidth="1.3" strokeDasharray="2 1.5" />
+          <line x1="44" y1="16" x2="44" y2="21" stroke="#fbbf24" strokeWidth="1.3" strokeDasharray="2 1.5" />
+          <line x1="44" y1="47" x2="44" y2="52" stroke="#fbbf24" strokeWidth="1.3" strokeDasharray="2 1.5" />
+          {/* Log-log slope 4 straight line right */}
+          <rect x="84" y="10" width="82" height="48" rx="4" fill="#020617" stroke="#334155" strokeWidth="1.2" />
+          <line x1="94" y1="50" x2="156" y2="16" stroke="#f59e0b" strokeWidth="1.8" />
+          <circle cx="104" cy="44.5" r="2.3" fill="#38bdf8" />
+          <circle cx="126" cy="32.5" r="2.3" fill="#38bdf8" />
+          <circle cx="148" cy="20.5" r="2.3" fill="#38bdf8" />
+        </svg>
+      );
     default:
       return null;
   }
