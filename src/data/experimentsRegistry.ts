@@ -1194,11 +1194,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
   }),
 
   // 11. Digital Electronics Lab I (9)
-  comingSoonEntry({
+  readyEntry({
     id: 'rc-wave-shaping-op-amp',
     course: 'digital-electronics-i',
     englishName: 'RC Wave Shaping and Op-Amp',
-    descriptionEn: 'Observe waveform shaping using RC networks and operational amplifier circuits.',
+    descriptionEn:
+      'Study differentiator and integrator square-wave shaping using RC networks and an IC 741 op-amp stage on a dual-trace oscilloscope, measure τ = RC, frequency, and peak amplitudes, and verify conditions for good differentiation (τ ≪ T) and integration (τ ≫ T).',
+    formula: 'τ = RC  |  Differentiator: τ ≪ T  |  Integrator: τ ≫ T',
+    component: React.lazy(() =>
+      import('../pages/RCWaveShapingOpAmpPage').then((m) => ({
+        default: m.RCWaveShapingOpAmpPage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'op-amp-inverting-non-inverting',
@@ -1226,23 +1233,44 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'pulse-generators-astable-monostable',
     course: 'digital-electronics-i',
     englishName: 'Pulse Generators: Astable and Monostable',
-    descriptionEn: 'Generate square waves and single pulses using astable and monostable multivibrators.',
+    descriptionEn:
+      'Build IC 555 astable (free-running rectangular wave) and monostable (triggerable one-shot) multivibrators, enter R_A, R_B, and C, observe Pin 3 output and capacitor timing waveforms on an oscilloscope, and verify f = 1.44 / ((R_A + 2R_B)C) and T_W = 1.1 RC.',
+    formula: 'Astable: f = 1.44 / ((R_A + 2R_B)C)  |  Monostable: T_W = 1.1 RC',
+    component: React.lazy(() =>
+      import('../pages/PulseGenerators555Page').then((m) => ({
+        default: m.PulseGenerators555Page,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'boolean-minimization-kmap',
     course: 'digital-electronics-i',
     englishName: 'Boolean Minimization and Karnaugh Map',
-    descriptionEn: 'Simplify Boolean expressions with Karnaugh maps and verify gate implementations.',
+    descriptionEn:
+      'Simplify 3-variable and 4-variable Boolean functions using a Gray-code Karnaugh map, form power-of-two prime implicant groups, and verify the minimized SOP expression across all truth-table rows.',
+    formula: 'F = Σm_i → Min SOP | Group 2^k cells (Prime Implicants)',
+    component: React.lazy(() =>
+      import('../pages/BooleanKmapPage').then((m) => ({
+        default: m.BooleanKmapPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'combinational-logic-circuits',
     course: 'digital-electronics-i',
     englishName: 'Combinational Logic: Adders, Subtractors, Multiplexer, Encoder',
-    descriptionEn: 'Verify truth tables for adders, subtractors, multiplexers, and encoders.',
+    descriptionEn:
+      'Construct and verify truth tables of Full Adder, Full Subtractor, 4-to-1 Multiplexer, and 4-to-2 Priority Encoder circuits using 74xx TTL logic ICs and output LEDs.',
+    formula: 'FA: S = A⊕B⊕C_in, C_out = AB + BC_in + AC_in | FS · MUX · Encoder',
+    component: React.lazy(() =>
+      import('../pages/CombinationalLogicPage').then((m) => ({
+        default: m.CombinationalLogicPage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'multiplexer-and-demultiplexer',
@@ -1256,11 +1284,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'ic-555-timer',
     course: 'digital-electronics-i',
     englishName: 'IC-555 Timer',
-    descriptionEn: 'Measure pulse width, frequency, and duty cycle of IC-555 in astable and monostable modes.',
+    descriptionEn:
+      'Study IC-555 astable and monostable characteristics by entering R_A, R_B, C, and V_CC, measuring T_H, T_L, period T, frequency f, and duty cycle D on an oscilloscope, and verifying f = 1.44 / ((R_A + 2R_B)C) and D = (R_A + R_B) / (R_A + 2R_B).',
+    formula: 'f = 1.44 / ((R_A + 2R_B)C)  |  D = (R_A + R_B) / (R_A + 2R_B)  |  T_W = 1.1 R_A C',
+    component: React.lazy(() =>
+      import('../pages/Ic555TimerPage').then((m) => ({
+        default: m.Ic555TimerPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'digital-logic-families',

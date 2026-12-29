@@ -57,6 +57,11 @@ import selectionLogicGuide from './guides/selection-logic-functions';
 import loopsArrayStringPointerGuide from './guides/loops-array-string-pointer';
 import cStructureGuide from './guides/c-structure';
 import textFileHandlingGuide from './guides/text-file-handling';
+import rcWaveShapingGuide from './guides/rc-wave-shaping-op-amp';
+import pulseGenerators555Guide from './guides/pulse-generators-astable-monostable';
+import booleanMinimizationKmapGuide from './guides/boolean-minimization-kmap';
+import combinationalLogicGuide from './guides/combinational-logic-circuits';
+import ic555TimerGuide from './guides/ic-555-timer';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -5041,6 +5046,11 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'loops-array-string-pointer': loopsArrayStringPointerGuide,
   'c-structure': cStructureGuide,
   'text-file-handling': textFileHandlingGuide,
+  'rc-wave-shaping-op-amp': rcWaveShapingGuide,
+  'pulse-generators-astable-monostable': pulseGenerators555Guide,
+  'boolean-minimization-kmap': booleanMinimizationKmapGuide,
+  'combinational-logic-circuits': combinationalLogicGuide,
+  'ic-555-timer': ic555TimerGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

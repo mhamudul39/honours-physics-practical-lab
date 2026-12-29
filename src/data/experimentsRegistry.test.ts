@@ -20,7 +20,7 @@ test('SITE_TITLE is set to Honours Physics Practical Lab', () => {
   assert.equal(SITE_TITLE, 'Honours Physics Practical Lab');
 });
 
-test('all 15 courses exist in exact progression order with 115 total cards and 92 ready experiments', () => {
+test('all 15 courses exist in exact progression order with 115 total cards and 97 ready experiments', () => {
   const expected = [
     { id: 'mechanics-properties-of-matter', headline: 'Mechanics and Properties of Matter Lab', total: 9, ready: 9 },
     { id: 'thermal-physics', headline: 'Thermal Physics Lab', total: 9, ready: 9 },
@@ -32,7 +32,7 @@ test('all 15 courses exist in exact progression order with 115 total cards and 9
     { id: 'analog-electronics', headline: 'Analog Electronics Lab', total: 8, ready: 8 },
     { id: 'modern-physics', headline: 'Modern Physics Lab', total: 9, ready: 9 },
     { id: 'computer-programming', headline: 'Computer Programming Lab', total: 6, ready: 6 },
-    { id: 'digital-electronics-i', headline: 'Digital Electronics Lab I', total: 9, ready: 3 },
+    { id: 'digital-electronics-i', headline: 'Digital Electronics Lab I', total: 9, ready: 8 },
     { id: 'numerical-methods', headline: 'Numerical Methods Lab', total: 6, ready: 4 },
     { id: 'digital-electronics-ii', headline: 'Digital Electronics Lab II', total: 5, ready: 2 },
     { id: 'solid-state-physics', headline: 'Solid State Physics Lab', total: 9, ready: 5 },
@@ -56,9 +56,9 @@ test('all 15 courses exist in exact progression order with 115 total cards and 9
 
   const counts = getExperimentCounts();
   assert.equal(counts.total, 115);
-  assert.equal(counts.ready, 92);
-  assert.equal(counts.comingSoon, 23);
-  assert.equal(getReadyExperiments().length, 92);
+  assert.equal(counts.ready, 97);
+  assert.equal(counts.comingSoon, 18);
+  assert.equal(getReadyExperiments().length, 97);
 });
 
 test('every registry entry has unique slug, unique English title, English description, no Bangla characters, and no course codes/year labels', () => {
@@ -101,7 +101,7 @@ test('every registry entry has unique slug, unique English title, English descri
   }
 });
 
-test('ready route helpers return only the 92 ready experiments with real URL paths', () => {
+test('ready route helpers return only the 97 ready experiments with real URL paths', () => {
   const slugs = getExperimentSlugs();
   assert.deepEqual(
     slugs.sort(),
@@ -113,10 +113,12 @@ test('ready route helpers return only the 92 ready experiments with real URL pat
       'beer-lambert-law-spectrophotometer',
       'beta-max-energy-foil',
       'bh-curve-hysteresis',
+      'boolean-minimization-kmap',
       'c-structure',
       'calibration-thermocouple-neutral-temp',
       'coefficient-of-linear-expansion',
       'coefficient-of-viscosity-capillary',
+      'combinational-logic-circuits',
       'compound-pendulum',
       'counter-and-shift-register',
       'crystal-structure-cubic-lattice',
@@ -138,6 +140,7 @@ test('ready route helpers return only the 92 ready experiments with real URL pat
       'half-wave-rectifier',
       'hall-effect',
       'hartley-colpitts-oscillator',
+      'ic-555-timer',
       'inverse-square-law-gamma',
       'io-library-functions',
       'iv-si-diode',
@@ -167,6 +170,8 @@ test('ready route helpers return only the 92 ready experiments with real URL pat
       'platinum-resistance-thermometer',
       'post-office-box',
       'programming-environment',
+      'pulse-generators-astable-monostable',
+      'rc-wave-shaping-op-amp',
       'refractive-index-prism',
       'resolving-power-grating',
       'searles-apparatus',

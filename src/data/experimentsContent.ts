@@ -320,3 +320,28 @@ export {
   TEXT_FILE_VIVA,
   TEXT_FILE_REPORT,
 } from './content/text-file-handling';
+export {
+  RC_WAVE_TEXTS,
+  RC_WAVE_VIVA,
+  RC_WAVE_REPORT,
+} from './content/rc-wave-shaping-op-amp';
+export {
+  PULSE_555_TEXTS,
+  PULSE_555_VIVA,
+  PULSE_555_REPORT,
+} from './content/pulse-generators-astable-monostable';
+export {
+  KMAP_TEXTS,
+  KMAP_VIVA,
+  KMAP_REPORT,
+} from './content/boolean-minimization-kmap';
+export {
+  COMB_TEXTS,
+  COMB_VIVA,
+  COMB_REPORT,
+} from './content/combinational-logic-circuits';
+export {
+  IC555_TEXTS,
+  IC555_VIVA,
+  IC555_REPORT,
+} from './content/ic-555-timer';

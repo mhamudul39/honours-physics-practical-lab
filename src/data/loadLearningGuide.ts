@@ -95,6 +95,12 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'loops-array-string-pointer': () => import('./guides/loops-array-string-pointer'),
   'c-structure': () => import('./guides/c-structure'),
   'text-file-handling': () => import('./guides/text-file-handling'),
+  'rc-wave-shaping-op-amp': () => import('./guides/rc-wave-shaping-op-amp'),
+  'pulse-generators-astable-monostable': () =>
+    import('./guides/pulse-generators-astable-monostable'),
+  'boolean-minimization-kmap': () => import('./guides/boolean-minimization-kmap'),
+  'combinational-logic-circuits': () => import('./guides/combinational-logic-circuits'),
+  'ic-555-timer': () => import('./guides/ic-555-timer'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

@@ -1827,6 +1827,124 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <text x="164" y="60" textAnchor="end" fill="#c084fc" fontSize="6.8" fontFamily="monospace">L/W/C ✓</text>
         </svg>
       );
+    case 'rc-wave-shaping-op-amp':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Square wave input */}
+          <rect x="8" y="14" width="44" height="48" rx="4" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.2" />
+          <path d="M 14 48 L 14 28 L 28 28 L 28 48 L 42 48 L 42 28 L 46 28" fill="none" stroke="#38bdf8" strokeWidth="1.6" />
+          <text x="30" y="59" textAnchor="middle" fill="#7dd3fc" fontSize="6.5" fontFamily="monospace">V_in</text>
+          {/* RC + Op-Amp triangle */}
+          <line x1="52" y1="38" x2="64" y2="38" stroke="#94a3b8" strokeWidth="1.4" />
+          <rect x="64" y="33" width="16" height="10" rx="2" fill="#1e293b" stroke="#fbbf24" strokeWidth="1.2" />
+          <line x1="80" y1="38" x2="90" y2="38" stroke="#94a3b8" strokeWidth="1.4" />
+          <polygon points="90,23 90,53 116,38" fill="#161f38" stroke="#a78bfa" strokeWidth="1.3" />
+          <text x="100" y="40.5" textAnchor="middle" fill="#e2e8f0" fontSize="6.5" fontFamily="monospace">741</text>
+          <line x1="116" y1="38" x2="124" y2="38" stroke="#34d399" strokeWidth="1.4" />
+          {/* Shaped output oscilloscope box */}
+          <rect x="124" y="14" width="48" height="48" rx="4" fill="#060d18" stroke="#34d399" strokeWidth="1.2" />
+          <path d="M 130 38 L 132 22 Q 137 36 146 38 L 148 54 Q 153 40 166 38" fill="none" stroke="#10b981" strokeWidth="1.7" />
+          <text x="148" y="59" textAnchor="middle" fill="#6ee7b7" fontSize="6.5" fontFamily="monospace">τ = RC</text>
+        </svg>
+      );
+    case 'pulse-generators-astable-monostable':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* IC 555 Chip */}
+          <rect x="12" y="14" width="48" height="48" rx="4" fill="#182238" stroke="#a78bfa" strokeWidth="1.3" />
+          <text x="36" y="34" textAnchor="middle" fill="#f8fafc" fontSize="8.5" fontFamily="monospace" fontWeight="700">NE555</text>
+          <text x="36" y="47" textAnchor="middle" fill="#c4b5fd" fontSize="6.5" fontFamily="monospace">AST / MONO</text>
+          <text x="36" y="57" textAnchor="middle" fill="#fbbf24" fontSize="6" fontFamily="monospace">R_A R_B C</text>
+          {/* Output link */}
+          <line x1="60" y1="38" x2="72" y2="38" stroke="#34d399" strokeWidth="1.5" />
+          {/* Timing Oscilloscope Box */}
+          <rect x="72" y="12" width="98" height="52" rx="4" fill="#060d18" stroke="#34d399" strokeWidth="1.2" />
+          {/* Square pulse train */}
+          <path d="M 78 46 L 78 24 L 106 24 L 106 46 L 122 46 L 122 24 L 150 24 L 150 46 L 164 46" fill="none" stroke="#10b981" strokeWidth="1.7" />
+          {/* Capacitor sawtooth */}
+          <path d="M 78 44 Q 92 31 106 29 Q 114 39 122 44 Q 136 31 150 29 Q 158 39 164 44" fill="none" stroke="#fbbf24" strokeWidth="1.2" strokeDasharray="3 2" />
+          <text x="121" y="59" textAnchor="middle" fill="#bae6fd" fontSize="6.5" fontFamily="monospace">f · Duty · T_W</text>
+        </svg>
+      );
+    case 'boolean-minimization-kmap':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: 2x4 Gray-Code K-Map Grid with highlighted Quad + Pair */}
+          <rect x="12" y="14" width="76" height="48" rx="4" fill="#09101f" stroke="#a78bfa" strokeWidth="1.2" />
+          {/* Grid dividers */}
+          <line x1="12" y1="38" x2="88" y2="38" stroke="#334155" strokeWidth="0.9" />
+          <line x1="31" y1="14" x2="31" y2="62" stroke="#334155" strokeWidth="0.9" />
+          <line x1="50" y1="14" x2="50" y2="62" stroke="#334155" strokeWidth="0.9" />
+          <line x1="69" y1="14" x2="69" y2="62" stroke="#334155" strokeWidth="0.9" />
+          {/* Highlighted group boxes */}
+          <rect x="14.5" y="17" width="14" height="42" rx="3" fill="#10b981" fillOpacity="0.2" stroke="#10b981" strokeWidth="1.3" strokeDasharray="2 1.5" />
+          <rect x="71.5" y="17" width="14" height="42" rx="3" fill="#10b981" fillOpacity="0.2" stroke="#10b981" strokeWidth="1.3" strokeDasharray="2 1.5" />
+          <rect x="15" y="40.5" width="32" height="19" rx="3" fill="#38bdf8" fillOpacity="0.2" stroke="#38bdf8" strokeWidth="1.3" />
+          {/* Cell 1s */}
+          <text x="21.5" y="29" textAnchor="middle" fill="#34d399" fontSize="8" fontFamily="monospace" fontWeight="700">1</text>
+          <text x="78.5" y="29" textAnchor="middle" fill="#34d399" fontSize="8" fontFamily="monospace" fontWeight="700">1</text>
+          <text x="21.5" y="53" textAnchor="middle" fill="#34d399" fontSize="8" fontFamily="monospace" fontWeight="700">1</text>
+          <text x="40.5" y="53" textAnchor="middle" fill="#38bdf8" fontSize="8" fontFamily="monospace" fontWeight="700">1</text>
+          <text x="78.5" y="53" textAnchor="middle" fill="#34d399" fontSize="8" fontFamily="monospace" fontWeight="700">1</text>
+          {/* Arrow to Minimized SOP */}
+          <line x1="90" y1="38" x2="104" y2="38" stroke="#34d399" strokeWidth="1.5" />
+          <polygon points="104,35 109,38 104,41" fill="#34d399" />
+          {/* Right: Minimized SOP Gate Box */}
+          <rect x="111" y="14" width="59" height="48" rx="4" fill="#060d18" stroke="#10b981" strokeWidth="1.2" />
+          <text x="140.5" y="31" textAnchor="middle" fill="#fde68a" fontSize="7" fontFamily="monospace">K-MAP SOP</text>
+          <text x="140.5" y="45" textAnchor="middle" fill="#34d399" fontSize="8.5" fontFamily="monospace" fontWeight="700">C&apos; + AB&apos;</text>
+          <text x="140.5" y="56" textAnchor="middle" fill="#94a3b8" fontSize="6" fontFamily="monospace">8/8 Verified</text>
+        </svg>
+      );
+    case 'combinational-logic-circuits':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: Input Switches A, B, Cin */}
+          <rect x="10" y="14" width="38" height="48" rx="4" fill="#09101f" stroke="#38bdf8" strokeWidth="1.2" />
+          <text x="29" y="28" textAnchor="middle" fill="#bae6fd" fontSize="7" fontFamily="monospace" fontWeight="700">A = 1</text>
+          <text x="29" y="40" textAnchor="middle" fill="#bae6fd" fontSize="7" fontFamily="monospace" fontWeight="700">B = 1</text>
+          <text x="29" y="52" textAnchor="middle" fill="#fde68a" fontSize="7" fontFamily="monospace" fontWeight="700">C = 0</text>
+          <line x1="48" y1="38" x2="58" y2="38" stroke="#38bdf8" strokeWidth="1.4" />
+          {/* Middle: Full Adder / MUX / Encoder IC Block */}
+          <rect x="58" y="14" width="60" height="48" rx="4" fill="#182238" stroke="#a78bfa" strokeWidth="1.3" />
+          <text x="88" y="31" textAnchor="middle" fill="#f8fafc" fontSize="7.5" fontFamily="monospace" fontWeight="700">FA / FS</text>
+          <text x="88" y="43" textAnchor="middle" fill="#c4b5fd" fontSize="6.8" fontFamily="monospace">MUX · ENC</text>
+          <text x="88" y="55" textAnchor="middle" fill="#94a3b8" fontSize="6" fontFamily="monospace">74xx TTL</text>
+          <line x1="118" y1="38" x2="128" y2="38" stroke="#34d399" strokeWidth="1.4" />
+          {/* Right: Output LEDs S, Cout */}
+          <rect x="128" y="14" width="42" height="48" rx="4" fill="#060d18" stroke="#10b981" strokeWidth="1.2" />
+          <circle cx="141" cy="30" r="4.5" fill="#111c33" stroke="#64748b" strokeWidth="1.2" />
+          <text x="150" y="32.5" fill="#cbd5e1" fontSize="6.8" fontFamily="monospace">S=0</text>
+          <circle cx="141" cy="48" r="4.5" fill="#10b981" stroke="#6ee7b7" strokeWidth="1.2" />
+          <text x="150" y="50.5" fill="#34d399" fontSize="6.8" fontFamily="monospace" fontWeight="700">C=1</text>
+        </svg>
+      );
+    case 'ic-555-timer':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: 8-pin DIP IC-555 */}
+          <rect x="14" y="14" width="46" height="48" rx="4" fill="#111c33" stroke="#a78bfa" strokeWidth="1.3" />
+          <path d="M 31 14 A 6 6 0 0 0 43 14" fill="#09101f" stroke="#a78bfa" strokeWidth="1.2" />
+          <text x="37" y="38" textAnchor="middle" fill="#f8fafc" fontSize="8.5" fontFamily="monospace" fontWeight="700">NE555</text>
+          <text x="37" y="50" textAnchor="middle" fill="#c4b5fd" fontSize="6" fontFamily="monospace">Pins 1–8</text>
+          {/* Output arrow */}
+          <line x1="60" y1="38" x2="72" y2="38" stroke="#10b981" strokeWidth="1.4" />
+          <polygon points="71,35 76,38 71,41" fill="#10b981" />
+          {/* Right: Oscilloscope output waveform with timing marks */}
+          <rect x="78" y="12" width="90" height="52" rx="4" fill="#050b16" stroke="#10b981" strokeWidth="1.2" />
+          <line x1="84" y1="28" x2="162" y2="28" stroke="#f59e0b" strokeOpacity="0.3" strokeDasharray="2 2" />
+          <line x1="84" y1="44" x2="162" y2="44" stroke="#f59e0b" strokeOpacity="0.3" strokeDasharray="2 2" />
+          <path
+            d="M 84 48 L 84 22 L 108 22 L 108 48 L 122 48 L 122 22 L 146 22 L 146 48 L 160 48"
+            fill="none"
+            stroke="#10b981"
+            strokeWidth="1.8"
+          />
+          <text x="96" y="19" textAnchor="middle" fill="#34d399" fontSize="6" fontFamily="monospace">T_H</text>
+          <text x="115" y="58" textAnchor="middle" fill="#38bdf8" fontSize="6" fontFamily="monospace">T_L</text>
+          <text x="142" y="58" textAnchor="middle" fill="#fde68a" fontSize="6" fontFamily="monospace">f · D%</text>
+        </svg>
+      );
     default:
       return null;
   }
