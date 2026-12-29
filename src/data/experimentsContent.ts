@@ -280,3 +280,43 @@ export {
   SOLENOID_HALL_VIVA,
   SOLENOID_HALL_REPORT,
 } from './content/magnetic-field-solenoid-hall-probe';
+export {
+  GM_BETA_TEXTS,
+  GM_BETA_VIVA,
+  GM_BETA_REPORT,
+} from './content/gm-efficiency-beta';
+export {
+  BETA_FOIL_TEXTS,
+  BETA_FOIL_VIVA,
+  BETA_FOIL_REPORT,
+} from './content/beta-max-energy-foil';
+export {
+  PROG_ENV_TEXTS,
+  PROG_ENV_VIVA,
+  PROG_ENV_REPORT,
+} from './content/programming-environment';
+export {
+  IO_LIB_TEXTS,
+  IO_LIB_VIVA,
+  IO_LIB_REPORT,
+} from './content/io-library-functions';
+export {
+  SELECTION_TEXTS,
+  SELECTION_VIVA,
+  SELECTION_REPORT,
+} from './content/selection-logic-functions';
+export {
+  LOOPS_ASP_TEXTS,
+  LOOPS_ASP_VIVA,
+  LOOPS_ASP_REPORT,
+} from './content/loops-array-string-pointer';
+export {
+  C_STRUCT_TEXTS,
+  C_STRUCT_VIVA,
+  C_STRUCT_REPORT,
+} from './content/c-structure';
+export {
+  TEXT_FILE_TEXTS,
+  TEXT_FILE_VIVA,
+  TEXT_FILE_REPORT,
+} from './content/text-file-handling';

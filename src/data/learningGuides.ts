@@ -49,6 +49,14 @@ import cubicLatticeGuide from './guides/crystal-structure-cubic-lattice';
 import laserGratingGuide from './guides/laser-wavelength-diffraction-grating';
 import ultrasonicLiquidGuide from './guides/ultrasonic-velocity-liquid';
 import solenoidHallGuide from './guides/magnetic-field-solenoid-hall-probe';
+import gmEfficiencyBetaGuide from './guides/gm-efficiency-beta';
+import betaMaxEnergyFoilGuide from './guides/beta-max-energy-foil';
+import programmingEnvironmentGuide from './guides/programming-environment';
+import ioLibraryFunctionsGuide from './guides/io-library-functions';
+import selectionLogicGuide from './guides/selection-logic-functions';
+import loopsArrayStringPointerGuide from './guides/loops-array-string-pointer';
+import cStructureGuide from './guides/c-structure';
+import textFileHandlingGuide from './guides/text-file-handling';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -5025,6 +5033,14 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'laser-wavelength-diffraction-grating': laserGratingGuide,
   'ultrasonic-velocity-liquid': ultrasonicLiquidGuide,
   'magnetic-field-solenoid-hall-probe': solenoidHallGuide,
+  'gm-efficiency-beta': gmEfficiencyBetaGuide,
+  'beta-max-energy-foil': betaMaxEnergyFoilGuide,
+  'programming-environment': programmingEnvironmentGuide,
+  'io-library-functions': ioLibraryFunctionsGuide,
+  'selection-logic-functions': selectionLogicGuide,
+  'loops-array-string-pointer': loopsArrayStringPointerGuide,
+  'c-structure': cStructureGuide,
+  'text-file-handling': textFileHandlingGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

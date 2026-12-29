@@ -87,6 +87,14 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'laser-wavelength-diffraction-grating': () => import('./guides/laser-wavelength-diffraction-grating'),
   'ultrasonic-velocity-liquid': () => import('./guides/ultrasonic-velocity-liquid'),
   'magnetic-field-solenoid-hall-probe': () => import('./guides/magnetic-field-solenoid-hall-probe'),
+  'gm-efficiency-beta': () => import('./guides/gm-efficiency-beta'),
+  'beta-max-energy-foil': () => import('./guides/beta-max-energy-foil'),
+  'programming-environment': () => import('./guides/programming-environment'),
+  'io-library-functions': () => import('./guides/io-library-functions'),
+  'selection-logic-functions': () => import('./guides/selection-logic-functions'),
+  'loops-array-string-pointer': () => import('./guides/loops-array-string-pointer'),
+  'c-structure': () => import('./guides/c-structure'),
+  'text-file-handling': () => import('./guides/text-file-handling'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

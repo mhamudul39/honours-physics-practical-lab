@@ -1658,6 +1658,175 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <text x="135" y="62" textAnchor="middle" fill="#6ee7b7" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">B vs x &amp; I</text>
         </svg>
       );
+    case 'gm-efficiency-beta':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* EHT Scaler unit on left */}
+          <rect x="14" y="20" width="44" height="44" rx="4" fill="#0f172a" stroke="#10b981" strokeWidth="1.3" />
+          <rect x="20" y="27" width="32" height="12" rx="2" fill="#020617" stroke="#334155" strokeWidth="0.9" />
+          <line x1="25" y1="33" x2="47" y2="33" stroke="#fbbf24" strokeWidth="1.8" />
+          <circle cx="24" cy="50" r="3" fill="#10b981" />
+          {/* Coax cable */}
+          <path d="M 58 26 L 78 26 L 78 12 L 106 12" fill="none" stroke="#38bdf8" strokeWidth="1.6" />
+          {/* End-window G-M tube + solid-angle cone + beta disc */}
+          <rect x="98" y="8" width="28" height="20" rx="3" fill="#475569" stroke="#cbd5e1" strokeWidth="1.1" />
+          <rect x="102" y="27" width="20" height="3.5" fill="#38bdf8" />
+          <polygon points="112,58 102,31 122,31" fill="#38bdf8" fillOpacity="0.24" />
+          <line x1="112" y1="58" x2="102" y2="31" stroke="#38bdf8" strokeWidth="1.2" strokeDasharray="3 2" />
+          <line x1="112" y1="58" x2="122" y2="31" stroke="#38bdf8" strokeWidth="1.2" strokeDasharray="3 2" />
+          <rect x="94" y="60" width="36" height="4" rx="1" fill="#64748b" />
+          <rect x="104" y="56" width="16" height="4" rx="1" fill="#f59e0b" />
+          {/* Distance bracket d */}
+          <line x1="138" y1="30" x2="138" y2="57" stroke="#fbbf24" strokeWidth="1.3" />
+          <line x1="134" y1="30" x2="142" y2="30" stroke="#fbbf24" strokeWidth="1.1" />
+          <line x1="134" y1="57" x2="142" y2="57" stroke="#fbbf24" strokeWidth="1.1" />
+        </svg>
+      );
+    case 'beta-max-energy-foil':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* G-M Tube at top */}
+          <rect x="38" y="8" width="28" height="19" rx="3" fill="#475569" stroke="#cbd5e1" strokeWidth="1.1" />
+          <rect x="42" y="26" width="20" height="3.5" fill="#38bdf8" />
+          {/* Stacked Aluminium Foils */}
+          <rect x="30" y="38" width="44" height="4" rx="1" fill="#cbd5e1" stroke="#38bdf8" strokeWidth="0.7" />
+          <rect x="30" y="43" width="44" height="4" rx="1" fill="#94a3b8" stroke="#38bdf8" strokeWidth="0.7" />
+          {/* Beta source below */}
+          <rect x="34" y="61" width="36" height="4" rx="1" fill="#64748b" />
+          <rect x="44" y="57" width="16" height="4" rx="1" fill="#f59e0b" />
+          <line x1="52" y1="56" x2="52" y2="48" stroke="#fbbf24" strokeWidth="1.8" strokeDasharray="2 2" />
+          <line x1="52" y1="37" x2="52" y2="30" stroke="#38bdf8" strokeWidth="1.4" strokeDasharray="2 2" />
+          {/* Mini semi-log absorption curve on right */}
+          <line x1="94" y1="16" x2="94" y2="62" stroke="#64748b" strokeWidth="1.2" />
+          <line x1="94" y1="62" x2="164" y2="62" stroke="#64748b" strokeWidth="1.2" />
+          <line x1="94" y1="54" x2="162" y2="54" stroke="#f43f5e" strokeWidth="1.1" strokeDasharray="3 2" />
+          <line x1="98" y1="20" x2="144" y2="54" stroke="#34d399" strokeWidth="2" />
+          <circle cx="144" cy="54" r="3" fill="#fbbf24" />
+        </svg>
+      );
+    case 'programming-environment':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Code Editor block */}
+          <rect x="10" y="16" width="44" height="44" rx="4" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.2" />
+          <line x1="16" y1="26" x2="40" y2="26" stroke="#a78bfa" strokeWidth="2" />
+          <line x1="16" y1="35" x2="46" y2="35" stroke="#38bdf8" strokeWidth="2" />
+          <line x1="16" y1="44" x2="36" y2="44" stroke="#fbbf24" strokeWidth="2" />
+          <line x1="16" y1="52" x2="32" y2="52" stroke="#34d399" strokeWidth="2" />
+          {/* Arrow to GCC Compiler/Linker */}
+          <line x1="55" y1="38" x2="67" y2="38" stroke="#34d399" strokeWidth="1.6" />
+          <rect x="69" y="20" width="44" height="36" rx="4" fill="#1e293b" stroke="#f59e0b" strokeWidth="1.2" />
+          <text x="91" y="36" textAnchor="middle" fill="#fbbf24" fontSize="8.5" fontFamily="monospace" fontWeight="700">GCC</text>
+          <text x="91" y="48" textAnchor="middle" fill="#cbd5e1" fontSize="7" fontFamily="monospace">cc + ld</text>
+          {/* Arrow to Terminal Console */}
+          <line x1="114" y1="38" x2="126" y2="38" stroke="#34d399" strokeWidth="1.6" />
+          <rect x="128" y="16" width="42" height="44" rx="4" fill="#060b16" stroke="#34d399" strokeWidth="1.2" />
+          <text x="134" y="31" fill="#34d399" fontSize="8" fontFamily="monospace">$ ./a</text>
+          <text x="134" y="44" fill="#e2e8f0" fontSize="7.5" fontFamily="monospace">Hello!</text>
+          <text x="134" y="54" fill="#38bdf8" fontSize="7" fontFamily="monospace">exit 0</text>
+        </svg>
+      );
+    case 'io-library-functions':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* stdin -> math.h -> stdout */}
+          <rect x="10" y="18" width="42" height="40" rx="4" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.2" />
+          <text x="31" y="35" textAnchor="middle" fill="#38bdf8" fontSize="8" fontFamily="monospace" fontWeight="700">scanf</text>
+          <text x="31" y="48" textAnchor="middle" fill="#fbbf24" fontSize="8" fontFamily="monospace">%lf</text>
+          <line x1="53" y1="38" x2="65" y2="38" stroke="#34d399" strokeWidth="1.5" />
+          <rect x="67" y="14" width="48" height="48" rx="4" fill="#1e293b" stroke="#f59e0b" strokeWidth="1.2" />
+          <text x="91" y="29" textAnchor="middle" fill="#fbbf24" fontSize="7.5" fontFamily="monospace" fontWeight="700">math.h</text>
+          <text x="91" y="42" textAnchor="middle" fill="#e2e8f0" fontSize="7.5" fontFamily="monospace">sqrt pow</text>
+          <text x="91" y="54" textAnchor="middle" fill="#34d399" fontSize="7.5" fontFamily="monospace">sin log</text>
+          <line x1="116" y1="38" x2="128" y2="38" stroke="#34d399" strokeWidth="1.5" />
+          <rect x="130" y="18" width="40" height="40" rx="4" fill="#060b16" stroke="#34d399" strokeWidth="1.2" />
+          <text x="150" y="35" textAnchor="middle" fill="#34d399" fontSize="8" fontFamily="monospace" fontWeight="700">printf</text>
+          <text x="150" y="48" textAnchor="middle" fill="#e2e8f0" fontSize="8" fontFamily="monospace">%.4f</text>
+        </svg>
+      );
+    case 'selection-logic-functions':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Decision diamond */}
+          <polygon points="36,16 62,38 36,60 10,38" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.4" />
+          <text x="36" y="41" textAnchor="middle" fill="#fde68a" fontSize="8" fontFamily="monospace" fontWeight="700">if/sw</text>
+          {/* Branch lines */}
+          <line x1="62" y1="38" x2="80" y2="20" stroke="#34d399" strokeWidth="1.4" />
+          <line x1="62" y1="38" x2="80" y2="38" stroke="#38bdf8" strokeWidth="1.4" />
+          <line x1="62" y1="38" x2="80" y2="56" stroke="#c084fc" strokeWidth="1.4" />
+          {/* Branch boxes */}
+          <rect x="80" y="12" width="42" height="14" rx="3" fill="#063d2d" stroke="#34d399" strokeWidth="1" />
+          <text x="101" y="22" textAnchor="middle" fill="#d1fae5" fontSize="7" fontFamily="monospace">case 1</text>
+          <rect x="80" y="31" width="42" height="14" rx="3" fill="#0c273b" stroke="#38bdf8" strokeWidth="1" />
+          <text x="101" y="41" textAnchor="middle" fill="#e0f2fe" fontSize="7" fontFamily="monospace">case 2</text>
+          <rect x="80" y="50" width="42" height="14" rx="3" fill="#1e1b4b" stroke="#c084fc" strokeWidth="1" />
+          <text x="101" y="60" textAnchor="middle" fill="#e9d5ff" fontSize="7" fontFamily="monospace">else</text>
+          {/* Function return box */}
+          <line x1="122" y1="38" x2="134" y2="38" stroke="#fbbf24" strokeWidth="1.5" />
+          <rect x="134" y="18" width="38" height="40" rx="4" fill="#060b16" stroke="#34d399" strokeWidth="1.2" />
+          <text x="153" y="35" textAnchor="middle" fill="#34d399" fontSize="7.5" fontFamily="monospace" fontWeight="700">fn(x)</text>
+          <text x="153" y="48" textAnchor="middle" fill="#e2e8f0" fontSize="7.5" fontFamily="monospace">return</text>
+        </svg>
+      );
+    case 'loops-array-string-pointer':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Contiguous array memory cells */}
+          <rect x="14" y="14" width="34" height="22" rx="3" fill="#0f172a" stroke="#475569" strokeWidth="1.1" />
+          <text x="31" y="29" textAnchor="middle" fill="#cbd5e1" fontSize="8.5" fontFamily="monospace">12</text>
+          <rect x="52" y="14" width="34" height="22" rx="3" fill="#0c273b" stroke="#38bdf8" strokeWidth="1.6" />
+          <text x="69" y="29" textAnchor="middle" fill="#e0f2fe" fontSize="8.5" fontFamily="monospace" fontWeight="700">25</text>
+          <rect x="90" y="14" width="34" height="22" rx="3" fill="#063d2d" stroke="#34d399" strokeWidth="1.4" />
+          <text x="107" y="29" textAnchor="middle" fill="#d1fae5" fontSize="8.5" fontFamily="monospace" fontWeight="700">34</text>
+          <rect x="128" y="14" width="38" height="22" rx="3" fill="#1e1b4b" stroke="#c084fc" strokeWidth="1.1" />
+          <text x="147" y="29" textAnchor="middle" fill="#e9d5ff" fontSize="8" fontFamily="monospace">str\0</text>
+          {/* Pointer arrow to cell 1 */}
+          <line x1="69" y1="54" x2="69" y2="39" stroke="#38bdf8" strokeWidth="1.8" />
+          <polygon points="69,36 65,42 73,42" fill="#38bdf8" />
+          <rect x="18" y="54" width="144" height="16" rx="4" fill="#060b16" stroke="#38bdf8" strokeWidth="1" />
+          <text x="90" y="65" textAnchor="middle" fill="#7dd3fc" fontSize="8" fontFamily="monospace" fontWeight="700">
+            for/while · *(p+k) = arr[k]
+          </text>
+        </svg>
+      );
+    case 'c-structure':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* struct Student card */}
+          <rect x="10" y="12" width="70" height="52" rx="4" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.2" />
+          <text x="45" y="24" textAnchor="middle" fill="#38bdf8" fontSize="7.5" fontFamily="monospace" fontWeight="700">struct Student</text>
+          <text x="16" y="36" fill="#cbd5e1" fontSize="7" fontFamily="monospace">char name[]</text>
+          <text x="16" y="47" fill="#fbbf24" fontSize="7" fontFamily="monospace">int roll, m</text>
+          <text x="16" y="58" fill="#34d399" fontSize="7" fontFamily="monospace">double avg</text>
+          {/* Arrow to sorted array */}
+          <line x1="81" y1="38" x2="93" y2="38" stroke="#34d399" strokeWidth="1.5" />
+          <rect x="95" y="12" width="75" height="15" rx="3" fill="#063d2d" stroke="#34d399" strokeWidth="1.1" />
+          <text x="132" y="22" textAnchor="middle" fill="#d1fae5" fontSize="7.5" fontFamily="monospace" fontWeight="700">s[0] 91.3 A+</text>
+          <rect x="95" y="31" width="75" height="15" rx="3" fill="#0c273b" stroke="#38bdf8" strokeWidth="1" />
+          <text x="132" y="41" textAnchor="middle" fill="#e0f2fe" fontSize="7.5" fontFamily="monospace">s[1] 85.3 A+</text>
+          <rect x="95" y="50" width="75" height="15" rx="3" fill="#0f172a" stroke="#475569" strokeWidth="1" />
+          <text x="132" y="60" textAnchor="middle" fill="#cbd5e1" fontSize="7.5" fontFamily="monospace">s[2] 75.0 A</text>
+        </svg>
+      );
+    case 'text-file-handling':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* fopen mode box */}
+          <rect x="10" y="14" width="52" height="48" rx="4" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.2" />
+          <text x="36" y="28" textAnchor="middle" fill="#fbbf24" fontSize="7.5" fontFamily="monospace" fontWeight="700">fopen()</text>
+          <text x="36" y="42" textAnchor="middle" fill="#38bdf8" fontSize="7.5" fontFamily="monospace">&quot;w&quot; &quot;a&quot;</text>
+          <text x="36" y="54" textAnchor="middle" fill="#34d399" fontSize="7.5" fontFamily="monospace">&quot;r&quot; EOF</text>
+          {/* Stream arrow */}
+          <line x1="63" y1="38" x2="77" y2="38" stroke="#34d399" strokeWidth="1.5" />
+          {/* Text file sheet */}
+          <rect x="79" y="12" width="91" height="52" rx="4" fill="#060b16" stroke="#34d399" strokeWidth="1.2" />
+          <text x="86" y="24" fill="#38bdf8" fontSize="7.5" fontFamily="monospace" fontWeight="700">lab_data.txt</text>
+          <line x1="86" y1="33" x2="158" y2="33" stroke="#94a3b8" strokeWidth="1.8" />
+          <line x1="86" y1="42" x2="146" y2="42" stroke="#cbd5e1" strokeWidth="1.8" />
+          <line x1="86" y1="51" x2="134" y2="51" stroke="#34d399" strokeWidth="1.8" />
+          <text x="164" y="60" textAnchor="end" fill="#c084fc" fontSize="6.8" fontFamily="monospace">L/W/C ✓</text>
+        </svg>
+      );
     default:
       return null;
   }

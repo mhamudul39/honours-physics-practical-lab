@@ -20,7 +20,7 @@ test('SITE_TITLE is set to Honours Physics Practical Lab', () => {
   assert.equal(SITE_TITLE, 'Honours Physics Practical Lab');
 });
 
-test('all 15 courses exist in exact progression order with 115 total cards and 84 ready experiments', () => {
+test('all 15 courses exist in exact progression order with 115 total cards and 92 ready experiments', () => {
   const expected = [
     { id: 'mechanics-properties-of-matter', headline: 'Mechanics and Properties of Matter Lab', total: 9, ready: 9 },
     { id: 'thermal-physics', headline: 'Thermal Physics Lab', total: 9, ready: 9 },
@@ -30,8 +30,8 @@ test('all 15 courses exist in exact progression order with 115 total cards and 8
     { id: 'vibration-waves', headline: 'Vibration and Waves Lab', total: 7, ready: 7 },
     { id: 'optics-ii', headline: 'Optics Lab II', total: 5, ready: 5 },
     { id: 'analog-electronics', headline: 'Analog Electronics Lab', total: 8, ready: 8 },
-    { id: 'modern-physics', headline: 'Modern Physics Lab', total: 9, ready: 7 },
-    { id: 'computer-programming', headline: 'Computer Programming Lab', total: 6, ready: 0 },
+    { id: 'modern-physics', headline: 'Modern Physics Lab', total: 9, ready: 9 },
+    { id: 'computer-programming', headline: 'Computer Programming Lab', total: 6, ready: 6 },
     { id: 'digital-electronics-i', headline: 'Digital Electronics Lab I', total: 9, ready: 3 },
     { id: 'numerical-methods', headline: 'Numerical Methods Lab', total: 6, ready: 4 },
     { id: 'digital-electronics-ii', headline: 'Digital Electronics Lab II', total: 5, ready: 2 },
@@ -56,9 +56,9 @@ test('all 15 courses exist in exact progression order with 115 total cards and 8
 
   const counts = getExperimentCounts();
   assert.equal(counts.total, 115);
-  assert.equal(counts.ready, 84);
-  assert.equal(counts.comingSoon, 31);
-  assert.equal(getReadyExperiments().length, 84);
+  assert.equal(counts.ready, 92);
+  assert.equal(counts.comingSoon, 23);
+  assert.equal(getReadyExperiments().length, 92);
 });
 
 test('every registry entry has unique slug, unique English title, English description, no Bangla characters, and no course codes/year labels', () => {
@@ -101,7 +101,7 @@ test('every registry entry has unique slug, unique English title, English descri
   }
 });
 
-test('ready route helpers return only the 84 ready experiments with real URL paths', () => {
+test('ready route helpers return only the 92 ready experiments with real URL paths', () => {
   const slugs = getExperimentSlugs();
   assert.deepEqual(
     slugs.sort(),
@@ -111,7 +111,9 @@ test('ready route helpers return only the 84 ready experiments with real URL pat
       'atomic-spectra-hydrogen-balmer',
       'band-gap-semiconductor',
       'beer-lambert-law-spectrophotometer',
+      'beta-max-energy-foil',
       'bh-curve-hysteresis',
+      'c-structure',
       'calibration-thermocouple-neutral-temp',
       'coefficient-of-linear-expansion',
       'coefficient-of-viscosity-capillary',
@@ -132,10 +134,12 @@ test('ready route helpers return only the 84 ready experiments with real URL pat
       'gamma-absorption-coefficient',
       'gauss-elimination-linear-equations',
       'gm-counter-plateau',
+      'gm-efficiency-beta',
       'half-wave-rectifier',
       'hall-effect',
       'hartley-colpitts-oscillator',
       'inverse-square-law-gamma',
+      'io-library-functions',
       'iv-si-diode',
       'iv-zener-diode',
       'katers-pendulum',
@@ -143,6 +147,7 @@ test('ready route helpers return only the 84 ready experiments with real URL pat
       'laser-wavelength-diffraction-grating',
       'lees-disc',
       'lissajous-figure',
+      'loops-array-string-pointer',
       'magnetic-field-solenoid-hall-probe',
       'measuring-instruments',
       'meldes-experiment',
@@ -161,9 +166,11 @@ test('ready route helpers return only the 84 ready experiments with real URL pat
       'photoelectric-effect',
       'platinum-resistance-thermometer',
       'post-office-box',
+      'programming-environment',
       'refractive-index-prism',
       'resolving-power-grating',
       'searles-apparatus',
+      'selection-logic-functions',
       'single-slit-diffraction',
       'solar-cell-characteristics',
       'sonometer',
@@ -176,6 +183,7 @@ test('ready route helpers return only the 84 ready experiments with real URL pat
       'stefan-boltzmann-law',
       'surface-tension-mercury-quincke',
       'surface-tension-water-capillary',
+      'text-file-handling',
       'thermal-conductivity-copper-searle',
       'thermistor-temperature-coefficient',
       'thermo-emf-thermocouple',

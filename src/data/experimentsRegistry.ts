@@ -1008,11 +1008,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'gm-efficiency-beta',
     course: 'modern-physics',
     englishName: 'G-M Efficiency for Beta Counting',
-    descriptionEn: 'Measure the detection efficiency of a Geiger-Muller tube using a known beta source.',
+    descriptionEn:
+      'Measure background-corrected beta count rates of an end-window Geiger-Muller tube across source-to-window distances d to verify R_net vs 1/d² and determine solid-angle corrected intrinsic beta efficiency.',
+    formula: 'R_net = R_total − R_bg · Ω/(4π) = ½[1 − d/√(d²+a²)] · ε_int = R_net / (S·Ω/4π)',
+    component: React.lazy(() =>
+      import('../pages/GmEfficiencyBetaPage').then((m) => ({
+        default: m.GmEfficiencyBetaPage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'inverse-square-law-gamma',
@@ -1066,11 +1073,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'beta-max-energy-foil',
     course: 'modern-physics',
     englishName: 'Beta Maximum Energy and Foil Thickness',
-    descriptionEn: 'Use metal foil absorption curves to find beta particle range and maximum energy.',
+    descriptionEn:
+      'Measure beta attenuation through calibrated aluminium absorber foils (mg/cm²) with a G-M counter, plot log₁₀(count rate) vs thickness, extrapolate maximum range R to background, and determine E_max (MeV).',
+    formula: 'log₁₀(R_net) = c + m·x · R = [log₁₀(R_bg) − c]/m · E_max = (R + 133)/542',
+    component: React.lazy(() =>
+      import('../pages/BetaMaxEnergyFoilPage').then((m) => ({
+        default: m.BetaMaxEnergyFoilPage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'e-by-m-electron',
@@ -1100,41 +1114,83 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
   }),
 
   // 10. Computer Programming Lab (6)
-  comingSoonEntry({
+  readyEntry({
     id: 'programming-environment',
     course: 'computer-programming',
     englishName: 'Programming Environment',
-    descriptionEn: 'Set up the compiler and editor, write, compile, and run your first C program.',
+    descriptionEn:
+      'Set up the C compiler and editor, understand preprocessing, compilation, and linking, debug build errors, and run Hello World and simple arithmetic C programs.',
+    formula: '#include <stdio.h> → int main(void) { ... } → return 0;',
+    component: React.lazy(() =>
+      import('../pages/ProgrammingEnvironmentPage').then((m) => ({
+        default: m.ProgrammingEnvironmentPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'io-library-functions',
     course: 'computer-programming',
     englishName: 'Input/Output and Library Functions',
-    descriptionEn: 'Use formatted input/output and standard math library functions to solve physics formulas.',
+    descriptionEn:
+      'Use formatted scanf/printf specifiers and <math.h> library functions (sqrt, pow, sin, log) to compute circle area A = πr², hypotenuse √(a² + b²), and scientific formulas.',
+    formula: 'A = π·pow(r, 2) | h = sqrt(a² + b²) | sin(θ), log(x)',
+    component: React.lazy(() =>
+      import('../pages/IoLibraryFunctionsPage').then((m) => ({
+        default: m.IoLibraryFunctionsPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'selection-logic-functions',
     course: 'computer-programming',
     englishName: 'Selection Logic and Functions',
-    descriptionEn: 'Solve problems using if-else, switch statements, and user-defined functions.',
+    descriptionEn:
+      'Implement and test C if-else, switch-case branching, and user-defined functions (gradePoint, maxOfThree, factorial), trace branch paths, and verify function return values.',
+    formula: 'if/else if + switch → GPA | max(a, b, c) | n! by User Function',
+    component: React.lazy(() =>
+      import('../pages/SelectionLogicPage').then((m) => ({
+        default: m.SelectionLogicPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'loops-array-string-pointer',
     course: 'computer-programming',
     englishName: 'Loops, Array, String, Pointer',
-    descriptionEn: 'Practice iterative loops, arrays, string handling, and memory pointers.',
+    descriptionEn:
+      'Traverse integer arrays with for/while loops (sum, average, maximum), measure and reverse null-terminated C strings, and inspect contiguous memory addresses via pointer dereferencing *(p + k).',
+    formula: 'S = Σ a[i] | x̄ = S/n | *(p + k) = a[k]',
+    component: React.lazy(() =>
+      import('../pages/LoopsArrayStringPointerPage').then((m) => ({
+        default: m.LoopsArrayStringPointerPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'c-structure',
     course: 'computer-programming',
     englishName: 'Structure',
-    descriptionEn: 'Group related experimental data fields using C structures for clean processing.',
+    descriptionEn:
+      'Define C struct Student records (name, roll, subject marks) in an array of structures, compute total, average, and grade per student, sort records, and plot student averages.',
+    formula: 'Total = m₁ + m₂ + m₃ | Avg = Total / 3.0 | Grade Boundaries',
+    component: React.lazy(() =>
+      import('../pages/CStructurePage').then((m) => ({
+        default: m.CStructurePage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'text-file-handling',
     course: 'computer-programming',
     englishName: 'Text File Handling',
-    descriptionEn: 'Read, process, and save experimental datasets using text file I/O operations.',
+    descriptionEn:
+      'Read, write, and append text files in C using fopen modes ("w", "a", "r"), fprintf, fgets, and fclose, and verify exact line, word, and character counts with content matching.',
+    formula: 'fopen(file, "w" | "a" | "r") | Line Count L | Word Count W',
+    component: React.lazy(() =>
+      import('../pages/TextFileHandlingPage').then((m) => ({
+        default: m.TextFileHandlingPage,
+      }))
+    ),
   }),
 
   // 11. Digital Electronics Lab I (9)
