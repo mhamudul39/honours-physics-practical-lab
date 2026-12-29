@@ -79,6 +79,14 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'four-probe-resistivity': () => import('./guides/four-probe-resistivity'),
   'bh-curve-hysteresis': () => import('./guides/bh-curve-hysteresis'),
   'dielectric-constant-capacitor': () => import('./guides/dielectric-constant-capacitor'),
+  'solar-cell-characteristics': () => import('./guides/solar-cell-characteristics'),
+  'thermistor-temperature-coefficient': () => import('./guides/thermistor-temperature-coefficient'),
+  'beer-lambert-law-spectrophotometer': () => import('./guides/beer-lambert-law-spectrophotometer'),
+  'atomic-spectra-hydrogen-balmer': () => import('./guides/atomic-spectra-hydrogen-balmer'),
+  'crystal-structure-cubic-lattice': () => import('./guides/crystal-structure-cubic-lattice'),
+  'laser-wavelength-diffraction-grating': () => import('./guides/laser-wavelength-diffraction-grating'),
+  'ultrasonic-velocity-liquid': () => import('./guides/ultrasonic-velocity-liquid'),
+  'magnetic-field-solenoid-hall-probe': () => import('./guides/magnetic-field-solenoid-hall-probe'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

@@ -240,3 +240,43 @@ export {
   DIELECTRIC_VIVA,
   DIELECTRIC_REPORT,
 } from './content/dielectric-constant-capacitor';
+export {
+  SOLAR_CELL_TEXTS,
+  SOLAR_CELL_VIVA,
+  SOLAR_CELL_REPORT,
+} from './content/solar-cell-characteristics';
+export {
+  THERMISTOR_TEXTS,
+  THERMISTOR_VIVA,
+  THERMISTOR_REPORT,
+} from './content/thermistor-temperature-coefficient';
+export {
+  BEER_LAMBERT_TEXTS,
+  BEER_LAMBERT_VIVA,
+  BEER_LAMBERT_REPORT,
+} from './content/beer-lambert-law-spectrophotometer';
+export {
+  HYDROGEN_BALMER_TEXTS,
+  HYDROGEN_BALMER_VIVA,
+  HYDROGEN_BALMER_REPORT,
+} from './content/atomic-spectra-hydrogen-balmer';
+export {
+  CUBIC_LATTICE_TEXTS,
+  CUBIC_LATTICE_VIVA,
+  CUBIC_LATTICE_REPORT,
+} from './content/crystal-structure-cubic-lattice';
+export {
+  LASER_GRATING_TEXTS,
+  LASER_GRATING_VIVA,
+  LASER_GRATING_REPORT,
+} from './content/laser-wavelength-diffraction-grating';
+export {
+  ULTRASONIC_TEXTS,
+  ULTRASONIC_VIVA,
+  ULTRASONIC_REPORT,
+} from './content/ultrasonic-velocity-liquid';
+export {
+  SOLENOID_HALL_TEXTS,
+  SOLENOID_HALL_VIVA,
+  SOLENOID_HALL_REPORT,
+} from './content/magnetic-field-solenoid-hall-probe';

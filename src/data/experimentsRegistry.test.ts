@@ -20,23 +20,23 @@ test('SITE_TITLE is set to Honours Physics Practical Lab', () => {
   assert.equal(SITE_TITLE, 'Honours Physics Practical Lab');
 });
 
-test('all 15 courses exist in exact progression order with 107 total cards and 76 ready experiments', () => {
+test('all 15 courses exist in exact progression order with 115 total cards and 84 ready experiments', () => {
   const expected = [
     { id: 'mechanics-properties-of-matter', headline: 'Mechanics and Properties of Matter Lab', total: 9, ready: 9 },
-    { id: 'thermal-physics', headline: 'Thermal Physics Lab', total: 8, ready: 8 },
-    { id: 'electricity-magnetism', headline: 'Electricity and Magnetism Lab', total: 7, ready: 7 },
-    { id: 'basic-electronics', headline: 'Basic Electronics Lab', total: 7, ready: 7 },
+    { id: 'thermal-physics', headline: 'Thermal Physics Lab', total: 9, ready: 9 },
+    { id: 'electricity-magnetism', headline: 'Electricity and Magnetism Lab', total: 8, ready: 8 },
+    { id: 'basic-electronics', headline: 'Basic Electronics Lab', total: 8, ready: 8 },
     { id: 'optics-i', headline: 'Optics Lab I', total: 7, ready: 7 },
-    { id: 'vibration-waves', headline: 'Vibration and Waves Lab', total: 6, ready: 6 },
-    { id: 'optics-ii', headline: 'Optics Lab II', total: 4, ready: 4 },
+    { id: 'vibration-waves', headline: 'Vibration and Waves Lab', total: 7, ready: 7 },
+    { id: 'optics-ii', headline: 'Optics Lab II', total: 5, ready: 5 },
     { id: 'analog-electronics', headline: 'Analog Electronics Lab', total: 8, ready: 8 },
-    { id: 'modern-physics', headline: 'Modern Physics Lab', total: 8, ready: 6 },
+    { id: 'modern-physics', headline: 'Modern Physics Lab', total: 9, ready: 7 },
     { id: 'computer-programming', headline: 'Computer Programming Lab', total: 6, ready: 0 },
     { id: 'digital-electronics-i', headline: 'Digital Electronics Lab I', total: 9, ready: 3 },
     { id: 'numerical-methods', headline: 'Numerical Methods Lab', total: 6, ready: 4 },
     { id: 'digital-electronics-ii', headline: 'Digital Electronics Lab II', total: 5, ready: 2 },
-    { id: 'solid-state-physics', headline: 'Solid State Physics Lab', total: 8, ready: 4 },
-    { id: 'spectroscopy-crystallography', headline: 'Spectroscopy and Crystallography Lab', total: 9, ready: 1 },
+    { id: 'solid-state-physics', headline: 'Solid State Physics Lab', total: 9, ready: 5 },
+    { id: 'spectroscopy-crystallography', headline: 'Spectroscopy and Crystallography Lab', total: 10, ready: 2 },
   ] as const;
 
   assert.equal(COURSES.length, 15);
@@ -55,10 +55,10 @@ test('all 15 courses exist in exact progression order with 107 total cards and 7
   });
 
   const counts = getExperimentCounts();
-  assert.equal(counts.total, 107);
-  assert.equal(counts.ready, 76);
+  assert.equal(counts.total, 115);
+  assert.equal(counts.ready, 84);
   assert.equal(counts.comingSoon, 31);
-  assert.equal(getReadyExperiments().length, 76);
+  assert.equal(getReadyExperiments().length, 84);
 });
 
 test('every registry entry has unique slug, unique English title, English description, no Bangla characters, and no course codes/year labels', () => {
@@ -101,20 +101,23 @@ test('every registry entry has unique slug, unique English title, English descri
   }
 });
 
-test('ready route helpers return only the 76 ready experiments with real URL paths', () => {
+test('ready route helpers return only the 84 ready experiments with real URL paths', () => {
   const slugs = getExperimentSlugs();
   assert.deepEqual(
     slugs.sort(),
     [
       'adc-and-dac',
       'af-amplifier',
+      'atomic-spectra-hydrogen-balmer',
       'band-gap-semiconductor',
+      'beer-lambert-law-spectrophotometer',
       'bh-curve-hysteresis',
       'calibration-thermocouple-neutral-temp',
       'coefficient-of-linear-expansion',
       'coefficient-of-viscosity-capillary',
       'compound-pendulum',
       'counter-and-shift-register',
+      'crystal-structure-cubic-lattice',
       'curve-fitting-least-squares',
       'dielectric-constant-capacitor',
       'dispersive-power-prism',
@@ -137,8 +140,10 @@ test('ready route helpers return only the 76 ready experiments with real URL pat
       'iv-zener-diode',
       'katers-pendulum',
       'kirchhoffs-laws',
+      'laser-wavelength-diffraction-grating',
       'lees-disc',
       'lissajous-figure',
+      'magnetic-field-solenoid-hall-probe',
       'measuring-instruments',
       'meldes-experiment',
       'meter-bridge',
@@ -160,6 +165,7 @@ test('ready route helpers return only the 76 ready experiments with real URL pat
       'resolving-power-grating',
       'searles-apparatus',
       'single-slit-diffraction',
+      'solar-cell-characteristics',
       'sonometer',
       'specific-heat-calorimeter',
       'specific-resistance-wire',
@@ -171,6 +177,7 @@ test('ready route helpers return only the 76 ready experiments with real URL pat
       'surface-tension-mercury-quincke',
       'surface-tension-water-capillary',
       'thermal-conductivity-copper-searle',
+      'thermistor-temperature-coefficient',
       'thermo-emf-thermocouple',
       'transistor-amplifier',
       'transistor-ce-hybrid-params',
@@ -178,6 +185,7 @@ test('ready route helpers return only the 76 ready experiments with real URL pat
       'transistor-radio-receiver',
       'transistor-radio-transmitter',
       'ujt-characteristics',
+      'ultrasonic-velocity-liquid',
       'wavelength-biprism',
       'x-ray-diffraction-bragg-law',
       'youngs-double-slit',

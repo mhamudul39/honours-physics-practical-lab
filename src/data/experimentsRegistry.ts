@@ -411,6 +411,19 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
+  readyEntry({
+    id: 'thermistor-temperature-coefficient',
+    course: 'thermal-physics',
+    englishName: 'Thermistor Temperature Coefficient',
+    descriptionEn:
+      'Measure NTC thermistor resistance across water-bath temperatures, plot ln(R) vs 1000/T, and determine material constant B and temperature coefficient α = −B/T².',
+    formula: 'R = R₀ exp[B(1/T − 1/T₀)] · α = −B / T²',
+    component: React.lazy(() =>
+      import('../pages/ThermistorTempPage').then((m) => ({
+        default: m.ThermistorTempPage,
+      }))
+    ),
+  }),
 
   // 3. Electricity and Magnetism Lab (6)
   readyEntry({
@@ -500,6 +513,19 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     component: React.lazy(() =>
       import('../pages/DielectricCapacitorPage').then((m) => ({
         default: m.DielectricCapacitorPage,
+      }))
+    ),
+  }),
+  readyEntry({
+    id: 'magnetic-field-solenoid-hall-probe',
+    course: 'electricity-magnetism',
+    englishName: 'Magnetic Field of Solenoid by Hall Probe',
+    descriptionEn:
+      'Map the axial magnetic field profile B(x) inside and outside a finite solenoid and sweep centre field B vs current I using a calibrated Hall probe and digital Gaussmeter.',
+    formula: 'B_centre = μ₀ n I | B(x) finite solenoid',
+    component: React.lazy(() =>
+      import('../pages/SolenoidHallPage').then((m) => ({
+        default: m.SolenoidHallPage,
       }))
     ),
   }),
@@ -593,6 +619,19 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     component: React.lazy(() =>
       import('../pages/TransistorAmplifierPage').then((m) => ({
         default: m.TransistorAmplifierPage,
+      }))
+    ),
+  }),
+  readyEntry({
+    id: 'solar-cell-characteristics',
+    course: 'basic-electronics',
+    englishName: 'Solar Cell Characteristics',
+    descriptionEn:
+      'Trace illuminated silicon solar cell I–V and P–V characteristic curves across load resistances to determine V_oc, I_sc, P_max, fill factor FF, and conversion efficiency η.',
+    formula: 'P = V·I · FF = P_max / (V_oc·I_sc) · η = P_max / P_in',
+    component: React.lazy(() =>
+      import('../pages/SolarCellPage').then((m) => ({
+        default: m.SolarCellPage,
       }))
     ),
   }),
@@ -768,6 +807,19 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
+  readyEntry({
+    id: 'ultrasonic-velocity-liquid',
+    course: 'vibration-waves',
+    englishName: 'Ultrasonic Velocity in Liquid',
+    descriptionEn:
+      'Locate successive standing-wave detector current maxima with a micrometer reflector in an ultrasonic interferometer cell to determine liquid wavelength λ and velocity v = fλ.',
+    formula: 'Δx = λ / 2 | λ = 2Δx | v = f · λ',
+    component: React.lazy(() =>
+      import('../pages/UltrasonicLiquidPage').then((m) => ({
+        default: m.UltrasonicLiquidPage,
+      }))
+    ),
+  }),
 
   // 7. Optics Lab II (4)
   readyEntry({
@@ -819,6 +871,19 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     component: React.lazy(() =>
       import('../pages/MichelsonInterferometerPage').then((m) => ({
         default: m.MichelsonInterferometerPage,
+      }))
+    ),
+  }),
+  readyEntry({
+    id: 'laser-wavelength-diffraction-grating',
+    course: 'optics-ii',
+    englishName: 'Laser Wavelength by Diffraction Grating',
+    descriptionEn:
+      'Project a laser beam through a transmission diffraction grating onto a graduated screen, measure bright-spot positions y across orders m, plot sin θ vs m, and determine laser wavelength λ.',
+    formula: 'd = 1 / N | tan θ = y / L | d sin θ = m λ',
+    component: React.lazy(() =>
+      import('../pages/LaserGratingPage').then((m) => ({
+        default: m.LaserGratingPage,
       }))
     ),
   }),
@@ -1017,6 +1082,19 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     component: React.lazy(() =>
       import('../pages/ThomsonEmPage').then((m) => ({
         default: m.ThomsonEmPage,
+      }))
+    ),
+  }),
+  readyEntry({
+    id: 'atomic-spectra-hydrogen-balmer',
+    course: 'modern-physics',
+    englishName: 'Atomic Spectra of Hydrogen (Balmer Series)',
+    descriptionEn:
+      'Measure diffraction grating angles of visible hydrogen Balmer emission lines (H-α, H-β, H-γ, H-δ), plot 1/λ vs (1/4 − 1/n²), and determine the Rydberg constant R_H.',
+    formula: 'd sin θ = m λ · 1/λ = R_H(1/4 − 1/n²)',
+    component: React.lazy(() =>
+      import('../pages/HydrogenBalmerPage').then((m) => ({
+        default: m.HydrogenBalmerPage,
       }))
     ),
   }),
@@ -1318,8 +1396,21 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'Dielectric Constant of Ferroelectric Material',
     descriptionEn: 'Measure capacitance versus temperature to determine dielectric constant and phase transition.',
   }),
+  readyEntry({
+    id: 'crystal-structure-cubic-lattice',
+    course: 'solid-state-physics',
+    englishName: 'Crystal Structure and Cubic Lattice',
+    descriptionEn:
+      'Analyze SC, BCC, and FCC unit cells to verify hard-sphere lattice parameter a(r), cell volume a³, atomic packing factor APF, and theoretical crystal density ρ = ZM/(N_A a³).',
+    formula: 'a(r) · ρ = Z·M / (N_A·a³) · APF',
+    component: React.lazy(() =>
+      import('../pages/CubicLatticePage').then((m) => ({
+        default: m.CubicLatticePage,
+      }))
+    ),
+  }),
 
-  // 15. Spectroscopy and Crystallography Lab (9)
+  // 15. Spectroscopy and Crystallography Lab (10)
   readyEntry({
     id: 'x-ray-diffraction-bragg-law',
     course: 'spectroscopy-crystallography',
@@ -1329,6 +1420,19 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     component: React.lazy(() =>
       import('../pages/XrayBraggPage').then((m) => ({
         default: m.XrayBraggPage,
+      }))
+    ),
+  }),
+  readyEntry({
+    id: 'beer-lambert-law-spectrophotometer',
+    course: 'spectroscopy-crystallography',
+    englishName: 'Beer-Lambert Law Spectrophotometer',
+    descriptionEn:
+      'Measure UV–Vis transmittance %T and absorbance A = −log₁₀(T) across known standard concentrations to verify A = εcl, find molar absorptivity ε, and determine an unknown concentration c_x.',
+    formula: 'A = −log₁₀(T) = ε · c · l · c_x = A_x / (εl)',
+    component: React.lazy(() =>
+      import('../pages/BeerLambertPage').then((m) => ({
+        default: m.BeerLambertPage,
       }))
     ),
   }),

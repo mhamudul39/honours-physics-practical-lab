@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  DielectricReading,
   EPSILON_0_F_PER_M,
   PLATE_PRESETS,
   computeDielectricLiveState,
@@ -53,7 +54,7 @@ test('LCR meter starts Power OFF, hides capacitance reading, and refuses capture
 test('paired (C0, C) capture computes exact K = C/C0 and C vs 1/d slope ratio, refuses duplicates, and freezes on setup change', () => {
   const sig = makeDielectricSetupSignature('bakelite', 'd-12cm');
   const separations = [1.5, 2.0, 3.0, 4.0];
-  const readings = [];
+  const readings: DielectricReading[] = [];
 
   for (const dMm of separations) {
     const liveAir = computeDielectricLiveState({

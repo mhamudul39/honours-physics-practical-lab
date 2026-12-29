@@ -317,32 +317,38 @@ export const DielectricCapacitorPage: React.FC<ExperimentPageProps> = ({ onBackH
     const steps: CalculationStep[] = [
       {
         title: '1. Parallel-Plate Geometry (Vernier Calipers & Micrometer)',
-        detail: `Plate diameter D = ${recordedPlate.diameterCm.toFixed(1)} cm → area A = π(D/2)² = ${recordedPlate.areaCm2.toFixed(2)} cm² = ${recordedPlate.areaM2.toExponential(4)} m². Distinct separations recorded: N = ${summary.distinctReadingsCount}.`,
+        expression: `D = ${recordedPlate.diameterCm.toFixed(1)} cm → A = π(D/2)² = ${recordedPlate.areaCm2.toFixed(2)} cm² = ${recordedPlate.areaM2.toExponential(4)} m²`,
+        result: `${summary.distinctReadingsCount} separations`,
       },
       {
         title: '2. Per-Separation Dielectric Ratio Kᵢ = Cᵢ / C₀,ᵢ',
-        detail: `For identical geometry (A, d), K = C / C₀: ${kListPreview}${rows.length > 6 ? ` … (+${rows.length - 6} more)` : ''}.`,
+        expression: `${kListPreview}${rows.length > 6 ? ` … (+${rows.length - 6} more)` : ''}`,
+        result: `${rows.length} ratios`,
       },
       {
         title: '3. Mean Dielectric Constant K_mean',
-        detail: `K_mean = (Σ Kᵢ) / N = ${sumK.toFixed(4)} / ${rows.length} = ${summary.meanK.toFixed(3)} (dimensionless).`,
+        expression: `K_mean = (Σ Kᵢ) / N = ${sumK.toFixed(4)} / ${rows.length}`,
+        result: `${summary.meanK.toFixed(3)}`,
       },
     ];
 
     if (summary.airFit && summary.dielectricFit && summary.slopeRatioK !== null) {
       steps.push({
         title: '4. Slopes from C vs 1/d Linear Fits (Air & Dielectric)',
-        detail: `Air slope m₀ = dC₀/d(1/d) = ${summary.airFit.slopePfM.toFixed(4)} pF·m (R² = ${summary.airFit.rSquared.toFixed(5)}); Dielectric slope m = dC/d(1/d) = ${summary.dielectricFit.slopePfM.toFixed(4)} pF·m (R² = ${summary.dielectricFit.rSquared.toFixed(5)}).`,
+        expression: `m₀ = ${summary.airFit.slopePfM.toFixed(4)} pF·m (R²=${summary.airFit.rSquared.toFixed(5)}) | m = ${summary.dielectricFit.slopePfM.toFixed(4)} pF·m (R²=${summary.dielectricFit.rSquared.toFixed(5)})`,
+        result: `m/m₀ = ${summary.slopeRatioK.toFixed(3)}`,
       });
       steps.push({
-        title: '5. Graphical Dielectric Constant K_slope = m / m₀ & Permittivity Check',
-        detail: `K_slope = ${summary.dielectricFit.slopePfM.toFixed(4)} / ${summary.airFit.slopePfM.toFixed(4)} = ${summary.slopeRatioK.toFixed(3)}. Experimental ε₀ = m₀ / A = ${(summary.expEpsilon0PfPerM ?? 0).toFixed(3)} pF/m vs standard ${(EPSILON_0_F_PER_M * 1e12).toFixed(3)} pF/m.`,
+        title: '5. Graphical Permittivity Check (ε₀ = m₀ / A)',
+        expression: `ε₀,exp = ${summary.airFit.slopePfM.toFixed(4)} pF·m / ${recordedPlate.areaM2.toExponential(4)} m² vs standard ${(EPSILON_0_F_PER_M * 1e12).toFixed(3)} pF/m`,
+        result: `${(summary.expEpsilon0PfPerM ?? 0).toFixed(3)} pF/m`,
       });
     }
 
     steps.push({
       title: '6. Percentage Error vs Standard Material Value',
-      detail: `Standard K for ${recordedMaterial.name} = ${summary.referenceK.toFixed(2)} (typical ${recordedMaterial.typicalRange}). Error = |${summary.meanK.toFixed(3)} − ${summary.referenceK.toFixed(2)}| / ${summary.referenceK.toFixed(2)} × 100% = ${summary.pctErrorMeanK!.toFixed(2)}%.`,
+      expression: `|${summary.meanK.toFixed(3)} − ${summary.referenceK.toFixed(2)}| / ${summary.referenceK.toFixed(2)} × 100% (${recordedMaterial.name})`,
+      result: `${summary.pctErrorMeanK!.toFixed(2)}%`,
     });
 
     return steps;
@@ -395,16 +401,16 @@ export const DielectricCapacitorPage: React.FC<ExperimentPageProps> = ({ onBackH
       yLabel: 'Capacitance (pF)',
       series: [
         {
-          label: `With ${recordedMaterial.shortLabel} (C)`,
+          name: `With ${recordedMaterial.shortLabel} (C)`,
+          kind: 'line',
           color: '#059669',
           points: summary.sortedReadings.map((r) => ({ x: r.invDPerM, y: r.cPf })),
-          connect: true,
         },
         {
-          label: 'Without Dielectric / Air (C₀)',
+          name: 'Without Dielectric / Air (C₀)',
+          kind: 'line',
           color: '#0284c7',
           points: summary.sortedReadings.map((r) => ({ x: r.invDPerM, y: r.c0Pf })),
-          connect: true,
         },
       ],
     };
@@ -438,69 +444,92 @@ export const DielectricCapacitorPage: React.FC<ExperimentPageProps> = ({ onBackH
     <ExperimentShell
       experimentId={EXPERIMENT_ID}
       title={DIELECTRIC_TEXTS.title}
-      objective={DIELECTRIC_TEXTS.objective}
-      objectiveTestId="dc-objective"
+      subtitle="Parallel-Plate Capacitor Method — Capacitance Ratio K = C / C₀ & C vs 1/d Linear Analysis"
+      footerFormula={DIELECTRIC_TEXTS.formulaBanner}
       onBackHome={onBackHome}
       onOpenReport={() => setIsReportOpen(true)}
+      topSlot={
+        <section
+          className="rounded-xl border border-slate-800 bg-[#111827] p-4 sm:p-5 space-y-1.5"
+          data-testid="dc-objective"
+        >
+          <p className="text-xs font-mono uppercase tracking-wider text-amber-400 font-semibold">
+            Objective
+          </p>
+          <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
+            {DIELECTRIC_TEXTS.objective}
+          </p>
+        </section>
+      }
       mobileStickyBar={
-        <MobileStickyBar
-          readouts={[
-            {
-              label: powerOn ? (slabInserted ? 'SLAB' : 'AIR') : 'LCR OFF',
-              value: '',
-              tone: !powerOn ? 'rose' : slabInserted ? 'emerald' : 'sky',
-            },
-            {
-              label: 'd=',
-              value: `${live.dMm.toFixed(2)}mm`,
-              tone: 'amber',
-            },
-            {
-              label: slabInserted ? 'C=' : 'C₀=',
-              value:
-                powerOn && live.measuredCapacitancePf !== null
-                  ? `${live.measuredCapacitancePf.toFixed(1)}pF`
-                  : '—',
-              tone: powerOn ? (slabInserted ? 'emerald' : 'sky') : 'slate',
-            },
-          ]}
-          readingsCount={summary.totalReadings}
-          readingsLabel="rows"
-          onAddReading={handleMobilePrimaryAction}
-          addLabel={mobilePrimaryLabel}
-          addDisabled={
-            !powerOn ||
-            (activeStagedAirPf !== null &&
-              activeStagedDielectricPf !== null &&
-              !pairValidation.ok)
-          }
-          quickControls={
-            <>
-              <button
-                type="button"
-                onClick={handleTogglePower}
-                className={`px-2 py-2 rounded-lg text-xs font-mono font-bold border shrink-0 cursor-pointer ${
-                  powerOn
-                    ? 'bg-emerald-950/70 border-emerald-500/60 text-emerald-300'
-                    : 'bg-slate-800 border-slate-700 text-slate-300'
-                }`}
-              >
-                {powerOn ? 'ON' : 'OFF'}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSetSlabInserted(!slabInserted)}
-                className="px-2 py-2 rounded-lg text-xs font-mono font-bold border border-amber-500/50 bg-amber-950/40 text-amber-200 shrink-0 cursor-pointer"
-              >
-                {slabInserted ? 'Air' : 'Slab'}
-              </button>
-            </>
-          }
-        />
+        <MobileStickyBar>
+          <div className="flex items-center justify-between text-[11px] font-mono">
+            <span
+              className={
+                !powerOn
+                  ? 'text-rose-300 font-bold'
+                  : slabInserted
+                    ? 'text-emerald-300 font-bold'
+                    : 'text-sky-300 font-bold'
+              }
+            >
+              {powerOn ? (slabInserted ? 'SLAB' : 'AIR') : 'LCR OFF'}
+            </span>
+            <span className="text-amber-300">d={live.dMm.toFixed(2)}mm</span>
+            <span
+              className={
+                powerOn
+                  ? slabInserted
+                    ? 'text-emerald-300 font-bold'
+                    : 'text-sky-300 font-bold'
+                  : 'text-slate-400'
+              }
+            >
+              {slabInserted ? 'C=' : 'C₀='}
+              {powerOn && live.measuredCapacitancePf !== null
+                ? `${live.measuredCapacitancePf.toFixed(1)}pF`
+                : '—'}
+            </span>
+            <span className="text-slate-300" data-testid="dc-mobile-progress">
+              {summary.totalReadings} rows
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleTogglePower}
+              className={`px-2 py-2 rounded-lg text-xs font-mono font-bold border shrink-0 cursor-pointer ${
+                powerOn
+                  ? 'bg-emerald-950/70 border-emerald-500/60 text-emerald-300'
+                  : 'bg-slate-800 border-slate-700 text-slate-300'
+              }`}
+            >
+              {powerOn ? 'ON' : 'OFF'}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSetSlabInserted(!slabInserted)}
+              className="px-2 py-2 rounded-lg text-xs font-mono font-bold border border-amber-500/50 bg-amber-950/40 text-amber-200 shrink-0 cursor-pointer"
+            >
+              {slabInserted ? 'Air' : 'Slab'}
+            </button>
+            <button
+              type="button"
+              onClick={handleMobilePrimaryAction}
+              className={`flex-1 py-2 px-2 rounded-lg font-mono text-xs font-bold cursor-pointer ${
+                powerOn
+                  ? 'bg-amber-500 text-slate-950'
+                  : 'bg-slate-800 text-slate-400 border border-slate-700'
+              }`}
+            >
+              {mobilePrimaryLabel}
+            </button>
+          </div>
+        </MobileStickyBar>
       }
       reportModal={
         <GenericLabReportModal
-          isOpen={isReportOpen}
+          open={isReportOpen}
           onClose={() => setIsReportOpen(false)}
           experimentId={EXPERIMENT_ID}
           title={DIELECTRIC_TEXTS.title}

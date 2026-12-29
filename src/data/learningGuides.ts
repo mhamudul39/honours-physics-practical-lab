@@ -41,6 +41,14 @@ import xrayBraggGuide from './guides/x-ray-diffraction-bragg-law';
 import fourProbeGuide from './guides/four-probe-resistivity';
 import bhHysteresisGuide from './guides/bh-curve-hysteresis';
 import dielectricCapacitorGuide from './guides/dielectric-constant-capacitor';
+import solarCellGuide from './guides/solar-cell-characteristics';
+import thermistorGuide from './guides/thermistor-temperature-coefficient';
+import beerLambertGuide from './guides/beer-lambert-law-spectrophotometer';
+import hydrogenBalmerGuide from './guides/atomic-spectra-hydrogen-balmer';
+import cubicLatticeGuide from './guides/crystal-structure-cubic-lattice';
+import laserGratingGuide from './guides/laser-wavelength-diffraction-grating';
+import ultrasonicLiquidGuide from './guides/ultrasonic-velocity-liquid';
+import solenoidHallGuide from './guides/magnetic-field-solenoid-hall-probe';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -5009,6 +5017,14 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'four-probe-resistivity': fourProbeGuide,
   'bh-curve-hysteresis': bhHysteresisGuide,
   'dielectric-constant-capacitor': dielectricCapacitorGuide,
+  'solar-cell-characteristics': solarCellGuide,
+  'thermistor-temperature-coefficient': thermistorGuide,
+  'beer-lambert-law-spectrophotometer': beerLambertGuide,
+  'atomic-spectra-hydrogen-balmer': hydrogenBalmerGuide,
+  'crystal-structure-cubic-lattice': cubicLatticeGuide,
+  'laser-wavelength-diffraction-grating': laserGratingGuide,
+  'ultrasonic-velocity-liquid': ultrasonicLiquidGuide,
+  'magnetic-field-solenoid-hall-probe': solenoidHallGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

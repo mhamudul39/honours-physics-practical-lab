@@ -1510,6 +1510,154 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <text x="135" y="62" textAnchor="middle" fill="#fde68a" fontSize="6.2" fontFamily="IBM Plex Mono, monospace">I vs 2θ Peaks</text>
         </svg>
       );
+    case 'solar-cell-characteristics':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          <rect x="10" y="10" width="84" height="56" rx="5" fill="#0b1120" stroke="#fbbf24" strokeWidth="1.2" />
+          <circle cx="28" cy="34" r="9" fill="#f59e0b" fillOpacity="0.85" stroke="#fde68a" strokeWidth="1" />
+          <line x1="39" y1="28" x2="56" y2="24" stroke="#fbbf24" strokeWidth="1.2" strokeDasharray="3 2" />
+          <line x1="39" y1="34" x2="56" y2="34" stroke="#fbbf24" strokeWidth="1.2" strokeDasharray="3 2" />
+          <line x1="39" y1="40" x2="56" y2="44" stroke="#fbbf24" strokeWidth="1.2" strokeDasharray="3 2" />
+          <rect x="58" y="18" width="24" height="32" rx="2" fill="#0284c7" fillOpacity="0.6" stroke="#7dd3fc" strokeWidth="1.1" />
+          <text x="52" y="62" textAnchor="middle" fill="#fde68a" fontSize="6.1" fontFamily="IBM Plex Mono, monospace">Solar Cell · FF</text>
+          <rect x="100" y="10" width="70" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.2" />
+          <path d="M 108 22 L 142 23 Q 154 24 158 50" fill="none" stroke="#10b981" strokeWidth="1.9" />
+          <path d="M 108 50 Q 144 18 158 50" fill="none" stroke="#f59e0b" strokeWidth="1.6" />
+          <circle cx="144" cy="27" r="2.2" fill="#fbbf24" />
+          <text x="135" y="62" textAnchor="middle" fill="#6ee7b7" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">I–V &amp; P–V</text>
+        </svg>
+      );
+    case 'thermistor-temperature-coefficient':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          <rect x="10" y="10" width="84" height="56" rx="5" fill="#0b1120" stroke="#f97316" strokeWidth="1.2" />
+          <rect x="24" y="24" width="44" height="28" rx="2" fill="#0284c7" fillOpacity="0.3" stroke="#94a3b8" strokeWidth="1.2" />
+          <rect x="32" y="16" width="5" height="30" rx="2" fill="#ef4444" />
+          <circle cx="52" cy="40" r="4" fill="#10b981" stroke="#e2e8f0" strokeWidth="1" />
+          <line x1="22" y1="53" x2="70" y2="53" stroke="#f97316" strokeWidth="2.5" />
+          <text x="52" y="63" textAnchor="middle" fill="#fdba74" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">NTC Bath · R(T)</text>
+          <rect x="100" y="10" width="70" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.2" />
+          <line x1="108" y1="50" x2="162" y2="50" stroke="#475569" strokeWidth="1" />
+          <line x1="112" y1="46" x2="158" y2="18" stroke="#10b981" strokeWidth="1.9" />
+          <circle cx="118" cy="42" r="2.1" fill="#38bdf8" />
+          <circle cx="136" cy="31" r="2.1" fill="#38bdf8" />
+          <circle cx="154" cy="20" r="2.1" fill="#38bdf8" />
+          <text x="135" y="62" textAnchor="middle" fill="#6ee7b7" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">ln(R) vs 1/T</text>
+        </svg>
+      );
+    case 'beer-lambert-law-spectrophotometer':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          <rect x="10" y="10" width="84" height="56" rx="5" fill="#0b1120" stroke="#c026d3" strokeWidth="1.2" />
+          <rect x="16" y="31" width="24" height="6" fill="#22c55e" fillOpacity="0.85" />
+          <rect x="40" y="20" width="22" height="30" rx="2" fill="#c026d3" fillOpacity="0.55" stroke="#e2e8f0" strokeWidth="1.1" />
+          <rect x="62" y="31" width="24" height="6" fill="#22c55e" fillOpacity="0.35" />
+          <text x="52" y="62" textAnchor="middle" fill="#e879f9" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">A = ε c l</text>
+          <rect x="100" y="10" width="70" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.2" />
+          <line x1="110" y1="50" x2="160" y2="18" stroke="#10b981" strokeWidth="1.9" />
+          <circle cx="120" cy="43.5" r="2" fill="#38bdf8" />
+          <circle cx="136" cy="33.5" r="2" fill="#fbbf24" />
+          <circle cx="152" cy="23" r="2" fill="#38bdf8" />
+          <text x="135" y="62" textAnchor="middle" fill="#6ee7b7" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">A vs c · c_x</text>
+        </svg>
+      );
+    case 'atomic-spectra-hydrogen-balmer':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          <rect x="10" y="10" width="84" height="56" rx="5" fill="#0b1120" stroke="#ec4899" strokeWidth="1.2" />
+          <rect x="18" y="20" width="8" height="30" rx="3" fill="#ec4899" stroke="#fbcfe8" strokeWidth="1" />
+          <line x1="26" y1="35" x2="54" y2="35" stroke="#f472b6" strokeWidth="1.6" />
+          <rect x="52" y="22" width="4" height="26" fill="#38bdf8" />
+          <line x1="56" y1="35" x2="86" y2="20" stroke="#ef4444" strokeWidth="1.5" />
+          <line x1="56" y1="35" x2="86" y2="30" stroke="#06b6d4" strokeWidth="1.5" />
+          <line x1="56" y1="35" x2="86" y2="42" stroke="#6366f1" strokeWidth="1.5" />
+          <text x="52" y="62" textAnchor="middle" fill="#f9a8d4" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">H-α H-β H-γ</text>
+          <rect x="100" y="10" width="70" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.2" />
+          <line x1="112" y1="48" x2="158" y2="18" stroke="#10b981" strokeWidth="1.9" />
+          <circle cx="118" cy="44" r="2.2" fill="#ef4444" />
+          <circle cx="136" cy="32.5" r="2.2" fill="#06b6d4" />
+          <circle cx="152" cy="22" r="2.2" fill="#6366f1" />
+          <text x="135" y="62" textAnchor="middle" fill="#6ee7b7" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">1/λ · R_H</text>
+        </svg>
+      );
+    case 'crystal-structure-cubic-lattice':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          <rect x="10" y="10" width="84" height="56" rx="5" fill="#0b1120" stroke="#10b981" strokeWidth="1.2" />
+          <rect x="28" y="24" width="28" height="26" fill="none" stroke="#94a3b8" strokeWidth="1.2" />
+          <rect x="40" y="16" width="28" height="26" fill="none" stroke="#475569" strokeWidth="1" strokeDasharray="2 2" />
+          <line x1="28" y1="24" x2="40" y2="16" stroke="#94a3b8" strokeWidth="1" />
+          <line x1="56" y1="24" x2="68" y2="16" stroke="#94a3b8" strokeWidth="1" />
+          <line x1="56" y1="50" x2="68" y2="42" stroke="#94a3b8" strokeWidth="1" />
+          <circle cx="28" cy="24" r="3" fill="#10b981" />
+          <circle cx="56" cy="24" r="3" fill="#10b981" />
+          <circle cx="28" cy="50" r="3" fill="#10b981" />
+          <circle cx="56" cy="50" r="3" fill="#10b981" />
+          <circle cx="48" cy="33" r="3.4" fill="#fbbf24" />
+          <text x="52" y="62" textAnchor="middle" fill="#6ee7b7" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">SC · BCC · FCC</text>
+          <rect x="100" y="10" width="70" height="56" rx="5" fill="#041512" stroke="#38bdf8" strokeWidth="1.2" />
+          <line x1="112" y1="48" x2="158" y2="18" stroke="#10b981" strokeWidth="1.9" />
+          <circle cx="118" cy="44" r="2.1" fill="#38bdf8" />
+          <circle cx="136" cy="32.5" r="2.1" fill="#38bdf8" />
+          <circle cx="154" cy="20.5" r="2.1" fill="#38bdf8" />
+          <text x="135" y="62" textAnchor="middle" fill="#7dd3fc" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">ρ vs 1/a³</text>
+        </svg>
+      );
+    case 'laser-wavelength-diffraction-grating':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          <rect x="10" y="10" width="84" height="56" rx="5" fill="#0b1120" stroke="#ef4444" strokeWidth="1.2" />
+          <rect x="15" y="30" width="16" height="10" rx="2" fill="#334155" stroke="#94a3b8" strokeWidth="1" />
+          <line x1="31" y1="35" x2="52" y2="35" stroke="#ef4444" strokeWidth="2.2" />
+          <rect x="52" y="21" width="4" height="28" fill="#38bdf8" />
+          <line x1="56" y1="35" x2="86" y2="35" stroke="#ef4444" strokeWidth="1.6" />
+          <line x1="56" y1="35" x2="86" y2="23" stroke="#ef4444" strokeWidth="1.3" />
+          <line x1="56" y1="35" x2="86" y2="47" stroke="#ef4444" strokeWidth="1.3" />
+          <circle cx="86" cy="35" r="2.3" fill="#ef4444" />
+          <circle cx="86" cy="23" r="1.9" fill="#ef4444" />
+          <circle cx="86" cy="47" r="1.9" fill="#ef4444" />
+          <text x="52" y="62" textAnchor="middle" fill="#fca5a5" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">d sin θ = mλ</text>
+          <rect x="100" y="10" width="70" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.2" />
+          <line x1="112" y1="48" x2="158" y2="18" stroke="#10b981" strokeWidth="1.9" />
+          <circle cx="120" cy="43" r="2.1" fill="#ef4444" />
+          <circle cx="136" cy="32.5" r="2.1" fill="#ef4444" />
+          <circle cx="152" cy="22" r="2.1" fill="#ef4444" />
+          <text x="135" y="62" textAnchor="middle" fill="#6ee7b7" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">sin θ vs m</text>
+        </svg>
+      );
+    case 'ultrasonic-velocity-liquid':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          <rect x="10" y="10" width="84" height="56" rx="5" fill="#0b1120" stroke="#38bdf8" strokeWidth="1.2" />
+          <rect x="38" y="20" width="28" height="32" rx="2" fill="#0284c7" fillOpacity="0.3" stroke="#94a3b8" strokeWidth="1.2" />
+          <line x1="52" y1="13" x2="52" y2="28" stroke="#e2e8f0" strokeWidth="2" />
+          <line x1="42" y1="28" x2="62" y2="28" stroke="#fbbf24" strokeWidth="2.4" />
+          <path d="M 48 31 Q 56 36 48 41 Q 56 45 48 49" fill="none" stroke="#34d399" strokeWidth="1.4" />
+          <rect x="43" y="49" width="18" height="3" fill="#38bdf8" />
+          <text x="52" y="62" textAnchor="middle" fill="#7dd3fc" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">v = f · λ</text>
+          <rect x="100" y="10" width="70" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.2" />
+          <path d="M 106 49 L 114 48 L 119 20 L 124 48 L 135 48 L 140 22 L 145 48 L 155 48 L 160 25 L 165 48" fill="none" stroke="#38bdf8" strokeWidth="1.6" />
+          <circle cx="119" cy="20" r="2.1" fill="#fbbf24" />
+          <circle cx="140" cy="22" r="2.1" fill="#fbbf24" />
+          <circle cx="160" cy="25" r="2.1" fill="#fbbf24" />
+          <text x="135" y="62" textAnchor="middle" fill="#fde68a" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">I vs x · λ/2</text>
+        </svg>
+      );
+    case 'magnetic-field-solenoid-hall-probe':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          <rect x="10" y="10" width="84" height="56" rx="5" fill="#0b1120" stroke="#f59e0b" strokeWidth="1.2" />
+          <rect x="22" y="24" width="52" height="22" rx="3" fill="#020617" stroke="#f59e0b" strokeWidth="1.4" strokeDasharray="3 2" />
+          <line x1="16" y1="35" x2="86" y2="35" stroke="#38bdf8" strokeWidth="1.3" strokeDasharray="3 2" />
+          <line x1="48" y1="35" x2="84" y2="35" stroke="#e2e8f0" strokeWidth="2.2" />
+          <rect x="45" y="31" width="6" height="8" rx="1" fill="#10b981" />
+          <text x="52" y="62" textAnchor="middle" fill="#fde68a" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">B = μ₀ n I</text>
+          <rect x="100" y="10" width="70" height="56" rx="5" fill="#041512" stroke="#10b981" strokeWidth="1.2" />
+          <path d="M 106 49 Q 116 47 122 24 L 148 24 Q 154 47 164 49" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+          <circle cx="135" cy="24" r="2.2" fill="#fbbf24" />
+          <text x="135" y="62" textAnchor="middle" fill="#6ee7b7" fontSize="6.0" fontFamily="IBM Plex Mono, monospace">B vs x &amp; I</text>
+        </svg>
+      );
     default:
       return null;
   }
