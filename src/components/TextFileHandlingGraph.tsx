@@ -6,18 +6,18 @@ export interface TextFileHandlingGraphProps {
   summary: TextFileSummary;
 }
 
-function niceYBounds(maxVal: number): {
+function niceYBounds(maxVal: number, minCeiling: number): {
   min: number;
   max: number;
   step: number;
   ticks: number[];
 } {
-  const hi = Math.max(5, Math.ceil(maxVal * 1.15));
-  const rawStep = hi / 5;
-  const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const hi = Math.max(minCeiling, Math.ceil(maxVal * 1.18));
+  const rawStep = hi / 4;
+  const mag = Math.pow(10, Math.floor(Math.log10(Math.max(0.1, rawStep))));
   const norm = rawStep / mag;
   const niceNorm = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
-  const step = Math.max(1, niceNorm * mag);
+  const step = Math.max(1, Math.round(niceNorm * mag));
   const niceMax = Math.ceil(hi / step) * step;
 
   const ticks: number[] = [];
@@ -28,50 +28,257 @@ function niceYBounds(maxVal: number): {
   return { min: 0, max: niceMax, step, ticks };
 }
 
-export const TextFileHandlingGraph: React.FC<TextFileHandlingGraphProps> = ({
+interface MetricChartProps {
+  title: string;
+  yLabel: string;
+  unitSuffix: string;
+  color: string;
+  labelColor: string;
+  testId: string;
+  minCeiling: number;
+  readings: TextFileReading[];
+  getValue: (r: TextFileReading) => number;
+}
+
+const MetricSubChart: React.FC<MetricChartProps> = ({
+  title,
+  yLabel,
+  unitSuffix,
+  color,
+  labelColor,
+  testId,
+  minCeiling,
   readings,
-  summary,
+  getValue,
 }) => {
-  const width = 760;
-  const height = 406;
-  const pad = { top: 44, right: 38, bottom: 70, left: 72 };
+  const width = 340;
+  const height = 264;
+  const pad = { top: 34, right: 20, bottom: 56, left: 56 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
-  const maxMetric =
-    readings.length > 0
-      ? Math.max(...readings.map((r) => Math.max(r.wordCount, r.linesReadBack)))
-      : 20;
-  const yBounds = niceYBounds(maxMetric);
+  const values = readings.map(getValue);
+  const maxMetric = values.length > 0 ? Math.max(...values) : minCeiling;
+  const yBounds = niceYBounds(maxMetric, minCeiling);
 
   const count = readings.length;
   const xTicks = count > 0 ? readings.map((_, idx) => idx + 1) : [1, 2, 3];
   const minX = 1;
   const maxX = Math.max(3, count);
 
-  const insetX = 44;
-  const usableW = Math.max(80, plotW - insetX * 2);
+  const insetX = 24;
+  const usableW = Math.max(60, plotW - insetX * 2);
   const toX = (stepIdx: number) => {
     if (maxX === minX) return pad.left + plotW / 2;
     return pad.left + insetX + ((stepIdx - minX) / (maxX - minX)) * usableW;
   };
   const toY = (val: number) =>
-    pad.top + plotH - ((val - yBounds.min) / (yBounds.max - yBounds.min)) * plotH;
+    pad.top + plotH - ((val - yBounds.min) / Math.max(1, yBounds.max - yBounds.min)) * plotH;
 
-  // Strictly bounded between recorded Step 1 and Step N (zero extrapolation!)
-  const wordPolyline =
+  const polyline =
     count >= 2
-      ? readings
-          .map((r, i) => `${toX(i + 1).toFixed(1)},${toY(r.wordCount).toFixed(1)}`)
-          .join(' ')
-      : '';
-  const linePolyline =
-    count >= 2
-      ? readings
-          .map((r, i) => `${toX(i + 1).toFixed(1)},${toY(r.linesReadBack).toFixed(1)}`)
-          .join(' ')
+      ? readings.map((r, i) => `${toX(i + 1).toFixed(1)},${toY(getValue(r)).toFixed(1)}`).join(' ')
       : '';
 
+  return (
+    <div className="rounded-lg border border-slate-800 bg-[#0b1120] p-2.5 space-y-1.5">
+      <div className="flex items-center justify-between gap-2 px-1 text-xs font-mono">
+        <span className="font-bold" style={{ color }}>
+          {title}
+        </span>
+        <span className="text-slate-400">
+          {count > 0 ? `Latest: ${getValue(readings[count - 1])}` : 'Scale: 0+'}
+        </span>
+      </div>
+
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="w-full h-auto block select-none"
+        data-testid={testId}
+        role="img"
+        aria-label={`${title} versus file operation step chart`}
+      >
+        {/* Grid lines */}
+        {xTicks.map((t) => (
+          <line
+            key={`xg-${t}`}
+            x1={toX(t)}
+            y1={pad.top}
+            x2={toX(t)}
+            y2={pad.top + plotH}
+            stroke="#1e293b"
+            strokeWidth="1"
+          />
+        ))}
+        {yBounds.ticks.map((t) => (
+          <line
+            key={`yg-${t}`}
+            x1={pad.left}
+            y1={toY(t)}
+            x2={pad.left + plotW}
+            y2={toY(t)}
+            stroke="#1e293b"
+            strokeWidth="1"
+          />
+        ))}
+
+        {/* Axes */}
+        <line
+          x1={pad.left}
+          y1={pad.top + plotH}
+          x2={pad.left + plotW}
+          y2={pad.top + plotH}
+          stroke="#64748b"
+          strokeWidth="1.5"
+        />
+        <line
+          x1={pad.left}
+          y1={pad.top}
+          x2={pad.left}
+          y2={pad.top + plotH}
+          stroke="#64748b"
+          strokeWidth="1.5"
+        />
+
+        {/* Y ticks starting at 0 */}
+        {yBounds.ticks.map((t) => (
+          <text
+            key={`yt-${t}`}
+            x={pad.left - 8}
+            y={toY(t) + 3.5}
+            textAnchor="end"
+            fill="#cbd5e1"
+            fontSize="10.5"
+            fontFamily="monospace"
+          >
+            {t}
+          </text>
+        ))}
+
+        {/* X ticks */}
+        {xTicks.map((t) => {
+          const row = readings[t - 1];
+          return (
+            <g key={`xt-${t}`}>
+              <text
+                x={toX(t)}
+                y={pad.top + plotH + 17}
+                textAnchor="middle"
+                fill="#cbd5e1"
+                fontSize="10.5"
+                fontFamily="monospace"
+              >
+                #{t}
+              </text>
+              {row && (
+                <text
+                  x={toX(t)}
+                  y={pad.top + plotH + 31}
+                  textAnchor="middle"
+                  fill={row.mode === 'w' ? '#38bdf8' : row.mode === 'a' ? '#fbbf24' : '#34d399'}
+                  fontSize="9.5"
+                  fontFamily="monospace"
+                  fontWeight="700"
+                >
+                  &quot;{row.mode}&quot;
+                </text>
+              )}
+            </g>
+          );
+        })}
+
+        {/* Bounded polyline strictly between Step 1 and Step N */}
+        {polyline && (
+          <polyline
+            points={polyline}
+            fill="none"
+            stroke={color}
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          />
+        )}
+
+        {/* Data points with crisp non-overlapping labels */}
+        {readings.map((r, idx) => {
+          const val = getValue(r);
+          const cx = toX(idx + 1);
+          const cy = toY(val);
+          const labelY = Math.max(pad.top + 12, cy - 10);
+          const labelText = `${val}${unitSuffix}`;
+          const pillW = Math.max(26, labelText.length * 6.5 + 8);
+          return (
+            <g key={r.id}>
+              <circle cx={cx} cy={cy} r="4.8" fill={color} stroke="#0f172a" strokeWidth="1.8" />
+              <rect
+                x={cx - pillW / 2}
+                y={labelY - 10}
+                width={pillW}
+                height={13}
+                rx="3"
+                fill="#0b1120"
+                fillOpacity="0.92"
+              />
+              <text
+                x={cx}
+                y={labelY}
+                textAnchor="middle"
+                fill={labelColor}
+                fontSize="9.8"
+                fontFamily="monospace"
+                fontWeight="700"
+              >
+                {labelText}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Axis labels */}
+        <text
+          x={pad.left + plotW / 2}
+          y={height - 8}
+          textAnchor="middle"
+          fill="#e2e8f0"
+          fontSize="10.5"
+          fontFamily="monospace"
+          fontWeight="700"
+        >
+          Operation Step (# &amp; Mode)
+        </text>
+        <text
+          x={16}
+          y={pad.top + plotH / 2}
+          textAnchor="middle"
+          fill="#e2e8f0"
+          fontSize="10.5"
+          fontFamily="monospace"
+          fontWeight="700"
+          transform={`rotate(-90 16 ${pad.top + plotH / 2})`}
+        >
+          {yLabel}
+        </text>
+
+        {readings.length === 0 && (
+          <text
+            x={pad.left + plotW / 2}
+            y={pad.top + plotH / 2}
+            textAnchor="middle"
+            fill="#64748b"
+            fontSize="10.5"
+            fontFamily="monospace"
+          >
+            Record steps to plot
+          </text>
+        )}
+      </svg>
+    </div>
+  );
+};
+
+export const TextFileHandlingGraph: React.FC<TextFileHandlingGraphProps> = ({
+  readings,
+  summary,
+}) => {
   return (
     <section
       id="graph"
@@ -79,268 +286,53 @@ export const TextFileHandlingGraph: React.FC<TextFileHandlingGraphProps> = ({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base sm:text-lg font-semibold text-white">
-          Live Graph: File Operation Steps Progress ({summary.recordedSetup.targetFile})
+          Live Graphs: File Operation Steps Progress ({summary.recordedSetup.targetFile})
         </h2>
         <span className="text-xs font-mono text-slate-400">
-          Cumulative Words &amp; Lines across Write / Append / Read Steps
+          Separate Auto-Scaled Graphs for Lines (L), Words (W), and Characters (C)
+          {summary.modesVerified.length > 0
+            ? ` · Modes: ${summary.modesVerified.map((m) => `"${m}"`).join(', ')}`
+            : ''}
         </span>
       </div>
 
-      <div className="rounded-lg border border-slate-800 bg-[#0b1120] p-2 sm:p-3">
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-auto block"
-          data-testid="tfh-graph-svg"
-          role="img"
-          aria-label="File operation steps progress chart plotting cumulative word count and line count per fopen operation"
-        >
-          {/* Grid lines */}
-          {xTicks.map((t) => (
-            <line
-              key={`xg-${t}`}
-              x1={toX(t)}
-              y1={pad.top}
-              x2={toX(t)}
-              y2={pad.top + plotH}
-              stroke="#1e293b"
-              strokeWidth="1"
-            />
-          ))}
-          {yBounds.ticks.map((t) => (
-            <line
-              key={`yg-${t}`}
-              x1={pad.left}
-              y1={toY(t)}
-              x2={pad.left + plotW}
-              y2={toY(t)}
-              stroke="#1e293b"
-              strokeWidth="1"
-            />
-          ))}
-
-          {/* Axes */}
-          <line
-            x1={pad.left}
-            y1={pad.top + plotH}
-            x2={pad.left + plotW}
-            y2={pad.top + plotH}
-            stroke="#64748b"
-            strokeWidth="1.6"
-          />
-          <line
-            x1={pad.left}
-            y1={pad.top}
-            x2={pad.left}
-            y2={pad.top + plotH}
-            stroke="#64748b"
-            strokeWidth="1.6"
-          />
-
-          {/* Y ticks (zero skipped ticks) */}
-          {yBounds.ticks.map((t) => (
-            <text
-              key={`yt-${t}`}
-              x={pad.left - 10}
-              y={toY(t) + 4}
-              textAnchor="end"
-              fill="#cbd5e1"
-              fontSize="12"
-              fontFamily="monospace"
-            >
-              {t}
-            </text>
-          ))}
-
-          {/* X ticks (Step # + mode label underneath) */}
-          {xTicks.map((t) => {
-            const row = readings[t - 1];
-            return (
-              <g key={`xt-${t}`}>
-                <text
-                  x={toX(t)}
-                  y={pad.top + plotH + 20}
-                  textAnchor="middle"
-                  fill="#cbd5e1"
-                  fontSize="12"
-                  fontFamily="monospace"
-                >
-                  Step {t}
-                </text>
-                {row && (
-                  <text
-                    x={toX(t)}
-                    y={pad.top + plotH + 35}
-                    textAnchor="middle"
-                    fill={
-                      row.mode === 'w' ? '#38bdf8' : row.mode === 'a' ? '#fbbf24' : '#34d399'
-                    }
-                    fontSize="10.5"
-                    fontFamily="monospace"
-                    fontWeight="700"
-                  >
-                    &quot;{row.mode}&quot;
-                  </text>
-                )}
-              </g>
-            );
-          })}
-
-          {/* Bounded polylines strictly between Step 1 and Step N */}
-          {wordPolyline && (
-            <polyline
-              points={wordPolyline}
-              fill="none"
-              stroke="#38bdf8"
-              strokeWidth="2.8"
-              data-testid="tfh-words-line"
-            />
-          )}
-          {linePolyline && (
-            <polyline
-              points={linePolyline}
-              fill="none"
-              stroke="#10b981"
-              strokeWidth="2.6"
-              strokeDasharray="6 3"
-              data-testid="tfh-lines-line"
-            />
-          )}
-
-          {/* Data points */}
-          {readings.map((r, idx) => {
-            const cx = toX(idx + 1);
-            const wy = toY(r.wordCount);
-            const ly = toY(r.linesReadBack);
-            const wLabel = `${r.wordCount}W`;
-            const lLabel = `${r.linesReadBack}L`;
-            const wLabelY = Math.max(pad.top + 13, wy - 10);
-            const lLabelY = Math.abs(ly - wy) > 26 ? ly - 10 : Math.min(pad.top + plotH - 5, ly + 17);
-            return (
-              <g key={r.id}>
-                <circle
-                  cx={cx}
-                  cy={wy}
-                  r="5.5"
-                  fill="#38bdf8"
-                  stroke="#0f172a"
-                  strokeWidth="2"
-                />
-                <rect
-                  x={cx - 17}
-                  y={wLabelY - 11}
-                  width={34}
-                  height={14}
-                  rx="3"
-                  fill="#0b1120"
-                  fillOpacity="0.92"
-                />
-                <text
-                  x={cx}
-                  y={wLabelY}
-                  textAnchor="middle"
-                  fill="#bae6fd"
-                  fontSize="10.5"
-                  fontFamily="monospace"
-                  fontWeight="700"
-                >
-                  {wLabel}
-                </text>
-                <circle
-                  cx={cx}
-                  cy={ly}
-                  r="5"
-                  fill="#10b981"
-                  stroke="#0f172a"
-                  strokeWidth="2"
-                />
-                <rect
-                  x={cx - 15}
-                  y={lLabelY - 10.5}
-                  width={30}
-                  height={13.5}
-                  rx="3"
-                  fill="#0b1120"
-                  fillOpacity="0.92"
-                />
-                <text
-                  x={cx}
-                  y={lLabelY}
-                  textAnchor="middle"
-                  fill="#6ee7b7"
-                  fontSize="10"
-                  fontFamily="monospace"
-                  fontWeight="700"
-                >
-                  {lLabel}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* Top legend outside plot area */}
-          {readings.length > 0 && (
-            <g data-testid="tfh-legend">
-              <circle cx={pad.left + 6} cy="16" r="5" fill="#38bdf8" />
-              <text x={pad.left + 18} y="20" fill="#cbd5e1" fontSize="11" fontFamily="monospace">
-                Cumulative Words (W)
-              </text>
-              <circle cx={pad.left + 190} cy="16" r="5" fill="#10b981" />
-              <text x={pad.left + 202} y="20" fill="#cbd5e1" fontSize="11" fontFamily="monospace">
-                Cumulative Lines (L)
-              </text>
-              <text
-                x={pad.left + plotW}
-                y="20"
-                textAnchor="end"
-                fill="#fde68a"
-                fontSize="11"
-                fontFamily="monospace"
-                fontWeight="700"
-              >
-                Modes: {summary.modesVerified.map((m) => `"${m}"`).join(', ') || '—'}
-              </text>
-            </g>
-          )}
-
-          {/* Axis labels */}
-          <text
-            x={pad.left + plotW / 2}
-            y={height - 10}
-            textAnchor="middle"
-            fill="#e2e8f0"
-            fontSize="13.5"
-            fontFamily="monospace"
-            fontWeight="700"
-          >
-            File Operation Step (# &amp; fopen Mode)
-          </text>
-          <text
-            x={20}
-            y={pad.top + plotH / 2}
-            textAnchor="middle"
-            fill="#e2e8f0"
-            fontSize="13.5"
-            fontFamily="monospace"
-            fontWeight="700"
-            transform={`rotate(-90 20 ${pad.top + plotH / 2})`}
-          >
-            Word &amp; Line Count
-          </text>
-
-          {/* Empty state */}
-          {readings.length === 0 && (
-            <text
-              x={pad.left + plotW / 2}
-              y={pad.top + plotH / 2}
-              textAnchor="middle"
-              fill="#64748b"
-              fontSize="13"
-              fontFamily="monospace"
-            >
-              Run Write (&quot;w&quot;), Append (&quot;a&quot;), and Read (&quot;r&quot;) and record ≥ 3 steps to plot progress
-            </text>
-          )}
-        </svg>
+      <div
+        className="grid grid-cols-1 md:grid-cols-3 gap-3"
+        data-testid="tfh-graph-svg"
+      >
+        <MetricSubChart
+          title="1. Cumulative Lines (L)"
+          yLabel="Line Count (L)"
+          unitSuffix="L"
+          color="#10b981"
+          labelColor="#6ee7b7"
+          testId="tfh-lines-graph"
+          minCeiling={4}
+          readings={readings}
+          getValue={(r) => r.linesReadBack}
+        />
+        <MetricSubChart
+          title="2. Cumulative Words (W)"
+          yLabel="Word Count (W)"
+          unitSuffix="W"
+          color="#38bdf8"
+          labelColor="#bae6fd"
+          testId="tfh-words-graph"
+          minCeiling={12}
+          readings={readings}
+          getValue={(r) => r.wordCount}
+        />
+        <MetricSubChart
+          title="3. Cumulative Characters (C)"
+          yLabel="Character Count (C)"
+          unitSuffix="C"
+          color="#c084fc"
+          labelColor="#e9d5ff"
+          testId="tfh-chars-graph"
+          minCeiling={40}
+          readings={readings}
+          getValue={(r) => r.charCount}
+        />
       </div>
     </section>
   );

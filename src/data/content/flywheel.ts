@@ -6,7 +6,7 @@ export const FLYWHEEL_TEXTS = {
   apparatusHeading: 'Apparatus Setup',
   addReadingButton: 'Add Reading',
   tableHeading: 'Data Table',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
   vivaHeading: 'Viva Questions',
   labels: {
     wheel: 'Flywheel',

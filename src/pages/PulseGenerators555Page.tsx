@@ -23,7 +23,11 @@ import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
 import type { ExperimentPageProps } from '../data/experimentsRegistry';
 import type { PrintGraphConfig } from '../utils/printGraphMath';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import {
   PULSE_555_MIN_READINGS,
   PULSE_555_MODES,
@@ -46,20 +50,37 @@ import {
 const EXPERIMENT_ID = 'pulse-generators-astable-monostable';
 
 export const PulseGenerators555Page: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<Pulse555Reading>(EXPERIMENT_ID);
+  const latestReading = readings.length > 0 ? readings[readings.length - 1] : null;
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        mode: (latestReading?.mode ?? 'astable') as Pulse555Mode,
+        raKOhm: latestReading?.raKOhm ?? PULSE_555_MODES.astable.defaultRA,
+        rbKOhm: latestReading?.rbKOhm ?? PULSE_555_MODES.astable.defaultRB,
+        cMicroF: latestReading?.cMicroF ?? PULSE_555_MODES.astable.defaultC,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // Power ALWAYS starts OFF on every page load
   const [powerOn, setPowerOn] = useState(false);
-  const [mode, setMode] = useState<Pulse555Mode>('astable');
+  const [mode, setMode] = useState<Pulse555Mode>(initialSettings.mode);
   const [triggered, setTriggered] = useState(false);
 
-  const [raKOhm, setRaKOhm] = useState<number>(PULSE_555_MODES.astable.defaultRA);
-  const [rbKOhm, setRbKOhm] = useState<number>(PULSE_555_MODES.astable.defaultRB);
-  const [cMicroF, setCMicroF] = useState<number>(PULSE_555_MODES.astable.defaultC);
+  const [raKOhm, setRaKOhm] = useState<number>(initialSettings.raKOhm);
+  const [rbKOhm, setRbKOhm] = useState<number>(initialSettings.rbKOhm);
+  const [cMicroF, setCMicroF] = useState<number>(initialSettings.cMicroF);
 
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const [selectedGraphIdx, setSelectedGraphIdx] = useState<number>(0);
+  const [selectedGraphIdx, setSelectedGraphIdx] = useState<number>(
+    readings.length > 0 ? readings.length - 1 : 0
+  );
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings] = useExperimentReadings<Pulse555Reading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { mode, raKOhm, rbKOhm, cMicroF });
 
   const currentSetup: Pulse555Setup = { mode };
 
@@ -192,7 +213,7 @@ export const PulseGenerators555Page: React.FC<ExperimentPageProps> = ({ onBackHo
   };
 
   const handleClearReadings = () => {
-    setReadings([]);
+    clearReadings();
     setSelectedGraphIdx(0);
     setStatusMsg('Cleared all recorded readings.');
   };

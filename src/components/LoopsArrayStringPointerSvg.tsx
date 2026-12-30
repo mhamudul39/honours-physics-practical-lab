@@ -47,7 +47,20 @@ export const LoopsArrayStringPointerSvg: React.FC<LoopsArrayStringPointerSvgProp
   const ptrCenterX = startX + clampedK * (cellW + gap) + cellW / 2;
 
   const trimmedStr = (ranOk && runResult ? runResult.stringInput : stringText.trim()) || 'PHYSICS';
-  const charSlice = trimmedStr.slice(0, 8).split('');
+  const maxVisibleChars = 11;
+  const charSlice = trimmedStr.slice(0, maxVisibleChars).split('');
+  const strBoxInnerX = 424;
+  const strBoxInnerW = 356;
+  const totalStrCells = charSlice.length + 1; // characters + '\0'
+  const strCellGap = totalStrCells > 9 ? 3 : 5;
+  const strCellW = Math.min(
+    32,
+    Math.floor((strBoxInnerW - (totalStrCells - 1) * strCellGap) / Math.max(1, totalStrCells))
+  );
+  const nullCellW = Math.min(34, Math.max(strCellW, 24));
+  const strRowTotalW =
+    charSlice.length * strCellW + nullCellW + charSlice.length * strCellGap;
+  const strStartX = strBoxInnerX + Math.max(0, Math.floor((strBoxInnerW - strRowTotalW) / 2));
 
   return (
     <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-3 sm:p-4 space-y-3">
@@ -269,8 +282,8 @@ export const LoopsArrayStringPointerSvg: React.FC<LoopsArrayStringPointerSvgProp
           <rect
             x="28"
             y="270"
-            width="368"
-            height="92"
+            width="364"
+            height="94"
             rx="10"
             fill="#0b1324"
             stroke={ranOk ? '#fbbf24' : '#334155'}
@@ -317,17 +330,17 @@ export const LoopsArrayStringPointerSvg: React.FC<LoopsArrayStringPointerSvgProp
         {/* Bottom Right: Null-Terminated C String Buffer */}
         <HighlightGroup partKey="stringMemory">
           <rect
-            x="412"
+            x="408"
             y="270"
-            width="380"
-            height="92"
+            width="384"
+            height="94"
             rx="10"
             fill="#0b1324"
             stroke={ranOk ? '#c084fc' : '#334155'}
             strokeWidth="1.8"
           />
           <text
-            x="428"
+            x="424"
             y="291"
             fill="#c084fc"
             fontSize="11"
@@ -337,44 +350,47 @@ export const LoopsArrayStringPointerSvg: React.FC<LoopsArrayStringPointerSvgProp
             C STRING BUFFER (char str[] + &apos;\0&apos;)
           </text>
 
-          {/* Character boxes */}
-          {charSlice.map((ch, idx) => (
-            <g key={`ch-${idx}`}>
-              <rect
-                x={428 + idx * 34}
-                y={302}
-                width="30"
-                height="24"
-                rx="4"
-                fill="#060c18"
-                stroke="#334155"
-              />
-              <text
-                x={443 + idx * 34}
-                y={318}
-                textAnchor="middle"
-                fill={powerOn ? '#e2e8f0' : '#64748b'}
-                fontSize="11"
-                fontFamily="monospace"
-                fontWeight="700"
-              >
-                {powerOn ? ch : '?'}
-              </text>
-            </g>
-          ))}
+          {/* Character boxes dynamically fitted with generous padding so first/last chars never clip */}
+          {charSlice.map((ch, idx) => {
+            const cx = strStartX + idx * (strCellW + strCellGap);
+            return (
+              <g key={`ch-${idx}`}>
+                <rect
+                  x={cx}
+                  y={302}
+                  width={strCellW}
+                  height="25"
+                  rx="4"
+                  fill="#060c18"
+                  stroke="#334155"
+                />
+                <text
+                  x={cx + strCellW / 2}
+                  y={319}
+                  textAnchor="middle"
+                  fill={powerOn ? '#e2e8f0' : '#64748b'}
+                  fontSize={strCellW < 26 ? '10' : '11.5'}
+                  fontFamily="monospace"
+                  fontWeight="700"
+                >
+                  {powerOn ? ch : '?'}
+                </text>
+              </g>
+            );
+          })}
           {/* Null terminator cell */}
           <rect
-            x={428 + charSlice.length * 34}
+            x={strStartX + charSlice.length * (strCellW + strCellGap)}
             y={302}
-            width="34"
-            height="24"
+            width={nullCellW}
+            height="25"
             rx="4"
             fill="#1e1b4b"
             stroke="#818cf8"
           />
           <text
-            x={445 + charSlice.length * 34}
-            y={318}
+            x={strStartX + charSlice.length * (strCellW + strCellGap) + nullCellW / 2}
+            y={319}
             textAnchor="middle"
             fill="#c7d2fe"
             fontSize="10"
@@ -385,8 +401,8 @@ export const LoopsArrayStringPointerSvg: React.FC<LoopsArrayStringPointerSvgProp
           </text>
 
           <text
-            x="428"
-            y="348"
+            x="424"
+            y="349"
             fill={ranOk ? '#34d399' : '#64748b'}
             fontSize="10.5"
             fontFamily="monospace"
@@ -394,7 +410,7 @@ export const LoopsArrayStringPointerSvg: React.FC<LoopsArrayStringPointerSvgProp
           >
             {ranOk && runResult
               ? `strlen = ${runResult.stringLength}  |  reverse = "${runResult.reversedString}"`
-              : 'strlen = ---  |  reverse = "---"'}
+              : `str = "${trimmedStr}"  |  reverse = "---"`}
           </text>
         </HighlightGroup>
       </svg>

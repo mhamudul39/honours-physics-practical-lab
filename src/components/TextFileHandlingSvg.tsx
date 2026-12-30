@@ -14,6 +14,43 @@ export interface TextFileHandlingSvgProps {
   runResult: TextFileRunResult | null;
 }
 
+interface WrappedDisplayLine {
+  lineNo: number | null;
+  text: string;
+}
+
+/**
+ * Wraps long virtual file lines cleanly at word boundaries so full file content
+ * is visible inside the SVG virtual file buffer with zero truncation or ellipsis cropping.
+ */
+function wrapVirtualFileLines(lines: string[], maxChars = 48): WrappedDisplayLine[] {
+  const out: WrappedDisplayLine[] = [];
+  lines.forEach((rawLine, idx) => {
+    if (rawLine.length <= maxChars) {
+      out.push({ lineNo: idx + 1, text: rawLine });
+      return;
+    }
+    let remaining = rawLine;
+    let first = true;
+    while (remaining.length > maxChars) {
+      let splitAt = remaining.lastIndexOf(' ', maxChars);
+      if (splitAt < Math.floor(maxChars * 0.45)) {
+        splitAt = maxChars;
+      }
+      out.push({
+        lineNo: first ? idx + 1 : null,
+        text: remaining.slice(0, splitAt).trimEnd(),
+      });
+      remaining = remaining.slice(splitAt).trimStart();
+      first = false;
+    }
+    if (remaining.length > 0) {
+      out.push({ lineNo: first ? idx + 1 : null, text: remaining });
+    }
+  });
+  return out;
+}
+
 export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
   powerOn,
   targetFile,
@@ -25,7 +62,16 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
   const ranErr = Boolean(powerOn && runResult && !runResult.ok);
 
   const displayedLines = ranOk && runResult ? runResult.resultingLines : virtualLines;
-  const visibleSlice = displayedLines.slice(0, 4);
+  const wrappedLines = wrapVirtualFileLines(displayedLines, 48);
+
+  // Dynamically grow vertical panel height when file has many lines so zero lines are cropped
+  const lineSpacing = 19;
+  const requiredInnerH = Math.max(158, wrappedLines.length * lineSpacing + 34);
+  const panelH = requiredInnerH + 46; // header + padding inside panel
+  const midY = 72 + panelH / 2;
+  const bottomStripY = 72 + panelH + 16;
+  const outerH = bottomStripY + 52 + 12;
+  const svgH = outerH + 22;
 
   return (
     <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-3 sm:p-4 space-y-3">
@@ -39,10 +85,10 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
       </div>
 
       <svg
-        viewBox="0 0 820 368"
+        viewBox={`0 0 820 ${svgH}`}
         className="w-full h-auto block select-none"
         role="img"
-        aria-label="C text file handling stream diagram showing FILE pointer, fopen modes r w a, virtual text file buffer, line word char counters, and stdout verification"
+        aria-label="C text file handling stream diagram showing FILE pointer, fopen modes r w a, full virtual text file buffer, line word char counters, and stdout verification"
       >
         <defs>
           <marker
@@ -85,7 +131,7 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
           x="14"
           y="12"
           width="792"
-          height="344"
+          height={outerH}
           rx="14"
           fill="#0d1526"
           stroke={powerOn ? '#1e3a5f' : '#1e293b'}
@@ -124,17 +170,17 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
         {/* 1. FILE *fp & fopen() Mode Unit */}
         <HighlightGroup partKey="fopenUnit">
           <rect
-            x="28"
+            x="24"
             y="72"
-            width="196"
-            height="202"
+            width="180"
+            height={panelH}
             rx="10"
             fill={powerOn ? '#0f1c31' : '#0b1220'}
             stroke={ranErr ? '#f43f5e' : powerOn ? '#38bdf8' : '#334155'}
             strokeWidth="2"
           />
           <text
-            x="126"
+            x="114"
             y="93"
             textAnchor="middle"
             fill="#38bdf8"
@@ -145,39 +191,49 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
             FILE *fp STREAM
           </text>
           <text
-            x="126"
-            y="110"
+            x="114"
+            y="109"
             textAnchor="middle"
-            fill="#94a3b8"
-            fontSize="9.5"
+            fill="#cbd5e1"
+            fontSize="8.8"
             fontFamily="monospace"
           >
-            fopen(&quot;{targetFile.slice(0, 14)}&quot;, {modeSpec.code})
+            fopen(&quot;{targetFile}&quot;,
+          </text>
+          <text
+            x="114"
+            y="121"
+            textAnchor="middle"
+            fill="#94a3b8"
+            fontSize="8.8"
+            fontFamily="monospace"
+          >
+            {modeSpec.code})
           </text>
 
           {[
-            { id: 'w', text: '"w"  Create / Write', col: '#38bdf8' },
-            { id: 'a', text: '"a"  Append at EOF', col: '#fbbf24' },
-            { id: 'r', text: '"r"  Read via fgets', col: '#34d399' },
+            { id: 'w', text: '"w" Create/Write', col: '#38bdf8' },
+            { id: 'a', text: '"a" Append EOF', col: '#fbbf24' },
+            { id: 'r', text: '"r" Read fgets', col: '#34d399' },
           ].map((m, idx) => {
             const active = modeSpec.id === m.id;
             return (
               <g key={m.id}>
                 <rect
-                  x="40"
-                  y={122 + idx * 34}
-                  width="172"
-                  height="26"
+                  x="34"
+                  y={132 + idx * 33}
+                  width="160"
+                  height="25"
                   rx="5"
                   fill={active ? '#0c273b' : '#060c18'}
                   stroke={active ? m.col : '#1e293b'}
                   strokeWidth={active ? '1.8' : '1'}
                 />
                 <text
-                  x="52"
-                  y={139 + idx * 34}
+                  x="44"
+                  y={148 + idx * 33}
                   fill={active ? m.col : '#64748b'}
-                  fontSize="10"
+                  fontSize="9.8"
                   fontFamily="monospace"
                   fontWeight={active ? '700' : '400'}
                 >
@@ -189,8 +245,8 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
           })}
 
           <text
-            x="126"
-            y="246"
+            x="114"
+            y={72 + panelH - 18}
             textAnchor="middle"
             fill={ranErr ? '#fb7185' : ranOk ? '#34d399' : '#94a3b8'}
             fontSize="10"
@@ -203,10 +259,10 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
 
         {/* Arrow fopen -> Virtual File Buffer */}
         <line
-          x1="224"
-          y1="173"
-          x2="250"
-          y2="173"
+          x1="204"
+          y1={midY}
+          x2="222"
+          y2={midY}
           stroke={ranErr ? '#f43f5e' : ranOk ? '#34d399' : '#475569'}
           strokeWidth="2.4"
           markerEnd={
@@ -214,30 +270,30 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
           }
         />
 
-        {/* 2. Virtual Text File Buffer */}
+        {/* 2. Virtual Text File Buffer (wide, wraps all lines cleanly with zero cropping) */}
         <HighlightGroup partKey="fileBuffer">
           <rect
-            x="256"
+            x="228"
             y="72"
-            width="320"
-            height="202"
+            width="370"
+            height={panelH}
             rx="10"
             fill="#0b1324"
             stroke={displayedLines.length > 0 ? '#34d399' : '#334155'}
             strokeWidth="2"
           />
           <text
-            x="272"
+            x="242"
             y="93"
             fill="#fbbf24"
-            fontSize="11.5"
+            fontSize="11"
             fontFamily="monospace"
             fontWeight="700"
           >
             VIRTUAL FILE — {targetFile}
           </text>
           <text
-            x="562"
+            x="586"
             y="93"
             textAnchor="end"
             fill="#94a3b8"
@@ -247,12 +303,20 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
             {displayedLines.length} line(s)
           </text>
 
-          <rect x="268" y="104" width="296" height="154" rx="6" fill="#050a14" stroke="#1e293b" />
-          {visibleSlice.length === 0 ? (
+          <rect
+            x="238"
+            y="104"
+            width="350"
+            height={requiredInnerH}
+            rx="6"
+            fill="#050a14"
+            stroke="#1e293b"
+          />
+          {wrappedLines.length === 0 ? (
             <>
               <text
-                x="416"
-                y="174"
+                x="413"
+                y={104 + requiredInnerH / 2 - 6}
                 textAnchor="middle"
                 fill="#64748b"
                 fontSize="10.5"
@@ -261,8 +325,8 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
                 (file not created yet — empty)
               </text>
               <text
-                x="416"
-                y="194"
+                x="413"
+                y={104 + requiredInnerH / 2 + 14}
                 textAnchor="middle"
                 fill="#475569"
                 fontSize="9.5"
@@ -273,37 +337,34 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
             </>
           ) : (
             <>
-              {visibleSlice.map((ln, idx) => (
+              {wrappedLines.map((row, idx) => (
                 <g key={`ln-${idx}`}>
+                  {row.lineNo !== null && (
+                    <text
+                      x="248"
+                      y={124 + idx * lineSpacing}
+                      fill="#38bdf8"
+                      fontSize="9.6"
+                      fontFamily="monospace"
+                      fontWeight="700"
+                    >
+                      {row.lineNo}:
+                    </text>
+                  )}
                   <text
-                    x="278"
-                    y={128 + idx * 28}
-                    fill="#38bdf8"
-                    fontSize="10"
-                    fontFamily="monospace"
-                    fontWeight="700"
-                  >
-                    {idx + 1}:
-                  </text>
-                  <text
-                    x="298"
-                    y={128 + idx * 28}
+                    x="268"
+                    y={124 + idx * lineSpacing}
                     fill="#e2e8f0"
-                    fontSize="10"
+                    fontSize="9.6"
                     fontFamily="monospace"
                   >
-                    {ln.length > 36 ? `${ln.slice(0, 35)}…` : ln}
+                    {row.text}
                   </text>
                 </g>
               ))}
-              {displayedLines.length > 4 && (
-                <text x="298" y="236" fill="#94a3b8" fontSize="9.5" fontFamily="monospace">
-                  ... (+{displayedLines.length - 4} more line(s))
-                </text>
-              )}
               <text
-                x="554"
-                y="248"
+                x="578"
+                y={104 + requiredInnerH - 10}
                 textAnchor="end"
                 fill="#c084fc"
                 fontSize="9.5"
@@ -318,10 +379,10 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
 
         {/* Arrow File Buffer -> Counters & Console */}
         <line
-          x1="576"
-          y1="173"
-          x2="602"
-          y2="173"
+          x1="598"
+          y1={midY}
+          x2="616"
+          y2={midY}
           stroke={ranOk ? '#34d399' : '#475569'}
           strokeWidth="2.4"
           markerEnd={ranOk ? 'url(#tfh-arrow-ok)' : 'url(#tfh-arrow-idle)'}
@@ -330,17 +391,17 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
         {/* 3. Stream Counters & Verification */}
         <HighlightGroup partKey="counters">
           <rect
-            x="608"
+            x="622"
             y="72"
-            width="184"
-            height="202"
+            width="174"
+            height={panelH}
             rx="10"
             fill={ranOk ? '#0c2330' : '#0b1220'}
             stroke={ranOk ? '#34d399' : '#334155'}
             strokeWidth="2"
           />
           <text
-            x="700"
+            x="709"
             y="93"
             textAnchor="middle"
             fill="#34d399"
@@ -375,23 +436,23 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
           ].map((c, idx) => (
             <g key={c.label}>
               <rect
-                x="620"
+                x="632"
                 y={104 + idx * 38}
-                width="160"
+                width="154"
                 height="31"
                 rx="5"
                 fill="#050a14"
                 stroke="#1e293b"
               />
-              <text x="628" y={117 + idx * 38} fill="#94a3b8" fontSize="8.5" fontFamily="monospace">
+              <text x="640" y={117 + idx * 38} fill="#94a3b8" fontSize="8.5" fontFamily="monospace">
                 {c.label}
               </text>
               <text
-                x="772"
+                x="778"
                 y={128 + idx * 38}
                 textAnchor="end"
                 fill={ranOk ? c.col : '#64748b'}
-                fontSize="10.5"
+                fontSize="10.2"
                 fontFamily="monospace"
                 fontWeight="700"
               >
@@ -403,11 +464,11 @@ export const TextFileHandlingSvg: React.FC<TextFileHandlingSvgProps> = ({
 
         {/* Bottom Console / Formula Strip */}
         <HighlightGroup partKey="console">
-          <rect x="28" y="290" width="764" height="52" rx="8" fill="#09101d" stroke="#1e293b" />
-          <text x="44" y="310" fill="#fbbf24" fontSize="10.5" fontFamily="monospace" fontWeight="700">
+          <rect x="24" y={bottomStripY} width="772" height="52" rx="8" fill="#09101d" stroke="#1e293b" />
+          <text x="40" y={bottomStripY + 20} fill="#fbbf24" fontSize="10.5" fontFamily="monospace" fontWeight="700">
             TEXT FILE COUNTING FORMULAS &amp; MODES
           </text>
-          <text x="44" y="330" fill="#e2e8f0" fontSize="11" fontFamily="monospace">
+          <text x="40" y={bottomStripY + 40} fill="#e2e8f0" fontSize="11" fontFamily="monospace">
             Line Count L = Σ lines  |  Word Count W = Σ tokens  |  Char Count C = Σ (len + 1)  |  fopen(&quot;w&quot; / &quot;a&quot; / &quot;r&quot;)
           </text>
         </HighlightGroup>

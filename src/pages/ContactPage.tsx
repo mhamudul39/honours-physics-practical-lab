@@ -1,17 +1,24 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowLeft, CheckCircle2, Send } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { ArrowLeft, CheckCircle2, Loader2, Mail, Send } from 'lucide-react';
 import { getReadyExperiments } from '../data/experimentsRegistry';
 import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
+import {
+  CONTACT_EMAIL,
+  CONTACT_MAILTO_HREF,
+  submitFeedback,
+} from '../utils/feedbackSubmit';
 import { useAppNavigate } from '../utils/navigationContext';
 
 export const ContactPage: React.FC = () => {
   const navigate = useAppNavigate();
   const readyExperiments = useMemo(() => getReadyExperiments(), []);
+  const submittingRef = useRef<boolean>(false);
 
   const [selectedExperiment, setSelectedExperiment] = useState<string>('general');
   const [senderName, setSenderName] = useState<string>('');
   const [message, setMessage] = useState<string>('');
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submittedNote, setSubmittedNote] = useState<{
     experimentLabel: string;
@@ -26,21 +33,51 @@ export const ContactPage: React.FC = () => {
     navigate('home');
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submittingRef.current || isSubmitting) {
+      return;
+    }
+
     const trimmed = message.trim();
     if (trimmed.length < 5) {
       setErrorMsg('Please write at least 5 characters describing the mistake or suggestion.');
       return;
     }
+
+    submittingRef.current = true;
+    setIsSubmitting(true);
     setErrorMsg(null);
+
     const matched = readyExperiments.find((exp) => exp.id === selectedExperiment);
     const experimentLabel = matched
       ? matched.englishName
       : 'General Suggestion / New Experiment';
-    setSubmittedNote({ experimentLabel, message: trimmed });
-    setMessage('');
-    setSenderName('');
+
+    try {
+      const result = await submitFeedback({
+        selectedExperiment,
+        experimentLabel,
+        senderName,
+        message: trimmed,
+        pageUrl: typeof window !== 'undefined' ? window.location.href : '',
+        submittedAt: new Date(),
+      });
+
+      if (result.ok) {
+        setSubmittedNote({ experimentLabel, message: trimmed });
+        setMessage('');
+        setSenderName('');
+      } else {
+        setErrorMsg(
+          result.error ??
+            `Could not send your message right now. Your text has been kept below—please try again or email ${CONTACT_EMAIL}.`
+        );
+      }
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -60,6 +97,17 @@ export const ContactPage: React.FC = () => {
           </h1>
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
             Found an error in a formula, graph, guide, or simulation? Want to request a new Honours Physics experiment? Let us know using the form below.
+          </p>
+          <p className="text-xs sm:text-sm text-slate-300 flex flex-wrap items-center gap-1.5 pt-1">
+            <Mail className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+            <span>Or email us directly at</span>
+            <a
+              href={CONTACT_MAILTO_HREF}
+              data-testid="contact-email-link"
+              className="font-medium text-amber-300 hover:text-amber-200 underline underline-offset-4 transition-colors break-all"
+            >
+              {CONTACT_EMAIL}
+            </a>
           </p>
         </div>
 
@@ -89,16 +137,13 @@ export const ContactPage: React.FC = () => {
                 />
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-emerald-200">
-                    Thank you! Your feedback has been noted.
+                    Thank you! Your feedback has been sent.
                   </p>
                   <p className="text-xs text-slate-300">
                     Topic: <span className="font-medium text-slate-100">{submittedNote.experimentLabel}</span>
                   </p>
                   <p className="text-xs text-slate-300 bg-[#0b1120] border border-slate-800 rounded px-3 py-2 mt-2">
                     {submittedNote.message}
-                  </p>
-                  <p className="text-[11px] text-slate-400 pt-1">
-                    Note: This form currently works as a local preview; direct email delivery will be connected soon.
                   </p>
                 </div>
               </div>
@@ -128,7 +173,8 @@ export const ContactPage: React.FC = () => {
                   id="feedback-experiment"
                   value={selectedExperiment}
                   onChange={(e) => setSelectedExperiment(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-slate-700 bg-[#0b1120] text-sm text-slate-100 focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/40"
+                  disabled={isSubmitting}
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-slate-700 bg-[#0b1120] text-sm text-slate-100 focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/40 disabled:opacity-60"
                 >
                   <option value="general">General Suggestion / New Experiment</option>
                   {readyExperiments.map((exp) => (
@@ -151,8 +197,9 @@ export const ContactPage: React.FC = () => {
                   type="text"
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
+                  disabled={isSubmitting}
                   placeholder="e.g., Rafi · Department of Physics"
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-slate-700 bg-[#0b1120] text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/40"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-slate-700 bg-[#0b1120] text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/40 disabled:opacity-60"
                 />
               </div>
 
@@ -171,8 +218,9 @@ export const ContactPage: React.FC = () => {
                     setMessage(e.target.value);
                     if (errorMsg) setErrorMsg(null);
                   }}
+                  disabled={isSubmitting}
                   placeholder="Describe which step, formula, or graph has an issue, or what we should improve..."
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-700 bg-[#0b1120] text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/40"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-700 bg-[#0b1120] text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/40 disabled:opacity-60"
                 />
               </div>
 
@@ -188,15 +236,25 @@ export const ContactPage: React.FC = () => {
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <p className="text-[11px] text-slate-400">
-                  * Preview form — direct email delivery will be added soon.
+                  * Required field
                 </p>
                 <button
                   type="submit"
+                  disabled={isSubmitting}
                   data-testid="feedback-submit-btn"
-                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-amber-500 text-slate-950 font-semibold text-sm hover:bg-amber-400 transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-amber-500 text-slate-950 font-semibold text-sm hover:bg-amber-400 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Send Feedback</span>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 shrink-0 animate-spin" aria-hidden="true" />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Send Feedback</span>
+                    </>
+                  )}
                 </button>
               </div>
             </form>

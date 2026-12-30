@@ -274,10 +274,13 @@ export const LoopsArrayStringPointerPage: React.FC<ExperimentPageProps> = ({ onB
     const row = summary.latestReading;
     if (!row || row.values.length < 2) return undefined;
     const pts = row.values.map((v, i) => ({ x: i, y: v }));
+    const minVal = Math.min(0, ...row.values);
+    const maxVal = Math.max(10, ...row.values);
     return {
       title: `Array Index vs Element Value (${row.loopType} loop, Avg = ${row.average.toFixed(2)})`,
       xLabel: 'Array Index (i)',
       yLabel: 'Element Value arr[i]',
+      yDomain: [minVal, Math.ceil(maxVal * 1.15)],
       series: [
         {
           name: 'arr[i] Values',

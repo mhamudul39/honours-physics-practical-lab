@@ -101,6 +101,7 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'boolean-minimization-kmap': () => import('./guides/boolean-minimization-kmap'),
   'combinational-logic-circuits': () => import('./guides/combinational-logic-circuits'),
   'ic-555-timer': () => import('./guides/ic-555-timer'),
+  'digital-logic-families': () => import('./guides/digital-logic-families'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

@@ -1297,11 +1297,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'digital-logic-families',
     course: 'digital-electronics-i',
     englishName: 'Digital Logic Families',
-    descriptionEn: 'Compare voltage levels, noise margins, and propagation delays of TTL and CMOS gates.',
+    descriptionEn:
+      'Compare TTL (74LS04), CMOS (74HC04), and ECL (MC10102) logic families by sweeping V_in vs V_out to plot voltage transfer curves and determine V_IL, V_IH, V_OL, V_OH, noise margins, static power, and propagation delay.',
+    formula: 'NM_H = V_OH,min − V_IH,min  |  NM_L = V_IL,max − V_OL,max  |  SPP = P_D × t_pd',
+    component: React.lazy(() =>
+      import('../pages/DigitalLogicFamiliesPage').then((m) => ({
+        default: m.DigitalLogicFamiliesPage,
+      }))
+    ),
   }),
 
   // 12. Numerical Methods Lab (6)

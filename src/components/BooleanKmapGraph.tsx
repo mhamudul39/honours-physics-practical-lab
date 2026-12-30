@@ -70,14 +70,17 @@ export const BooleanKmapGraph: React.FC<BooleanKmapGraphProps> = ({
   const grid = KMAP_GRID_MINTERMS[numVars];
   const mintermSet = new Set(activeReading.minterms);
 
-  const svgW = 680;
-  const svgH = numVars === 3 ? 310 : 410;
-  const gridX = 140;
-  const gridY = 82;
-  const cellW = 104;
-  const cellH = numVars === 3 ? 86 : 68;
+  const svgW = 700;
+  const svgH = numVars === 3 ? 334 : 438;
+  const gridX = 156;
+  const gridY = 94;
+  const cellW = 108;
+  const cellH = numVars === 3 ? 88 : 70;
   const gridW = cellW * 4;
   const gridH = cellH * rowLabels.length;
+
+  // Track badge slots per top-right cell so overlapping prime implicant badges never collide
+  const badgeCellCounts = new Map<string, number>();
 
   return (
     <section
@@ -154,12 +157,12 @@ export const BooleanKmapGraph: React.FC<BooleanKmapGraphProps> = ({
             {numVars === 3 ? 'Row A' : 'Rows AB (Gray Code)'}
           </text>
 
-          {/* Diagonal Header Split */}
-          <line x1={gridX - 56} y1={gridY - 38} x2={gridX} y2={gridY} stroke="#475569" strokeWidth="1.4" />
-          <text x={gridX - 10} y={gridY - 22} textAnchor="end" fill="#38bdf8" fontSize="11.5" fontFamily="monospace" fontWeight="700">
+          {/* Diagonal Header Split (generous clearance from row/col Gray-code ticks) */}
+          <line x1={gridX - 66} y1={gridY - 44} x2={gridX} y2={gridY} stroke="#475569" strokeWidth="1.4" />
+          <text x={gridX - 10} y={gridY - 28} textAnchor="end" fill="#38bdf8" fontSize="11.5" fontFamily="monospace" fontWeight="700">
             {numVars === 3 ? 'BC' : 'CD'}
           </text>
-          <text x={gridX - 46} y={gridY - 6} textAnchor="start" fill="#fbbf24" fontSize="11.5" fontFamily="monospace" fontWeight="700">
+          <text x={gridX - 58} y={gridY - 8} textAnchor="start" fill="#fbbf24" fontSize="11.5" fontFamily="monospace" fontWeight="700">
             {numVars === 3 ? 'A' : 'AB'}
           </text>
 
@@ -269,6 +272,20 @@ export const BooleanKmapGraph: React.FC<BooleanKmapGraphProps> = ({
                   const by = gridY + box.r0 * cellH + inset;
                   const bw = (box.c1 - box.c0 + 1) * cellW - inset * 2;
                   const bh = (box.r1 - box.r0 + 1) * cellH - inset * 2;
+                  let badgeX = bx + bw - 26;
+                  let badgeY = by + 4;
+                  if (bIdx === 0) {
+                    const key = `${box.r0}-${box.c1}`;
+                    const slot = badgeCellCounts.get(key) ?? 0;
+                    badgeCellCounts.set(key, slot + 1);
+                    if (slot === 1) {
+                      // Place second badge sharing the same corner at bottom-right
+                      badgeY = by + bh - 20;
+                    } else if (slot >= 2) {
+                      // Place additional badges along top-right shifted left cleanly
+                      badgeX = Math.max(bx + 28, bx + bw - 26 - (slot - 1) * 25);
+                    }
+                  }
                   return (
                     <g key={`box-${grp.id}-${bIdx}`}>
                       <rect
@@ -286,22 +303,22 @@ export const BooleanKmapGraph: React.FC<BooleanKmapGraphProps> = ({
                       {bIdx === 0 && (
                         <g>
                           <rect
-                            x={bx + bw - 26}
-                            y={by + 4}
+                            x={badgeX}
+                            y={badgeY}
                             width="22"
                             height="16"
                             rx="4"
                             fill="#080d18"
-                            fillOpacity="0.9"
+                            fillOpacity="0.94"
                             stroke={palette.stroke}
                             strokeWidth="1.2"
                           />
                           <text
-                            x={bx + bw - 15}
-                            y={by + 15.5}
+                            x={badgeX + 11}
+                            y={badgeY + 11.5}
                             textAnchor="middle"
                             fill={palette.stroke}
-                            fontSize="10"
+                            fontSize="9.8"
                             fontFamily="monospace"
                             fontWeight="700"
                           >
@@ -348,8 +365,8 @@ export const BooleanKmapGraph: React.FC<BooleanKmapGraphProps> = ({
             Highlighted Prime Implicant Groups ({activeReading.groups.length}):
           </span>
           <span className="text-amber-300">
-            Literals: {activeReading.canonicalLiterals} → {activeReading.minimizedLiterals} (−
-            {activeReading.literalReductionPct.toFixed(2)}%)
+            Literals: {activeReading.canonicalLiterals} → {activeReading.minimizedLiterals} (
+            {activeReading.literalReductionPct.toFixed(2)}% reduction)
           </span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">

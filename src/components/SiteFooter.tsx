@@ -1,5 +1,7 @@
 import React from 'react';
+import { Mail } from 'lucide-react';
 import { SITE_TITLE } from '../data/experimentsRegistry';
+import { CONTACT_EMAIL, CONTACT_MAILTO_HREF } from '../utils/feedbackSubmit';
 import { useAppNavigate } from '../utils/navigationContext';
 import { BrandLogo } from './BrandLogo';
 
@@ -36,7 +38,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ extraTopSlot }) => {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 items-start">
-          {/* Left column: site name + audience + browser-storage note */}
+          {/* Left column: site name + audience + browser-storage note + direct contact email */}
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2.5">
               <BrandLogo className="w-7 h-7 shrink-0" />
@@ -49,6 +51,16 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ extraTopSlot }) => {
             </p>
             <p className="text-xs text-slate-400 leading-relaxed">
               Your readings are saved in your browser
+            </p>
+            <p className="text-xs text-slate-400 leading-relaxed pt-0.5">
+              <a
+                href={CONTACT_MAILTO_HREF}
+                data-testid="footer-email-link"
+                className="inline-flex items-center gap-1.5 text-slate-300 hover:text-amber-300 transition-colors break-all"
+              >
+                <Mail className="w-3.5 h-3.5 shrink-0 text-amber-400/90" aria-hidden="true" />
+                <span>{CONTACT_EMAIL}</span>
+              </a>
             </p>
           </div>
 

@@ -10,7 +10,7 @@ export const TRANSISTOR_CE_TEXTS = {
   tableHeading: 'Observation Table (CE Input & Output Characteristics: V_BE, I_B, V_CE, I_C & β)',
   vivaHeading: 'Viva Questions & Answers (Transistor Characteristics — CE Configuration)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const TRANSISTOR_CE_VIVA: VivaItem[] = [

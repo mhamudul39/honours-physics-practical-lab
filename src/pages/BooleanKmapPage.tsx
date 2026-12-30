@@ -24,7 +24,11 @@ import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
 import type { ExperimentPageProps } from '../data/experimentsRegistry';
 import type { PrintGraphConfig } from '../utils/printGraphMath';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import {
   KMAP_COL_LABELS,
   KMAP_GRID_MINTERMS,
@@ -52,16 +56,33 @@ import {
 const EXPERIMENT_ID = 'boolean-minimization-kmap';
 
 export const BooleanKmapPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<KmapReading>(EXPERIMENT_ID);
+  const latestReading = readings.length > 0 ? readings[readings.length - 1] : null;
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        numVars: (latestReading?.numVars ?? 3) as KmapNumVars,
+        minterms: latestReading?.minterms ?? KMAP_PRESETS[3][0].minterms,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // Digital Logic Trainer power ALWAYS starts OFF on every page load
   const [powerOn, setPowerOn] = useState(false);
-  const [numVars, setNumVars] = useState<KmapNumVars>(3);
-  const [minterms, setMinterms] = useState<number[]>(KMAP_PRESETS[3][0].minterms);
+  const [numVars, setNumVars] = useState<KmapNumVars>(initialSettings.numVars);
+  const [minterms, setMinterms] = useState<number[]>(
+    normalizeMinterms(initialSettings.numVars, initialSettings.minterms)
+  );
 
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const [selectedGraphIdx, setSelectedGraphIdx] = useState<number>(0);
+  const [selectedGraphIdx, setSelectedGraphIdx] = useState<number>(
+    readings.length > 0 ? readings.length - 1 : 0
+  );
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings] = useExperimentReadings<KmapReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { numVars, minterms });
 
   const currentSetup: KmapSetup = { numVars };
 
@@ -189,7 +210,7 @@ export const BooleanKmapPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
     setReadings(next);
     setSelectedGraphIdx(next.length - 1);
     setStatusMsg(
-      `Recorded Reading #${next.length}: ${newReading.mintermsLabel} → F = ${newReading.minimizedSop} (${newReading.verifiedRows}/${newReading.totalRows} verified, −${newReading.literalReductionPct.toFixed(2)}% literals).`
+      `Recorded Reading #${next.length}: ${newReading.mintermsLabel} → F = ${newReading.minimizedSop} (${newReading.verifiedRows}/${newReading.totalRows} verified, literal reduction ${newReading.literalReductionPct.toFixed(2)}%).`
     );
   };
 
@@ -203,7 +224,7 @@ export const BooleanKmapPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
   };
 
   const handleClearReadings = () => {
-    setReadings([]);
+    clearReadings();
     setSelectedGraphIdx(0);
     setStatusMsg('Cleared all recorded Boolean minimization readings.');
   };
@@ -236,7 +257,7 @@ export const BooleanKmapPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
       {
         title: '3. Minimized SOP & Literal Reduction Percentage',
         expression: `F_min = ${r.minimizedSop} (L_min = ${r.minimizedLiterals} literals)\nReduction = ((${r.canonicalLiterals} − ${r.minimizedLiterals}) / ${r.canonicalLiterals}) × 100%`,
-        result: `−${r.literalReductionPct.toFixed(2)}%`,
+        result: `${r.literalReductionPct.toFixed(2)}% reduction`,
       },
       {
         title: `4. Exhaustive Truth-Table Verification & Dataset Mean (${readings.length} Function(s))`,
@@ -752,8 +773,8 @@ export const BooleanKmapPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
                   </div>
                   <div className="text-slate-300">
                     Groups: {evaluation.groups.length} ({evaluation.groups.map((g) => g.term).join(', ') || 'none'}) · Literals:{' '}
-                    {evaluation.canonicalLiterals} → {evaluation.minimizedLiterals} (−
-                    {evaluation.literalReductionPct.toFixed(2)}%)
+                    {evaluation.canonicalLiterals} → {evaluation.minimizedLiterals} (
+                    {evaluation.literalReductionPct.toFixed(2)}% reduction)
                   </div>
                 </>
               ) : (
@@ -867,7 +888,7 @@ export const BooleanKmapPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
                       {r.canonicalLiterals} → {r.minimizedLiterals}
                     </td>
                     <td className="px-3 py-2.5 text-amber-200">
-                      −{r.literalReductionPct.toFixed(2)}%
+                      {r.literalReductionPct.toFixed(2)}%
                     </td>
                     <td className="px-3 py-2.5 text-cyan-300">
                       {r.verifiedRows}/{r.totalRows} ({r.verificationErrorPct.toFixed(2)}%)

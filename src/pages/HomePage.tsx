@@ -1945,6 +1945,33 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <text x="142" y="58" textAnchor="middle" fill="#fde68a" fontSize="6" fontFamily="monospace">f · D%</text>
         </svg>
       );
+    case 'digital-logic-families':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Left: Family Selector Badges */}
+          <rect x="10" y="13" width="46" height="50" rx="4" fill="#09101f" stroke="#a78bfa" strokeWidth="1.2" />
+          <text x="33" y="27" textAnchor="middle" fill="#38bdf8" fontSize="7" fontFamily="monospace" fontWeight="700">TTL</text>
+          <text x="33" y="40" textAnchor="middle" fill="#34d399" fontSize="7" fontFamily="monospace" fontWeight="700">CMOS</text>
+          <text x="33" y="53" textAnchor="middle" fill="#fbbf24" fontSize="7" fontFamily="monospace" fontWeight="700">ECL</text>
+          {/* Arrow */}
+          <line x1="56" y1="38" x2="68" y2="38" stroke="#38bdf8" strokeWidth="1.4" />
+          <polygon points="67,35 72,38 67,41" fill="#38bdf8" />
+          {/* Right: Voltage Transfer Curve V_out vs V_in */}
+          <rect x="74" y="12" width="96" height="52" rx="4" fill="#050b16" stroke="#10b981" strokeWidth="1.2" />
+          <line x1="84" y1="54" x2="162" y2="54" stroke="#334155" strokeWidth="1" />
+          <line x1="84" y1="18" x2="84" y2="54" stroke="#334155" strokeWidth="1" />
+          <path
+            d="M 86 22 L 106 22 C 118 22, 120 50, 134 50 L 160 50"
+            fill="none"
+            stroke="#10b981"
+            strokeWidth="2"
+          />
+          <circle cx="106" cy="22" r="2.2" fill="#38bdf8" />
+          <circle cx="134" cy="50" r="2.2" fill="#fbbf24" />
+          <text x="123" y="21" textAnchor="middle" fill="#94a3b8" fontSize="6" fontFamily="monospace">VTC · NM_H/L</text>
+          <text x="150" y="61" textAnchor="middle" fill="#cbd5e1" fontSize="5.8" fontFamily="monospace">V_in</text>
+        </svg>
+      );
     default:
       return null;
   }

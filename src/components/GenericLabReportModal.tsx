@@ -367,7 +367,7 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
               ) : (
                 <Download className="w-4 h-4" aria-hidden="true" />
               )}
-              {isExporting ? 'Generating PDF...' : 'Download PDF'}
+              {isExporting ? 'Generating PDF...' : 'Download PDF Report'}
             </button>
             <button
               type="button"

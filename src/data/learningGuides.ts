@@ -62,6 +62,7 @@ import pulseGenerators555Guide from './guides/pulse-generators-astable-monostabl
 import booleanMinimizationKmapGuide from './guides/boolean-minimization-kmap';
 import combinationalLogicGuide from './guides/combinational-logic-circuits';
 import ic555TimerGuide from './guides/ic-555-timer';
+import digitalLogicFamiliesGuide from './guides/digital-logic-families';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -5051,6 +5052,7 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'boolean-minimization-kmap': booleanMinimizationKmapGuide,
   'combinational-logic-circuits': combinationalLogicGuide,
   'ic-555-timer': ic555TimerGuide,
+  'digital-logic-families': digitalLogicFamiliesGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

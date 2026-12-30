@@ -27,7 +27,7 @@ function niceYBounds(values: number[]): {
   const niceNorm = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
   const step = niceNorm * mag;
 
-  const niceMin = Math.floor(paddedLo / step) * step;
+  const niceMin = lo >= 0 ? 0 : Math.floor(paddedLo / step) * step;
   const niceMax = Math.ceil(paddedHi / step) * step;
 
   const ticks: number[] = [];
@@ -50,9 +50,9 @@ export const LoopsArrayStringPointerGraph: React.FC<LoopsArrayStringPointerGraph
   readings,
   summary,
 }) => {
-  const width = 760;
-  const height = 406;
-  const pad = { top: 44, right: 78, bottom: 66, left: 72 };
+  const width = 780;
+  const height = 414;
+  const pad = { top: 48, right: 80, bottom: 68, left: 88 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
@@ -259,14 +259,14 @@ export const LoopsArrayStringPointerGraph: React.FC<LoopsArrayStringPointerGraph
             Array Index (i)
           </text>
           <text
-            x={20}
+            x={26}
             y={pad.top + plotH / 2}
             textAnchor="middle"
             fill="#e2e8f0"
-            fontSize="13.5"
+            fontSize="13"
             fontFamily="monospace"
             fontWeight="700"
-            transform={`rotate(-90 20 ${pad.top + plotH / 2})`}
+            transform={`rotate(-90 26 ${pad.top + plotH / 2})`}
           >
             Element Value arr[i]
           </text>

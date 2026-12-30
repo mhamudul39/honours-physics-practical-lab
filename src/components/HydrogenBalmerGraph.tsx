@@ -18,8 +18,8 @@ export const HydrogenBalmerGraph: React.FC<HydrogenBalmerGraphProps> = ({ summar
     const pts = summary.sortedReadings;
     if (pts.length === 0) {
       return {
-        xAxis: buildAlignedAxis(0.12, 0.24, 4),
-        yAxis: buildAlignedAxis(1.4, 2.6, 4),
+        xAxis: buildAlignedAxis(0, 0.25, 5, { clampMinZero: true }),
+        yAxis: buildAlignedAxis(0, 2.5, 5, { clampMinZero: true }),
         fitLine: null as { x1: number; y1: number; x2: number; y2: number } | null,
       };
     }
@@ -28,14 +28,10 @@ export const HydrogenBalmerGraph: React.FC<HydrogenBalmerGraphProps> = ({ summar
     const ys = pts.map((r) => r.invLambdaPerUm);
     const minX = Math.min(...xs);
     const maxX = Math.max(...xs);
-    const minY = Math.min(...ys);
-    const maxY = Math.max(...ys);
+    const maxY = Math.max(...ys, 0.5);
 
-    const spanX = Math.max(0.03, maxX - minX);
-    const spanY = Math.max(0.3, maxY - minY);
-
-    const xAxis = buildAlignedAxis(Math.max(0, minX - spanX * 0.14), maxX + spanX * 0.14, 5);
-    const yAxis = buildAlignedAxis(Math.max(0, minY - spanY * 0.14), maxY + spanY * 0.14, 4);
+    const xAxis = buildAlignedAxis(0, Math.max(0.25, maxX * 1.12), 5, { clampMinZero: true });
+    const yAxis = buildAlignedAxis(0, Math.max(2.5, maxY * 1.15), 5, { clampMinZero: true });
 
     const toX = (x: number) =>
       pad.left + ((x - xAxis.min) / Math.max(1e-9, xAxis.max - xAxis.min)) * plotW;

@@ -10,7 +10,7 @@ export const TRANSISTOR_AMP_TEXTS = {
   tableHeading: 'Observation Table (Frequency Response: f, V_in, V_out, A_v & Gain in dB)',
   vivaHeading: 'Viva Questions & Answers (Transistor Amplifier)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const TRANSISTOR_AMP_VIVA: VivaItem[] = [

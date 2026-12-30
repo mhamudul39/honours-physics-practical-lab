@@ -9,7 +9,7 @@ export const LINEAR_EXPANSION_TEXTS = {
   tableHeading: 'Observation Table (Thermal Expansion Readings)',
   vivaHeading: 'Viva Questions & Answers (Coefficient of Linear Expansion)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const LINEAR_EXPANSION_VIVA: VivaItem[] = [

@@ -10,7 +10,7 @@ export const DISPERSIVE_POWER_TEXTS = {
   tableHeading: 'Observation Table (Spectral Dispersion: Colour, Wavelength λ, D_m & Refractive Index μ)',
   vivaHeading: 'Viva Questions & Answers (Dispersive Power of a Prism)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const DISPERSIVE_POWER_VIVA: VivaItem[] = [

@@ -10,7 +10,7 @@ export const SPECTROMETER_SETUP_TEXTS = {
   tableHeading: 'Observation Table (Circular Vernier Angle Reading Practice: MSR, VSR, Observed vs True Angle)',
   vivaHeading: 'Viva Questions & Answers (Spectrometer Setup and Adjustment)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const SPECTROMETER_SETUP_VIVA: VivaItem[] = [

@@ -33,7 +33,7 @@ const STEP_BY_STEP_ITEMS = [
     step: '5',
     title: 'Practice Viva and download your PDF report',
     detail:
-      'Test yourself with the Viva Q&A cards before exams, and click Download PDF to save a clean A4 lab report straight to your device.',
+      'Test yourself with the Viva Q&A cards before exams, and click Download PDF Report to save a clean A4 lab report straight to your device.',
   },
 ];
 

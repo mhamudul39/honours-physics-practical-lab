@@ -10,7 +10,7 @@ export const FULL_WAVE_TEXTS = {
   tableHeading: 'Observation Table (Full-Wave Rectifier — Topology, Filter C, V_in, V_dc, Ripple γ & Efficiency η)',
   vivaHeading: 'Viva Questions & Answers (Full-Wave Rectifier)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const FULL_WAVE_VIVA: VivaItem[] = [

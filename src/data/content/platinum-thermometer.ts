@@ -9,7 +9,7 @@ export const PLATINUM_THERMOMETER_TEXTS = {
   tableHeading: 'Observation Table (Callendar–Griffiths Bridge Readings)',
   vivaHeading: 'Viva Questions & Answers (Platinum Resistance Thermometer)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const PLATINUM_THERMOMETER_VIVA: VivaItem[] = [

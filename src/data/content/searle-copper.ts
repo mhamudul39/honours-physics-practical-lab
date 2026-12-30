@@ -9,7 +9,7 @@ export const SEARLE_COPPER_TEXTS = {
   addReadingButton: 'Add Reading',
   tableHeading: "Observation Table (Searle's Copper Thermal Conductivity Readings)",
   vivaHeading: "Viva Questions & Answers (Thermal Conductivity by Searle's Method)",
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const SEARLE_COPPER_VIVA: VivaItem[] = [

@@ -103,14 +103,14 @@ export function buildSelectionSource(modeId: SelectionModeId): string {
     case 'grade':
       return `#include <stdio.h>
 
-double gradePoint(int marks, char *letter) {
+double gradePoint(int marks, const char **letter) {
     int tier;
-    if (marks >= 80)      { tier = 1; *letter = 'A'; }
-    else if (marks >= 70) { tier = 2; *letter = 'A'; }
-    else if (marks >= 60) { tier = 3; *letter = 'B'; }
-    else if (marks >= 50) { tier = 4; *letter = 'C'; }
-    else if (marks >= 40) { tier = 5; *letter = 'D'; }
-    else                  { tier = 0; *letter = 'F'; }
+    if (marks >= 80)      { tier = 1; *letter = "A+"; }
+    else if (marks >= 70) { tier = 2; *letter = "A"; }
+    else if (marks >= 60) { tier = 3; *letter = "B"; }
+    else if (marks >= 50) { tier = 4; *letter = "C"; }
+    else if (marks >= 40) { tier = 5; *letter = "D"; }
+    else                  { tier = 0; *letter = "F"; }
 
     switch (tier) {
         case 1: return 4.00;
@@ -123,10 +123,10 @@ double gradePoint(int marks, char *letter) {
 }
 
 int main(void) {
-    int m; char g;
+    int m; const char *g;
     scanf("%d", &m);
     double gpa = gradePoint(m, &g);
-    printf("Grade = %c, GPA = %.2f\\n", g, gpa);
+    printf("Grade = %s, GPA = %.2f\\n", g, gpa);
     return 0;
 }`;
     case 'max3':

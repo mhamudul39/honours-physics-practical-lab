@@ -22,7 +22,11 @@ import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
 import type { ExperimentPageProps } from '../data/experimentsRegistry';
 import type { PrintGraphConfig } from '../utils/printGraphMath';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import {
   TIMER555_ASTABLE_PRESETS,
   TIMER555_MIN_READINGS,
@@ -47,18 +51,34 @@ import {
 const EXPERIMENT_ID = 'ic-555-timer';
 
 export const Ic555TimerPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<Timer555Reading>(EXPERIMENT_ID);
+  const latestReading = readings.length > 0 ? readings[readings.length - 1] : null;
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        mode: (latestReading?.mode ?? 'astable') as Timer555Mode,
+        raInput: latestReading ? String(latestReading.raKohm) : '10',
+        rbInput: latestReading ? String(latestReading.rbKohm > 0 ? latestReading.rbKohm : 10) : '10',
+        cInput: latestReading ? String(latestReading.cUf) : '0.1',
+        vcc: latestReading?.vcc ?? 9,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // Power ALWAYS starts OFF on every page load to follow real lab safety and prevent answer leakage
   const [powerOn, setPowerOn] = useState(false);
-  const [mode, setMode] = useState<Timer555Mode>('astable');
-  const [raInput, setRaInput] = useState('10');
-  const [rbInput, setRbInput] = useState('10');
-  const [cInput, setCInput] = useState('0.1');
-  const [vcc, setVcc] = useState<number>(9);
+  const [mode, setMode] = useState<Timer555Mode>(initialSettings.mode);
+  const [raInput, setRaInput] = useState(initialSettings.raInput);
+  const [rbInput, setRbInput] = useState(initialSettings.rbInput);
+  const [cInput, setCInput] = useState(initialSettings.cInput);
+  const [vcc, setVcc] = useState<number>(initialSettings.vcc);
   const [triggerFired, setTriggerFired] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings] = useExperimentReadings<Timer555Reading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { mode, raInput, rbInput, cInput, vcc });
 
   const raKohm = Number(raInput);
   const rbKohm = Number(rbInput);
@@ -243,7 +263,7 @@ export const Ic555TimerPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =>
   };
 
   const handleClearReadings = () => {
-    setReadings([]);
+    clearReadings();
     setStatusMsg('Cleared all recorded IC-555 timer measurements.');
   };
 

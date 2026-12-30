@@ -22,7 +22,7 @@ export const STANDING_TEXTS = {
   resultHeading: 'Result',
   precautionsHeading: 'Precautions',
   vivaHeading: 'Viva Questions',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
   reportSections: {
     objective: '1. Objective',
     theory: '2. Theory',

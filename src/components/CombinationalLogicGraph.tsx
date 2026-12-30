@@ -56,12 +56,12 @@ export const CombinationalLogicGraph: React.FC<CombinationalLogicGraphProps> = (
   });
 
   const n = points.length;
-  const svgW = 680;
-  const svgH = 310;
-  const padL = 68;
-  const padR = 54;
-  const padT = 32;
-  const padB = 58;
+  const svgW = 720;
+  const svgH = 342;
+  const padL = 74;
+  const padR = 58;
+  const padT = 42;
+  const padB = 62;
   const plotW = svgW - padL - padR;
   const plotH = svgH - padT - padB;
 
@@ -71,11 +71,18 @@ export const CombinationalLogicGraph: React.FC<CombinationalLogicGraphProps> = (
   const toX = (trial: number) =>
     n === 1 ? padL + plotW / 2 : padL + ((trial - xMin) / (xMax - xMin)) * plotW;
 
-  // Y-axis strictly 0..totalRows (every integer tick labelled, zero skipped ticks)
+  // Y-axis strictly 0..totalRows with evenly spaced non-crowded integer ticks
   const toY = (val: number) => padT + plotH - (val / totalRows) * plotH;
 
-  const yTicks = Array.from({ length: totalRows + 1 }, (_, i) => i);
+  const yStep = totalRows <= 8 ? 1 : 2;
+  const yTicks: number[] = [];
+  for (let i = 0; i <= totalRows; i += yStep) {
+    yTicks.push(i);
+  }
+  if (yTicks[yTicks.length - 1] !== totalRows) yTicks.push(totalRows);
+
   const xTicks = Array.from({ length: n }, (_, i) => i + 1);
+  const xTickFontSize = n > 10 ? 10 : 11.5;
 
   const linePath = points
     .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toX(p.trial).toFixed(1)} ${toY(p.covered).toFixed(1)}`)
@@ -184,10 +191,10 @@ export const CombinationalLogicGraph: React.FC<CombinationalLogicGraphProps> = (
                 />
                 <text
                   x={x}
-                  y={padT + plotH + 20}
+                  y={padT + plotH + 22}
                   textAnchor="middle"
                   fill="#cbd5e1"
-                  fontSize="11.5"
+                  fontSize={xTickFontSize}
                   fontFamily="monospace"
                   fontWeight="700"
                 >
@@ -207,24 +214,42 @@ export const CombinationalLogicGraph: React.FC<CombinationalLogicGraphProps> = (
             <path d={linePath} fill="none" stroke="#10b981" strokeWidth="2.8" strokeLinejoin="round" />
           )}
 
-          {/* Data Nodes inside axes */}
-          {points.map((p) => {
+          {/* Data Nodes inside axes with collision-free labels */}
+          {points.map((p, idx) => {
             const cx = toX(p.trial);
             const cy = toY(p.covered);
+            const compact = n > 8;
+            const showLabel = !compact || idx === 0 || idx === n - 1 || idx % 2 === 0;
+            const lbl = compact && idx !== n - 1 ? String(p.covered) : `${p.covered}/${totalRows}`;
+            const labelY = Math.max(padT - 10, cy - 13);
+            const pillW = Math.max(20, lbl.length * 6.5 + 8);
             return (
               <g key={`pt-${p.trial}`}>
-                <circle cx={cx} cy={cy} r="5.5" fill="#080d18" stroke="#34d399" strokeWidth="2.4" />
-                <text
-                  x={cx}
-                  y={cy - 11}
-                  textAnchor="middle"
-                  fill="#a7f3d0"
-                  fontSize="10.5"
-                  fontFamily="monospace"
-                  fontWeight="700"
-                >
-                  {p.covered}/{totalRows}
-                </text>
+                <circle cx={cx} cy={cy} r="5" fill="#080d18" stroke="#34d399" strokeWidth="2.4" />
+                {showLabel && (
+                  <>
+                    <rect
+                      x={cx - pillW / 2}
+                      y={labelY - 10.5}
+                      width={pillW}
+                      height={14}
+                      rx="3"
+                      fill="#080d18"
+                      fillOpacity="0.9"
+                    />
+                    <text
+                      x={cx}
+                      y={labelY}
+                      textAnchor="middle"
+                      fill="#a7f3d0"
+                      fontSize="10"
+                      fontFamily="monospace"
+                      fontWeight="700"
+                    >
+                      {lbl}
+                    </text>
+                  </>
+                )}
               </g>
             );
           })}

@@ -10,7 +10,7 @@ export const SILICON_DIODE_TEXTS = {
   tableHeading: 'Observation Table (Forward Bias V_f, I_f in mA & Reverse Bias V_r, I_r in μA)',
   vivaHeading: 'Viva Questions & Answers (V-I Characteristics of a Silicon Diode)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const SILICON_DIODE_VIVA: VivaItem[] = [

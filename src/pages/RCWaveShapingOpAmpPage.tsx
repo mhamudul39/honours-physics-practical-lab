@@ -23,7 +23,11 @@ import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
 import type { ExperimentPageProps } from '../data/experimentsRegistry';
 import type { PrintGraphConfig } from '../utils/printGraphMath';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import {
   OP_AMP_RAIL_V,
   OP_AMP_STAGES,
@@ -49,22 +53,48 @@ import {
 const EXPERIMENT_ID = 'rc-wave-shaping-op-amp';
 
 export const RCWaveShapingOpAmpPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings, clearReadings] = useExperimentReadings<RCWaveReading>(EXPERIMENT_ID);
+  const latestReading = readings.length > 0 ? readings[readings.length - 1] : null;
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings(EXPERIMENT_ID, {
+        mode: (latestReading?.mode ?? 'rc-differentiator') as RCWaveMode,
+        opAmpStage: (latestReading?.opAmpStage ?? 'buffer') as OpAmpStageMode,
+        frequencyHz: latestReading?.frequencyHz ?? RC_WAVE_MODES['rc-differentiator'].defaultFreq,
+        resistanceKOhm: latestReading?.resistanceKOhm ?? RC_WAVE_MODES['rc-differentiator'].defaultR,
+        capacitanceNF: latestReading?.capacitanceNF ?? RC_WAVE_MODES['rc-differentiator'].defaultC,
+        inputAmpV: latestReading?.inputAmpV ?? RC_WAVE_MODES['rc-differentiator'].defaultVin,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // Power ALWAYS starts OFF on every page load (never persisted ON)
   const [powerOn, setPowerOn] = useState(false);
 
-  const [mode, setMode] = useState<RCWaveMode>('rc-differentiator');
-  const [opAmpStage, setOpAmpStage] = useState<OpAmpStageMode>('buffer');
+  const [mode, setMode] = useState<RCWaveMode>(initialSettings.mode);
+  const [opAmpStage, setOpAmpStage] = useState<OpAmpStageMode>(initialSettings.opAmpStage);
 
-  const [frequencyHz, setFrequencyHz] = useState<number>(RC_WAVE_MODES['rc-differentiator'].defaultFreq);
-  const [resistanceKOhm, setResistanceKOhm] = useState<number>(RC_WAVE_MODES['rc-differentiator'].defaultR);
-  const [capacitanceNF, setCapacitanceNF] = useState<number>(RC_WAVE_MODES['rc-differentiator'].defaultC);
-  const [inputAmpV, setInputAmpV] = useState<number>(RC_WAVE_MODES['rc-differentiator'].defaultVin);
+  const [frequencyHz, setFrequencyHz] = useState<number>(initialSettings.frequencyHz);
+  const [resistanceKOhm, setResistanceKOhm] = useState<number>(initialSettings.resistanceKOhm);
+  const [capacitanceNF, setCapacitanceNF] = useState<number>(initialSettings.capacitanceNF);
+  const [inputAmpV, setInputAmpV] = useState<number>(initialSettings.inputAmpV);
 
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const [selectedGraphIdx, setSelectedGraphIdx] = useState<number>(0);
+  const [selectedGraphIdx, setSelectedGraphIdx] = useState<number>(
+    readings.length > 0 ? readings.length - 1 : 0
+  );
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings] = useExperimentReadings<RCWaveReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, {
+    mode,
+    opAmpStage,
+    frequencyHz,
+    resistanceKOhm,
+    capacitanceNF,
+    inputAmpV,
+  });
 
   const currentSetup: RCWaveSetup = { mode, opAmpStage };
 
@@ -173,7 +203,7 @@ export const RCWaveShapingOpAmpPage: React.FC<ExperimentPageProps> = ({ onBackHo
   };
 
   const handleClearReadings = () => {
-    setReadings([]);
+    clearReadings();
     setSelectedGraphIdx(0);
     setStatusMsg('Cleared all recorded readings.');
   };

@@ -10,7 +10,7 @@ export const KIRCHHOFFS_LAWS_TEXTS = {
   tableHeading: "Observation Table (Branch Currents I₁, I₂, I₃ and Loop Voltages)",
   vivaHeading: "Viva Questions & Answers (Verification of Kirchhoff's Laws)",
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const KIRCHHOFFS_LAWS_VIVA: VivaItem[] = [

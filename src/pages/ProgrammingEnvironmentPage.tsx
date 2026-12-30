@@ -69,16 +69,31 @@ export const ProgrammingEnvironmentPage: React.FC<ExperimentPageProps> = ({ onBa
     () =>
       loadInitialSettings(EXPERIMENT_ID, {
         standardId: (readings[0]?.setup.standardId ?? 'c11') as CompilerStandardId,
+        taskId: 'hello-world' as ProgTaskId,
+        codeByTask: {} as Partial<Record<ProgTaskId, string>>,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
 
+  const restoredTaskId: ProgTaskId =
+    initialSettings.taskId && initialSettings.taskId in PROG_TASKS
+      ? initialSettings.taskId
+      : 'hello-world';
+  const restoredCodeByTask: Partial<Record<ProgTaskId, string>> =
+    initialSettings.codeByTask && typeof initialSettings.codeByTask === 'object'
+      ? initialSettings.codeByTask
+      : {};
+
   // Workstation ALWAYS starts OFF (including after reload)
   const [powerOn, setPowerOn] = useState(false);
   const [standardId, setStandardId] = useState<CompilerStandardId>(initialSettings.standardId);
-  const [taskId, setTaskId] = useState<ProgTaskId>('hello-world');
-  const [code, setCode] = useState<string>(PROG_TASKS['hello-world'].starterBuggyCode);
+  const [taskId, setTaskId] = useState<ProgTaskId>(restoredTaskId);
+  const [codeByTask, setCodeByTask] =
+    useState<Partial<Record<ProgTaskId, string>>>(restoredCodeByTask);
+  const [code, setCode] = useState<string>(
+    restoredCodeByTask[restoredTaskId] ?? PROG_TASKS[restoredTaskId].starterBuggyCode
+  );
   const [compileResult, setCompileResult] = useState<CompileResult | null>(null);
   const [runResult, setRunResult] = useState<RunResult | null>(null);
   const [compileAttempts, setCompileAttempts] = useState(0);
@@ -90,7 +105,16 @@ export const ProgrammingEnvironmentPage: React.FC<ExperimentPageProps> = ({ onBa
   const task = PROG_TASKS[taskId];
   const standard = COMPILER_STANDARDS[standardId];
 
-  usePersistExperimentSettings(EXPERIMENT_ID, { standardId });
+  usePersistExperimentSettings(EXPERIMENT_ID, { standardId, taskId, codeByTask });
+
+  const liveActiveErrorCount = useMemo(() => {
+    if (!powerOn) return 0;
+    if (compileResult) return compileResult.diagnostics.length;
+    if (compileAttempts > 0 || errorsFoundCount > 0) {
+      return compileCSource(code, standardId).diagnostics.length;
+    }
+    return 0;
+  }, [powerOn, compileResult, compileAttempts, errorsFoundCount, code, standardId]);
 
   const validation = useMemo(
     () => validateProgReading(powerOn, taskId, compileResult, runResult, readings, activeSetup),
@@ -116,7 +140,7 @@ export const ProgrammingEnvironmentPage: React.FC<ExperimentPageProps> = ({ onBa
 
   const handleSelectTask = (nextId: ProgTaskId) => {
     setTaskId(nextId);
-    setCode(PROG_TASKS[nextId].starterBuggyCode);
+    setCode(codeByTask[nextId] ?? PROG_TASKS[nextId].starterBuggyCode);
     setCompileResult(null);
     setRunResult(null);
     setCompileAttempts(0);
@@ -133,6 +157,7 @@ export const ProgrammingEnvironmentPage: React.FC<ExperimentPageProps> = ({ onBa
 
   const handleCodeChange = (nextCode: string) => {
     setCode(nextCode);
+    setCodeByTask((prev) => ({ ...prev, [taskId]: nextCode }));
     setCompileResult(null);
     setRunResult(null);
   };
@@ -165,9 +190,15 @@ export const ProgrammingEnvironmentPage: React.FC<ExperimentPageProps> = ({ onBa
     }
     const { nextSource, fixNote } = applySingleDiagnosticFix(code, task, standardId);
     setCode(nextSource);
+    setCodeByTask((prev) => ({ ...prev, [taskId]: nextSource }));
     setCompileResult(null);
     setRunResult(null);
-    setStatusMessage(`${fixNote} Re-run Compile & Link to verify.`);
+    const remaining = compileCSource(nextSource, standardId).diagnostics.length;
+    setStatusMessage(
+      remaining > 0
+        ? `${fixNote} ${remaining} error(s) still active — re-run Compile & Link to inspect.`
+        : `${fixNote} 0 active errors left — re-run Compile & Link to build the executable.`
+    );
   };
 
   const handleRun = () => {
@@ -230,6 +261,11 @@ export const ProgrammingEnvironmentPage: React.FC<ExperimentPageProps> = ({ onBa
   const handleResetBench = () => {
     setPowerOn(false);
     setCode(task.starterBuggyCode);
+    setCodeByTask((prev) => {
+      const next = { ...prev };
+      delete next[taskId];
+      return next;
+    });
     setCompileResult(null);
     setRunResult(null);
     setCompileAttempts(0);
@@ -487,6 +523,7 @@ export const ProgrammingEnvironmentPage: React.FC<ExperimentPageProps> = ({ onBa
           compileResult={compileResult}
           runResult={runResult}
           errorsFoundCount={errorsFoundCount}
+          activeErrorCount={liveActiveErrorCount}
           recordedCount={readings.length}
         />
       </section>

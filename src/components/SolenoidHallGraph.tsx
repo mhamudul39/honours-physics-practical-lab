@@ -32,10 +32,35 @@ export const SolenoidHallGraph: React.FC<SolenoidHallGraphProps> = ({ summary })
     const ys = pts.map((r) => r.fieldMt);
     const minX = Math.min(...xs);
     const maxX = Math.max(...xs);
-    const spanX = Math.max(4, maxX - minX);
+    const maxAbsX = Math.max(5, ...xs.map((v) => Math.abs(v)));
     const maxY = Math.max(...ys, 1.0);
 
-    const xAxis = buildAlignedAxis(minX - spanX * 0.06, maxX + spanX * 0.06, 5);
+    // Keep axial x-axis strictly symmetric around solenoid centre x = 0
+    let symHalf: number;
+    let symTicks: number[];
+    if (maxAbsX <= 5) {
+      symHalf = 6;
+      symTicks = [-6, -3, 0, 3, 6];
+    } else if (maxAbsX <= 10) {
+      symHalf = 10;
+      symTicks = [-10, -5, 0, 5, 10];
+    } else if (maxAbsX <= 15) {
+      symHalf = 15;
+      symTicks = [-15, -10, -5, 0, 5, 10, 15];
+    } else if (maxAbsX <= 20) {
+      symHalf = 20;
+      symTicks = [-20, -10, 0, 10, 20];
+    } else {
+      symHalf = Math.ceil(maxAbsX / 10) * 10;
+      symTicks = [-symHalf, -symHalf / 2, 0, symHalf / 2, symHalf];
+    }
+    const xAxis = {
+      min: -symHalf,
+      max: symHalf,
+      step: symTicks[1] - symTicks[0],
+      ticks: symTicks,
+      decimals: 0,
+    };
     const yAxis = buildAlignedAxis(0, maxY * 1.15, 4, { clampMinZero: true });
 
     // Finite-solenoid curve strictly within recorded [minX, maxX] (no extrapolation!)
@@ -163,10 +188,27 @@ export const SolenoidHallGraph: React.FC<SolenoidHallGraphProps> = ({ summary })
               {/* Vertical Grid & X Ticks */}
               {axialPlot.xAxis.ticks.map((tick) => {
                 const px = toAxialX(tick);
+                const isCentre = tick === 0;
                 return (
                   <g key={`ax-${tick}`}>
-                    <line x1={px} y1={pad.top} x2={px} y2={pad.top + plotH} stroke="#1e293b" strokeWidth="1" />
-                    <text x={px} y={pad.top + plotH + 17} textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily="monospace">
+                    <line
+                      x1={px}
+                      y1={pad.top}
+                      x2={px}
+                      y2={pad.top + plotH}
+                      stroke={isCentre ? '#475569' : '#1e293b'}
+                      strokeWidth={isCentre ? '1.3' : '1'}
+                      strokeDasharray={isCentre ? '4 3' : undefined}
+                    />
+                    <text
+                      x={px}
+                      y={pad.top + plotH + 17}
+                      textAnchor="middle"
+                      fill={isCentre ? '#e2e8f0' : '#94a3b8'}
+                      fontSize="10"
+                      fontFamily="monospace"
+                      fontWeight={isCentre ? '700' : '400'}
+                    >
                       {tick.toFixed(axialPlot.xAxis.decimals)}
                     </text>
                   </g>

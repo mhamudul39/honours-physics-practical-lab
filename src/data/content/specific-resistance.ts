@@ -10,7 +10,7 @@ export const SPECIFIC_RESISTANCE_TEXTS = {
   tableHeading: 'Observation Table (Wire Length L, Diameter d & Meter Bridge Balance Readings)',
   vivaHeading: 'Viva Questions & Answers (Specific Resistance of a Wire by Meter Bridge)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const SPECIFIC_RESISTANCE_VIVA: VivaItem[] = [

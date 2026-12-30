@@ -345,3 +345,8 @@ export {
   IC555_VIVA,
   IC555_REPORT,
 } from './content/ic-555-timer';
+export {
+  DLF_TEXTS,
+  DLF_VIVA,
+  DLF_REPORT,
+} from './content/digital-logic-families';

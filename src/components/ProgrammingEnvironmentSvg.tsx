@@ -14,6 +14,7 @@ export interface ProgrammingEnvironmentSvgProps {
   compileResult: CompileResult | null;
   runResult: RunResult | null;
   errorsFoundCount: number;
+  activeErrorCount: number;
   recordedCount: number;
 }
 
@@ -24,6 +25,7 @@ export const ProgrammingEnvironmentSvg: React.FC<ProgrammingEnvironmentSvgProps>
   compileResult,
   runResult,
   errorsFoundCount,
+  activeErrorCount,
   recordedCount,
 }) => {
   const prepOk = Boolean(powerOn && compileResult && compileResult.stagesPassed >= 1);
@@ -399,8 +401,8 @@ export const ProgrammingEnvironmentSvg: React.FC<ProgrammingEnvironmentSvgProps>
         </div>
         <div className="rounded-lg border border-slate-800 bg-[#0f172a] px-3 py-2">
           <div className="text-[10px] text-slate-400">Errors Found / Active</div>
-          <div className="font-bold text-sky-300 mt-0.5">
-            {errorsFoundCount} found · {compileResult ? compileResult.diagnostics.length : 0} active
+          <div className="font-bold text-sky-300 mt-0.5" data-testid="pe-active-errors-readout">
+            {errorsFoundCount} found · {activeErrorCount} active
           </div>
         </div>
         <div className="rounded-lg border border-slate-800 bg-[#0f172a] px-3 py-2">

@@ -10,7 +10,7 @@ export const ZENER_DIODE_TEXTS = {
   tableHeading: 'Observation Table (Reverse Breakdown V_r, I_r & Forward Bias V_f, I_f in mA)',
   vivaHeading: 'Viva Questions & Answers (V-I Characteristics of a Zener Diode)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const ZENER_DIODE_VIVA: VivaItem[] = [

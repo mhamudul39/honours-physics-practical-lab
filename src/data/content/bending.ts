@@ -8,7 +8,7 @@ export const BENDING_TEXTS = {
   apparatusHeading: 'Apparatus Setup',
   addReadingButton: 'Add Reading',
   tableHeading: 'Data Table',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
   vivaHeading: 'Viva Questions',
   labels: {
     beam: 'Rectangular Beam',

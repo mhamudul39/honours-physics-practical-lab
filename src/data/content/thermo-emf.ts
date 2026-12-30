@@ -9,7 +9,7 @@ export const THERMO_EMF_TEXTS = {
   tableHeading: 'Observation Table (Thermo-emf E vs Hot Junction Temperature t)',
   vivaHeading: 'Viva Questions & Answers (Thermo-emf of a Thermocouple)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const THERMO_EMF_VIVA: VivaItem[] = [

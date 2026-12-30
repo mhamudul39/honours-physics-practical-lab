@@ -16,9 +16,13 @@
     "moduleDetection": "force",
     "allowJs": true,
     "jsx": "react-jsx",
+    "jsxImportSource": "formula-jsx",
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "formula-jsx/*": [
+        "./src/formula-jsx/*"
       ]
     },
     "allowImportingTsExtensions": true,

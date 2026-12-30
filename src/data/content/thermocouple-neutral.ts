@@ -9,7 +9,7 @@ export const THERMOCOUPLE_NEUTRAL_TEXTS = {
   tableHeading: 'Observation Table (Thermocouple Calibration Readings up to 400°C)',
   vivaHeading: 'Viva Questions & Answers (Thermocouple Calibration & Neutral Temperature)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const THERMOCOUPLE_NEUTRAL_VIVA: VivaItem[] = [

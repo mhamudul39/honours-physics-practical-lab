@@ -67,7 +67,7 @@ interface ExperimentShellProps {
   reportModal: React.ReactNode;
 }
 
-const PDF_DOWNLOAD_LABEL = 'Download PDF';
+const PDF_DOWNLOAD_LABEL = 'Download PDF Report';
 const PDF_GENERATING_LABEL = 'Generating PDF...';
 
 const scrollToSection = (sectionId: string) => {

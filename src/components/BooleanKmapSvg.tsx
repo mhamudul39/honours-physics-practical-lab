@@ -489,7 +489,7 @@ export const BooleanKmapSvg: React.FC<BooleanKmapSvgProps> = ({
           </text>
           <text x="701" y="266" textAnchor="middle" fill="#fde68a" fontSize="9.5" fontFamily="monospace">
             {powerOn && evaluation
-              ? `Match ${evaluation.verifiedRows}/${evaluation.totalRows} · −${evaluation.literalReductionPct.toFixed(1)}% Lits`
+              ? `Match ${evaluation.verifiedRows}/${evaluation.totalRows} · ${evaluation.literalReductionPct.toFixed(1)}% Saved`
               : 'Power OFF · Unverified'}
           </text>
         </HighlightGroup>

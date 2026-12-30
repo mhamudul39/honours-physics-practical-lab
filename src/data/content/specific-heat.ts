@@ -9,7 +9,7 @@ export const SPECIFIC_HEAT_TEXTS = {
   tableHeading: 'Observation Table (Method of Mixtures Calorimetry Readings)',
   vivaHeading: 'Viva Questions & Answers (Specific Heat by Method of Mixtures)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const SPECIFIC_HEAT_VIVA: VivaItem[] = [

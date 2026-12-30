@@ -9,7 +9,7 @@ export const POISEUILLE_TEXTS = {
   addReadingButton: 'Add Reading',
   tableHeading: "Observation Table (Poiseuille's Capillary Flow Readings)",
   vivaHeading: "Viva Questions & Answers (Poiseuille's Viscosity Method)",
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const POISEUILLE_VIVA: VivaItem[] = [

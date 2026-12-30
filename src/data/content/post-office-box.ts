@@ -10,7 +10,7 @@ export const POST_OFFICE_BOX_TEXTS = {
   tableHeading: 'Observation Table (Post Office Box Ratio Settings P, Q, Rheostat R & Unknown X)',
   vivaHeading: 'Viva Questions & Answers (Resistance by Post Office Box)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const POST_OFFICE_BOX_VIVA: VivaItem[] = [

@@ -9,7 +9,7 @@ export const QUINCKE_TEXTS = {
   addReadingButton: 'Add Reading',
   tableHeading: 'Observation Table (Quincke Mercury Drop Readings)',
   vivaHeading: "Viva Questions & Answers (Quincke's Method for Mercury)",
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const QUINCKE_VIVA: VivaItem[] = [

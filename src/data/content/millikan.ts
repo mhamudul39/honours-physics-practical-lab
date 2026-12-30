@@ -11,7 +11,7 @@ export const MILLIKAN_TEXTS = {
     'Observation Table (Oil Drop Fall Time t_f, Stokes Radius r, Mass m, Balancing Voltage V & Charge q)',
   vivaHeading: 'Viva Questions & Answers (Millikan Oil Drop Experiment)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const MILLIKAN_VIVA: VivaItem[] = [

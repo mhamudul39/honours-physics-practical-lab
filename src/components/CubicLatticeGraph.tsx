@@ -30,8 +30,8 @@ export const CubicLatticeGraph: React.FC<CubicLatticeGraphProps> = ({ summary })
     const maxX = Math.max(...xs);
     const maxY = Math.max(...ys, 1);
 
-    const xAxis = buildAlignedAxis(Math.max(0, minX * 0.85), maxX * 1.12, 5);
-    const yAxis = buildAlignedAxis(0, maxY * 1.15, 4);
+    const xAxis = buildAlignedAxis(0, maxX * 1.12, 5, { clampMinZero: true });
+    const yAxis = buildAlignedAxis(0, maxY * 1.15, 4, { clampMinZero: true });
 
     const toX = (x: number) =>
       pad.left + ((x - xAxis.min) / Math.max(1e-9, xAxis.max - xAxis.min)) * plotW;

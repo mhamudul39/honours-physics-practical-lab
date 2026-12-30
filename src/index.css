@@ -26,6 +26,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+sub.phys-sub {
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+  bottom: -0.24em;
+}
+
 /* Custom range slider for lab controls */
 input[type="range"].lab-slider {
   -webkit-appearance: none;

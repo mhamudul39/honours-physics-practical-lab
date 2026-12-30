@@ -9,7 +9,7 @@ export const CAPILLARY_TEXTS = {
   addReadingButton: 'Add Reading',
   tableHeading: 'Observation Table (Capillary Rise Readings)',
   vivaHeading: 'Viva Questions & Answers (Surface Tension by Capillary Rise)',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const CAPILLARY_VIVA: VivaItem[] = [

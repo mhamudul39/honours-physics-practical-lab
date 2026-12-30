@@ -9,7 +9,7 @@ export const EXACT_BANGLA_TEXTS = {
   addReadingButton: 'Add Reading',
   tableHeading: 'Data Table',
   resultLabel: 'Mean Unknown Resistance X',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
   vivaHeading: 'Viva Questions',
   labels: {
     battery: 'Battery',

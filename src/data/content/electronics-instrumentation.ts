@@ -10,7 +10,7 @@ export const ELECTRONICS_INSTRUMENTATION_TEXTS = {
   tableHeading: 'Observation Table (Oscilloscope Division Readings — Period T, Frequency f & Peak Voltage)',
   vivaHeading: 'Viva Questions & Answers (Basic Electronics Instrumentation)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const ELECTRONICS_INSTRUMENTATION_VIVA: VivaItem[] = [

@@ -10,7 +10,7 @@ export const OHMS_LAW_TEXTS = {
   tableHeading: "Observation Table (Ohm's Law Voltage and Current Readings)",
   vivaHeading: "Viva Questions & Answers (Verification of Ohm's Law)",
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const OHMS_LAW_VIVA: VivaItem[] = [

@@ -107,3 +107,27 @@ test('Refuses duplicate case, unlocks at 3 cases, and freezes result on mode swi
   assert.equal(summary.distinctBranches, 3);
   assert.equal(summary.meanErrorPct, 0);
 });
+
+test('Grade C source code assigns "A+" for 80+ and matches all 6 grade tiers', () => {
+  const code = buildSelectionSource('grade');
+  assert.match(code, /\*letter = "A\+"/);
+  assert.match(code, /\*letter = "A"/);
+  assert.match(code, /printf\("Grade = %s, GPA = %\.2f\\n", g, gpa\)/);
+
+  const cases: Array<[number, string, string]> = [
+    [92, 'A+ (4.00)', 'Grade = A+, GPA = 4.00'],
+    [74, 'A (3.50)', 'Grade = A, GPA = 3.50'],
+    [65, 'B (3.00)', 'Grade = B, GPA = 3.00'],
+    [52, 'C (2.50)', 'Grade = C, GPA = 2.50'],
+    [41, 'D (2.00)', 'Grade = D, GPA = 2.00'],
+    [32, 'F (0.00)', 'Grade = F, GPA = 0.00'],
+  ];
+
+  const setup: SelectionSetup = { modeId: 'grade', paramB: 0, paramC: 0 };
+  for (const [marks, expectedDisplay, expectedConsole] of cases) {
+    const res = compileAndRunSelection({ powerOn: true, code, setup, primaryInput: marks });
+    assert.equal(res.ok, true);
+    assert.equal(res.returnDisplay, expectedDisplay);
+    assert.equal(res.consoleLine, expectedConsole);
+  }
+});

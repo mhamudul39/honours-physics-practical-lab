@@ -10,7 +10,7 @@ export const HALF_WAVE_TEXTS = {
   tableHeading: 'Observation Table (Half-Wave Rectifier — V_in, V_dc, AC Ripple, γ & Efficiency η)',
   vivaHeading: 'Viva Questions & Answers (Half-Wave Rectifier)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const HALF_WAVE_VIVA: VivaItem[] = [

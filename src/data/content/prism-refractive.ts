@@ -10,7 +10,7 @@ export const PRISM_REFRACTIVE_TEXTS = {
   tableHeading: 'Observation Table (Step 1: Prism Angle A & Step 2: Incidence i vs Deviation δ)',
   vivaHeading: 'Viva Questions & Answers (Refractive Index of a Prism)',
   addReadingButton: 'Add Reading',
-  printReportButton: 'Download PDF',
+  printReportButton: 'Download PDF Report',
 };
 
 export const PRISM_REFRACTIVE_VIVA: VivaItem[] = [
