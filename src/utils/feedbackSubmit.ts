@@ -2,7 +2,7 @@ export const CONTACT_EMAIL = 'physicslabbd@gmail.com';
 export const CONTACT_MAILTO_HREF = `mailto:${CONTACT_EMAIL}`;
 export const FORMSUBMIT_AJAX_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
 export const FEEDBACK_SLOW_NOTICE_MS = 5_000;
-export const FEEDBACK_TIMEOUT_MS = 25_000;
+export const FEEDBACK_TIMEOUT_MS = 60_000;
 export const FEEDBACK_SLOW_NOTICE_TEXT =
   'Still sending... this can take a little while, please keep this page open.';
 export const FEEDBACK_TIMEOUT_MESSAGE =
@@ -20,7 +20,6 @@ export interface FeedbackSubmissionInput {
 export interface FormSubmitPayload {
   _subject: string;
   _template: 'table';
-  _captcha: 'false';
   topic: string;
   name: string;
   message: string;
@@ -90,7 +89,6 @@ export function buildFeedbackPayload(
   return {
     _subject: buildFeedbackSubject(input.selectedExperiment, cleanTopic),
     _template: 'table',
-    _captcha: 'false',
     topic: cleanTopic,
     name: cleanName || 'Not provided',
     message: cleanMessage,
@@ -112,7 +110,7 @@ export function isFormSubmitAccepted(
 
 export async function submitFeedback(
   input: FeedbackSubmissionInput,
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl?: typeof fetch,
   timeoutMs: number = FEEDBACK_TIMEOUT_MS
 ): Promise<FeedbackSubmitResult> {
   const payload = buildFeedbackPayload(input);
@@ -123,16 +121,20 @@ export async function submitFeedback(
     controller.abort();
   }, timeoutMs);
 
+  const requestInit: RequestInit = {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(payload),
+    signal: controller.signal,
+  };
+
   try {
-    const response = await fetchImpl(FORMSUBMIT_AJAX_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    });
+    const response = fetchImpl
+      ? await fetchImpl(FORMSUBMIT_AJAX_ENDPOINT, requestInit)
+      : await globalThis.fetch(FORMSUBMIT_AJAX_ENDPOINT, requestInit);
 
     let data: unknown = null;
     try {
@@ -155,9 +157,10 @@ export async function submitFeedback(
 
     return {
       ok: false,
-      error:
-        serverMessage
-          ? `Could not send your message (${serverMessage}). Your text has been kept below—please try again or email ${CONTACT_EMAIL}.`
+      error: serverMessage
+        ? `Could not send your message (${serverMessage}). Your text has been kept below—please try again or email ${CONTACT_EMAIL}.`
+        : !response.ok
+          ? `Could not send your message (HTTP ${response.status}). Your text has been kept below—please try again or email ${CONTACT_EMAIL}.`
           : `Could not send your message right now. Your text has been kept below—please try again or email ${CONTACT_EMAIL}.`,
     };
   } catch (err) {

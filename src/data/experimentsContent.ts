@@ -395,3 +395,13 @@ export {
   FE_VIVA,
   FE_REPORT,
 } from './content/dielectric-constant-ferroelectric';
+export {
+  XRD_IDX_TEXTS,
+  XRD_IDX_VIVA,
+  XRD_IDX_REPORT,
+} from './content/xrd-indexing-cubic-crystal';
+export {
+  SCHERRER_TEXTS,
+  SCHERRER_VIVA,
+  SCHERRER_REPORT,
+} from './content/particle-size-scherrer';

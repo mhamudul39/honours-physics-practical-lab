@@ -72,6 +72,8 @@ import fourProbeGermaniumGuide from './guides/four-probe-germanium';
 import ferromagneticCurieGuide from './guides/ferromagnetic-curie-temp';
 import magnetoresistanceGuide from './guides/magnetoresistance';
 import ferroelectricDielectricGuide from './guides/dielectric-constant-ferroelectric';
+import xrdIndexingCubicGuide from './guides/xrd-indexing-cubic-crystal';
+import particleSizeScherrerGuide from './guides/particle-size-scherrer';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -5071,6 +5073,8 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'ferromagnetic-curie-temp': ferromagneticCurieGuide,
   'magnetoresistance': magnetoresistanceGuide,
   'dielectric-constant-ferroelectric': ferroelectricDielectricGuide,
+  'xrd-indexing-cubic-crystal': xrdIndexingCubicGuide,
+  'particle-size-scherrer': particleSizeScherrerGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

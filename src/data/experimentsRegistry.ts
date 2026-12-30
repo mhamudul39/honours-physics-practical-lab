@@ -1597,17 +1597,31 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'xrd-indexing-cubic-crystal',
     course: 'spectroscopy-crystallography',
     englishName: 'XRD Indexing of Cubic Crystal',
-    descriptionEn: 'Index X-ray diffraction peaks to find Miller indices and cubic lattice constant.',
+    descriptionEn:
+      'Index powder X-ray diffraction peaks (Cu Kα, λ = 1.5406 Å) to assign Miller indices (h k l), identify Simple Cubic, BCC, or FCC lattices from selection rules, and determine lattice parameter a.',
+    formula: '2 d sin θ = λ | sin² θ = [λ² / (4 a²)] (h² + k² + l²)',
+    component: React.lazy(() =>
+      import('../pages/XrdIndexingCubicPage').then((m) => ({
+        default: m.XrdIndexingCubicPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'particle-size-scherrer',
     course: 'spectroscopy-crystallography',
     englishName: 'Particle Size by Scherrer Formula',
-    descriptionEn: 'Calculate average crystallite size from the full width at half maximum of XRD peaks.',
+    descriptionEn:
+      'Measure nanopowder XRD peak FWHM (ZnO or TiO₂) and silicon standard instrumental broadening βᵢ, convert corrected β to radians, and calculate average crystallite size D using the Scherrer formula.',
+    formula: 'D = K λ / (β cos θ) | β = √(βₘ² − βᵢ²)',
+    component: React.lazy(() =>
+      import('../pages/ParticleSizeScherrerPage').then((m) => ({
+        default: m.ParticleSizeScherrerPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'strain-williamson-hall',

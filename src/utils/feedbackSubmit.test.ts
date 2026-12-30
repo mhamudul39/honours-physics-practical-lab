@@ -15,7 +15,7 @@ import {
   submitFeedback,
 } from './feedbackSubmit';
 
-test('constants target physicslabbd@gmail.com, FormSubmit AJAX endpoint, and 5s/25s timing thresholds', () => {
+test('constants target physicslabbd@gmail.com, FormSubmit AJAX endpoint, and 5s/60s timing thresholds', () => {
   assert.equal(CONTACT_EMAIL, 'physicslabbd@gmail.com');
   assert.equal(CONTACT_MAILTO_HREF, 'mailto:physicslabbd@gmail.com');
   assert.equal(
@@ -23,7 +23,7 @@ test('constants target physicslabbd@gmail.com, FormSubmit AJAX endpoint, and 5s/
     'https://formsubmit.co/ajax/physicslabbd@gmail.com'
   );
   assert.equal(FEEDBACK_SLOW_NOTICE_MS, 5000);
-  assert.equal(FEEDBACK_TIMEOUT_MS, 25000);
+  assert.equal(FEEDBACK_TIMEOUT_MS, 60000);
   assert.equal(
     FEEDBACK_SLOW_NOTICE_TEXT,
     'Still sending... this can take a little while, please keep this page open.'
@@ -45,7 +45,7 @@ test('buildFeedbackSubject selects Feedback for general topic and Bug Report for
   );
 });
 
-test('buildFeedbackPayload includes _captcha: false plus topic, message, page_url, submitted_at, name, and subject', () => {
+test('buildFeedbackPayload includes topic, message, page_url, submitted_at, name, and subject without _captcha', () => {
   const fixedDate = new Date('2026-12-30T09:15:00.000Z');
   const payload = buildFeedbackPayload({
     selectedExperiment: 'ic-555-timer',
@@ -61,7 +61,7 @@ test('buildFeedbackPayload includes _captcha: false plus topic, message, page_ur
     'Physics Lab BD - Bug Report - IC 555 Timer (Astable & Monostable)'
   );
   assert.equal(payload._template, 'table');
-  assert.equal(payload._captcha, 'false');
+  assert.equal('_captcha' in payload, false);
   assert.equal(payload.topic, 'IC 555 Timer (Astable & Monostable)');
   assert.equal(payload.name, 'Rafi · DU');
   assert.equal(payload.message, 'Duty cycle label has a typo in step 3.');
@@ -102,7 +102,7 @@ test('isFormSubmitAccepted returns true only when HTTP ok and FormSubmit success
   assert.equal(isFormSubmitAccepted(true, null), false);
 });
 
-test('submitFeedback POSTs JSON with _captcha: false and handles acceptance, rejection, timeout abort, and network failure', async () => {
+test('submitFeedback POSTs exact JSON without _captcha and handles acceptance, rejection, timeout abort, and network failure', async () => {
   let capturedUrl = '';
   let capturedInit: RequestInit | undefined;
 
@@ -129,10 +129,14 @@ test('submitFeedback POSTs JSON with _captcha: false and handles acceptance, rej
   assert.equal(okRes.ok, true);
   assert.equal(capturedUrl, FORMSUBMIT_AJAX_ENDPOINT);
   assert.equal(capturedInit?.method, 'POST');
+  assert.deepEqual(capturedInit?.headers, {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  });
   assert.ok(capturedInit?.signal instanceof AbortSignal);
   const parsedBody = JSON.parse(String(capturedInit?.body));
   assert.equal(parsedBody._subject, 'Physics Lab BD - Feedback');
-  assert.equal(parsedBody._captcha, 'false');
+  assert.equal('_captcha' in parsedBody, false);
   assert.equal(parsedBody.topic, 'General Suggestion / New Experiment');
   assert.equal(parsedBody.message, 'Please add Hall Effect experiment.');
   assert.equal(parsedBody.page_url, 'http://localhost:3000/contact');
@@ -169,7 +173,7 @@ test('submitFeedback POSTs JSON with _captcha: false and handles acceptance, rej
     {
       selectedExperiment: 'general',
       experimentLabel: 'General Suggestion / New Experiment',
-      message: 'Testing 25s abort timeout.',
+      message: 'Testing 60s abort timeout.',
       pageUrl: 'http://localhost:3000/contact',
     },
     hangingFetch,
