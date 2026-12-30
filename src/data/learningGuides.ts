@@ -74,6 +74,8 @@ import magnetoresistanceGuide from './guides/magnetoresistance';
 import ferroelectricDielectricGuide from './guides/dielectric-constant-ferroelectric';
 import xrdIndexingCubicGuide from './guides/xrd-indexing-cubic-crystal';
 import particleSizeScherrerGuide from './guides/particle-size-scherrer';
+import ramanSpectraGuide from './guides/raman-spectra-force-constant';
+import bandGapTaucPlotGuide from './guides/band-gap-tauc-plot';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -5075,6 +5077,8 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'dielectric-constant-ferroelectric': ferroelectricDielectricGuide,
   'xrd-indexing-cubic-crystal': xrdIndexingCubicGuide,
   'particle-size-scherrer': particleSizeScherrerGuide,
+  'raman-spectra-force-constant': ramanSpectraGuide,
+  'band-gap-tauc-plot': bandGapTaucPlotGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

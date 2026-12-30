@@ -405,3 +405,13 @@ export {
   SCHERRER_VIVA,
   SCHERRER_REPORT,
 } from './content/particle-size-scherrer';
+export {
+  RAMAN_TEXTS,
+  RAMAN_VIVA,
+  RAMAN_REPORT,
+} from './content/raman-spectra-force-constant';
+export {
+  TAUC_TEXTS,
+  TAUC_VIVA,
+  TAUC_REPORT,
+} from './content/band-gap-tauc-plot';

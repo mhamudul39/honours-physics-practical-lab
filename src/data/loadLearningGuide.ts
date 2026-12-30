@@ -113,6 +113,8 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'dielectric-constant-ferroelectric': () => import('./guides/dielectric-constant-ferroelectric'),
   'xrd-indexing-cubic-crystal': () => import('./guides/xrd-indexing-cubic-crystal'),
   'particle-size-scherrer': () => import('./guides/particle-size-scherrer'),
+  'raman-spectra-force-constant': () => import('./guides/raman-spectra-force-constant'),
+  'band-gap-tauc-plot': () => import('./guides/band-gap-tauc-plot'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

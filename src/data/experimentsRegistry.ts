@@ -1635,17 +1635,31 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'Heat Flow and Phase Transitions',
     descriptionEn: 'Identify melting, crystallization, and phase transitions from thermal analysis curves.',
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'raman-spectra-force-constant',
     course: 'spectroscopy-crystallography',
     englishName: 'Raman Spectra and Force Constant',
-    descriptionEn: 'Determine molecular bond force constants from Raman shift frequencies.',
+    descriptionEn:
+      'Record 532 nm laser Raman spectra of liquid CCl₄ or crystalline silicon, measure Stokes and anti-Stokes shifts Δν̃ relative to the Rayleigh line, and determine chemical bond force constant k.',
+    formula: 'Δν̃ = (1/λᵢ − 1/λₛ) | ν = c Δν̃ | k = 4π² μ ν²',
+    component: React.lazy(() =>
+      import('../pages/RamanSpectroscopyPage').then((m) => ({
+        default: m.RamanSpectroscopyPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'band-gap-tauc-plot',
     course: 'spectroscopy-crystallography',
     englishName: 'Band Gap by Tauc Plot',
-    descriptionEn: 'Construct a Tauc plot from UV-Visible absorption data to find the optical band gap.',
+    descriptionEn:
+      'Measure UV-Visible absorbance of ZnO or TiO₂ thin films across 300–800 nm after blank glass baseline correction, construct a direct-allowed Tauc plot of (α hν)² vs hν, and extrapolate to find Eg.',
+    formula: 'hν = 1240/λ | α = 2.303 A/t | (α hν)² = C(hν − Eg)',
+    component: React.lazy(() =>
+      import('../pages/TaucBandGapPage').then((m) => ({
+        default: m.TaucBandGapPage,
+      }))
+    ),
   }),
   comingSoonEntry({
     id: 'ftir-force-constant',

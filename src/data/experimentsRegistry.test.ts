@@ -20,7 +20,7 @@ test('SITE_TITLE is set to Honours Physics Practical Lab', () => {
   assert.equal(SITE_TITLE, 'Honours Physics Practical Lab');
 });
 
-test('all 15 courses exist in exact progression order with 115 total cards and 109 ready experiments', () => {
+test('all 15 courses exist in exact progression order with 115 total cards and 111 ready experiments', () => {
   const expected = [
     { id: 'mechanics-properties-of-matter', headline: 'Mechanics and Properties of Matter Lab', total: 9, ready: 9 },
     { id: 'thermal-physics', headline: 'Thermal Physics Lab', total: 9, ready: 9 },
@@ -36,7 +36,7 @@ test('all 15 courses exist in exact progression order with 115 total cards and 1
     { id: 'numerical-methods', headline: 'Numerical Methods Lab', total: 6, ready: 6 },
     { id: 'digital-electronics-ii', headline: 'Digital Electronics Lab II', total: 5, ready: 5 },
     { id: 'solid-state-physics', headline: 'Solid State Physics Lab', total: 9, ready: 9 },
-    { id: 'spectroscopy-crystallography', headline: 'Spectroscopy and Crystallography Lab', total: 10, ready: 4 },
+    { id: 'spectroscopy-crystallography', headline: 'Spectroscopy and Crystallography Lab', total: 10, ready: 6 },
   ] as const;
 
   assert.equal(COURSES.length, 15);
@@ -56,9 +56,9 @@ test('all 15 courses exist in exact progression order with 115 total cards and 1
 
   const counts = getExperimentCounts();
   assert.equal(counts.total, 115);
-  assert.equal(counts.ready, 109);
-  assert.equal(counts.comingSoon, 6);
-  assert.equal(getReadyExperiments().length, 109);
+  assert.equal(counts.ready, 111);
+  assert.equal(counts.comingSoon, 4);
+  assert.equal(getReadyExperiments().length, 111);
 });
 
 test('every registry entry has unique slug, unique English title, English description, no Bangla characters, and no course codes/year labels', () => {
@@ -101,7 +101,7 @@ test('every registry entry has unique slug, unique English title, English descri
   }
 });
 
-test('ready route helpers return only the 109 ready experiments with real URL paths', () => {
+test('ready route helpers return only the 111 ready experiments with real URL paths', () => {
   const slugs = getExperimentSlugs();
   assert.deepEqual(
     slugs.sort(),
@@ -110,6 +110,7 @@ test('ready route helpers return only the 109 ready experiments with real URL pa
       'af-amplifier',
       'atomic-spectra-hydrogen-balmer',
       'band-gap-semiconductor',
+      'band-gap-tauc-plot',
       'beer-lambert-law-spectrophotometer',
       'beta-max-energy-foil',
       'bh-curve-hysteresis',
@@ -180,6 +181,7 @@ test('ready route helpers return only the 109 ready experiments with real URL pa
       'post-office-box',
       'programming-environment',
       'pulse-generators-astable-monostable',
+      'raman-spectra-force-constant',
       'rc-wave-shaping-op-amp',
       'refractive-index-prism',
       'resolving-power-grating',
