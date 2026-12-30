@@ -1,6 +1,12 @@
 export const CONTACT_EMAIL = 'physicslabbd@gmail.com';
 export const CONTACT_MAILTO_HREF = `mailto:${CONTACT_EMAIL}`;
 export const FORMSUBMIT_AJAX_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+export const FEEDBACK_SLOW_NOTICE_MS = 5_000;
+export const FEEDBACK_TIMEOUT_MS = 25_000;
+export const FEEDBACK_SLOW_NOTICE_TEXT =
+  'Still sending... this can take a little while, please keep this page open.';
+export const FEEDBACK_TIMEOUT_MESSAGE =
+  'This is taking longer than usual. Your message may still arrive. Please wait a minute before trying again, or email us directly at physicslabbd@gmail.com.';
 
 export interface FeedbackSubmissionInput {
   selectedExperiment: string;
@@ -14,6 +20,7 @@ export interface FeedbackSubmissionInput {
 export interface FormSubmitPayload {
   _subject: string;
   _template: 'table';
+  _captcha: 'false';
   topic: string;
   name: string;
   message: string;
@@ -23,6 +30,7 @@ export interface FormSubmitPayload {
 
 export interface FeedbackSubmitResult {
   ok: boolean;
+  timedOut?: boolean;
   error?: string;
 }
 
@@ -37,6 +45,29 @@ export function buildFeedbackSubject(
   return cleanLabel
     ? `Physics Lab BD - Bug Report - ${cleanLabel}`
     : 'Physics Lab BD - Bug Report';
+}
+
+export function buildFeedbackMailtoHref(input: {
+  selectedExperiment: string;
+  experimentLabel: string;
+  senderName?: string;
+  message: string;
+}): string {
+  const cleanTopic = input.experimentLabel.trim() || 'General Suggestion / New Experiment';
+  const subject = buildFeedbackSubject(input.selectedExperiment, cleanTopic);
+  const cleanName = (input.senderName ?? '').trim();
+  const cleanMessage = input.message.trim();
+
+  const bodyLines = [`Topic: ${cleanTopic}`];
+  if (cleanName) {
+    bodyLines.push(`Name: ${cleanName}`);
+  }
+  if (cleanMessage) {
+    bodyLines.push('', cleanMessage);
+  }
+  const body = bodyLines.join('\n');
+
+  return `${CONTACT_MAILTO_HREF}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 export function formatSubmissionTimestamp(date: Date = new Date()): string {
@@ -59,6 +90,7 @@ export function buildFeedbackPayload(
   return {
     _subject: buildFeedbackSubject(input.selectedExperiment, cleanTopic),
     _template: 'table',
+    _captcha: 'false',
     topic: cleanTopic,
     name: cleanName || 'Not provided',
     message: cleanMessage,
@@ -80,9 +112,16 @@ export function isFormSubmitAccepted(
 
 export async function submitFeedback(
   input: FeedbackSubmissionInput,
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  timeoutMs: number = FEEDBACK_TIMEOUT_MS
 ): Promise<FeedbackSubmitResult> {
   const payload = buildFeedbackPayload(input);
+  const controller = new AbortController();
+  let timedOut = false;
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
 
   try {
     const response = await fetchImpl(FORMSUBMIT_AJAX_ENDPOINT, {
@@ -92,6 +131,7 @@ export async function submitFeedback(
         Accept: 'application/json',
       },
       body: JSON.stringify(payload),
+      signal: controller.signal,
     });
 
     let data: unknown = null;
@@ -120,10 +160,27 @@ export async function submitFeedback(
           ? `Could not send your message (${serverMessage}). Your text has been kept below—please try again or email ${CONTACT_EMAIL}.`
           : `Could not send your message right now. Your text has been kept below—please try again or email ${CONTACT_EMAIL}.`,
     };
-  } catch {
+  } catch (err) {
+    const isAbortError =
+      timedOut ||
+      (err instanceof DOMException && err.name === 'AbortError') ||
+      (Boolean(err) &&
+        typeof err === 'object' &&
+        (err as { name?: unknown }).name === 'AbortError');
+
+    if (isAbortError) {
+      return {
+        ok: false,
+        timedOut: true,
+        error: FEEDBACK_TIMEOUT_MESSAGE,
+      };
+    }
+
     return {
       ok: false,
       error: `Network error while sending your message. Your text has been kept below—please check your connection and try again, or email ${CONTACT_EMAIL}.`,
     };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }

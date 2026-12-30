@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Loader2, Mail, Send } from 'lucide-react';
 import { getReadyExperiments } from '../data/experimentsRegistry';
 import { SiteFooter } from '../components/SiteFooter';
@@ -6,6 +6,9 @@ import { SiteHeader } from '../components/SiteHeader';
 import {
   CONTACT_EMAIL,
   CONTACT_MAILTO_HREF,
+  FEEDBACK_SLOW_NOTICE_MS,
+  FEEDBACK_SLOW_NOTICE_TEXT,
+  buildFeedbackMailtoHref,
   submitFeedback,
 } from '../utils/feedbackSubmit';
 import { useAppNavigate } from '../utils/navigationContext';
@@ -14,16 +17,43 @@ export const ContactPage: React.FC = () => {
   const navigate = useAppNavigate();
   const readyExperiments = useMemo(() => getReadyExperiments(), []);
   const submittingRef = useRef<boolean>(false);
+  const slowNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [selectedExperiment, setSelectedExperiment] = useState<string>('general');
   const [senderName, setSenderName] = useState<string>('');
   const [message, setMessage] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isSlowSending, setIsSlowSending] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submittedNote, setSubmittedNote] = useState<{
     experimentLabel: string;
     message: string;
   } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (slowNoticeTimerRef.current !== null) {
+        clearTimeout(slowNoticeTimerRef.current);
+        slowNoticeTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const currentExperimentLabel = useMemo(() => {
+    const matched = readyExperiments.find((exp) => exp.id === selectedExperiment);
+    return matched ? matched.englishName : 'General Suggestion / New Experiment';
+  }, [readyExperiments, selectedExperiment]);
+
+  const fallbackMailtoHref = useMemo(
+    () =>
+      buildFeedbackMailtoHref({
+        selectedExperiment,
+        experimentLabel: currentExperimentLabel,
+        senderName,
+        message,
+      }),
+    [selectedExperiment, currentExperimentLabel, senderName, message]
+  );
 
   const handleHomeLink = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
@@ -47,12 +77,17 @@ export const ContactPage: React.FC = () => {
 
     submittingRef.current = true;
     setIsSubmitting(true);
+    setIsSlowSending(false);
     setErrorMsg(null);
 
-    const matched = readyExperiments.find((exp) => exp.id === selectedExperiment);
-    const experimentLabel = matched
-      ? matched.englishName
-      : 'General Suggestion / New Experiment';
+    if (slowNoticeTimerRef.current !== null) {
+      clearTimeout(slowNoticeTimerRef.current);
+    }
+    slowNoticeTimerRef.current = setTimeout(() => {
+      setIsSlowSending(true);
+    }, FEEDBACK_SLOW_NOTICE_MS);
+
+    const experimentLabel = currentExperimentLabel;
 
     try {
       const result = await submitFeedback({
@@ -75,8 +110,13 @@ export const ContactPage: React.FC = () => {
         );
       }
     } finally {
+      if (slowNoticeTimerRef.current !== null) {
+        clearTimeout(slowNoticeTimerRef.current);
+        slowNoticeTimerRef.current = null;
+      }
       submittingRef.current = false;
       setIsSubmitting(false);
+      setIsSlowSending(false);
     }
   };
 
@@ -224,6 +264,17 @@ export const ContactPage: React.FC = () => {
                 />
               </div>
 
+              {isSubmitting && (
+                <p
+                  role="status"
+                  aria-live="polite"
+                  data-testid="feedback-sending-status"
+                  className="text-xs sm:text-sm text-sky-300"
+                >
+                  {isSlowSending ? FEEDBACK_SLOW_NOTICE_TEXT : 'Sending...'}
+                </p>
+              )}
+
               {errorMsg && (
                 <p
                   role="alert"
@@ -259,6 +310,17 @@ export const ContactPage: React.FC = () => {
               </div>
             </form>
           )}
+
+          <p className="text-xs sm:text-sm text-slate-400 border-t border-slate-800 pt-4">
+            Or email us directly:{' '}
+            <a
+              href={fallbackMailtoHref}
+              data-testid="feedback-mailto-fallback"
+              className="font-medium text-amber-300 hover:text-amber-200 underline underline-offset-4 transition-colors break-all"
+            >
+              {CONTACT_EMAIL}
+            </a>
+          </p>
         </section>
 
         <div>
