@@ -109,6 +109,8 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'shift-registers': () => import('./guides/shift-registers'),
   'four-probe-germanium': () => import('./guides/four-probe-germanium'),
   'ferromagnetic-curie-temp': () => import('./guides/ferromagnetic-curie-temp'),
+  'magnetoresistance': () => import('./guides/magnetoresistance'),
+  'dielectric-constant-ferroelectric': () => import('./guides/dielectric-constant-ferroelectric'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

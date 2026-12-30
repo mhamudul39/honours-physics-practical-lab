@@ -70,6 +70,8 @@ import digitalCountersGuide from './guides/digital-counters';
 import shiftRegistersGuide from './guides/shift-registers';
 import fourProbeGermaniumGuide from './guides/four-probe-germanium';
 import ferromagneticCurieGuide from './guides/ferromagnetic-curie-temp';
+import magnetoresistanceGuide from './guides/magnetoresistance';
+import ferroelectricDielectricGuide from './guides/dielectric-constant-ferroelectric';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -5067,6 +5069,8 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'shift-registers': shiftRegistersGuide,
   'four-probe-germanium': fourProbeGermaniumGuide,
   'ferromagnetic-curie-temp': ferromagneticCurieGuide,
+  'magnetoresistance': magnetoresistanceGuide,
+  'dielectric-constant-ferroelectric': ferroelectricDielectricGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

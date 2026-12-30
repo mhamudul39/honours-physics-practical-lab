@@ -385,3 +385,13 @@ export {
   CURIE_VIVA,
   CURIE_REPORT,
 } from './content/ferromagnetic-curie-temp';
+export {
+  MR_TEXTS,
+  MR_VIVA,
+  MR_REPORT,
+} from './content/magnetoresistance';
+export {
+  FE_TEXTS,
+  FE_VIVA,
+  FE_REPORT,
+} from './content/dielectric-constant-ferroelectric';

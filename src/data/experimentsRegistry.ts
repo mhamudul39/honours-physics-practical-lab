@@ -1531,17 +1531,31 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'magnetoresistance',
     course: 'solid-state-physics',
     englishName: 'Magnetoresistance',
-    descriptionEn: 'Measure the percentage increase in semiconductor resistance inside a magnetic field.',
+    descriptionEn:
+      'Measure the percentage increase in resistance MR = [R(B) − R(0)] / R(0) of a Bismuth, InSb, or Ge specimen in a transverse magnetic field (+B and −B) to verify quadratic scaling MR = a B² and determine coefficient a.',
+    formula: 'MR = [R(B) − R(0)] / R(0) = a B²',
+    component: React.lazy(() =>
+      import('../pages/MagnetoresistancePage').then((m) => ({
+        default: m.MagnetoresistancePage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'dielectric-constant-ferroelectric',
     course: 'solid-state-physics',
     englishName: 'Dielectric Constant of Ferroelectric Material',
-    descriptionEn: 'Measure capacitance versus temperature to determine dielectric constant and phase transition.',
+    descriptionEn:
+      'Measure capacitance of a silver-electroded BaTiO₃ pellet at 1.0 kHz during heating and cooling to determine dielectric constant ε_r(T), Curie transition temperature T_c, thermal hysteresis, and Curie–Weiss constant C.',
+    formula: 'ε_r = C d / (ε_0 A) | T > T_c: ε_r = C_cw / (T − T_0)',
+    component: React.lazy(() =>
+      import('../pages/FerroelectricDielectricPage').then((m) => ({
+        default: m.FerroelectricDielectricPage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'crystal-structure-cubic-lattice',
