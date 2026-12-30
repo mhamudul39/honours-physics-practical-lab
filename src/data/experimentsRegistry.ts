@@ -1312,11 +1312,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
   }),
 
   // 12. Numerical Methods Lab (6)
-  comingSoonEntry({
+  readyEntry({
     id: 'matlab-equations-graphs',
     course: 'numerical-methods',
     englishName: 'MATLAB: Equations and Graphs',
-    descriptionEn: 'Find roots of algebraic equations and plot 2D and 3D physics graphs numerically.',
+    descriptionEn:
+      'Solve polynomial equations with roots(), solve 2×2 and 3×3 linear systems using A \\ b, and plot 2D trigonometric and damped curves with independent analytical verification.',
+    formula: 'p(r) = 0 via roots(p) | x = A \\ b | y_1 = sin(x), y_2 = cos(x)',
+    component: React.lazy(() =>
+      import('../pages/MatlabEquationsGraphsPage').then((m) => ({
+        default: m.MatlabEquationsGraphsPage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'numerical-differentiation-interpolation',
@@ -1366,31 +1373,59 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'heat-and-wave-equation',
     course: 'numerical-methods',
     englishName: 'Heat and Wave Equation',
-    descriptionEn: 'Simulate and analyze 1D heat conduction and wave equations numerically.',
+    descriptionEn:
+      'Solve the 1D Heat Equation (explicit FTCS, r ≤ 0.5) and 1D Wave Equation (explicit CFL, λ ≤ 1.0) numerically and compare multi-time spatial profiles u(x, t) against exact Fourier solutions.',
+    formula: 'Heat: r = αΔt/Δx² ≤ 0.5 | Wave: λ = cΔt/Δx ≤ 1.0',
+    component: React.lazy(() =>
+      import('../pages/HeatWaveEquationPage').then((m) => ({
+        default: m.HeatWaveEquationPage,
+      }))
+    ),
   }),
 
   // 13. Digital Electronics Lab II (5)
-  comingSoonEntry({
+  readyEntry({
     id: 'sequential-logic-flip-flops',
     course: 'digital-electronics-ii',
     englishName: 'Sequential Logic and Flip-Flops',
-    descriptionEn: 'Verify clocked state transitions and truth tables of SR, JK, D, and T flip-flops.',
+    descriptionEn:
+      'Verify SR, D (IC 7474), JK (IC 7476), and T flip-flop truth tables, edge-triggered timing waveforms, forbidden SR state, and active-LOW asynchronous PRE\' and CLR\' overrides.',
+    formula: "D: Q_next = D | JK: Q_next = J·Q' + K'·Q | T: Q_next = T ⊕ Q",
+    component: React.lazy(() =>
+      import('../pages/SequentialFlipFlopsPage').then((m) => ({
+        default: m.SequentialFlipFlopsPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'digital-counters',
     course: 'digital-electronics-ii',
     englishName: 'Counters',
-    descriptionEn: 'Build ripple and synchronous counters and observe binary counting sequences.',
+    descriptionEn:
+      'Build and verify asynchronous ripple counters (IC 7493 Mod-16/Mod-6), Mod-10 BCD decade counter (IC 7490), and synchronous JK counters with frequency division f_out = f_clock / N and ripple delay comparison.',
+    formula: '2^n ≥ N | f_out = f_clock / N | t_ripple = n·t_pd vs t_sync = 1·t_pd',
+    component: React.lazy(() =>
+      import('../pages/DigitalCountersPage').then((m) => ({
+        default: m.DigitalCountersPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'shift-registers',
     course: 'digital-electronics-ii',
     englishName: 'Shift Registers',
-    descriptionEn: 'Study serial and parallel data shifting using digital shift registers.',
+    descriptionEn:
+      'Build and verify SISO, SIPO, PISO, and PIPO 4-bit shift registers (IC 7495 / 74164 / 74165), plus Ring (n states) and Johnson (2n states) feedback counters, with pulse-by-pulse timing diagrams and transfer times.',
+    formula: 'SISO Delay = n pulses | t_transfer = N_pulses / f_clock | Ring = n | Johnson = 2n',
+    component: React.lazy(() =>
+      import('../pages/ShiftRegistersPage').then((m) => ({
+        default: m.ShiftRegistersPage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'counter-and-shift-register',
@@ -1431,11 +1466,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'four-probe-germanium',
     course: 'solid-state-physics',
     englishName: 'Four-Probe Resistivity and Band Gap of Germanium',
-    descriptionEn: 'Measure resistivity versus temperature to find the energy band gap of germanium.',
+    descriptionEn:
+      'Measure temperature-dependent resistivity ρ(T) of a Germanium wafer inside a heating oven using four collinear probes with Valdes thickness correction G_7(W/s), plot ln(σ) vs 1000/T, and find band gap E_g.',
+    formula: 'ρ = 2πs(V/I) / G_7(W/s) | ln(σ) = ln(σ_0) − (E_g / 2k_B)(1/T)',
+    component: React.lazy(() =>
+      import('../pages/FourProbeGermaniumPage').then((m) => ({
+        default: m.FourProbeGermaniumPage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'band-gap-semiconductor',
@@ -1450,11 +1492,18 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'ferromagnetic-curie-temp',
     course: 'solid-state-physics',
     englishName: 'Ferromagnetic Curie Temperature',
-    descriptionEn: 'Measure permeability changes with temperature to locate the Curie temperature.',
+    descriptionEn:
+      'Measure secondary-coil induced emf proportional to permeability μ_r(T) during heating and cooling inside a tube furnace to locate the ferromagnetic-to-paramagnetic Curie temperature T_c.',
+    formula: 'E(T) ∝ μ_r(T) = 1 + χ(T) | T > T_c: χ(T) = C / (T − T_c)',
+    component: React.lazy(() =>
+      import('../pages/FerromagneticCuriePage').then((m) => ({
+        default: m.FerromagneticCuriePage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'bh-curve-hysteresis',

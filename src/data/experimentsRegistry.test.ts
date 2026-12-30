@@ -20,7 +20,7 @@ test('SITE_TITLE is set to Honours Physics Practical Lab', () => {
   assert.equal(SITE_TITLE, 'Honours Physics Practical Lab');
 });
 
-test('all 15 courses exist in exact progression order with 115 total cards and 98 ready experiments', () => {
+test('all 15 courses exist in exact progression order with 115 total cards and 105 ready experiments', () => {
   const expected = [
     { id: 'mechanics-properties-of-matter', headline: 'Mechanics and Properties of Matter Lab', total: 9, ready: 9 },
     { id: 'thermal-physics', headline: 'Thermal Physics Lab', total: 9, ready: 9 },
@@ -33,9 +33,9 @@ test('all 15 courses exist in exact progression order with 115 total cards and 9
     { id: 'modern-physics', headline: 'Modern Physics Lab', total: 9, ready: 9 },
     { id: 'computer-programming', headline: 'Computer Programming Lab', total: 6, ready: 6 },
     { id: 'digital-electronics-i', headline: 'Digital Electronics Lab I', total: 9, ready: 9 },
-    { id: 'numerical-methods', headline: 'Numerical Methods Lab', total: 6, ready: 4 },
-    { id: 'digital-electronics-ii', headline: 'Digital Electronics Lab II', total: 5, ready: 2 },
-    { id: 'solid-state-physics', headline: 'Solid State Physics Lab', total: 9, ready: 5 },
+    { id: 'numerical-methods', headline: 'Numerical Methods Lab', total: 6, ready: 6 },
+    { id: 'digital-electronics-ii', headline: 'Digital Electronics Lab II', total: 5, ready: 5 },
+    { id: 'solid-state-physics', headline: 'Solid State Physics Lab', total: 9, ready: 7 },
     { id: 'spectroscopy-crystallography', headline: 'Spectroscopy and Crystallography Lab', total: 10, ready: 2 },
   ] as const;
 
@@ -56,9 +56,9 @@ test('all 15 courses exist in exact progression order with 115 total cards and 9
 
   const counts = getExperimentCounts();
   assert.equal(counts.total, 115);
-  assert.equal(counts.ready, 98);
-  assert.equal(counts.comingSoon, 17);
-  assert.equal(getReadyExperiments().length, 98);
+  assert.equal(counts.ready, 105);
+  assert.equal(counts.comingSoon, 10);
+  assert.equal(getReadyExperiments().length, 105);
 });
 
 test('every registry entry has unique slug, unique English title, English description, no Bangla characters, and no course codes/year labels', () => {
@@ -101,7 +101,7 @@ test('every registry entry has unique slug, unique English title, English descri
   }
 });
 
-test('ready route helpers return only the 98 ready experiments with real URL paths', () => {
+test('ready route helpers return only the 105 ready experiments with real URL paths', () => {
   const slugs = getExperimentSlugs();
   assert.deepEqual(
     slugs.sort(),
@@ -124,13 +124,16 @@ test('ready route helpers return only the 98 ready experiments with real URL pat
       'crystal-structure-cubic-lattice',
       'curve-fitting-least-squares',
       'dielectric-constant-capacitor',
+      'digital-counters',
       'digital-logic-families',
       'dispersive-power-prism',
       'doppler-effect-ultrasonic',
       'e-by-m-electron',
       'electronics-instrumentation',
+      'ferromagnetic-curie-temp',
       'fet-mosfet-characteristics',
       'flywheel',
+      'four-probe-germanium',
       'four-probe-resistivity',
       'franck-hertz-experiment',
       'full-wave-rectifier',
@@ -141,6 +144,7 @@ test('ready route helpers return only the 98 ready experiments with real URL pat
       'half-wave-rectifier',
       'hall-effect',
       'hartley-colpitts-oscillator',
+      'heat-and-wave-equation',
       'ic-555-timer',
       'inverse-square-law-gamma',
       'io-library-functions',
@@ -153,6 +157,7 @@ test('ready route helpers return only the 98 ready experiments with real URL pat
       'lissajous-figure',
       'loops-array-string-pointer',
       'magnetic-field-solenoid-hall-probe',
+      'matlab-equations-graphs',
       'measuring-instruments',
       'meldes-experiment',
       'meter-bridge',
@@ -177,6 +182,8 @@ test('ready route helpers return only the 98 ready experiments with real URL pat
       'resolving-power-grating',
       'searles-apparatus',
       'selection-logic-functions',
+      'sequential-logic-flip-flops',
+      'shift-registers',
       'single-slit-diffraction',
       'solar-cell-characteristics',
       'sonometer',

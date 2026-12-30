@@ -63,6 +63,13 @@ import booleanMinimizationKmapGuide from './guides/boolean-minimization-kmap';
 import combinationalLogicGuide from './guides/combinational-logic-circuits';
 import ic555TimerGuide from './guides/ic-555-timer';
 import digitalLogicFamiliesGuide from './guides/digital-logic-families';
+import matlabEquationsGraphsGuide from './guides/matlab-equations-graphs';
+import heatAndWaveEquationGuide from './guides/heat-and-wave-equation';
+import sequentialLogicFlipFlopsGuide from './guides/sequential-logic-flip-flops';
+import digitalCountersGuide from './guides/digital-counters';
+import shiftRegistersGuide from './guides/shift-registers';
+import fourProbeGermaniumGuide from './guides/four-probe-germanium';
+import ferromagneticCurieGuide from './guides/ferromagnetic-curie-temp';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -5053,6 +5060,13 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'combinational-logic-circuits': combinationalLogicGuide,
   'ic-555-timer': ic555TimerGuide,
   'digital-logic-families': digitalLogicFamiliesGuide,
+  'matlab-equations-graphs': matlabEquationsGraphsGuide,
+  'heat-and-wave-equation': heatAndWaveEquationGuide,
+  'sequential-logic-flip-flops': sequentialLogicFlipFlopsGuide,
+  'digital-counters': digitalCountersGuide,
+  'shift-registers': shiftRegistersGuide,
+  'four-probe-germanium': fourProbeGermaniumGuide,
+  'ferromagnetic-curie-temp': ferromagneticCurieGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

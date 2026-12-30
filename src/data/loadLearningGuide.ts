@@ -102,6 +102,13 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'combinational-logic-circuits': () => import('./guides/combinational-logic-circuits'),
   'ic-555-timer': () => import('./guides/ic-555-timer'),
   'digital-logic-families': () => import('./guides/digital-logic-families'),
+  'matlab-equations-graphs': () => import('./guides/matlab-equations-graphs'),
+  'heat-and-wave-equation': () => import('./guides/heat-and-wave-equation'),
+  'sequential-logic-flip-flops': () => import('./guides/sequential-logic-flip-flops'),
+  'digital-counters': () => import('./guides/digital-counters'),
+  'shift-registers': () => import('./guides/shift-registers'),
+  'four-probe-germanium': () => import('./guides/four-probe-germanium'),
+  'ferromagnetic-curie-temp': () => import('./guides/ferromagnetic-curie-temp'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

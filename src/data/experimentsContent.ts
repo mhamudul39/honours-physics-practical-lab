@@ -350,3 +350,38 @@ export {
   DLF_VIVA,
   DLF_REPORT,
 } from './content/digital-logic-families';
+export {
+  MATLAB_EQ_TEXTS,
+  MATLAB_EQ_VIVA,
+  MATLAB_EQ_REPORT,
+} from './content/matlab-equations-graphs';
+export {
+  HEAT_WAVE_TEXTS,
+  HEAT_WAVE_VIVA,
+  HEAT_WAVE_REPORT,
+} from './content/heat-and-wave-equation';
+export {
+  SEQ_FF_TEXTS,
+  SEQ_FF_VIVA,
+  SEQ_FF_REPORT,
+} from './content/sequential-logic-flip-flops';
+export {
+  COUNTERS_TEXTS,
+  COUNTERS_VIVA,
+  COUNTERS_REPORT,
+} from './content/digital-counters';
+export {
+  SHIFT_REG_TEXTS,
+  SHIFT_REG_VIVA,
+  SHIFT_REG_REPORT,
+} from './content/shift-registers';
+export {
+  GE_FP_TEXTS,
+  GE_FP_VIVA,
+  GE_FP_REPORT,
+} from './content/four-probe-germanium';
+export {
+  CURIE_TEXTS,
+  CURIE_VIVA,
+  CURIE_REPORT,
+} from './content/ferromagnetic-curie-temp';
