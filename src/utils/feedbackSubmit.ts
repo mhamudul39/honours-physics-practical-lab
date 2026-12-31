@@ -1,12 +1,14 @@
 export const CONTACT_EMAIL = 'physicslabbd@gmail.com';
 export const CONTACT_MAILTO_HREF = `mailto:${CONTACT_EMAIL}`;
-export const FORMSUBMIT_AJAX_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+export const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+export const WEB3FORMS_ACCESS_KEY = 'c69bd844-4f4e-4b66-9f59-08af0e7546da';
+export const WEB3FORMS_FROM_NAME = 'Physics Lab BD Feedback';
 export const FEEDBACK_SLOW_NOTICE_MS = 5_000;
-export const FEEDBACK_TIMEOUT_MS = 90_000;
+export const FEEDBACK_TIMEOUT_MS = 30_000;
 export const FEEDBACK_SLOW_NOTICE_TEXT =
   'Still sending... this can take a little while, please keep this page open.';
 export const FEEDBACK_TIMEOUT_MESSAGE =
-  'This is taking longer than usual. Your message may still arrive. Please wait a minute before trying again, or email us directly at physicslabbd@gmail.com.';
+  'This is taking longer than usual. Your text has been kept above—please try again in a moment, or email us directly at physicslabbd@gmail.com.';
 
 export interface FeedbackSubmissionInput {
   selectedExperiment: string;
@@ -17,9 +19,10 @@ export interface FeedbackSubmissionInput {
   submittedAt?: Date;
 }
 
-export interface FormSubmitPayload {
-  _subject: string;
-  _template: 'table';
+export interface Web3FormsPayload {
+  access_key: string;
+  subject: string;
+  from_name: string;
   topic: string;
   name: string;
   message: string;
@@ -80,15 +83,16 @@ export function formatSubmissionTimestamp(date: Date = new Date()): string {
 
 export function buildFeedbackPayload(
   input: FeedbackSubmissionInput
-): FormSubmitPayload {
+): Web3FormsPayload {
   const cleanName = (input.senderName ?? '').trim();
   const cleanMessage = input.message.trim();
   const cleanTopic = input.experimentLabel.trim() || 'General Suggestion / New Experiment';
   const submittedDate = input.submittedAt ?? new Date();
 
   return {
-    _subject: buildFeedbackSubject(input.selectedExperiment, cleanTopic),
-    _template: 'table',
+    access_key: WEB3FORMS_ACCESS_KEY,
+    subject: `Physics Lab BD - Bug Report - ${cleanTopic}`,
+    from_name: WEB3FORMS_FROM_NAME,
     topic: cleanTopic,
     name: cleanName || 'Not provided',
     message: cleanMessage,
@@ -97,15 +101,14 @@ export function buildFeedbackPayload(
   };
 }
 
-export function isFormSubmitAccepted(
+export function isWeb3FormsAccepted(
   responseOk: boolean,
   body: unknown
 ): boolean {
   if (!responseOk || !body || typeof body !== 'object') {
     return false;
   }
-  const success = (body as { success?: unknown }).success;
-  return success === true || success === 'true';
+  return (body as { success?: unknown }).success === true;
 }
 
 export async function submitFeedback(
@@ -134,8 +137,8 @@ export async function submitFeedback(
 
   try {
     const response = fetchImpl
-      ? await fetchImpl(FORMSUBMIT_AJAX_ENDPOINT, requestInit)
-      : await globalThis.fetch(FORMSUBMIT_AJAX_ENDPOINT, requestInit);
+      ? await fetchImpl(WEB3FORMS_ENDPOINT, requestInit)
+      : await globalThis.fetch(WEB3FORMS_ENDPOINT, requestInit);
 
     let data: unknown = null;
     try {
@@ -144,7 +147,7 @@ export async function submitFeedback(
       data = null;
     }
 
-    if (isFormSubmitAccepted(response.ok, data)) {
+    if (isWeb3FormsAccepted(response.ok, data)) {
       return { ok: true };
     }
 

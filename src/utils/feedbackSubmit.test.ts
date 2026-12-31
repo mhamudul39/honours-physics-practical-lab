@@ -7,31 +7,29 @@ import {
   FEEDBACK_SLOW_NOTICE_TEXT,
   FEEDBACK_TIMEOUT_MESSAGE,
   FEEDBACK_TIMEOUT_MS,
-  FORMSUBMIT_AJAX_ENDPOINT,
+  WEB3FORMS_ACCESS_KEY,
+  WEB3FORMS_ENDPOINT,
+  WEB3FORMS_FROM_NAME,
   buildFeedbackMailtoHref,
   buildFeedbackPayload,
   buildFeedbackSubject,
-  isFormSubmitAccepted,
+  isWeb3FormsAccepted,
   submitFeedback,
 } from './feedbackSubmit';
 
-test('constants target physicslabbd@gmail.com, FormSubmit AJAX endpoint, and 5s/90s timing thresholds', () => {
+test('constants target physicslabbd@gmail.com, Web3Forms endpoint, and 5s/30s timing thresholds', () => {
   assert.equal(CONTACT_EMAIL, 'physicslabbd@gmail.com');
   assert.equal(CONTACT_MAILTO_HREF, 'mailto:physicslabbd@gmail.com');
-  assert.equal(
-    FORMSUBMIT_AJAX_ENDPOINT,
-    'https://formsubmit.co/ajax/physicslabbd@gmail.com'
-  );
+  assert.equal(WEB3FORMS_ENDPOINT, 'https://api.web3forms.com/submit');
+  assert.equal(WEB3FORMS_ACCESS_KEY, 'c69bd844-4f4e-4b66-9f59-08af0e7546da');
+  assert.equal(WEB3FORMS_FROM_NAME, 'Physics Lab BD Feedback');
   assert.equal(FEEDBACK_SLOW_NOTICE_MS, 5000);
-  assert.equal(FEEDBACK_TIMEOUT_MS, 90000);
+  assert.equal(FEEDBACK_TIMEOUT_MS, 30000);
   assert.equal(
     FEEDBACK_SLOW_NOTICE_TEXT,
     'Still sending... this can take a little while, please keep this page open.'
   );
-  assert.equal(
-    FEEDBACK_TIMEOUT_MESSAGE,
-    'This is taking longer than usual. Your message may still arrive. Please wait a minute before trying again, or email us directly at physicslabbd@gmail.com.'
-  );
+  assert.ok(FEEDBACK_TIMEOUT_MESSAGE.includes(CONTACT_EMAIL));
 });
 
 test('buildFeedbackSubject selects Feedback for general topic and Bug Report for specific experiments', () => {
@@ -45,7 +43,7 @@ test('buildFeedbackSubject selects Feedback for general topic and Bug Report for
   );
 });
 
-test('buildFeedbackPayload includes topic, message, page_url, submitted_at, name, and subject without _captcha', () => {
+test('buildFeedbackPayload builds exact Web3Forms JSON body with access_key, subject, from_name, topic, name, message, page_url, submitted_at', () => {
   const fixedDate = new Date('2026-12-30T09:15:00.000Z');
   const payload = buildFeedbackPayload({
     selectedExperiment: 'ic-555-timer',
@@ -56,17 +54,31 @@ test('buildFeedbackPayload includes topic, message, page_url, submitted_at, name
     submittedAt: fixedDate,
   });
 
+  assert.equal(payload.access_key, 'c69bd844-4f4e-4b66-9f59-08af0e7546da');
   assert.equal(
-    payload._subject,
+    payload.subject,
     'Physics Lab BD - Bug Report - IC 555 Timer (Astable & Monostable)'
   );
-  assert.equal(payload._template, 'table');
-  assert.equal('_captcha' in payload, false);
+  assert.equal(payload.from_name, 'Physics Lab BD Feedback');
   assert.equal(payload.topic, 'IC 555 Timer (Astable & Monostable)');
   assert.equal(payload.name, 'Rafi · DU');
   assert.equal(payload.message, 'Duty cycle label has a typo in step 3.');
   assert.equal(payload.page_url, 'https://physicslabbd.example/contact#feedback');
   assert.ok(payload.submitted_at.includes('2026-12-30T09:15:00.000Z'));
+
+  const unnamed = buildFeedbackPayload({
+    selectedExperiment: 'general',
+    experimentLabel: 'General Suggestion / New Experiment',
+    senderName: '   ',
+    message: 'Test message',
+    pageUrl: 'http://localhost:3000/contact',
+    submittedAt: fixedDate,
+  });
+  assert.equal(unnamed.name, 'Not provided');
+  assert.equal(
+    unnamed.subject,
+    'Physics Lab BD - Bug Report - General Suggestion / New Experiment'
+  );
 });
 
 test('buildFeedbackMailtoHref prefills subject and body with topic and typed message', () => {
@@ -92,17 +104,16 @@ test('buildFeedbackMailtoHref prefills subject and body with topic and typed mes
   assert.ok(!href.includes('+'), 'mailto href should encode spaces as %20 instead of +');
 });
 
-test('isFormSubmitAccepted returns true only when HTTP ok and FormSubmit success is true/"true"', () => {
-  assert.equal(isFormSubmitAccepted(true, { success: 'true' }), true);
-  assert.equal(isFormSubmitAccepted(true, { success: true }), true);
-  assert.equal(isFormSubmitAccepted(true, { success: 'false' }), false);
-  assert.equal(isFormSubmitAccepted(true, { success: false }), false);
-  assert.equal(isFormSubmitAccepted(true, {}), false);
-  assert.equal(isFormSubmitAccepted(false, { success: 'true' }), false);
-  assert.equal(isFormSubmitAccepted(true, null), false);
+test('isWeb3FormsAccepted returns true only when HTTP ok and JSON success === true', () => {
+  assert.equal(isWeb3FormsAccepted(true, { success: true }), true);
+  assert.equal(isWeb3FormsAccepted(true, { success: false }), false);
+  assert.equal(isWeb3FormsAccepted(true, { success: 'true' }), false);
+  assert.equal(isWeb3FormsAccepted(true, {}), false);
+  assert.equal(isWeb3FormsAccepted(false, { success: true }), false);
+  assert.equal(isWeb3FormsAccepted(true, null), false);
 });
 
-test('submitFeedback POSTs exact JSON without _captcha and handles acceptance, rejection, timeout abort, and network failure', async () => {
+test('submitFeedback POSTs exact Web3Forms JSON and handles acceptance, rejection, 30s timeout abort, and network failure', async () => {
   let capturedUrl = '';
   let capturedInit: RequestInit | undefined;
 
@@ -110,7 +121,7 @@ test('submitFeedback POSTs exact JSON without _captcha and handles acceptance, r
     capturedUrl = String(input);
     capturedInit = init;
     return new Response(
-      JSON.stringify({ success: 'true', message: 'The form was submitted successfully.' }),
+      JSON.stringify({ success: true, message: 'Email sent successfully.' }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );
   };
@@ -127,7 +138,7 @@ test('submitFeedback POSTs exact JSON without _captcha and handles acceptance, r
   );
 
   assert.equal(okRes.ok, true);
-  assert.equal(capturedUrl, FORMSUBMIT_AJAX_ENDPOINT);
+  assert.equal(capturedUrl, WEB3FORMS_ENDPOINT);
   assert.equal(capturedInit?.method, 'POST');
   assert.deepEqual(capturedInit?.headers, {
     'Content-Type': 'application/json',
@@ -135,17 +146,22 @@ test('submitFeedback POSTs exact JSON without _captcha and handles acceptance, r
   });
   assert.ok(capturedInit?.signal instanceof AbortSignal);
   const parsedBody = JSON.parse(String(capturedInit?.body));
-  assert.equal(parsedBody._subject, 'Physics Lab BD - Feedback');
-  assert.equal('_captcha' in parsedBody, false);
+  assert.equal(parsedBody.access_key, 'c69bd844-4f4e-4b66-9f59-08af0e7546da');
+  assert.equal(
+    parsedBody.subject,
+    'Physics Lab BD - Bug Report - General Suggestion / New Experiment'
+  );
+  assert.equal(parsedBody.from_name, 'Physics Lab BD Feedback');
   assert.equal(parsedBody.topic, 'General Suggestion / New Experiment');
+  assert.equal(parsedBody.name, 'Not provided');
   assert.equal(parsedBody.message, 'Please add Hall Effect experiment.');
   assert.equal(parsedBody.page_url, 'http://localhost:3000/contact');
   assert.ok(parsedBody.submitted_at.includes('2026-12-30T09:20:00.000Z'));
 
   const rejectedFetch: typeof fetch = async () =>
     new Response(
-      JSON.stringify({ success: 'false', message: 'Submission blocked' }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } }
+      JSON.stringify({ success: false, message: 'Invalid access key' }),
+      { status: 400, headers: { 'Content-Type': 'application/json' } }
     );
 
   const rejectedRes = await submitFeedback(
@@ -158,7 +174,8 @@ test('submitFeedback POSTs exact JSON without _captcha and handles acceptance, r
     rejectedFetch
   );
   assert.equal(rejectedRes.ok, false);
-  assert.ok(rejectedRes.error?.includes('Submission blocked'));
+  assert.ok(rejectedRes.error?.includes('Invalid access key'));
+  assert.ok(rejectedRes.error?.includes(CONTACT_EMAIL));
 
   let abortFired = false;
   const hangingFetch: typeof fetch = (_input, init) =>
@@ -173,7 +190,7 @@ test('submitFeedback POSTs exact JSON without _captcha and handles acceptance, r
     {
       selectedExperiment: 'general',
       experimentLabel: 'General Suggestion / New Experiment',
-      message: 'Testing 60s abort timeout.',
+      message: 'Testing 30s abort timeout.',
       pageUrl: 'http://localhost:3000/contact',
     },
     hangingFetch,
