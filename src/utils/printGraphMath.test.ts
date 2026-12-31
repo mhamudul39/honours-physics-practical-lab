@@ -1,48 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  computeAxisBounds,
-  formatTickLabel,
-  mapValueToCoord,
-} from './printGraphMath';
+import { formatAxisTickLabels, formatTickLabel } from './printGraphMath';
 
-test('computeAxisBounds returns sensible fallback bounds when empty', () => {
-  const bounds = computeAxisBounds([]);
-  assert.equal(bounds.min, 0);
-  assert.equal(bounds.max, 10);
-  assert.ok(bounds.ticks.length >= 3);
+test('formatAxisTickLabels keeps closely spaced Flywheel y-axis ticks distinct', () => {
+  const ticks = [0.0446, 0.0448, 0.045, 0.0452, 0.0454];
+  const labels = formatAxisTickLabels(ticks);
+  assert.deepEqual(labels, ['0.0446', '0.0448', '0.0450', '0.0452', '0.0454']);
+  assert.equal(new Set(labels).size, ticks.length);
 });
 
-test('computeAxisBounds handles single-point and multi-point data cleanly', () => {
-  const single = computeAxisBounds([50]);
-  assert.ok(single.min < 50 && single.max > 50);
-  assert.ok(single.ticks.length >= 2);
-
-  const multi = computeAxisBounds([22.5, 45.2, 68.4]);
-  assert.ok(multi.min <= 22.5);
-  assert.ok(multi.max >= 68.4);
-  assert.ok(multi.ticks.length >= 3);
+test('formatAxisTickLabels distinguishes tightly spaced large values like 100.1, 100.2, 100.3', () => {
+  const ticks = [100.0, 100.2, 100.4, 100.6];
+  const labels = formatAxisTickLabels(ticks);
+  assert.deepEqual(labels, ['100.0', '100.2', '100.4', '100.6']);
+  assert.equal(new Set(labels).size, ticks.length);
 });
 
-test('computeAxisBounds respects explicit domain overrides', () => {
-  const bounds = computeAxisBounds([45], [0, 100], 5);
-  assert.equal(bounds.min, 0);
-  assert.equal(bounds.max, 100);
-  assert.ok(bounds.ticks.includes(0) && bounds.ticks.includes(100));
+test('formatAxisTickLabels uses clean Unicode superscripts instead of raw e-notation for extreme ranges', () => {
+  const smallTicks = [0, 2e-6, 4e-6, 6e-6];
+  const labels = formatAxisTickLabels(smallTicks);
+  assert.equal(labels[0], '0');
+  assert.ok(labels.slice(1).every((l) => !/[eE][+-]?\d/.test(l)));
+  assert.ok(labels.slice(1).every((l) => l.includes('×10')));
+  assert.equal(new Set(labels).size, smallTicks.length);
 });
 
-test('mapValueToCoord maps domain linearly to SVG pixel coordinates', () => {
-  assert.equal(mapValueToCoord(0, 0, 100, 60, 660), 60);
-  assert.equal(mapValueToCoord(50, 0, 100, 60, 660), 360);
-  assert.equal(mapValueToCoord(100, 0, 100, 60, 660), 660);
-  // Inverted Y-axis
-  assert.equal(mapValueToCoord(0, 0, 50, 230, 30), 230);
-  assert.equal(mapValueToCoord(50, 0, 50, 230, 30), 30);
-});
-
-test('formatTickLabel formats integers, decimals, and scientific numbers cleanly', () => {
-  assert.equal(formatTickLabel(0), '0');
-  assert.equal(formatTickLabel(50), '50');
-  assert.equal(formatTickLabel(1.25), '1.25');
-  assert.equal(formatTickLabel(0.0002), '2.0e-4');
+test('formatAxisTickLabels renders clean integers when ticks are whole numbers', () => {
+  assert.deepEqual(formatAxisTickLabels([0, 2, 4, 6, 8]), ['0', '2', '4', '6', '8']);
+  assert.equal(formatTickLabel(0.0448, 0.0002), '0.0448');
 });

@@ -153,8 +153,12 @@ export const FlywheelPage: React.FC<FlywheelPageProps> = ({ onBackHome }) => {
   const calculationSteps = useMemo<CalculationStep[]>(
     () =>
       readings.map((r) => ({
-        title: `Reading #${r.index} (m = ${formatMassKg(r.massKg)} kg)`,
-        expression: `n₁ = h/(2πr) = ${FALL_HEIGHT_M}/(2π×${AXLE_RADIUS_M}) = ${geometricN1.toFixed(2)} · I = ${formatMassKg(r.massKg)} × (${AXLE_RADIUS_M})² × (9.81×${r.fallTimeS.toFixed(2)}² / (2×${FALL_HEIGHT_M}) − 1) × [${r.n2.toFixed(1)} / (${geometricN1.toFixed(2)} + ${r.n2.toFixed(1)})]`,
+        title: `Reading ${r.index} (m = ${formatMassKg(r.massKg)} kg)`,
+        expression: [
+          `n₁ = h / (2πr) = ${FALL_HEIGHT_M} / (2π × ${AXLE_RADIUS_M}) = ${geometricN1.toFixed(2)}`,
+          `I = m r² (g t² / (2h) − 1) × [n₂ / (n₁ + n₂)]`,
+          `I = ${formatMassKg(r.massKg)} × (${AXLE_RADIUS_M})² × (9.81 × ${r.fallTimeS.toFixed(2)}² / (2 × ${FALL_HEIGHT_M}) − 1) × [${r.n2.toFixed(1)} / (${geometricN1.toFixed(2)} + ${r.n2.toFixed(1)})]`,
+        ].join('\n'),
         result: `I = ${r.calculatedI.toFixed(5)} kg·m²`,
       })),
     [readings, geometricN1]

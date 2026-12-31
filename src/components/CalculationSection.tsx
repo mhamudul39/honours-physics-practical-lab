@@ -1,6 +1,7 @@
 import React from 'react';
 import { Calculator, Lock } from 'lucide-react';
 import { STANDING_TEXTS } from '../data/sharedTexts';
+import { CalculationStepList } from './CalculationBlocks';
 import { useResultLockState } from './ExperimentShell';
 
 export interface CalculationStep {
@@ -44,13 +45,13 @@ export const CalculationSection: React.FC<CalculationSectionProps> = ({
           <Calculator className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
           <span>{heading}</span>
         </h2>
-        <span className="text-xs font-mono text-amber-300/90 bg-[#0d1424] border border-slate-800 px-3 py-1 rounded-md">
+        <span className="text-xs sm:text-sm font-sans font-medium tabular-nums text-amber-300/95 bg-[#0d1424] border border-slate-800 px-3 py-1 rounded-md">
           {formula}
         </span>
       </div>
 
       <div
-        className="rounded-xl border border-slate-800 bg-[#111827] p-5 space-y-4"
+        className="rounded-xl border border-slate-800 bg-[#111827] p-4 sm:p-5 space-y-4"
         data-testid="calculation-section"
       >
         {isLocked ? (
@@ -69,34 +70,11 @@ export const CalculationSection: React.FC<CalculationSectionProps> = ({
             {emptyText}
           </p>
         ) : (
-          <>
-            <div className="space-y-2.5">
-              {steps.map((step, idx) => (
-                <div
-                  key={`${step.title}-${idx}`}
-                  className="rounded-lg border border-slate-800/90 bg-[#0b1120] px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono text-xs sm:text-sm tabular-nums"
-                >
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="text-slate-400 text-xs">{step.title}</div>
-                    <div className="text-slate-200 break-words whitespace-pre-line">{step.expression}</div>
-                  </div>
-                  <div className="text-amber-400 font-semibold whitespace-nowrap shrink-0 sm:pl-4 sm:border-l sm:border-slate-800">
-                    {step.result}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {summaryLines.length > 0 && (
-              <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-4 py-3 space-y-1.5 font-mono text-xs sm:text-sm tabular-nums">
-                {summaryLines.map((line, i) => (
-                  <div key={i} className="text-emerald-200">
-                    {line}
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
+          <CalculationStepList
+            steps={steps}
+            summaryLines={summaryLines}
+            variant="screen"
+          />
         )}
       </div>
     </section>

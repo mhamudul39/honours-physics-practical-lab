@@ -4,6 +4,7 @@ import { HOME_TEXTS, LabReportContent, STANDING_TEXTS } from '../data/sharedText
 import { getExperimentById } from '../data/experimentsRegistry';
 import { exportReportElementToPdf } from '../utils/pdfReport';
 import { PrintGraphConfig } from '../utils/printGraphMath';
+import { CalculationStepList } from './CalculationBlocks';
 import { CalculationStep } from './CalculationSection';
 import { useShellExperimentId } from './ExperimentShell';
 import { PrintReportGraph } from './PrintReportGraph';
@@ -229,40 +230,30 @@ export const GenericLabReportModal: React.FC<GenericLabReportModalProps> = ({
       )}
 
       {/* 7. Calculation */}
-      <section data-pdf-block="calculation" className="space-y-2" data-report-section="calculation">
-        <h2 className="text-base font-bold text-[#000000] border-b border-[#94a3b8] pb-1">
-          {sec.calculation}
-        </h2>
-        <div className="py-2 px-3 bg-[#f1f5f9] border border-[#64748b] rounded font-mono text-xs text-[#000000]">
-          {content.formula}
+      <section
+        data-pdf-block="calculation"
+        data-pdf-splittable="true"
+        className="space-y-3"
+        data-report-section="calculation"
+      >
+        <div data-pdf-section-head="true" className="space-y-2">
+          <h2 className="text-base font-bold text-[#000000] border-b border-[#94a3b8] pb-1">
+            {sec.calculation}
+          </h2>
+          <div className="py-2 px-3 bg-[#f1f5f9] border border-[#64748b] rounded font-sans font-semibold tabular-nums text-[13px] text-[#000000]">
+            {content.formula}
+          </div>
         </div>
         {calculationSteps.length === 0 ? (
           <p className="text-sm text-[#334155] py-1.5">
             {STANDING_TEXTS.calculationEmpty}
           </p>
         ) : (
-          <div className="space-y-1.5 font-mono text-xs text-[#000000] tabular-nums">
-            {calculationSteps.map((step, i) => (
-              <div
-                key={i}
-                className="border border-[#94a3b8] rounded px-3 py-1.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 bg-[#f8fafc]"
-              >
-                <span>
-                  <strong>{step.title}:</strong> {step.expression}
-                </span>
-                <span className="font-bold text-[#000000] whitespace-nowrap">
-                  {step.result}
-                </span>
-              </div>
-            ))}
-            {calculationSummary.length > 0 && (
-              <div className="border border-[#000000] rounded px-3 py-2 bg-[#f1f5f9] space-y-1 font-semibold text-[#000000]">
-                {calculationSummary.map((line, i) => (
-                  <div key={i}>{line}</div>
-                ))}
-              </div>
-            )}
-          </div>
+          <CalculationStepList
+            steps={calculationSteps}
+            summaryLines={calculationSummary}
+            variant="print"
+          />
         )}
       </section>
 

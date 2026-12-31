@@ -2,7 +2,7 @@ import React from 'react';
 import {
   PrintGraphConfig,
   computeAxisBounds,
-  formatTickLabel,
+  formatAxisTickLabels,
   mapValueToCoord,
 } from '../utils/printGraphMath';
 
@@ -20,14 +20,9 @@ const DEFAULT_COLORS = ['#0f172a', '#0369a1', '#b45309', '#15803d'];
 export const PrintReportGraph: React.FC<PrintReportGraphProps> = ({ graph }) => {
   const width = 680;
   const height = 280;
-  const padLeft = 72;
   const padRight = 24;
   const padTop = 24;
   const padBottom = 46;
-  const plotLeft = padLeft;
-  const plotRight = width - padRight;
-  const plotTop = padTop;
-  const plotBottom = height - padBottom;
   const yLabelFontSize =
     graph.yLabel.length > 36 ? 9.5 : graph.yLabel.length > 26 ? 10.5 : 11;
 
@@ -46,6 +41,16 @@ export const PrintReportGraph: React.FC<PrintReportGraphProps> = ({ graph }) => 
     graph.yDomain,
     5
   );
+
+  const xTickLabels = formatAxisTickLabels(xBounds.ticks);
+  const yTickLabels = formatAxisTickLabels(yBounds.ticks);
+  const maxYTickChars = Math.max(3, ...yTickLabels.map((l) => l.length));
+  const padLeft = Math.max(72, Math.ceil(34 + maxYTickChars * 6.8));
+
+  const plotLeft = padLeft;
+  const plotRight = width - padRight;
+  const plotTop = padTop;
+  const plotBottom = height - padBottom;
 
   const toX = (val: number) => mapValueToCoord(val, xBounds.min, xBounds.max, plotLeft, plotRight);
   const toY = (val: number) => mapValueToCoord(val, yBounds.min, yBounds.max, plotBottom, plotTop);
@@ -104,10 +109,10 @@ export const PrintReportGraph: React.FC<PrintReportGraphProps> = ({ graph }) => 
         />
 
         {/* Vertical gridlines & X ticks */}
-        {xBounds.ticks.map((tick) => {
+        {xBounds.ticks.map((tick, idx) => {
           const x = toX(tick);
           return (
-            <g key={`x-${tick}`}>
+            <g key={`x-${tick}-${idx}`}>
               <line
                 x1={x}
                 y1={plotTop}
@@ -132,17 +137,17 @@ export const PrintReportGraph: React.FC<PrintReportGraphProps> = ({ graph }) => 
                 fontFamily="IBM Plex Mono, monospace"
                 fill="#0f172a"
               >
-                {formatTickLabel(tick)}
+                {xTickLabels[idx]}
               </text>
             </g>
           );
         })}
 
         {/* Horizontal gridlines & Y ticks */}
-        {yBounds.ticks.map((tick) => {
+        {yBounds.ticks.map((tick, idx) => {
           const y = toY(tick);
           return (
-            <g key={`y-${tick}`}>
+            <g key={`y-${tick}-${idx}`}>
               <line
                 x1={plotLeft}
                 y1={y}
@@ -167,7 +172,7 @@ export const PrintReportGraph: React.FC<PrintReportGraphProps> = ({ graph }) => 
                 fontFamily="IBM Plex Mono, monospace"
                 fill="#0f172a"
               >
-                {formatTickLabel(tick)}
+                {yTickLabels[idx]}
               </text>
             </g>
           );

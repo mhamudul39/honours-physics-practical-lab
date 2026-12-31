@@ -87,6 +87,79 @@ export function paginateBlocks(
   return pages;
 }
 
+export interface PdfPagePlan {
+  indices: number[];
+  gapPx: number;
+}
+
+function measurePageIndicesHeight(
+  indices: number[],
+  blockHeights: number[],
+  gapPx: number
+): number {
+  if (indices.length === 0) return 0;
+  let total = 0;
+  for (let i = 0; i < indices.length; i++) {
+    total += Math.max(0, blockHeights[indices[i]] ?? 0);
+    if (i > 0) total += gapPx;
+  }
+  return total;
+}
+
+/**
+ * Eliminates a nearly empty trailing PDF page (e.g., lone signature strip or
+ * 1-2 short trailing blocks) when tightening the vertical gap slightly and/or
+ * gently fitting onto the preceding page keeps content comfortably legible
+ * (within <= 12% vertical compression max).
+ */
+export function consolidateOrphanFinalPage(
+  pages: number[][],
+  blockHeights: number[],
+  maxPageHeight: number,
+  defaultGapPx = 12,
+  minGapPx = 7
+): PdfPagePlan[] {
+  const safeMax = Math.max(100, maxPageHeight);
+  const plans: PdfPagePlan[] = pages.map((indices) => ({
+    indices: [...indices],
+    gapPx: defaultGapPx,
+  }));
+
+  if (plans.length < 2) return plans;
+
+  const last = plans[plans.length - 1];
+  const prev = plans[plans.length - 2];
+
+  const lastHeight = measurePageIndicesHeight(last.indices, blockHeights, defaultGapPx);
+  const isNearlyEmptyFinalPage = lastHeight <= safeMax * 0.24;
+  if (!isNearlyEmptyFinalPage) return plans;
+
+  const mergedIndices = [...prev.indices, ...last.indices];
+  const mergedHeightDefault = measurePageIndicesHeight(
+    mergedIndices,
+    blockHeights,
+    defaultGapPx
+  );
+  const mergedHeightTight = measurePageIndicesHeight(
+    mergedIndices,
+    blockHeights,
+    minGapPx
+  );
+
+  // Merge onto preceding page if it fits cleanly at tighter gap or within gentle <=12% fit
+  if (mergedHeightDefault <= safeMax) {
+    prev.indices = mergedIndices;
+    prev.gapPx = defaultGapPx;
+    plans.pop();
+  } else if (mergedHeightTight <= safeMax * 1.12) {
+    prev.indices = mergedIndices;
+    prev.gapPx = minGapPx;
+    plans.pop();
+  }
+
+  return plans;
+}
+
 export interface PdfExportResult {
   filename: string;
   pageCount: number;
@@ -208,39 +281,97 @@ export async function exportReportElementToPdf(
   try {
     normalizeInlineSvgs(clonedArticle);
 
-    const blockNodes = Array.from(
+    const rawBlockNodes = Array.from(
       clonedArticle.querySelectorAll<HTMLElement>(':scope > [data-pdf-block]')
     );
 
+    // Unpack splittable sections (e.g., Calculation reading cards) into individual atomic items
+    // while keeping the section heading paired with its first item so headings are never orphaned.
+    const expandedBlocks: HTMLElement[] = [];
+    for (const block of rawBlockNodes) {
+      if (block.getAttribute('data-pdf-splittable') === 'true') {
+        const sectionHead = block.querySelector<HTMLElement>('[data-pdf-section-head="true"]');
+        const items = Array.from(block.querySelectorAll<HTMLElement>('[data-pdf-item]'));
+        if (items.length > 0) {
+          if (sectionHead) {
+            const headWithFirst = document.createElement('div');
+            headWithFirst.style.display = 'flex';
+            headWithFirst.style.flexDirection = 'column';
+            headWithFirst.style.gap = '10px';
+            headWithFirst.style.width = '100%';
+            headWithFirst.appendChild(sectionHead.cloneNode(true));
+            headWithFirst.appendChild(items[0].cloneNode(true));
+            expandedBlocks.push(headWithFirst);
+            for (let k = 1; k < items.length; k++) {
+              expandedBlocks.push(items[k].cloneNode(true) as HTMLElement);
+            }
+          } else {
+            for (const item of items) {
+              expandedBlocks.push(item.cloneNode(true) as HTMLElement);
+            }
+          }
+          continue;
+        }
+      }
+      expandedBlocks.push(block.cloneNode(true) as HTMLElement);
+    }
+
     const gapPx = 12;
     const blocksToPaginate =
-      blockNodes.length > 0 ? blockNodes : [clonedArticle];
+      expandedBlocks.length > 0 ? expandedBlocks : [clonedArticle];
+
+    // Measure expanded blocks inside sandbox at exact render width
+    const measureHost = document.createElement('div');
+    measureHost.style.width = `${PDF_RENDER_WIDTH_PX}px`;
+    measureHost.style.backgroundColor = '#ffffff';
+    measureHost.style.color = '#000000';
+    measureHost.style.display = 'flex';
+    measureHost.style.flexDirection = 'column';
+    measureHost.style.gap = `${gapPx}px`;
+    measureHost.style.fontFamily =
+      '"Noto Sans Bengali", "DM Sans", system-ui, -apple-system, sans-serif';
+    for (const blk of blocksToPaginate) {
+      blk.style.marginTop = '0';
+      blk.style.marginBottom = '0';
+      measureHost.appendChild(blk);
+    }
+    sandbox.innerHTML = '';
+    sandbox.appendChild(measureHost);
+    normalizeInlineSvgs(measureHost);
+
     const blockHeights = blocksToPaginate.map((el) =>
       Math.ceil(el.getBoundingClientRect().height)
     );
 
-    const pageGroups = paginateBlocks(
+    const rawPageGroups = paginateBlocks(
       blockHeights,
       PDF_MAX_PAGE_HEIGHT_PX,
       gapPx
     );
+    const pagePlans = consolidateOrphanFinalPage(
+      rawPageGroups,
+      blockHeights,
+      PDF_MAX_PAGE_HEIGHT_PX,
+      gapPx,
+      7
+    );
 
-    // First capture content canvases for each group (splitting oversized single blocks if any)
+    // First capture content canvases for each page plan (slicing only truly oversized single blocks)
     const contentCanvases: HTMLCanvasElement[] = [];
 
-    for (const group of pageGroups) {
+    for (const plan of pagePlans) {
       const contentBox = document.createElement('div');
       contentBox.style.width = `${PDF_RENDER_WIDTH_PX}px`;
       contentBox.style.backgroundColor = '#ffffff';
       contentBox.style.color = '#000000';
       contentBox.style.display = 'flex';
       contentBox.style.flexDirection = 'column';
-      contentBox.style.gap = `${gapPx}px`;
+      contentBox.style.gap = `${plan.gapPx}px`;
       contentBox.style.padding = '0';
       contentBox.style.fontFamily =
         '"Noto Sans Bengali", "DM Sans", system-ui, -apple-system, sans-serif';
 
-      for (const idx of group) {
+      for (const idx of plan.indices) {
         const blockClone = blocksToPaginate[idx].cloneNode(true) as HTMLElement;
         blockClone.style.marginTop = '0';
         blockClone.style.marginBottom = '0';
@@ -264,12 +395,19 @@ export async function exportReportElementToPdf(
         (PDF_MAX_PAGE_HEIGHT_PX / PDF_RENDER_WIDTH_PX) * canvas.width
       );
 
-      if (canvas.height <= maxContentCanvasPx + 6) {
+      // Fit cleanly on one page when within <=12% tolerance (e.g., consolidated trailing signatures)
+      // instead of slicing off a tiny sliver onto a nearly blank final page.
+      if (canvas.height <= Math.ceil(maxContentCanvasPx * 1.12)) {
         contentCanvases.push(canvas);
       } else {
         let offsetY = 0;
         while (offsetY < canvas.height) {
-          const sliceHeight = Math.min(maxContentCanvasPx, canvas.height - offsetY);
+          const remaining = canvas.height - offsetY;
+          // Avoid a tiny orphan last slice if remaining fits within <=10% gentle fit
+          const sliceHeight =
+            remaining <= Math.ceil(maxContentCanvasPx * 1.1)
+              ? remaining
+              : Math.min(maxContentCanvasPx, remaining);
           const sliceCanvas = document.createElement('canvas');
           sliceCanvas.width = canvas.width;
           sliceCanvas.height = sliceHeight;
@@ -316,13 +454,19 @@ export async function exportReportElementToPdf(
       const maxContentMm =
         (PDF_MAX_PAGE_HEIGHT_PX / PDF_FULL_PAGE_HEIGHT_PX) * PDF_CONTENT_HEIGHT_MM;
 
+      // Preserve exact aspect ratio if a consolidated page slightly exceeds maxContentMm
+      const fitScale = imgHeightMm > maxContentMm ? maxContentMm / imgHeightMm : 1;
+      const drawWidthMm = PDF_CONTENT_WIDTH_MM * fitScale;
+      const drawHeightMm = imgHeightMm * fitScale;
+      const drawXMm = PDF_MARGIN_X_MM + (PDF_CONTENT_WIDTH_MM - drawWidthMm) / 2;
+
       pdf.addImage(
         imgData,
         'PNG',
-        PDF_MARGIN_X_MM,
+        drawXMm,
         PDF_MARGIN_TOP_MM,
-        PDF_CONTENT_WIDTH_MM,
-        Math.min(imgHeightMm, maxContentMm),
+        drawWidthMm,
+        drawHeightMm,
         undefined,
         'FAST'
       );
