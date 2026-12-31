@@ -76,6 +76,10 @@ import xrdIndexingCubicGuide from './guides/xrd-indexing-cubic-crystal';
 import particleSizeScherrerGuide from './guides/particle-size-scherrer';
 import ramanSpectraGuide from './guides/raman-spectra-force-constant';
 import bandGapTaucPlotGuide from './guides/band-gap-tauc-plot';
+import strainWilliamsonHallGuide from './guides/strain-williamson-hall';
+import heatFlowPhaseTransitionsGuide from './guides/heat-flow-phase-transitions';
+import ftirForceConstantGuide from './guides/ftir-force-constant';
+import thinFilmInterferenceGuide from './guides/thin-film-thickness-uv-vis';
 
 export const GUIDE_TEXTS = {
   instrumentHeading: 'Instrument Guide',
@@ -5079,6 +5083,10 @@ export const EXPERIMENT_LEARNING_GUIDES: Record<string, ExperimentLearningGuide>
   'particle-size-scherrer': particleSizeScherrerGuide,
   'raman-spectra-force-constant': ramanSpectraGuide,
   'band-gap-tauc-plot': bandGapTaucPlotGuide,
+  'strain-williamson-hall': strainWilliamsonHallGuide,
+  'heat-flow-phase-transitions': heatFlowPhaseTransitionsGuide,
+  'ftir-force-constant': ftirForceConstantGuide,
+  'thin-film-thickness-uv-vis': thinFilmInterferenceGuide,
 };
 
 export function getLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

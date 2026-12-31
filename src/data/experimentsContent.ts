@@ -415,3 +415,23 @@ export {
   TAUC_VIVA,
   TAUC_REPORT,
 } from './content/band-gap-tauc-plot';
+export {
+  WH_TEXTS,
+  WH_VIVA,
+  WH_REPORT,
+} from './content/strain-williamson-hall';
+export {
+  HEAT_FLOW_TEXTS,
+  HEAT_FLOW_VIVA,
+  HEAT_FLOW_REPORT,
+} from './content/heat-flow-phase-transitions';
+export {
+  FTIR_TEXTS,
+  FTIR_VIVA,
+  FTIR_REPORT,
+} from './content/ftir-force-constant';
+export {
+  TF_TEXTS,
+  TF_VIVA,
+  TF_REPORT,
+} from './content/thin-film-thickness-uv-vis';

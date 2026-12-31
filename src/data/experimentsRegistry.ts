@@ -1623,17 +1623,31 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'strain-williamson-hall',
     course: 'spectroscopy-crystallography',
     englishName: 'Strain by Williamson-Hall Plot',
-    descriptionEn: 'Separate lattice microstrain and crystallite size using a Williamson-Hall linear plot.',
+    descriptionEn:
+      'Measure nanopowder XRD peak widths (ZnO or TiO₂), subtract LaB₆ instrumental broadening, convert β to radians, and plot β cos θ vs 4 sin θ to separate lattice microstrain ε and true crystallite size D.',
+    formula: 'β cos θ = Kλ/D + 4 ε sin θ  |  β = βobs − βinst',
+    component: React.lazy(() =>
+      import('../pages/WilliamsonHallPage').then((m) => ({
+        default: m.WilliamsonHallPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'heat-flow-phase-transitions',
     course: 'spectroscopy-crystallography',
     englishName: 'Heat Flow and Phase Transitions',
-    descriptionEn: 'Identify melting, crystallization, and phase transitions from thermal analysis curves.',
+    descriptionEn:
+      'Measure steady-state temperatures along a composite copper–aluminium series bar to find unknown thermal conductivity k₂ via Fourier law, and record a solid-to-liquid heating curve to determine melting plateau temperature Tm.',
+    formula: 'k₁ |dT/dx|₁ = k₂ |dT/dx|₂  |  Plateau T = Tm',
+    component: React.lazy(() =>
+      import('../pages/HeatFlowPhasePage').then((m) => ({
+        default: m.HeatFlowPhasePage,
+      }))
+    ),
   }),
   readyEntry({
     id: 'raman-spectra-force-constant',
@@ -1661,17 +1675,31 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
       }))
     ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'ftir-force-constant',
     course: 'spectroscopy-crystallography',
     englishName: 'FTIR Force Constant',
-    descriptionEn: 'Identify functional groups and calculate bond force constants from infrared absorption bands.',
+    descriptionEn:
+      'Record mid-infrared FTIR transmittance spectra (4000–400 cm⁻¹) of an organic film or KBr pellet after background subtraction, identify functional group and fingerprint bands, and calculate the C=O bond force constant k.',
+    formula: 'ν = c ν̃  |  μ = m₁m₂/(m₁+m₂)  |  k = 4π² μ ν²',
+    component: React.lazy(() =>
+      import('../pages/FtirSpectroscopyPage').then((m) => ({
+        default: m.FtirSpectroscopyPage,
+      }))
+    ),
   }),
-  comingSoonEntry({
+  readyEntry({
     id: 'thin-film-thickness-uv-vis',
     course: 'spectroscopy-crystallography',
     englishName: 'Thin Film Thickness by UV-Visible Spectra',
-    descriptionEn: 'Use optical interference fringes in UV-Visible spectra to find thin-film thickness and index.',
+    descriptionEn:
+      'Zero with a blank glass slide and record UV-Visible transmittance interference fringes (400–900 nm) of ZnO or TiO₂ thin films to calculate mean film thickness d in nm and μm from consecutive fringe pairs.',
+    formula: '2 n d = m λ  |  d = m λ₁ λ₂ / [2 n (λ₁ − λ₂)]',
+    component: React.lazy(() =>
+      import('../pages/ThinFilmInterferencePage').then((m) => ({
+        default: m.ThinFilmInterferencePage,
+      }))
+    ),
   }),
 ];
 

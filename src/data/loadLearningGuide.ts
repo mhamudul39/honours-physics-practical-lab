@@ -115,6 +115,10 @@ const GUIDE_LOADERS: Record<string, () => Promise<{ default: ExperimentLearningG
   'particle-size-scherrer': () => import('./guides/particle-size-scherrer'),
   'raman-spectra-force-constant': () => import('./guides/raman-spectra-force-constant'),
   'band-gap-tauc-plot': () => import('./guides/band-gap-tauc-plot'),
+  'strain-williamson-hall': () => import('./guides/strain-williamson-hall'),
+  'heat-flow-phase-transitions': () => import('./guides/heat-flow-phase-transitions'),
+  'ftir-force-constant': () => import('./guides/ftir-force-constant'),
+  'thin-film-thickness-uv-vis': () => import('./guides/thin-film-thickness-uv-vis'),
 };
 
 export function getCachedLearningGuide(experimentId: string): ExperimentLearningGuide | undefined {

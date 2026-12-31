@@ -1972,6 +1972,82 @@ const MiniDiagram: React.FC<{ id: string }> = ({ id }) => {
           <text x="150" y="61" textAnchor="middle" fill="#cbd5e1" fontSize="5.8" fontFamily="monospace">V_in</text>
         </svg>
       );
+    case 'strain-williamson-hall':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          <rect x="14" y="10" width="152" height="56" rx="4" fill="#050b16" stroke="#334155" strokeWidth="1.2" />
+          <line x1="28" y1="56" x2="156" y2="56" stroke="#475569" strokeWidth="1.1" />
+          <line x1="28" y1="16" x2="28" y2="56" stroke="#475569" strokeWidth="1.1" />
+          <line x1="34" y1="48" x2="148" y2="22" stroke="#10b981" strokeWidth="2" />
+          <circle cx="48" cy="44" r="2.6" fill="#38bdf8" />
+          <circle cx="72" cy="39" r="2.6" fill="#38bdf8" />
+          <circle cx="98" cy="33" r="2.6" fill="#38bdf8" />
+          <circle cx="122" cy="28" r="2.6" fill="#38bdf8" />
+          <circle cx="142" cy="23" r="2.6" fill="#38bdf8" />
+          <text x="92" y="21" textAnchor="middle" fill="#6ee7b7" fontSize="6.5" fontFamily="monospace">
+            β cos θ vs 4 sin θ
+          </text>
+        </svg>
+      );
+    case 'heat-flow-phase-transitions':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          {/* Composite bar top */}
+          <rect x="16" y="12" width="18" height="20" rx="2" fill="#dc2626" />
+          <rect x="34" y="16" width="52" height="12" fill="#d97706" />
+          <rect x="86" y="16" width="52" height="12" fill="#94a3b8" />
+          <rect x="138" y="12" width="24" height="20" rx="2" fill="#0284c7" />
+          {/* Heating curve with melting plateau bottom */}
+          <rect x="16" y="38" width="146" height="30" rx="3" fill="#050b16" stroke="#334155" strokeWidth="1" />
+          <polyline
+            points="26,62 62,51 114,51 152,42"
+            fill="none"
+            stroke="#fbbf24"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <text x="88" y="48" textAnchor="middle" fill="#fde68a" fontSize="6" fontFamily="monospace">
+            Plateau Tm
+          </text>
+        </svg>
+      );
+    case 'ftir-force-constant':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          <rect x="14" y="10" width="152" height="56" rx="4" fill="#050b16" stroke="#334155" strokeWidth="1.2" />
+          <path
+            d="M 22 20 L 42 20 Q 50 48 58 20 L 68 20 L 73 36 L 78 20 L 96 20 L 103 56 L 110 20 L 128 20 L 134 40 L 140 20 L 158 20"
+            fill="none"
+            stroke="#38bdf8"
+            strokeWidth="1.8"
+          />
+          <circle cx="103" cy="56" r="2.6" fill="#10b981" />
+          <text x="103" y="64" textAnchor="middle" fill="#6ee7b7" fontSize="6" fontFamily="monospace">
+            C=O
+          </text>
+          <text x="90" y="17" textAnchor="middle" fill="#94a3b8" fontSize="5.8" fontFamily="monospace">
+            4000 → 400 cm⁻¹
+          </text>
+        </svg>
+      );
+    case 'thin-film-thickness-uv-vis':
+      return (
+        <svg viewBox="0 0 180 76" className="w-full h-[76px]" aria-hidden="true">
+          <rect x="14" y="10" width="152" height="56" rx="4" fill="#050b16" stroke="#334155" strokeWidth="1.2" />
+          <path
+            d="M 22 48 Q 30 22 38 48 Q 48 22 58 48 Q 70 22 84 48 Q 100 22 118 48 Q 138 22 158 44"
+            fill="none"
+            stroke="#38bdf8"
+            strokeWidth="1.8"
+          />
+          <circle cx="48" cy="35" r="2.2" fill="#10b981" />
+          <circle cx="71" cy="35" r="2.2" fill="#10b981" />
+          <circle cx="101" cy="35" r="2.2" fill="#10b981" />
+          <text x="90" y="62" textAnchor="middle" fill="#94a3b8" fontSize="6" fontFamily="monospace">
+            %T Fringes (2nd = mλ)
+          </text>
+        </svg>
+      );
     default:
       return null;
   }
