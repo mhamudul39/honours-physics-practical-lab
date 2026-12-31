@@ -30,6 +30,7 @@ import type { PrintGraphConfig } from '../utils/printGraphMath';
 import {
   AF_FREQ_MAX_HZ,
   AF_FREQ_MIN_HZ,
+  AF_MIN_SIDE_POINTS,
   AF_PRESET_FREQUENCIES_HZ,
   AF_STAGES,
   AF_VIN_MAX_MV,
@@ -181,7 +182,7 @@ export const AfAmplifierPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
 
   // Next unrecorded preset frequency for quick mobile action
   const nextPresetFreq = useMemo(() => {
-    const keySweep = [20, 80, 1000, 40000, 150000];
+    const keySweep = [10, 40, 1000, 40000, 180000];
     return (
       keySweep.find(
         (f) => !readings.some((r) => Math.abs(r.frequencyHz - f) / Math.max(1, f) < 0.02)
@@ -189,9 +190,9 @@ export const AfAmplifierPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
     );
   }, [readings]);
 
-  // Step-by-step calculations strictly reproduced from displayed rounded table values
+  // Step-by-step calculations strictly reproduced from displayed rounded table values (gated while locked)
   const calculationSteps = useMemo<CalculationStep[]>(() => {
-    if (sortedReadings.length === 0) return [];
+    if (!summary.isUnlocked || sortedReadings.length === 0) return [];
     const steps: CalculationStep[] = [];
     const sample = sortedReadings[Math.floor(sortedReadings.length / 2)];
     steps.push({
@@ -606,8 +607,7 @@ export const AfAmplifierPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
                   : 'bg-slate-900 border-slate-700 text-slate-300'
               }`}
             >
-              {summary.totalReadings} reading{summary.totalReadings === 1 ? '' : 's'} (min{' '}
-              {summary.minReadingsRequired})
+              {summary.totalReadings}/{summary.minReadingsRequired}+ pts · Low side: {summary.lowSideCount}/{AF_MIN_SIDE_POINTS}+ · High side: {summary.highSideCount}/{AF_MIN_SIDE_POINTS}+
             </span>
             <LocalSaveNote />
             {readings.length > 0 && (
@@ -633,7 +633,7 @@ export const AfAmplifierPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
               {sortedReadings.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-6 px-4 text-center text-slate-500">
-                    No readings recorded yet. Switch ON the DC supply and sweep frequencies from low roll-off (20 Hz) through midband (1 kHz) to high roll-off (150 kHz).
+                    No readings recorded yet. Switch ON the DC supply and record at least {summary.minReadingsRequired} frequencies spanning low roll-off (10–80 Hz, ≥ {AF_MIN_SIDE_POINTS} points), midband (1 kHz), and high roll-off (40–200 kHz, ≥ {AF_MIN_SIDE_POINTS} points) crossing both −3 dB cutoffs.
                   </td>
                 </tr>
               ) : (
@@ -675,6 +675,8 @@ export const AfAmplifierPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
         formula={AF_AMPLIFIER_TEXTS.formulaBanner}
         steps={calculationSteps}
         summaryLines={calculationSummary}
+        locked={!summary.isUnlocked}
+        lockNotice={summary.unlockReason ?? undefined}
         emptyText="Record voltage readings across low, midband, and high frequencies to compute A_v = V_out / V_in, Gain (dB), −3 dB cutoff frequencies, and bandwidth."
       />
 

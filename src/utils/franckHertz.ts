@@ -109,6 +109,7 @@ export interface FhSummary {
   setupMismatch: boolean;
   mismatchDetail: string | null;
   detectedPeaks: FhReading[];
+  detectedDips: FhReading[];
   spacings: FhPeakSpacing[];
   meanExcitationV: number | null;
   acceptedExcitationV: number;
@@ -190,21 +191,36 @@ export function computeFhLiveState(input: FhLiveInput): FhLiveState {
   const iLeft = evaluateFhCurrentNa(input.tubeId, Math.max(0, v - dv));
   const iRight = evaluateFhCurrentNa(input.tubeId, Math.min(spec.maxVoltageV, v + dv));
 
+  // Also check wider neighborhood (±peakTolV) so slightly off-exact-crest/trough steps still register
+  const wideDv = Math.max(dv, spec.peakTolV * 1.6);
+  const iWideLeft = evaluateFhCurrentNa(input.tubeId, Math.max(0, v - wideDv));
+  const iWideRight = evaluateFhCurrentNa(input.tubeId, Math.min(spec.maxVoltageV, v + wideDv));
+
   let feature: FhFeatureTag = 'sweep';
   let trendLabel = 'Sweeping';
 
-  // Detect local maximum / minimum purely from observable collector current curve slope
-  const isLocalPeak = v > spec.contactPotentialV + 1.0 && iCurr >= iLeft && iCurr >= iRight && iCurr > 6;
-  const isLocalDip =
+  // Detect local maximum / minimum purely from observable collector current curve shape
+  const isStrictPeak = v > spec.contactPotentialV + 1.0 && iCurr >= iLeft && iCurr >= iRight && iCurr > 6;
+  const isNearPeak =
+    v > spec.contactPotentialV + 1.0 &&
+    iCurr > iWideLeft + 0.25 &&
+    iCurr > iWideRight + 0.25 &&
+    iCurr > 6;
+  const isStrictDip =
     v > spec.contactPotentialV + spec.acceptedExcitationV * 0.8 &&
     iCurr <= iLeft &&
     iCurr <= iRight &&
     v < spec.maxVoltageV - dv;
+  const isNearDip =
+    v > spec.contactPotentialV + spec.acceptedExcitationV * 0.8 &&
+    iCurr < iWideLeft - 0.25 &&
+    iCurr < iWideRight - 0.25 &&
+    v < spec.maxVoltageV - wideDv;
 
-  if (isLocalPeak) {
+  if (isStrictPeak || isNearPeak) {
     feature = 'peak';
     trendLabel = 'Local Peak ▲';
-  } else if (isLocalDip) {
+  } else if (isStrictDip || isNearDip) {
     feature = 'dip';
     trendLabel = 'Local Dip ▼';
   } else if (iRight > iLeft + 0.15) {
@@ -296,6 +312,38 @@ function extractDistinctPeaks(sorted: FhReading[], spec: FhTubeSpec): FhReading[
   return merged;
 }
 
+function extractDistinctDips(sorted: FhReading[], spec: FhTubeSpec, peakIds: Set<string>): FhReading[] {
+  const candidates: FhReading[] = [];
+  for (let i = 0; i < sorted.length; i++) {
+    const r = sorted[i];
+    if (peakIds.has(r.id)) continue;
+    const prev = sorted[i - 1];
+    const next = sorted[i + 1];
+    const isRecordedLocalMin =
+      prev !== undefined &&
+      next !== undefined &&
+      r.collectorCurrentNa < prev.collectorCurrentNa &&
+      r.collectorCurrentNa < next.collectorCurrentNa;
+    if (r.feature === 'dip' || isRecordedLocalMin) {
+      candidates.push(r);
+    }
+  }
+
+  const minSep = spec.acceptedExcitationV * 0.45;
+  const merged: FhReading[] = [];
+  for (const cand of candidates) {
+    const last = merged[merged.length - 1];
+    if (last && cand.acceleratingVoltageV - last.acceleratingVoltageV < minSep) {
+      if (cand.collectorCurrentNa < last.collectorCurrentNa) {
+        merged[merged.length - 1] = cand;
+      }
+    } else {
+      merged.push(cand);
+    }
+  }
+  return merged;
+}
+
 export function computeFhSummary(readings: FhReading[], activeTubeId: FhTubeId): FhSummary {
   const recordedTubeId = readings.length > 0 ? readings[0].tubeId : null;
   const setupMismatch = recordedTubeId !== null && recordedTubeId !== activeTubeId;
@@ -306,6 +354,8 @@ export function computeFhSummary(readings: FhReading[], activeTubeId: FhTubeId):
   const spec = FH_TUBES[recordedTubeId ?? activeTubeId];
   const sortedReadings = [...readings].sort((a, b) => a.acceleratingVoltageV - b.acceleratingVoltageV);
   const detectedPeaks = extractDistinctPeaks(sortedReadings, spec);
+  const peakIds = new Set(detectedPeaks.map((p) => p.id));
+  const detectedDips = extractDistinctDips(sortedReadings, spec, peakIds);
 
   const spacings: FhPeakSpacing[] = [];
   for (let i = 0; i < detectedPeaks.length - 1; i++) {
@@ -330,10 +380,8 @@ export function computeFhSummary(readings: FhReading[], activeTubeId: FhTubeId):
   }
 
   let unlockReason: string | null = null;
-  if (sortedReadings.length < FH_MIN_READINGS) {
-    unlockReason = `Record at least ${FH_MIN_READINGS} distinct voltage readings (including at least ${FH_MIN_PEAKS} current peaks) to find the excitation potential.`;
-  } else if (detectedPeaks.length < FH_MIN_PEAKS) {
-    unlockReason = `Locate and record at least ${FH_MIN_PEAKS} successive current peaks (where collector current reaches a local maximum before dipping) to measure peak spacing ΔV.`;
+  if (sortedReadings.length < FH_MIN_READINGS || detectedPeaks.length < FH_MIN_PEAKS) {
+    unlockReason = `Record at least ${FH_MIN_READINGS} distinct voltage readings including at least ${FH_MIN_PEAKS} successive current peaks (current: ${sortedReadings.length}/${FH_MIN_READINGS} points, ${detectedPeaks.length}/${FH_MIN_PEAKS} peaks) to measure peak spacing ΔV.`;
   }
 
   const isUnlocked = unlockReason === null && meanExcitationV !== null;
@@ -345,6 +393,7 @@ export function computeFhSummary(readings: FhReading[], activeTubeId: FhTubeId):
     setupMismatch,
     mismatchDetail,
     detectedPeaks,
+    detectedDips,
     spacings,
     meanExcitationV,
     acceptedExcitationV: spec.acceptedExcitationV,

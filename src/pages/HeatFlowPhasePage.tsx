@@ -376,7 +376,11 @@ export const HeatFlowPhasePage: React.FC<HeatFlowPhasePageProps> = ({
               </span>
               <span>
                 <span className="text-slate-400">B: </span>
-                <strong className="text-emerald-300">{summary.curveCount}/{HEAT_MIN_CURVE_POINTS}</strong>
+                <strong className="text-emerald-300">
+                  {summary.curveCount >= HEAT_MIN_CURVE_POINTS
+                    ? `${summary.curveCount} ✓`
+                    : `${summary.curveCount}/${HEAT_MIN_CURVE_POINTS}`}
+                </strong>
               </span>
             </div>
             <button
@@ -598,7 +602,11 @@ export const HeatFlowPhasePage: React.FC<HeatFlowPhasePageProps> = ({
             <div className="rounded-xl border border-slate-800 bg-[#070c18] p-4 space-y-3.5">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-mono uppercase tracking-wider text-sky-300 font-bold">
-                  Part B · Phase Heating Curve ({summary.curveCount}/{HEAT_MIN_CURVE_POINTS}+)
+                  Part B · Phase Heating Curve (
+                  {summary.curveCount >= HEAT_MIN_CURVE_POINTS
+                    ? `${summary.curveCount} pts · min ${HEAT_MIN_CURVE_POINTS} met`
+                    : `${summary.curveCount}/${HEAT_MIN_CURVE_POINTS}`}
+                  )
                 </h4>
                 <span className="text-[11px] font-mono text-slate-400">Step: 30 s</span>
               </div>
@@ -694,7 +702,11 @@ export const HeatFlowPhasePage: React.FC<HeatFlowPhasePageProps> = ({
           <div className="flex items-center gap-2">
             <h2 className="text-base sm:text-lg font-bold text-slate-100">{STANDING_TEXTS.tableHeading}</h2>
             <span className="text-xs font-mono text-slate-400" data-testid="hf-table-count">
-              (Part A: {summary.barCount}/{HEAT_MIN_BAR_POINTS} · Part B: {summary.curveCount}/{HEAT_MIN_CURVE_POINTS}+)
+              (Part A: {summary.barCount}/{HEAT_MIN_BAR_POINTS} · Part B:{' '}
+              {summary.curveCount >= HEAT_MIN_CURVE_POINTS
+                ? `${summary.curveCount} pts`
+                : `${summary.curveCount}/${HEAT_MIN_CURVE_POINTS}`}
+              )
             </span>
           </div>
           {readings.length > 0 && <ConfirmClearButton onConfirm={handleClearReadings} />}
@@ -824,9 +836,10 @@ export const HeatFlowPhasePage: React.FC<HeatFlowPhasePageProps> = ({
 
       <ResultSection
         items={resultItems}
-        readingsCount={summary.barCount + summary.curveCount}
+        readingsCount={Math.min(summary.barCount, HEAT_MIN_BAR_POINTS) + Math.min(summary.curveCount, HEAT_MIN_CURVE_POINTS)}
         minReadings={HEAT_MIN_BAR_POINTS + HEAT_MIN_CURVE_POINTS}
         locked={!summary.ready}
+        lockReason={lockMessage}
         requirementLabel="readings (6 Part A bar thermocouples + 12+ Part B heating points across the plateau)"
         notice={
           summary.setupMismatch ? (

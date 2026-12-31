@@ -1,26 +1,27 @@
 import React, { useMemo } from 'react';
 import { Activity } from 'lucide-react';
-import { FH_TUBES, FhSummary } from '../utils/franckHertz';
+import { FH_TUBES, FhSummary, FhTubeId } from '../utils/franckHertz';
 import { buildAlignedAxis } from '../utils/graphAxis';
 
 interface FranckHertzGraphProps {
   summary: FhSummary;
+  activeTubeId?: FhTubeId;
 }
 
-export const FranckHertzGraph: React.FC<FranckHertzGraphProps> = ({ summary }) => {
+export const FranckHertzGraph: React.FC<FranckHertzGraphProps> = ({ summary, activeTubeId }) => {
   const W = 620;
   const H = 330;
   const pad = { top: 38, right: 28, bottom: 52, left: 74 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
 
-  const spec = FH_TUBES[summary.recordedTubeId ?? 'hg'];
+  const spec = FH_TUBES[summary.recordedTubeId ?? activeTubeId ?? 'hg'];
 
   const { xAxis, yAxis } = useMemo(() => {
     const xs = summary.sortedReadings.map((r) => r.acceleratingVoltageV);
     const ys = summary.sortedReadings.map((r) => r.collectorCurrentNa);
 
-    const maxX = xs.length > 0 ? Math.max(10, Math.max(...xs) * 1.08) : spec.maxVoltageV;
+    const maxX = Math.max(spec.maxVoltageV, xs.length > 0 ? Math.max(...xs) : 0);
     const maxY = ys.length > 0 ? Math.max(15, Math.max(...ys) * 1.18) : 65;
 
     return {
@@ -39,6 +40,7 @@ export const FranckHertzGraph: React.FC<FranckHertzGraphProps> = ({ summary }) =
     .join(' ');
 
   const peakIds = new Set(summary.detectedPeaks.map((p) => p.id));
+  const dipIds = new Set(summary.detectedDips.map((d) => d.id));
 
   return (
     <section
@@ -52,9 +54,9 @@ export const FranckHertzGraph: React.FC<FranckHertzGraphProps> = ({ summary }) =
             Live Franck-Hertz Curve — Collector Current I (nA) vs Accelerating Voltage V (V)
           </h2>
         </div>
-        {summary.detectedPeaks.length > 0 && (
+        {(summary.detectedPeaks.length > 0 || summary.detectedDips.length > 0) && (
           <span className="text-xs font-mono text-amber-300">
-            Peaks marked: {summary.detectedPeaks.length}
+            Peaks: {summary.detectedPeaks.length} · Dips: {summary.detectedDips.length}
           </span>
         )}
       </div>
@@ -151,6 +153,7 @@ export const FranckHertzGraph: React.FC<FranckHertzGraphProps> = ({ summary }) =
           {/* Recorded points */}
           {summary.sortedReadings.map((r) => {
             const isPeak = peakIds.has(r.id);
+            const isDip = dipIds.has(r.id);
             const cx = toX(r.acceleratingVoltageV);
             const cy = toY(r.collectorCurrentNa);
             return (
@@ -170,11 +173,11 @@ export const FranckHertzGraph: React.FC<FranckHertzGraphProps> = ({ summary }) =
                 <circle
                   cx={cx}
                   cy={cy}
-                  r={isPeak ? '6' : '4.5'}
-                  fill={isPeak ? '#f59e0b' : '#38bdf8'}
+                  r={isPeak || isDip ? '6' : '4.5'}
+                  fill={isPeak ? '#f59e0b' : isDip ? '#a78bfa' : '#38bdf8'}
                   stroke="#f8fafc"
                   strokeWidth="1.5"
-                  data-testid={isPeak ? 'fh-peak-point' : 'fh-data-point'}
+                  data-testid={isPeak ? 'fh-peak-point' : isDip ? 'fh-dip-point' : 'fh-data-point'}
                 />
               </g>
             );
@@ -200,8 +203,8 @@ export const FranckHertzGraph: React.FC<FranckHertzGraphProps> = ({ summary }) =
             );
           })}
 
-          {/* Summary badge if unlocked */}
-          {summary.meanExcitationV !== null && (
+          {/* Summary badge only when Result is unlocked */}
+          {summary.isUnlocked && summary.meanExcitationV !== null && (
             <g data-testid="fh-spacing-badge">
               <rect
                 x={pad.left + 10}

@@ -19,7 +19,11 @@ import { ConfirmClearButton } from '../components/ConfirmClearButton';
 import { LocalSaveNote } from '../components/LocalSaveNote';
 import { WilliamsonHallSvg } from '../components/WilliamsonHallSvg';
 import { WilliamsonHallGraph } from '../components/WilliamsonHallGraph';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import type { PrintGraphConfig } from '../utils/printGraphMath';
 import { STANDING_TEXTS } from '../data/sharedTexts';
 import {
@@ -52,16 +56,35 @@ interface WilliamsonHallPageProps {
 export const WilliamsonHallPage: React.FC<WilliamsonHallPageProps> = ({
   onBackHome,
 }) => {
+  const [readings, setReadings] = useExperimentReadings<WhRecordedReading>(EXPERIMENT_ID);
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings<{
+        sampleId: WhSampleId;
+        standardCalibrated: boolean;
+      }>(EXPERIMENT_ID, {
+        sampleId: readings[0]?.sampleId ?? 'zno',
+        standardCalibrated: readings.length > 0,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // X-ray diffractometer ALWAYS starts power OFF, including after reload
   const [powerOn, setPowerOn] = useState<boolean>(false);
-  const [standardCalibrated, setStandardCalibrated] = useState<boolean>(false);
-  const [sampleId, setSampleId] = useState<WhSampleId>('zno');
-  const [twoThetaDeg, setTwoThetaDeg] = useState<number>(36.25);
+  const [standardCalibrated, setStandardCalibrated] = useState<boolean>(
+    initialSettings.standardCalibrated || readings.length > 0
+  );
+  const [sampleId, setSampleId] = useState<WhSampleId>(initialSettings.sampleId);
+  const [twoThetaDeg, setTwoThetaDeg] = useState<number>(
+    WH_SAMPLES[initialSettings.sampleId].peaks[0].twoThetaDeg
+  );
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [statusTone, setStatusTone] = useState<'info' | 'warn' | 'ok'>('info');
   const [reportOpen, setReportOpen] = useState<boolean>(false);
 
-  const [readings, setReadings] = useExperimentReadings<WhRecordedReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { sampleId, standardCalibrated });
 
   const spec = WH_SAMPLES[sampleId];
   const clampedAngle = Math.max(spec.scanMinDeg, Math.min(spec.scanMaxDeg, twoThetaDeg));
@@ -81,12 +104,13 @@ export const WilliamsonHallPage: React.FC<WilliamsonHallPageProps> = ({
   const handleTogglePower = () => {
     setPowerOn((prev) => {
       const next = !prev;
-      if (!next) setStandardCalibrated(false);
       setStatusTone('info');
       setStatusMessage(
         next
-          ? 'Cu Kα X-ray diffractometer energized (interlocked shield closed). Run the LaB₆ standard calibration first to obtain βinst = 0.10°.'
-          : 'Cu Kα X-ray tube powered OFF.'
+          ? standardCalibrated
+            ? `Cu Kα X-ray diffractometer energized (interlocked shield closed). Saved LaB₆ instrumental calibration (β_inst = ${spec.instrumentalFwhmDeg.toFixed(2)}°) is restored.`
+            : 'Cu Kα X-ray diffractometer energized (interlocked shield closed). Run the LaB₆ standard calibration first to obtain β_inst = 0.10°.'
+          : 'Cu Kα X-ray tube powered OFF. Saved LaB₆ instrumental calibration is retained.'
       );
       return next;
     });

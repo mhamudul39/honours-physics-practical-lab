@@ -22,7 +22,11 @@ import { GenericVivaSection } from '../components/GenericVivaSection';
 import { GenericLabReportModal } from '../components/GenericLabReportModal';
 import type { ExperimentPageProps } from '../data/experimentsRegistry';
 import type { PrintGraphConfig } from '../utils/printGraphMath';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import {
   FLIP_FLOP_MIN_READINGS,
   FLIP_FLOP_SPECS,
@@ -47,9 +51,20 @@ const EXPERIMENT_ID = 'sequential-logic-flip-flops';
 const FF_TYPES: FlipFlopType[] = ['sr', 'd', 'jk', 't'];
 
 export const SequentialFlipFlopsPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
+  const [readings, setReadings] = useExperimentReadings<FlipFlopReading>(EXPERIMENT_ID);
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings<{ ffType: FlipFlopType }>(EXPERIMENT_ID, {
+        ffType: readings[0]?.ffType ?? 'jk',
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // Always starts Power OFF, including after reload
   const [powerOn, setPowerOn] = useState(false);
-  const [ffType, setFfType] = useState<FlipFlopType>('jk');
+  const [ffType, setFfType] = useState<FlipFlopType>(initialSettings.ffType);
   const [inA, setInA] = useState<Bit>(1);
   const [inB, setInB] = useState<Bit>(0);
   const [preN, setPreN] = useState<Bit>(1);
@@ -62,7 +77,7 @@ export const SequentialFlipFlopsPage: React.FC<ExperimentPageProps> = ({ onBackH
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const [readings, setReadings] = useExperimentReadings<FlipFlopReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { ffType });
 
   const spec = FLIP_FLOP_SPECS[ffType];
   const activeSetup: FlipFlopSetup = { ffType };
@@ -130,6 +145,7 @@ export const SequentialFlipFlopsPage: React.FC<ExperimentPageProps> = ({ onBackH
 
   const handleSelectFfType = (nextType: FlipFlopType) => {
     if (nextType === ffType) return;
+    const nextSpec = FLIP_FLOP_SPECS[nextType];
     setFfType(nextType);
     setQState(0);
     setForbiddenState(false);
@@ -138,18 +154,25 @@ export const SequentialFlipFlopsPage: React.FC<ExperimentPageProps> = ({ onBackH
     setTimingSamples([]);
     setPreN(1);
     setClrN(1);
-    setStatusMsg(`Mounted ${FLIP_FLOP_SPECS[nextType].name} on trainer board.`);
+    setStatusMsg(
+      `Mounted ${nextSpec.name} (${nextSpec.edgeLabel}) on trainer board.`
+    );
   };
 
   const handleRestoreRecordedSetup = () => {
     const recType = summary.recordedSetup.ffType;
+    const restoredSpec = FLIP_FLOP_SPECS[recType];
     setFfType(recType);
     setQState(0);
     setForbiddenState(false);
+    setClockCount(0);
     setLastTransition(null);
+    setTimingSamples([]);
     setPreN(1);
     setClrN(1);
-    setStatusMsg(`Restored recorded flip-flop setup: ${FLIP_FLOP_SPECS[recType].shortName}.`);
+    setStatusMsg(
+      `Restored recorded flip-flop setup: ${restoredSpec.shortName} (${restoredSpec.edgeLabel}).`
+    );
   };
 
   const handleTogglePreN = () => {
@@ -271,7 +294,7 @@ export const SequentialFlipFlopsPage: React.FC<ExperimentPageProps> = ({ onBackH
   };
 
   const calculationSteps: CalculationStep[] = useMemo(() => {
-    if (readings.length === 0) return [];
+    if (!summary.unlocked || readings.length === 0) return [];
     return [
       {
         title: `1. Characteristic Equation for ${recSpec.shortName}`,
@@ -391,7 +414,7 @@ export const SequentialFlipFlopsPage: React.FC<ExperimentPageProps> = ({ onBackH
             ]
       }
       calculationSteps={calculationSteps}
-      calculationSummary={[summary.verdict]}
+      calculationSummary={summary.unlocked ? [summary.verdict] : []}
       graph={printGraphConfig}
     />
   );
@@ -819,6 +842,8 @@ export const SequentialFlipFlopsPage: React.FC<ExperimentPageProps> = ({ onBackH
       <CalculationSection
         formula="D: Q_next = D  |  JK: Q_next = J·Q' + K'·Q  |  T: Q_next = T ⊕ Q  |  SR: S = R = 1 Forbidden"
         steps={calculationSteps}
+        locked={!summary.unlocked}
+        lockNotice={`Record at least ${FLIP_FLOP_MIN_READINGS} distinct input/state transitions to unlock truth-table verification calculations.`}
         emptyText="Switch +5 V Power ON, apply clock edges, and record truth-table transitions above to inspect characteristic-equation verification."
       />
 

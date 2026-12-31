@@ -160,8 +160,8 @@ export const MuxDemuxPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
   const isRecordedDemux = (summary.recordedMode ?? mode) === 'demux';
 
   const calculationSteps = useMemo<CalculationStep[]>(() => {
-    if (readings.length === 0) return [];
-    const last = summary.sortedReadings[summary.sortedReadings.length - 1];
+    if (!summary.isUnlocked || readings.length === 0) return [];
+    const last = readings[readings.length - 1];
     const minterm =
       last.selectCode === '00'
         ? "S₁'·S₀'"
@@ -199,7 +199,7 @@ export const MuxDemuxPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
     }
 
     return steps;
-  }, [readings.length, summary]);
+  }, [readings, summary]);
 
   const calculationSummary = useMemo<string[]>(() => {
     if (!summary.isUnlocked || summary.logicErrorPct === null) return [];
@@ -674,6 +674,8 @@ export const MuxDemuxPage: React.FC<ExperimentPageProps> = ({ onBackHome }) => {
         formula={recordedModeSpec.formula}
         steps={calculationSteps}
         summaryLines={calculationSummary}
+        locked={!summary.isUnlocked}
+        lockNotice={summary.unlockReason ?? undefined}
         emptyText="Switch Power ON and record truth-table states for at least 3 distinct select addresses (S₁S₀) to verify Boolean routing."
       />
 

@@ -137,13 +137,51 @@ export interface CounterReading {
 
 export interface CounterSummary {
   count: number;
+  rippleCount: number;
+  syncCount: number;
+  modulusCount: number;
   unlocked: boolean;
+  unlockReason: string | null;
   recordedSetup: CounterSetup;
   setupMismatch: boolean;
   meanPercentError: number;
   fastestSyncDelayNs: number | null;
   slowestRippleDelayNs: number | null;
   verdict: string;
+}
+
+/** True when counter uses truncated non-power-of-two modulus (e.g. Mod-10, Mod-6, Mod-12). */
+export function isTruncatedModulusCounter(modulus: number, flipFlops: number): boolean {
+  return modulus < (1 << flipFlops);
+}
+
+/**
+ * Physically accurate frequency-division label for each flip-flop stage of a counter.
+ * Prevents Mod-10 (IC 7490), Mod-6, or Mod-12 MSB stages from being mislabelled as ÷16 or ÷8.
+ */
+export function getStageDivisionLabel(spec: CounterSpec, stageIdx: number): string {
+  const isMsb = stageIdx === spec.flipFlops - 1;
+  if (!isTruncatedModulusCounter(spec.modulus, spec.flipFlops)) {
+    return `÷${1 << (stageIdx + 1)}`;
+  }
+  if (isMsb) {
+    return `÷${spec.modulus}`;
+  }
+  if (spec.id === 'decade-mod10-7490') {
+    if (stageIdx === 0) return '÷2';
+    if (stageIdx === 1) return 'BCD (2)';
+    if (stageIdx === 2) return 'BCD (4)';
+  }
+  if (spec.id === 'mod6-ripple-7493') {
+    if (stageIdx === 0) return '÷2';
+    if (stageIdx === 1) return 'Mod-6 (2)';
+  }
+  if (spec.id === 'sync-mod12-jk') {
+    if (stageIdx === 0) return '÷2';
+    if (stageIdx === 1) return '÷4';
+    if (stageIdx === 2) return 'Mod-12 (4)';
+  }
+  return `÷${1 << (stageIdx + 1)}`;
 }
 
 /** Computes minimum flip-flops n = ceil(log2(N)) required for modulus N. */
@@ -221,7 +259,33 @@ export function summarizeCounterReadings(
   const setupMismatch =
     readings.length > 0 && Math.abs(recordedSetup.clockFreqKHz - activeSetup.clockFreqKHz) > 1e-6;
   const count = readings.length;
-  const unlocked = count >= COUNTER_MIN_READINGS;
+  const rippleCount = readings.filter((r) => r.architecture === 'asynchronous').length;
+  const syncCount = readings.filter((r) => r.architecture === 'synchronous').length;
+  const modulusCount = readings.filter((r) =>
+    isTruncatedModulusCounter(r.modulus, r.flipFlops)
+  ).length;
+
+  const missingCategories: string[] = [];
+  if (rippleCount < 1) missingCategories.push('≥1 ripple counter (e.g. 4-Bit Ripple 7493)');
+  if (syncCount < 1) missingCategories.push('≥1 synchronous counter (e.g. 4-Bit Sync JK)');
+  if (modulusCount < 1)
+    missingCategories.push('≥1 truncated modulus counter (Mod-10 Decade 7490, Mod-6, or Mod-12)');
+
+  const unlocked =
+    count >= COUNTER_MIN_READINGS && rippleCount >= 1 && syncCount >= 1 && modulusCount >= 1;
+
+  let unlockReason: string | null = null;
+  if (!unlocked) {
+    const parts: string[] = [];
+    if (count < COUNTER_MIN_READINGS) {
+      parts.push(`at least ${COUNTER_MIN_READINGS} distinct counter designs (current: ${count}/${COUNTER_MIN_READINGS})`);
+    }
+    if (missingCategories.length > 0) {
+      parts.push(`covering ${missingCategories.join(', ')}`);
+    }
+    unlockReason = `Record ${parts.join(' ')} after verifying a full wrap-around cycle for each counter to unlock Result.`;
+  }
+
   const meanPercentError =
     count > 0 ? readings.reduce((s, r) => s + r.percentError, 0) / count : 0;
 
@@ -236,7 +300,8 @@ export function summarizeCounterReadings(
   const slowestRippleDelayNs = rippleDelays.length > 0 ? Math.max(...rippleDelays) : null;
 
   const verdict = !unlocked
-    ? `Record at least ${COUNTER_MIN_READINGS} distinct counter designs to unlock frequency-division and propagation-delay analysis.`
+    ? unlockReason ??
+      `Record at least ${COUNTER_MIN_READINGS} distinct counter designs (≥1 ripple, ≥1 synchronous, ≥1 truncated modulus) to unlock frequency-division and propagation-delay analysis.`
     : `Verified ${count} counter circuits at f_clock = ${recordedSetup.clockFreqKHz} kHz with mean frequency-division error ${meanPercentError.toFixed(
         3
       )}%.${
@@ -249,7 +314,11 @@ export function summarizeCounterReadings(
 
   return {
     count,
+    rippleCount,
+    syncCount,
+    modulusCount,
     unlocked,
+    unlockReason,
     recordedSetup,
     setupMismatch,
     meanPercentError,

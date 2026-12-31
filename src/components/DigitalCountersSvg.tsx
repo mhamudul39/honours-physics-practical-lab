@@ -3,6 +3,7 @@ import {
   COUNTER_SPECS,
   countToBits,
   formatBinary,
+  getStageDivisionLabel,
   type CounterMeasurement,
   type CounterTypeId,
 } from '../utils/digitalCounters';
@@ -240,7 +241,7 @@ export const DigitalCountersSvg: React.FC<DigitalCountersSvgProps> = ({
                   fontSize="10"
                   fontFamily="monospace"
                 >
-                  ÷{1 << (stageIdx + 1)}
+                  {getStageDivisionLabel(spec, stageIdx)}
                 </text>
 
                 {/* Synchronous tap up from common bus */}

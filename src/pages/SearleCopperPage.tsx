@@ -306,7 +306,7 @@ export const SearleCopperPage: React.FC<SearleCopperPageProps> = ({
   };
 
   const calculationSteps = useMemo<CalculationStep[]>(() => {
-    if (readings.length === 0) return [];
+    if (!resultUnlocked || readings.length === 0) return [];
     const dM = summary.diameterCm / 100;
     const lM = summary.lengthCm / 100;
 

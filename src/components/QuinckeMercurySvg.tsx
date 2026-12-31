@@ -258,11 +258,11 @@ export const QuinckeMercurySvg: React.FC<QuinckeMercurySvgProps> = ({
       <HighlightGroup partKey="lampScale">
         <g>
           {/* Soft light cone toward mercury drop */}
-          <polygon points="78,96 205,190 150,248 64,112" fill="url(#qmLampGlow)" />
+          <polygon points="78,104 205,194 150,250 64,120" fill="url(#qmLampGlow)" />
           {/* Lamp housing */}
-          <rect x="38" y="70" width="38" height="24" rx="4" fill="#334155" stroke="#94a3b8" strokeWidth="1.2" transform="rotate(28 57 82)" />
-          <circle cx="72" cy="96" r="5" fill="#fde68a" />
-          <text x="36" y="62" fill="#94a3b8" fontSize="11" fontFamily="IBM Plex Mono, monospace">
+          <rect x="38" y="78" width="38" height="24" rx="4" fill="#334155" stroke="#94a3b8" strokeWidth="1.2" transform="rotate(28 57 90)" />
+          <circle cx="72" cy="104" r="5" fill="#fde68a" />
+          <text x="28" y="56" fill="#cbd5e1" fontSize="11" fontFamily="IBM Plex Mono, monospace" fontWeight="600">
             Side Lamp
           </text>
         </g>

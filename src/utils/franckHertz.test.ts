@@ -30,6 +30,7 @@ test('franck-hertz detects successive mercury peaks near 4.90 V spacing and free
   assert.equal(summary.totalReadings, 4);
   assert.ok(summary.totalReadings > FH_MIN_READINGS);
   assert.equal(summary.detectedPeaks.length, 3);
+  assert.equal(summary.detectedDips.length, 1);
   assert.ok(summary.meanExcitationV !== null);
   assert.ok(
     Math.abs(summary.meanExcitationV! - 4.9) < 0.15,

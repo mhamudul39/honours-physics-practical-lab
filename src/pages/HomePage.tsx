@@ -2149,7 +2149,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
 
         <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
           {entry.formula && (
-            <div className="text-[11px] font-mono text-slate-400 break-words">
+            <div className="text-xs font-mono text-slate-400 leading-relaxed break-words">
               {entry.formula}
             </div>
           )}
@@ -2174,8 +2174,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectExperiment }) => {
       <SiteHeader activeRoute="home" />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 sm:space-y-10">
-        {/* Lab of the Day — Daily Rotating Featured Ready Experiment */}
-        {featuredExperiment && (
+        {/* Lab of the Day — Daily Rotating Featured Ready Experiment (hidden during zero-match search) */}
+        {featuredExperiment && !(isSearching && visibleCourseSections.length === 0) && (
           <section
             data-testid="todays-lab-card"
             aria-label="Lab of the Day"

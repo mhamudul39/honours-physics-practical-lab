@@ -173,12 +173,12 @@ export const BandGapSemiconductorGraph: React.FC<BandGapSemiconductorGraphProps>
           ))}
 
           {/* Slope & E_g Badge in upper-right clear region (line slopes downward left-to-right) */}
-          {fitLine && summary.slopePer1000InvT !== null && summary.measuredEgEv !== null && (
+          {summary.isUnlocked && fitLine && summary.slopePer1000InvT !== null && summary.measuredEgEv !== null && (
             <g data-testid="bg-slope-badge">
               <rect
-                x={W - pad.right - 252}
+                x={W - pad.right - 294}
                 y={pad.top + 8}
-                width="244"
+                width="286"
                 height="22"
                 rx="5"
                 fill="#0f172a"
@@ -186,15 +186,15 @@ export const BandGapSemiconductorGraph: React.FC<BandGapSemiconductorGraphProps>
                 strokeWidth="1.2"
               />
               <text
-                x={W - pad.right - 130}
+                x={W - pad.right - 151}
                 y={pad.top + 23}
                 textAnchor="middle"
                 fill="#fde68a"
-                fontSize="9.8"
+                fontSize="9.6"
                 fontFamily="monospace"
                 fontWeight="700"
               >
-                Slope = {summary.slopePer1000InvT.toFixed(3)} · E_g = {summary.measuredEgEv.toFixed(3)} eV
+                Slope = {summary.slopePer1000InvT.toFixed(3)}×10³ K · E_g = {summary.measuredEgEv.toFixed(3)} eV
               </text>
             </g>
           )}

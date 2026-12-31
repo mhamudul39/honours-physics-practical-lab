@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Home, Loader2, MessageSquare } from 'lucide-react';
 import { SHARE_TEXTS } from '../data/sharedTexts';
 import { getExperimentById } from '../data/experimentsRegistry';
@@ -17,12 +17,28 @@ import { StepByStepGuideSection } from './StepByStepGuideSection';
 const ApparatusHighlightContext = createContext<string | null>(null);
 const ExperimentIdContext = createContext<string | null>(null);
 
+interface ResultLockContextValue {
+  isLocked: boolean;
+  lockMessage: string | null;
+  reportLockState: (locked: boolean, message: string | null) => void;
+}
+
+const ResultLockContext = createContext<ResultLockContextValue>({
+  isLocked: false,
+  lockMessage: null,
+  reportLockState: () => {},
+});
+
 export function useApparatusHighlight(): string | null {
   return useContext(ApparatusHighlightContext);
 }
 
 export function useShellExperimentId(): string | null {
   return useContext(ExperimentIdContext);
+}
+
+export function useResultLockState(): ResultLockContextValue {
+  return useContext(ResultLockContext);
 }
 
 interface HighlightGroupProps {
@@ -87,6 +103,10 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
   reportModal,
 }) => {
   const [highlightedPart, setHighlightedPart] = useState<string | null>(null);
+  const [resultLock, setResultLock] = useState<{ isLocked: boolean; lockMessage: string | null }>({
+    isLocked: false,
+    lockMessage: null,
+  });
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
   const [loadedGuide, setLoadedGuide] = useState<ExperimentLearningGuide | undefined>(() =>
@@ -94,6 +114,23 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
   );
   const shellRootRef = useRef<HTMLDivElement>(null);
   const navigate = useAppNavigate();
+
+  const reportLockState = useCallback((isLocked: boolean, lockMessage: string | null) => {
+    setResultLock((prev) =>
+      prev.isLocked === isLocked && prev.lockMessage === lockMessage
+        ? prev
+        : { isLocked, lockMessage }
+    );
+  }, []);
+
+  const resultLockContextValue = useMemo(
+    () => ({
+      isLocked: resultLock.isLocked,
+      lockMessage: resultLock.lockMessage,
+      reportLockState,
+    }),
+    [resultLock.isLocked, resultLock.lockMessage, reportLockState]
+  );
 
   useEffect(() => {
     if (learningGuide) {
@@ -155,7 +192,8 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
 
   return (
     <ExperimentIdContext.Provider value={experimentId}>
-      <ApparatusHighlightContext.Provider value={highlightedPart}>
+      <ResultLockContext.Provider value={resultLockContextValue}>
+        <ApparatusHighlightContext.Provider value={highlightedPart}>
         <div
           ref={shellRootRef}
           className="experiment-shell-root min-h-screen bg-[#0b1120] text-slate-100 overflow-x-clip"
@@ -356,6 +394,7 @@ export const ExperimentShell: React.FC<ExperimentShellProps> = ({
           {reportModal}
         </div>
       </ApparatusHighlightContext.Provider>
+      </ResultLockContext.Provider>
     </ExperimentIdContext.Provider>
   );
 };

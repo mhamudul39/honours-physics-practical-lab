@@ -15,7 +15,7 @@ import {
   submitFeedback,
 } from './feedbackSubmit';
 
-test('constants target physicslabbd@gmail.com, FormSubmit AJAX endpoint, and 5s/60s timing thresholds', () => {
+test('constants target physicslabbd@gmail.com, FormSubmit AJAX endpoint, and 5s/90s timing thresholds', () => {
   assert.equal(CONTACT_EMAIL, 'physicslabbd@gmail.com');
   assert.equal(CONTACT_MAILTO_HREF, 'mailto:physicslabbd@gmail.com');
   assert.equal(
@@ -23,7 +23,7 @@ test('constants target physicslabbd@gmail.com, FormSubmit AJAX endpoint, and 5s/
     'https://formsubmit.co/ajax/physicslabbd@gmail.com'
   );
   assert.equal(FEEDBACK_SLOW_NOTICE_MS, 5000);
-  assert.equal(FEEDBACK_TIMEOUT_MS, 60000);
+  assert.equal(FEEDBACK_TIMEOUT_MS, 90000);
   assert.equal(
     FEEDBACK_SLOW_NOTICE_TEXT,
     'Still sending... this can take a little while, please keep this page open.'

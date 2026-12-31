@@ -152,7 +152,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
   const resultUnlocked = hasEnoughReadings(distinctCount);
 
   const calculationSteps = useMemo<CalculationStep[]>(() => {
-    if (readings.length === 0) return [];
+    if (!resultUnlocked || readings.length === 0) return [];
     const muStep: CalculationStep = {
       title: `Active Wire Linear Mass Density μ (${activeMaterial.nameEn}, d = ${diameterMm.toFixed(2)} mm)`,
       expression: `μ = (π d² / 4) · ρ = (π × (${(diameterMm / 1000).toExponential(2)} m)² / 4) × ${activeMaterial.densityKgM3} kg/m³`,
@@ -171,7 +171,7 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
       };
     });
     return [muStep, ...rowSteps];
-  }, [readings, activeMaterial, diameterMm, wireMu]);
+  }, [resultUnlocked, readings, activeMaterial, diameterMm, wireMu]);
 
   const calculationSummary = useMemo<string[]>(() => {
     if (!resultUnlocked || summary.averageFreqErrorPct === null) {
@@ -440,15 +440,9 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
   const plotH = GH - padT - padB;
   const invVals = readings.map((r) => r.invLengthM);
   const nVals = readings.map((r) => r.frequencyHz);
-  const invAxis =
-    invVals.length > 0
-      ? buildAlignedAxis(
-          Math.max(0.5, Math.min(...invVals) - 0.35),
-          Math.max(...invVals) + 0.35,
-          5,
-          { clampMinZero: true, minSpan: 1.0 }
-        )
-      : buildAlignedAxis(1.0, 5.0, 4, { fixedStep: 1.0 });
+  // Cover full bridge slider span (15–90 cm => 1/ℓ = 1.11–6.67 m⁻¹) with uniform 1.0 m⁻¹ ticks (1.0, 2.0, ..., 7.0)
+  const invUpper = invVals.length > 0 ? Math.max(7.0, Math.ceil(Math.max(...invVals))) : 7.0;
+  const invAxis = buildAlignedAxis(1.0, invUpper, 6, { fixedStep: 1.0 });
   const invMin = invAxis.min;
   const invMax = invAxis.max;
   const invTicks = invAxis.ticks;
@@ -457,25 +451,16 @@ export const SonometerPage: React.FC<SonometerPageProps> = ({
   const lineEndInv = invMax;
   const lineStartN = calculateWireFrequencyHz(100 / lineStartInv, massKg, wireMu);
   const lineEndN = calculateWireFrequencyHz(100 / lineEndInv, massKg, wireMu);
-  const minAllN =
-    nVals.length > 0
-      ? resultUnlocked
-        ? Math.min(...nVals, lineStartN)
-        : Math.min(...nVals)
-      : 100;
   const maxAllN =
     nVals.length > 0
       ? resultUnlocked
         ? Math.max(...nVals, lineEndN)
         : Math.max(...nVals)
       : 650;
-  const nAxis =
-    nVals.length > 0
-      ? buildAlignedAxis(Math.max(0, minAllN - 30), maxAllN + 30, 5, {
-          clampMinZero: true,
-          minSpan: 100,
-        })
-      : buildAlignedAxis(100, 700, 6, { fixedStep: 100 });
+  const nAxis = buildAlignedAxis(0, Math.max(650, maxAllN + 30), 6, {
+    clampMinZero: true,
+    minSpan: 100,
+  });
   const nMin = nAxis.min;
   const nMax = nAxis.max;
   const nTicks = nAxis.ticks;

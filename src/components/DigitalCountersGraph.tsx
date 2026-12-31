@@ -2,6 +2,8 @@ import React from 'react';
 import {
   COUNTER_SPECS,
   countToBits,
+  formatBinary,
+  getStageDivisionLabel,
   type CounterTypeId,
 } from '../utils/digitalCounters';
 
@@ -38,7 +40,7 @@ export const DigitalCountersGraph: React.FC<DigitalCountersGraphProps> = ({
       const colors = ['#38bdf8', '#10b981', '#a78bfa', '#f472b6'];
       return {
         id: `q${bitIdx}`,
-        label: `Q_${bitIdx} (÷${1 << (bitIdx + 1)})`,
+        label: `Q_${bitIdx} (${getStageDivisionLabel(spec, bitIdx)})`,
         color: colors[bitIdx % colors.length],
         yHi: top,
         yLo: top + 30,
@@ -236,7 +238,7 @@ export const DigitalCountersGraph: React.FC<DigitalCountersGraphProps> = ({
             fontFamily="monospace"
             fontWeight="700"
           >
-            Clock Pulse Number (Red dashed line at Pulse {N} = Wrap-Around to 0000)
+            Clock Pulse Number (Red dashed line at Pulse {N} = Wrap-Around to {formatBinary(0, spec.flipFlops)})
           </text>
         </svg>
       </div>

@@ -244,11 +244,11 @@ export const SequentialFlipFlopsSvg: React.FC<SequentialFlipFlopsSvgProps> = ({
         </g>
 
         {/* Connecting Wires Left -> IC */}
-        <line x1="252" y1="139" x2="348" y2="165" stroke={wireColor(inA === 1)} strokeWidth="2.4" />
+        <line x1="252" y1="139" x2="336" y2="172" stroke={wireColor(inA === 1)} strokeWidth="2.4" />
         {spec.inputBLabel && (
-          <line x1="252" y1="199" x2="348" y2="275" stroke={wireColor(inB === 1)} strokeWidth="2.4" />
+          <line x1="252" y1="199" x2="336" y2="275" stroke={wireColor(inB === 1)} strokeWidth="2.4" />
         )}
-        <line x1="252" y1="271" x2="348" y2="220" stroke={powerOn ? '#f59e0b' : '#334155'} strokeWidth="2.4" />
+        <line x1="252" y1="271" x2="336" y2="224" stroke={powerOn ? '#f59e0b' : '#334155'} strokeWidth="2.4" />
 
         {/* Center: Flip-Flop IC Block */}
         <g data-part="flipFlopIC">
@@ -298,9 +298,9 @@ export const SequentialFlipFlopsSvg: React.FC<SequentialFlipFlopsSvgProps> = ({
 
           {/* Main IC Body */}
           <rect
-            x="348"
+            x="336"
             y="134"
-            width="192"
+            width="216"
             height="172"
             rx="12"
             fill="#111c33"
@@ -309,10 +309,10 @@ export const SequentialFlipFlopsSvg: React.FC<SequentialFlipFlopsSvgProps> = ({
           />
           <text
             x="444"
-            y="165"
+            y="155"
             textAnchor="middle"
             fill="#38bdf8"
-            fontSize="13.5"
+            fontSize="12.5"
             fontFamily="monospace"
             fontWeight="700"
           >
@@ -320,46 +320,57 @@ export const SequentialFlipFlopsSvg: React.FC<SequentialFlipFlopsSvgProps> = ({
           </text>
           <text
             x="444"
-            y="184"
+            y="172"
             textAnchor="middle"
             fill="#94a3b8"
-            fontSize="10.5"
+            fontSize="10.2"
             fontFamily="monospace"
           >
             {spec.icNumber}
           </text>
+          <text
+            x="444"
+            y="189"
+            textAnchor="middle"
+            fill="#fbbf24"
+            fontSize="9.8"
+            fontFamily="monospace"
+            fontWeight="600"
+          >
+            {spec.edgeLabel}
+          </text>
 
           {/* Left Pin Labels */}
-          <text x="362" y="170" fill="#e2e8f0" fontSize="13" fontFamily="monospace" fontWeight="700">
+          <text x="348" y="177" fill="#e2e8f0" fontSize="13" fontFamily="monospace" fontWeight="700">
             {spec.inputALabel}
           </text>
           {spec.inputBLabel && (
-            <text x="362" y="280" fill="#e2e8f0" fontSize="13" fontFamily="monospace" fontWeight="700">
+            <text x="348" y="280" fill="#e2e8f0" fontSize="13" fontFamily="monospace" fontWeight="700">
               {spec.inputBLabel}
             </text>
           )}
 
           {/* Clock Edge Triangle (+ bubble if falling edge) */}
-          <polygon points="348,211 364,220 348,229" fill="none" stroke="#fbbf24" strokeWidth="1.8" />
+          <polygon points="336,215 352,224 336,233" fill="none" stroke="#fbbf24" strokeWidth="1.8" />
           {spec.edgeType === 'falling' && (
-            <circle cx="342" cy="220" r="4.5" fill="#071022" stroke="#fbbf24" strokeWidth="1.8" />
+            <circle cx="330" cy="224" r="4.5" fill="#071022" stroke="#fbbf24" strokeWidth="1.8" />
           )}
-          <text x="370" y="224" fill="#fbbf24" fontSize="11.5" fontFamily="monospace" fontWeight="700">
+          <text x="358" y="228" fill="#fbbf24" fontSize="11.5" fontFamily="monospace" fontWeight="700">
             CLK
           </text>
 
           {/* Right Pin Labels */}
-          <text x="526" y="180" textAnchor="end" fill="#6ee7b7" fontSize="13" fontFamily="monospace" fontWeight="700">
+          <text x="540" y="180" textAnchor="end" fill="#6ee7b7" fontSize="13" fontFamily="monospace" fontWeight="700">
             Q
           </text>
-          <text x="526" y="274" textAnchor="end" fill="#cbd5e1" fontSize="13" fontFamily="monospace" fontWeight="700">
+          <text x="540" y="274" textAnchor="end" fill="#cbd5e1" fontSize="13" fontFamily="monospace" fontWeight="700">
             Q&apos;
           </text>
 
           {/* State badge inside IC */}
           <rect
             x="384"
-            y="240"
+            y="246"
             width="120"
             height="30"
             rx="6"
@@ -368,7 +379,7 @@ export const SequentialFlipFlopsSvg: React.FC<SequentialFlipFlopsSvgProps> = ({
           />
           <text
             x="444"
-            y="260"
+            y="266"
             textAnchor="middle"
             fill={powerOn ? (forbidden ? '#fda4af' : '#34d399') : '#64748b'}
             fontSize="11.5"
@@ -381,7 +392,7 @@ export const SequentialFlipFlopsSvg: React.FC<SequentialFlipFlopsSvgProps> = ({
 
         {/* Connecting Wires IC -> Output LEDs */}
         <line
-          x1="540"
+          x1="552"
           y1="175"
           x2="636"
           y2="175"
@@ -389,7 +400,7 @@ export const SequentialFlipFlopsSvg: React.FC<SequentialFlipFlopsSvgProps> = ({
           strokeWidth="2.8"
         />
         <line
-          x1="540"
+          x1="552"
           y1="269"
           x2="636"
           y2="269"
@@ -500,13 +511,23 @@ export const SequentialFlipFlopsSvg: React.FC<SequentialFlipFlopsSvgProps> = ({
 
           <text
             x="747"
-            y="348"
+            y="344"
             textAnchor="middle"
-            fill="#94a3b8"
+            fill="#cbd5e1"
             fontSize="10.5"
             fontFamily="monospace"
           >
-            {spec.characteristicEq.slice(0, 26)}
+            {ffType === 'sr' ? "Q_next = S + R'·Q" : spec.characteristicEq}
+          </text>
+          <text
+            x="747"
+            y="364"
+            textAnchor="middle"
+            fill={ffType === 'sr' ? '#fda4af' : '#94a3b8'}
+            fontSize="9.8"
+            fontFamily="monospace"
+          >
+            {ffType === 'sr' ? 'S = R = 1 Forbidden' : spec.edgeLabel}
           </text>
         </g>
       </svg>

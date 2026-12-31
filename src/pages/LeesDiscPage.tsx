@@ -621,8 +621,8 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                 <circle cx="268" cy="36" r="3.5" fill="none" stroke="#cbd5e1" strokeWidth="1.6" />
                 <circle cx="492" cy="36" r="3.5" fill="none" stroke="#cbd5e1" strokeWidth="1.6" />
                 {/* Taut suspension cords from crossbar hooks down to brass disc side lugs */}
-                <line x1="268" y1="39.5" x2="268" y2="236" stroke="#cbd5e1" strokeWidth="1.8" />
-                <line x1="492" y1="39.5" x2="492" y2="236" stroke="#cbd5e1" strokeWidth="1.8" />
+                <line x1="268" y1="39.5" x2="268" y2="225" stroke="#cbd5e1" strokeWidth="1.8" />
+                <line x1="492" y1="39.5" x2="492" y2="225" stroke="#cbd5e1" strokeWidth="1.8" />
               </g>
 
               {/* Heating/Idle Setup: Steam Chamber + Specimen Disc + Thermometer 1 + Burner */}
@@ -696,11 +696,11 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
 
               {/* Heavy Brass Disc (always suspended via bolted brass side lugs) */}
               <HighlightGroup partKey="disc">
-                {/* Side suspension lugs & eyelet rings welded to brass disc */}
-                <rect x="263" y="233" width="15" height="12" rx="2" fill="url(#ldBrass)" stroke="#78350f" strokeWidth="1.2" />
-                <circle cx="268" cy="239" r="3.2" fill="#0d1526" stroke="#fde68a" strokeWidth="1.4" />
-                <rect x="482" y="233" width="15" height="12" rx="2" fill="url(#ldBrass)" stroke="#78350f" strokeWidth="1.2" />
-                <circle cx="492" cy="239" r="3.2" fill="#0d1526" stroke="#fde68a" strokeWidth="1.4" />
+                {/* Side suspension lugs & eyelet rings welded to upper shoulders of brass disc */}
+                <rect x="263" y="222" width="15" height="12" rx="2" fill="url(#ldBrass)" stroke="#78350f" strokeWidth="1.2" />
+                <circle cx="268" cy="228" r="3.2" fill="#0d1526" stroke="#fde68a" strokeWidth="1.4" />
+                <rect x="482" y="222" width="15" height="12" rx="2" fill="url(#ldBrass)" stroke="#78350f" strokeWidth="1.2" />
+                <circle cx="492" cy="228" r="3.2" fill="#0d1526" stroke="#fde68a" strokeWidth="1.4" />
                 <rect
                   x="276"
                   y="220"
@@ -711,47 +711,69 @@ export const LeesDiscPage: React.FC<LeesDiscPageProps> = ({ onBackHome }) => {
                   stroke="#78350f"
                   strokeWidth="1.6"
                 />
-                <text x="380" y="244" textAnchor="middle" fill="#1c1917" fontSize="13.4" fontWeight="700">
+                {/* Machined thermometer well on right edge of brass disc */}
+                <rect x="454" y="240" width="30" height="12" rx="3" fill="#451a03" stroke="#b45309" strokeWidth="1" />
+                <text x="372" y="244" textAnchor="middle" fill="#1c1917" fontSize="13.4" fontWeight="700">
                   {LEES_TEXTS.labels.disc}
                 </text>
               </HighlightGroup>
 
-              {/* Thermometers: T1 hidden during cooling; T2 always inserted in brass disc */}
+              {/* Thermometers: T1 seated directly in steam chamber well; T2 seated directly in brass disc well */}
               <HighlightGroup partKey="thermometer">
                 {!isCooling && (
-                  <g transform="translate(116, 86)" data-testid="lees-thermometer-1">
-                    <rect x="0" y="0" width="24" height="122" rx="12" fill="#e2e8f0" stroke="#475569" strokeWidth="1.4" />
-                    <rect x="8" y={102 - t1FillH} width="8" height={t1FillH} rx="3" fill="#dc2626" />
-                    <circle cx="12" cy="108" r="7" fill="#dc2626" />
-                    <line x1="24" y1="84" x2="160" y2="84" stroke="#ef4444" strokeWidth="2" strokeDasharray="3 3" />
-                    <text x="12" y="-12" textAnchor="middle" fill="#fca5a5" fontSize="12.4" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
-                      T1: {t1.toFixed(1)}°
+                  <g data-testid="lees-thermometer-1">
+                    {/* Machined thermometer pocket in left wall of steam chamber */}
+                    <rect x="276" y="176" width="28" height="12" rx="3" fill="#1e293b" stroke="#94a3b8" strokeWidth="1" />
+                    {/* Horizontal glass thermometer stem extending cleanly into chamber pocket */}
+                    <rect x="132" y="175" width="164" height="14" rx="7" fill="#e2e8f0" stroke="#475569" strokeWidth="1.3" />
+                    {/* Mercury column proportional to T1 */}
+                    <rect
+                      x={288 - Math.max(16, (t1FillH / 90) * 144)}
+                      y="179"
+                      width={Math.max(16, (t1FillH / 90) * 144)}
+                      height="6"
+                      rx="3"
+                      fill="#dc2626"
+                    />
+                    {/* Mercury bulb seated firmly INSIDE steam chamber well (no floating bulb) */}
+                    <circle cx="290" cy="182" r="5.5" fill="#dc2626" stroke="#991b1b" strokeWidth="1" />
+                    <text x="196" y="167" textAnchor="middle" fill="#fca5a5" fontSize="12" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                      T1: {t1.toFixed(1)}°C
                     </text>
-                    <text x="12" y="142" textAnchor="middle" fill="#e2e8f0" fontSize="11.6" fontWeight="600">
-                      {LEES_TEXTS.labels.thermometer} 1
+                    <text x="150" y="205" textAnchor="middle" fill="#cbd5e1" fontSize="10.8" fontWeight="600">
+                      {LEES_TEXTS.labels.thermometer} 1 (in Steam Chamber)
                     </text>
                   </g>
                 )}
 
-                <g transform="translate(558, 178)" data-testid="lees-thermometer-2">
+                <g data-testid="lees-thermometer-2">
+                  {/* Horizontal glass thermometer stem inserted directly into brass disc pocket */}
                   <rect
-                    x="0"
-                    y="0"
-                    width="24"
-                    height="122"
-                    rx="12"
+                    x="462"
+                    y="239"
+                    width="148"
+                    height="14"
+                    rx="7"
                     fill="#e2e8f0"
                     stroke={isCooling ? '#38bdf8' : '#475569'}
-                    strokeWidth={isCooling ? '2' : '1.4'}
+                    strokeWidth={isCooling ? '1.8' : '1.3'}
                   />
-                  <rect x="8" y={102 - t2FillH} width="8" height={t2FillH} rx="3" fill="#0284c7" />
-                  <circle cx="12" cy="108" r="7" fill="#0284c7" />
-                  <line x1="-74" y1="62" x2="0" y2="62" stroke="#38bdf8" strokeWidth="2" strokeDasharray="3 3" />
-                  <text x="12" y="-12" textAnchor="middle" fill="#bae6fd" fontSize="12.4" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
-                    {isCooling ? `T_disc: ${t2.toFixed(1)}°` : `T2: ${t2.toFixed(1)}°`}
+                  {/* Blue/mercury column proportional to T2 */}
+                  <rect
+                    x="468"
+                    y="243"
+                    width={Math.max(16, (t2FillH / 90) * 130)}
+                    height="6"
+                    rx="3"
+                    fill="#0284c7"
+                  />
+                  {/* Thermometer bulb seated firmly INSIDE brass disc pocket (never floating) */}
+                  <circle cx="468" cy="246" r="5.5" fill="#0284c7" stroke="#075985" strokeWidth="1" />
+                  <text x="546" y="229" textAnchor="middle" fill="#bae6fd" fontSize="12" fontFamily="IBM Plex Mono, monospace" fontWeight="700">
+                    {isCooling ? `T_disc: ${t2.toFixed(1)}°C` : `T2: ${t2.toFixed(1)}°C`}
                   </text>
-                  <text x="12" y="142" textAnchor="middle" fill="#e2e8f0" fontSize="11.6" fontWeight="600">
-                    {isCooling ? 'Disc Temp (T2)' : `${LEES_TEXTS.labels.thermometer} 2`}
+                  <text x="546" y="270" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="600">
+                    {isCooling ? 'Disc Temp (T2)' : `${LEES_TEXTS.labels.thermometer} 2 (in Brass Disc)`}
                   </text>
                 </g>
               </HighlightGroup>

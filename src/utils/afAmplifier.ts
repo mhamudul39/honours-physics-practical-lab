@@ -41,14 +41,15 @@ export const AF_STAGES: Record<AfStageId, AfStageSpec> = {
   },
 };
 
-export const AF_FREQ_MIN_HZ = 20;
+export const AF_FREQ_MIN_HZ = 10;
 export const AF_FREQ_MAX_HZ = 200000;
 export const AF_VIN_MIN_MV = 10;
 export const AF_VIN_MAX_MV = 40;
-export const AF_MIN_READINGS = 3;
+export const AF_MIN_READINGS = 5;
+export const AF_MIN_SIDE_POINTS = 2;
 
 export const AF_PRESET_FREQUENCIES_HZ = [
-  20, 40, 80, 200, 1000, 5000, 20000, 40000, 80000, 150000,
+  10, 20, 40, 80, 200, 1000, 5000, 20000, 40000, 80000, 150000, 200000,
 ] as const;
 
 export interface AfLiveState {
@@ -84,6 +85,9 @@ export interface AfValidationResult {
 export interface AfSummary {
   totalReadings: number;
   minReadingsRequired: number;
+  lowSideCount: number;
+  highSideCount: number;
+  minSidePointsRequired: number;
   recordedStageId: AfStageId | null;
   stageMismatch: boolean;
   isUnlocked: boolean;
@@ -275,9 +279,24 @@ export function computeAfSummary(
   const recordedStageId = totalReadings > 0 ? readings[0].stageId : null;
   const stageMismatch = recordedStageId !== null && recordedStageId !== activeStageId;
 
+  const sorted = [...readings].sort((a, b) => a.frequencyHz - b.frequencyHz);
+
+  // Midband peak from student's actual recorded points
+  let peakIdx = 0;
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i].gainDb > sorted[peakIdx].gainDb) {
+      peakIdx = i;
+    }
+  }
+  const lowSideCount = sorted.length > 0 ? peakIdx : 0;
+  const highSideCount = sorted.length > 0 ? sorted.length - 1 - peakIdx : 0;
+
   const lockedBase: AfSummary = {
     totalReadings,
     minReadingsRequired: AF_MIN_READINGS,
+    lowSideCount,
+    highSideCount,
+    minSidePointsRequired: AF_MIN_SIDE_POINTS,
     recordedStageId,
     stageMismatch,
     isUnlocked: false,
@@ -298,19 +317,10 @@ export function computeAfSummary(
   if (totalReadings < AF_MIN_READINGS) {
     return {
       ...lockedBase,
-      unlockReason: `Record at least ${AF_MIN_READINGS} distinct frequencies spanning low roll-off, midband, and high roll-off (${totalReadings}/${AF_MIN_READINGS} recorded).`,
+      unlockReason: `Record at least ${AF_MIN_READINGS} distinct frequencies with at least ${AF_MIN_SIDE_POINTS} points on each side of the midband peak crossing both −3 dB cutoffs (current: ${totalReadings}/${AF_MIN_READINGS} total · ${lowSideCount}/${AF_MIN_SIDE_POINTS} low-side · ${highSideCount}/${AF_MIN_SIDE_POINTS} high-side).`,
     };
   }
 
-  const sorted = [...readings].sort((a, b) => a.frequencyHz - b.frequencyHz);
-
-  // Midband peak from student's actual recorded points
-  let peakIdx = 0;
-  for (let i = 1; i < sorted.length; i++) {
-    if (sorted[i].gainDb > sorted[peakIdx].gainDb) {
-      peakIdx = i;
-    }
-  }
   const peakRow = sorted[peakIdx];
   const midbandGain = peakRow.voltageGain;
   const midbandGainDb = peakRow.gainDb;
@@ -350,10 +360,23 @@ export function computeAfSummary(
     }
   }
 
-  if (lowerCutoffHz === null || upperCutoffHz === null) {
+  const hasEnoughSides =
+    lowSideCount >= AF_MIN_SIDE_POINTS && highSideCount >= AF_MIN_SIDE_POINTS;
+
+  if (!hasEnoughSides || lowerCutoffHz === null || upperCutoffHz === null) {
     const missing: string[] = [];
-    if (lowerCutoffHz === null) missing.push('a low frequency below −3 dB (e.g. 20–40 Hz)');
-    if (upperCutoffHz === null) missing.push('a high frequency below −3 dB (e.g. 80–150 kHz)');
+    if (lowSideCount < AF_MIN_SIDE_POINTS) {
+      missing.push(
+        `at least ${AF_MIN_SIDE_POINTS} points below the midband peak (${lowSideCount}/${AF_MIN_SIDE_POINTS} low-side)`
+      );
+    }
+    if (highSideCount < AF_MIN_SIDE_POINTS) {
+      missing.push(
+        `at least ${AF_MIN_SIDE_POINTS} points above the midband peak (${highSideCount}/${AF_MIN_SIDE_POINTS} high-side)`
+      );
+    }
+    if (lowerCutoffHz === null) missing.push('a low frequency below −3 dB (e.g. 10–40 Hz)');
+    if (upperCutoffHz === null) missing.push('a high frequency below −3 dB (e.g. 80–200 kHz)');
     return {
       ...lockedBase,
       midbandGain,
@@ -361,7 +384,7 @@ export function computeAfSummary(
       cutoffLevelDb,
       lowerCutoffHz,
       upperCutoffHz,
-      unlockReason: `Record ${missing.join(' and ')} so both −3 dB cutoff frequencies lie strictly inside your measured curve.`,
+      unlockReason: `Record ${missing.join(' and ')} so both −3 dB cutoff frequencies and roll-off slopes are resolved on both sides of the peak.`,
     };
   }
 
@@ -378,6 +401,9 @@ export function computeAfSummary(
   return {
     totalReadings,
     minReadingsRequired: AF_MIN_READINGS,
+    lowSideCount,
+    highSideCount,
+    minSidePointsRequired: AF_MIN_SIDE_POINTS,
     recordedStageId,
     stageMismatch,
     isUnlocked: true,

@@ -31,8 +31,8 @@ export const SearleCopperGraphSection: React.FC<SearleCopperGraphSectionProps> =
 
   const { xMax, xTicks, yMax, yTicks } = useMemo(() => {
     const maxDataX = readings.reduce((acc, r) => Math.max(acc, r.flowRateGs), 0);
-    const rawXMax = readings.length > 0 ? Math.max(2, maxDataX * 1.15) : 5;
-    const xStep = rawXMax > 6 ? 2 : 1;
+    const rawXMax = Math.max(FLOW_RATE_LIMITS_GS.max, maxDataX);
+    const xStep = rawXMax > 5 ? 1.0 : 0.5;
     const niceXMax = Math.ceil(rawXMax / xStep) * xStep;
     const nextXTicks: number[] = [];
     for (let x = 0; x <= niceXMax + 0.001; x += xStep) {

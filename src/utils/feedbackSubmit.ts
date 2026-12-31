@@ -2,7 +2,7 @@ export const CONTACT_EMAIL = 'physicslabbd@gmail.com';
 export const CONTACT_MAILTO_HREF = `mailto:${CONTACT_EMAIL}`;
 export const FORMSUBMIT_AJAX_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
 export const FEEDBACK_SLOW_NOTICE_MS = 5_000;
-export const FEEDBACK_TIMEOUT_MS = 60_000;
+export const FEEDBACK_TIMEOUT_MS = 90_000;
 export const FEEDBACK_SLOW_NOTICE_TEXT =
   'Still sending... this can take a little while, please keep this page open.';
 export const FEEDBACK_TIMEOUT_MESSAGE =
@@ -123,6 +123,7 @@ export async function submitFeedback(
 
   const requestInit: RequestInit = {
     method: 'POST',
+    mode: 'cors',
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json',
@@ -158,10 +159,10 @@ export async function submitFeedback(
     return {
       ok: false,
       error: serverMessage
-        ? `Could not send your message (${serverMessage}). Your text has been kept below—please try again or email ${CONTACT_EMAIL}.`
+        ? `Could not send your message (${serverMessage}). Your text has been kept above—please try again or email ${CONTACT_EMAIL}.`
         : !response.ok
-          ? `Could not send your message (HTTP ${response.status}). Your text has been kept below—please try again or email ${CONTACT_EMAIL}.`
-          : `Could not send your message right now. Your text has been kept below—please try again or email ${CONTACT_EMAIL}.`,
+          ? `Could not send your message (HTTP ${response.status}). Your text has been kept above—please try again or email ${CONTACT_EMAIL}.`
+          : `Could not send your message right now. Your text has been kept above—please try again or email ${CONTACT_EMAIL}.`,
     };
   } catch (err) {
     const isAbortError =
@@ -181,7 +182,7 @@ export async function submitFeedback(
 
     return {
       ok: false,
-      error: `Network error while sending your message. Your text has been kept below—please check your connection and try again, or email ${CONTACT_EMAIL}.`,
+      error: `Network error while sending your message. Your text has been kept above—please check your connection and try again, or email ${CONTACT_EMAIL}.`,
     };
   } finally {
     clearTimeout(timeoutId);

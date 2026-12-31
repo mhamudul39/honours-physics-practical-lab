@@ -29,6 +29,7 @@ import {
 } from '../data/content/franck-hertz-experiment';
 import type { ExperimentPageProps } from '../data/experimentsRegistry';
 import {
+  FH_MIN_PEAKS,
   FH_MIN_READINGS,
   FH_TUBES,
   FH_TUBE_LIST,
@@ -149,8 +150,23 @@ export const FranckHertzPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
 
   const recordedTube = FH_TUBES[summary.recordedTubeId ?? tubeId];
 
+  const peakIdSet = useMemo(
+    () => new Set(summary.detectedPeaks.map((p) => p.id)),
+    [summary.detectedPeaks]
+  );
+  const dipIdSet = useMemo(
+    () => new Set(summary.detectedDips.map((d) => d.id)),
+    [summary.detectedDips]
+  );
+
+  const resolveFeatureTag = (r: FhReading): 'peak' | 'dip' | 'sweep' => {
+    if (peakIdSet.has(r.id) || r.feature === 'peak') return 'peak';
+    if (dipIdSet.has(r.id) || r.feature === 'dip') return 'dip';
+    return 'sweep';
+  };
+
   const calculationSteps = useMemo<CalculationStep[]>(() => {
-    if (readings.length === 0) return [];
+    if (!summary.isUnlocked || readings.length === 0) return [];
     const steps: CalculationStep[] = [];
 
     if (summary.detectedPeaks.length > 0) {
@@ -202,11 +218,14 @@ export const FranckHertzPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
   }, [summary, recordedTube.shortName]);
 
   const reportTableHeaders = ['Accelerating V (V)', 'Collector Current I (nA)', 'Observed Feature'];
-  const reportTableRows = summary.sortedReadings.map((r) => [
-    r.acceleratingVoltageV.toFixed(1),
-    r.collectorCurrentNa.toFixed(2),
-    r.feature === 'peak' ? 'Peak' : r.feature === 'dip' ? 'Dip' : 'Sweep',
-  ]);
+  const reportTableRows = summary.sortedReadings.map((r) => {
+    const tag = resolveFeatureTag(r);
+    return [
+      r.acceleratingVoltageV.toFixed(1),
+      r.collectorCurrentNa.toFixed(2),
+      tag === 'peak' ? 'Peak' : tag === 'dip' ? 'Dip' : 'Sweep',
+    ];
+  });
 
   const reportGraph: PrintGraphConfig | undefined = useMemo(() => {
     if (summary.sortedReadings.length < 2) return undefined;
@@ -501,7 +520,7 @@ export const FranckHertzPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
           </div>
         </div>
 
-        {/* Status / Gate Reason */}
+        {/* Status / Gate Reason (never duplicate identical power-off warning) */}
         {(statusMessage ||
           (!validation.ok &&
             validation.reason &&
@@ -517,6 +536,7 @@ export const FranckHertzPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
             )}
             {!validation.ok &&
               validation.reason &&
+              validation.reason !== statusMessage &&
               !/duplicate|already recorded/i.test(validation.reason) && (
                 <p className="text-xs font-mono text-amber-300/90 px-1" data-testid="fh-gate-reason">
                   Note: {validation.reason}
@@ -541,9 +561,10 @@ export const FranckHertzPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
           </button>
 
           <span className="text-xs font-mono text-slate-300" data-testid="fh-readings-progress">
-            Recorded points:{' '}
-            <strong className="text-amber-300">{summary.totalReadings}</strong> / {FH_MIN_READINGS}+ required · Peaks:{' '}
-            <strong className="text-emerald-300">{summary.detectedPeaks.length}</strong> / 2+
+            Points: <strong className="text-amber-300">{summary.totalReadings}</strong>/{FH_MIN_READINGS}+ · Peaks:{' '}
+            <strong className={summary.detectedPeaks.length >= FH_MIN_PEAKS ? 'text-emerald-300' : 'text-amber-300'}>
+              {summary.detectedPeaks.length}
+            </strong>/{FH_MIN_PEAKS}+ required
           </span>
         </div>
       </section>
@@ -582,40 +603,43 @@ export const FranckHertzPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
                     </td>
                   </tr>
                 ) : (
-                  summary.sortedReadings.map((r, idx) => (
-                    <tr key={r.id} className="hover:bg-slate-800/40">
-                      <td className="py-2 px-3 text-slate-400">{idx + 1}</td>
-                      <td className="py-2 px-3 text-amber-300 font-semibold">
-                        {r.acceleratingVoltageV.toFixed(1)}
-                      </td>
-                      <td className="py-2 px-3 text-emerald-300 font-bold">
-                        {r.collectorCurrentNa.toFixed(2)}
-                      </td>
-                      <td className="py-2 px-3">
-                        <span
-                          className={
-                            r.feature === 'peak'
-                              ? 'text-amber-300 font-bold'
-                              : r.feature === 'dip'
-                                ? 'text-sky-300'
-                                : 'text-slate-400'
-                          }
-                        >
-                          {r.feature === 'peak' ? 'Peak ▲' : r.feature === 'dip' ? 'Dip ▼' : 'Sweep'}
-                        </span>
-                      </td>
-                      <td className="py-2 px-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteReading(r.id)}
-                          aria-label={`Delete reading for ${r.acceleratingVoltageV.toFixed(1)} V`}
-                          className="p-1.5 rounded text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
+                  summary.sortedReadings.map((r, idx) => {
+                    const tag = resolveFeatureTag(r);
+                    return (
+                      <tr key={r.id} className="hover:bg-slate-800/40">
+                        <td className="py-2 px-3 text-slate-400">{idx + 1}</td>
+                        <td className="py-2 px-3 text-amber-300 font-semibold">
+                          {r.acceleratingVoltageV.toFixed(1)}
+                        </td>
+                        <td className="py-2 px-3 text-emerald-300 font-bold">
+                          {r.collectorCurrentNa.toFixed(2)}
+                        </td>
+                        <td className="py-2 px-3">
+                          <span
+                            className={
+                              tag === 'peak'
+                                ? 'text-amber-300 font-bold'
+                                : tag === 'dip'
+                                  ? 'text-sky-300 font-semibold'
+                                  : 'text-slate-400'
+                            }
+                          >
+                            {tag === 'peak' ? 'Peak ▲' : tag === 'dip' ? 'Dip ▼' : 'Sweep'}
+                          </span>
+                        </td>
+                        <td className="py-2 px-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteReading(r.id)}
+                            aria-label={`Delete reading for ${r.acceleratingVoltageV.toFixed(1)} V`}
+                            className="p-1.5 rounded text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -624,13 +648,15 @@ export const FranckHertzPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
       </section>
 
       {/* Live Graph */}
-      <FranckHertzGraph summary={summary} />
+      <FranckHertzGraph summary={summary} activeTubeId={tubeId} />
 
       {/* Step-by-Step Calculation */}
       <CalculationSection
         formula="ΔV = V_{p,n+1} − V_{p,n}  ·  First Excitation Energy ΔE = e ΔV (eV)"
         steps={calculationSteps}
         summaryLines={calculationSummary}
+        locked={!summary.isUnlocked}
+        lockMessage={summary.unlockReason ?? undefined}
         emptyText="Sweep the accelerating voltage and record at least 3 distinct points including 2 or more successive current peaks to determine the excitation potential."
       />
 
@@ -640,7 +666,7 @@ export const FranckHertzPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =
         minReadings={FH_MIN_READINGS}
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
-        requirementLabel="Distinct voltage points (with ≥2 peaks)"
+        requirementLabel={`distinct voltage points including ≥${FH_MIN_PEAKS} current peaks (peaks: ${summary.detectedPeaks.length}/${FH_MIN_PEAKS}+)`}
         notice={
           summary.setupMismatch && summary.mismatchDetail ? (
             <span>

@@ -34,6 +34,7 @@ import {
 } from '../utils/useExperimentReadings';
 import {
   AC_FREQ_OPTIONS_HZ,
+  BH_MIN_PER_BRANCH,
   BH_MIN_READINGS,
   BH_PHASE_MAX_DEG,
   BH_PHASE_MIN_DEG,
@@ -212,66 +213,56 @@ export const BhHysteresisPage: React.FC<ExperimentPageProps> = ({ onBackHome }) 
   };
 
   const calculationSteps = useMemo<CalculationStep[]>(() => {
-    if (summary.sortedReadings.length === 0) return [];
+    if (!summary.isUnlocked || summary.energyLossJm3 === null || !summary.reference) return [];
     const pts = summary.sortedReadings;
     const steps: CalculationStep[] = [];
 
-    if (summary.isUnlocked && summary.energyLossJm3 !== null && summary.reference) {
-      let sumDet = 0;
-      const sampleTerms: string[] = [];
-      for (let i = 0; i < pts.length; i++) {
-        const p1 = pts[i];
-        const p2 = pts[(i + 1) % pts.length];
-        const det = p1.hAm * p2.bTesla - p2.hAm * p1.bTesla;
-        sumDet += det;
-        if (i < 4) {
-          sampleTerms.push(
-            `(${p1.hAm.toFixed(1)}×${p2.bTesla.toFixed(3)} − ${p2.hAm.toFixed(1)}×${p1.bTesla.toFixed(3)})`
-          );
-        }
+    let sumDet = 0;
+    const sampleTerms: string[] = [];
+    for (let i = 0; i < pts.length; i++) {
+      const p1 = pts[i];
+      const p2 = pts[(i + 1) % pts.length];
+      const det = p1.hAm * p2.bTesla - p2.hAm * p1.bTesla;
+      sumDet += det;
+      if (i < 4) {
+        sampleTerms.push(
+          `(${p1.hAm.toFixed(1)}×${p2.bTesla.toFixed(3)} − ${p2.hAm.toFixed(1)}×${p1.bTesla.toFixed(3)})`
+        );
       }
-      const ellipsis = pts.length > 4 ? ` + … (${pts.length} edges total)` : '';
-
-      steps.push({
-        title: `1. Closed Hysteresis Loop Area (Shoelace Integration over ${pts.length} Recorded Points)`,
-        expression: `W_h = ½ |Σ (HᵢBᵢ₊₁ − Hᵢ₊₁Bᵢ)| = ½ |${sampleTerms.join(' + ')}${ellipsis}| = ½ |${sumDet.toFixed(2)}|`,
-        result: `${summary.energyLossJm3.toFixed(1)} J/m³ per cycle`,
-      });
-
-      steps.push({
-        title: '2. Remanence / Retentivity B_r (at H = 0 Crossings)',
-        expression:
-          summary.measuredBrTesla !== null
-            ? `Interpolated |B| where recorded loop crosses H = 0 axis (reference B_r = ${summary.reference.remanenceBTesla.toFixed(3)} T)`
-            : 'Recorded polygon has not crossed H = 0 yet — record points on both H > 0 and H < 0 sides.',
-        result:
-          summary.measuredBrTesla !== null ? `${summary.measuredBrTesla.toFixed(3)} T` : 'Cross H = 0',
-      });
-
-      steps.push({
-        title: '3. Coercive Field H_c (at B = 0 Crossings)',
-        expression:
-          summary.measuredHcAm !== null
-            ? `Interpolated |H| where recorded loop crosses B = 0 axis (reference H_c = ${summary.reference.coercivityHAm.toFixed(1)} A/m)`
-            : 'Recorded polygon has not crossed B = 0 yet — record points on both B > 0 and B < 0 sides.',
-        result:
-          summary.measuredHcAm !== null ? `${summary.measuredHcAm.toFixed(1)} A/m` : 'Cross B = 0',
-      });
-
-      steps.push({
-        title: `4. Hysteresis Power Loss at f = ${recordedFreq} Hz & Percentage Error`,
-        expression: `P_h = f · W_h = ${recordedFreq} × ${summary.energyLossJm3.toFixed(1)} W/m³   |   % Error (W_h) = |${summary.energyLossJm3.toFixed(1)} − ${summary.reference.energyLossJm3.toFixed(1)}| / ${summary.reference.energyLossJm3.toFixed(1)} × 100%`,
-        result: `${summary.powerLossWm3!.toFixed(0)} W/m³ · Error ${summary.pctErrorLoss!.toFixed(2)}%`,
-      });
-    } else {
-      steps.push({
-        title: `Recorded Loop Points (${pts.length}/${BH_MIN_READINGS} minimum)`,
-        expression: pts
-          .map((p) => `(H=${p.hAm.toFixed(1)} A/m, B=${p.bTesla.toFixed(3)} T)`)
-          .join(' → '),
-        result: 'Add ≥3 distinct points',
-      });
     }
+    const ellipsis = pts.length > 4 ? ` + … (${pts.length} edges total)` : '';
+
+    steps.push({
+      title: `1. Closed Hysteresis Loop Area (Shoelace Integration over ${pts.length} Recorded Points)`,
+      expression: `W_h = ½ |Σ (HᵢBᵢ₊₁ − Hᵢ₊₁Bᵢ)| = ½ |${sampleTerms.join(' + ')}${ellipsis}| = ½ |${sumDet.toFixed(2)}|`,
+      result: `${summary.energyLossJm3.toFixed(1)} J/m³ per cycle`,
+    });
+
+    steps.push({
+      title: '2. Remanence / Retentivity B_r (at H = 0 Crossings)',
+      expression:
+        summary.measuredBrTesla !== null
+          ? `Interpolated |B| where recorded loop crosses H = 0 axis (reference B_r = ${summary.reference.remanenceBTesla.toFixed(3)} T)`
+          : 'Recorded polygon has not crossed H = 0 yet — record points on both H > 0 and H < 0 sides.',
+      result:
+        summary.measuredBrTesla !== null ? `${summary.measuredBrTesla.toFixed(3)} T` : 'Cross H = 0',
+    });
+
+    steps.push({
+      title: '3. Coercive Field H_c (at B = 0 Crossings)',
+      expression:
+        summary.measuredHcAm !== null
+          ? `Interpolated |H| where recorded loop crosses B = 0 axis (reference H_c = ${summary.reference.coercivityHAm.toFixed(1)} A/m)`
+          : 'Recorded polygon has not crossed B = 0 yet — record points on both B > 0 and B < 0 sides.',
+      result:
+        summary.measuredHcAm !== null ? `${summary.measuredHcAm.toFixed(1)} A/m` : 'Cross B = 0',
+    });
+
+    steps.push({
+      title: `4. Hysteresis Power Loss at f = ${recordedFreq} Hz & Percentage Error`,
+      expression: `P_h = f · W_h = ${recordedFreq} × ${summary.energyLossJm3.toFixed(1)} W/m³   |   % Error (W_h) = |${summary.energyLossJm3.toFixed(1)} − ${summary.reference.energyLossJm3.toFixed(1)}| / ${summary.reference.energyLossJm3.toFixed(1)} × 100%`,
+      result: `${summary.powerLossWm3!.toFixed(0)} W/m³ · Error ${summary.pctErrorLoss!.toFixed(2)}%`,
+    });
 
     return steps;
   }, [summary, recordedFreq]);
@@ -452,7 +443,7 @@ export const BhHysteresisPage: React.FC<ExperimentPageProps> = ({ onBackHome }) 
                     label: 'Status',
                     value:
                       summary.unlockReason ??
-                      'Record ≥3 distinct loop points to compute remanence, coercivity, and energy loss.',
+                      `Record ≥${BH_MIN_READINGS} distinct loop points covering both branches (≥${BH_MIN_PER_BRANCH} upper, ≥${BH_MIN_PER_BRANCH} lower) to compute remanence, coercivity, and energy loss.`,
                   },
                 ]
           }
@@ -715,9 +706,14 @@ export const BhHysteresisPage: React.FC<ExperimentPageProps> = ({ onBackHome }) 
           </button>
 
           <span className="text-xs font-mono text-slate-300" data-testid="bh-readings-progress">
-            Recorded points:{' '}
-            <strong className="text-amber-300">{summary.totalReadings}</strong> /{' '}
-            {BH_MIN_READINGS}+ required ({summary.distinctReadingsCount} distinct)
+            Points:{' '}
+            <strong className="text-amber-300">{summary.distinctReadingsCount}</strong>/{BH_MIN_READINGS}+ · Upper ↓:{' '}
+            <strong className={summary.upperBranchCount >= BH_MIN_PER_BRANCH ? 'text-emerald-300' : 'text-sky-300'}>
+              {summary.upperBranchCount}
+            </strong>/{BH_MIN_PER_BRANCH}+ · Lower ↑:{' '}
+            <strong className={summary.lowerBranchCount >= BH_MIN_PER_BRANCH ? 'text-emerald-300' : 'text-sky-300'}>
+              {summary.lowerBranchCount}
+            </strong>/{BH_MIN_PER_BRANCH}+
           </span>
         </div>
       </section>
@@ -757,7 +753,7 @@ export const BhHysteresisPage: React.FC<ExperimentPageProps> = ({ onBackHome }) 
                 {readings.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-6 px-4 text-center text-slate-500">
-                      No hysteresis loop points recorded yet. Switch AC Supply ON, sweep phase cursor φ around 0°–355°, and record at least 3 distinct (H, B) points spanning the loop.
+                      No hysteresis loop points recorded yet. Switch AC Supply ON, sweep phase cursor φ around 0°–355°, and record at least {BH_MIN_READINGS} distinct (H, B) points covering both branches (≥{BH_MIN_PER_BRANCH} upper descending 0°–179° and ≥{BH_MIN_PER_BRANCH} lower ascending 180°–355°).
                     </td>
                   </tr>
                 ) : (
@@ -798,16 +794,18 @@ export const BhHysteresisPage: React.FC<ExperimentPageProps> = ({ onBackHome }) 
         formula={BH_HYSTERESIS_TEXTS.formulaBanner}
         steps={calculationSteps}
         summaryLines={calculationSummary}
-        emptyText="Switch AC Supply ON and record at least 3 distinct (H, B) points around the loop to calculate remanence B_r, coercive field H_c, and hysteresis energy loss per cycle."
+        locked={!summary.isUnlocked}
+        lockMessage={summary.unlockReason ?? undefined}
+        emptyText={`Switch AC Supply ON and record at least ${BH_MIN_READINGS} distinct (H, B) points covering both branches (≥${BH_MIN_PER_BRANCH} upper descending and ≥${BH_MIN_PER_BRANCH} lower ascending) to calculate remanence B_r, coercive field H_c, and hysteresis energy loss per cycle.`}
       />
 
       {/* Result Section */}
       <ResultSection
-        readingsCount={summary.totalReadings}
+        readingsCount={summary.distinctReadingsCount}
         minReadings={BH_MIN_READINGS}
         locked={!summary.isUnlocked}
         lockReason={summary.unlockReason ?? undefined}
-        requirementLabel="Distinct loop (H, B) points"
+        requirementLabel={`distinct loop (H, B) points (≥${BH_MIN_PER_BRANCH} upper descending & ≥${BH_MIN_PER_BRANCH} lower ascending)`}
         notice={
           summary.setupMismatch && summary.mismatchDetail ? (
             <span>

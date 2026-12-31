@@ -88,3 +88,29 @@ test('loop points compute Shoelace energy loss, remanence, coercivity, refuse du
   assert.equal(frozen.energyLossJm3, summary.energyLossJm3);
   assert.equal(frozen.measuredBrTesla, summary.measuredBrTesla);
 });
+
+test('B-H curve requires >= 8 points covering both upper descending and lower ascending branches', () => {
+  const mk = (phaseDeg: number) =>
+    createBhReading(
+      computeBhLiveState({
+        powerOn: true,
+        coreId: 'soft-iron',
+        integratorId: 'rc-100ms',
+        acFreqHz: 50,
+        phaseDeg,
+      })
+    );
+  const sig = makeBhSetupSignature('soft-iron', 'rc-100ms', 50);
+
+  // 7 points across both branches -> still locked (< 8)
+  const seven = [0, 60, 90, 120, 180, 270, 300].map(mk);
+  const s7 = computeBhSummary(seven, sig);
+  assert.equal(s7.isUnlocked, false);
+  assert.match(s7.unlockReason ?? '', /8/);
+
+  // 8 points on upper branch only -> still locked (needs lower branch)
+  const upperOnly = [10, 30, 50, 70, 90, 110, 130, 150].map(mk);
+  const sUpper = computeBhSummary(upperOnly, sig);
+  assert.equal(sUpper.isUnlocked, false);
+  assert.match(sUpper.unlockReason ?? '', /lower/i);
+});

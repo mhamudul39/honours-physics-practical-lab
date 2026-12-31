@@ -1,18 +1,22 @@
 /**
- * Physics formula subscript parser for display rendering.
+ * Global physics formula parser for display rendering.
  *
- * Converts physics/electronics subscript notation such as:
- *   R_net, B_centre, V_oc, I_sc, P_max, E_max, R_H, C_out, C_in, N_A,
- *   V_out, f_calc, T_high, A_max, f_c, N_total, V_OH,min, R_kΩ, dV_in,
- *   ΔV_CE, λ_max, μ_0, ε_0, NM_H, SS_res, t_PHL
- * into structured base/subscript tokens for HTML <sub> or SVG <tspan> rendering,
- * while strictly preserving filenames (add_two.c, rect_area.c, experiment_log.txt),
- * URLs, emails, and C snake_case code identifiers.
+ * Converts physics/electronics notation into structured display tokens for HTML
+ * (<sub> / <sup>) or SVG (<tspan>) rendering:
+ *   - Subscripts: R_net, B_centre, V_oc, V_{p,n+1}, 2R_B, 2k_B, y_{n+1}, Q_0, Q'_next,
+ *     V_OH,min, ΔV_CE, λ_max, μ_0, ε_0, NM_H, SS_res, Π_{j≠i}, Σ_{j>i}
+ *   - Superscripts: 2^n, 2^k, 10^-3, e^(-mu x), e^(−T/2τ), (4/5)^(3/2), x^{n+1}
+ *   - Scientific e-notation: 5.7200e-3, 1.66e-27, 5.145e+13 -> mantissa × 10^(exp)
+ *
+ * Strictly preserves real filenames (add_two.c, rect_area.c, experiment_log.txt),
+ * URLs, emails, bitwise operators with spaces (a ^ b), and C snake_case code identifiers.
  */
 
 export type FormulaSegment =
   | { type: 'text'; text: string }
-  | { type: 'sub'; base: string; sub: string };
+  | { type: 'sub'; base: string; sub: string }
+  | { type: 'sup'; base: string; sup: string }
+  | { type: 'sci'; mantissa: string; exp: string };
 
 /**
  * Curated multi-letter physics/electronics prefixes that legitimately take subscripts
@@ -53,54 +57,140 @@ const MULTI_LETTER_PHYSICS_PREFIXES = [
   'nD',
 ].join('|');
 
-// Base symbol:
-// 1. Multi-letter curated physics prefix (case-sensitive for short uppercase ones, lowercase Greek names)
-// 2. Differential or delta prefix + single Latin/Greek letter (e.g. dV_in, dI_B, ΔV_CE, dx_m, df_calc)
-// 3. Single Latin or Greek/math letter (e.g. R_net, V_oc, f_c, λ_0, μ_0, ε_0)
-const BASE_PATTERN = `(?:${MULTI_LETTER_PHYSICS_PREFIXES}|[dΔ][A-Za-zα-ωΑ-Ωλμθωφπσρβγντξψχ]|[A-Za-zα-ωΑ-Ωλμθωφπσρβγντξψχ])`;
+const BASE_CHAR_CLASS = 'A-Za-zα-ωΑ-ΩλμθωφπσρβγντξψχΠΣ';
 
-// Subscript token:
-// Alphanumeric + Greek/Ohm unit symbols (e.g. net, centre, oc, sc, max, H, out, in, A, calc, high, total, kΩ, nF, 0, 1)
-// with optional comma-qualifier such as ",min" or ",max" (e.g. V_OH,min, V_IL,max).
-const SUB_PATTERN = `[A-Za-z0-9Ωμµ]+(?:,(?:min|max|th|meas|calc|obs|avg|eff|eq|net|0|1|2))?`;
+const BASE_PATTERN = `(?:${MULTI_LETTER_PHYSICS_PREFIXES}|[dΔ][${BASE_CHAR_CLASS}]|[${BASE_CHAR_CLASS}])['′]?`;
 
-// Match only when NOT preceded by identifier/dot/backslash/email chars and NOT followed by identifier/underscore/file-extension chars.
-// Slash '/' is allowed before the base so physics ratios like V_out/V_in, I_C/I_B, C_out/C_in render cleanly;
-// full URLs are skipped via SKIP_SPAN_RE and relative ./executables are skipped in shouldSkipMatch.
-const FORMULA_SUB_RE = new RegExp(
-  `(?<![A-Za-z0-9_.\\\\@])(${BASE_PATTERN})_(${SUB_PATTERN})(?![A-Za-z0-9_@]|\\.[A-Za-z0-9]+)`,
-  'g'
+const UNBRACED_SUB_PATTERN = `[A-Za-z0-9Ωμµ]+(?:,(?:min|max|th|meas|calc|obs|avg|eff|eq|net|0|1|2))?`;
+
+// Match anchored at current scan offset for subscripts
+const SUB_AT_START_RE = new RegExp(
+  `^(${BASE_PATTERN})_(?:\\{([^}]+)\\}|(${UNBRACED_SUB_PATTERN}))`
 );
 
-// Detect URL or email spans so we never touch underscores inside links or addresses.
-const SKIP_SPAN_RE = /(?:https?:\/\/\S+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
+// Match anchored at current scan offset for scientific e-notation (e.g. 5.7200e-3, 1.66e-27, 5.145e+13)
+const SCI_AT_START_RE = /^(\d+(?:\.\d+)?)[eE]([+-]?\d+)(?![A-Za-z0-9_])/;
 
-/**
- * Checks whether a match at [start, end) falls inside a skipped URL/email span.
- */
-function isInsideRanges(start: number, end: number, ranges: Array<[number, number]>): boolean {
+// Match anchored at current scan offset for bare superscript token after '^'
+const BARE_SUP_RE = /^([+-−]?[A-Za-z0-9α-ωΑ-Ω]+(?:\/[A-Za-z0-9α-ωΑ-Ω]+)?)/;
+
+// Detect URLs, emails, relative executables, and real filenames so they are never altered.
+const SKIP_SPAN_RE =
+  /(?:https?:\/\/\S+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\.\/[A-Za-z0-9_.-]+|\b[A-Za-z0-9][A-Za-z0-9_-]*\.(?:c|h|cpp|cc|hpp|py|m|txt|dat|csv|tsv|json|xml|html|css|js|ts|tsx|jsx|pdf|png|jpg|jpeg|svg|out|exe|sh|log|md)\b)/g;
+
+const GREEK_EXPONENT_REPLACEMENTS: Array<[RegExp, string]> = [
+  [/\blambda\b/g, 'λ'],
+  [/\bepsilon\b/g, 'ε'],
+  [/\bomega\b/g, 'ω'],
+  [/\btheta\b/g, 'θ'],
+  [/\balpha\b/g, 'α'],
+  [/\bgamma\b/g, 'γ'],
+  [/\bsigma\b/g, 'σ'],
+  [/\bdelta\b/g, 'δ'],
+  [/\bDelta\b/g, 'Δ'],
+  [/\bbeta\b/g, 'β'],
+  [/\bmu\b/g, 'μ'],
+  [/\btau\b/g, 'τ'],
+  [/\bphi\b/g, 'φ'],
+  [/\bpsi\b/g, 'ψ'],
+  [/\brho\b/g, 'ρ'],
+  [/\beta\b/g, 'η'],
+  [/\bpi\b/g, 'π'],
+];
+
+const SCI_FAST_RE = /[0-9][eE][+-]?[0-9]/;
+
+function isInsideRanges(
+  start: number,
+  end: number,
+  ranges: Array<[number, number]>
+): boolean {
   for (let i = 0; i < ranges.length; i++) {
     const [rStart, rEnd] = ranges[i];
-    if (start >= rStart && end <= rEnd) return true;
     if (start < rEnd && end > rStart) return true;
   }
   return false;
 }
 
-/**
- * Heuristic guard against rare 1-letter C snake_case identifiers or file-like patterns:
- * - Reject if the subscript itself is purely lowercase and preceded by C-style declarations like "int x_val"
- *   Wait: physics formulas regularly use single-letter + lowercase word like f_calc, R_net, B_centre, T_high, N_total.
- *   We only reject explicit C function/format or path contexts (handled via regex lookarounds and file-extension check).
- * - Also reject standalone placeholder patterns like "_blank".
- */
-function shouldSkipMatch(fullText: string, matchStart: number, matchEnd: number, base: string, sub: string): boolean {
-  // Reject if part of a file extension path (e.g. a_b.txt or c_1.c) — already guarded by lookahead, double-check
-  const after = fullText.slice(matchEnd);
-  if (/^\.[A-Za-z0-9]{1,5}(?![A-Za-z0-9])/.test(after)) {
+function formatScientificExponent(rawExp: string): string {
+  const negative = rawExp.startsWith('-');
+  const digits = rawExp.replace(/^[+-]/, '').replace(/^0+(?=\d)/, '');
+  if (digits === '0') return '0';
+  return negative ? `−${digits}` : digits;
+}
+
+function formatExponentText(rawExp: string): string {
+  let out = rawExp.trim().replace(/-/g, '−');
+  for (let i = 0; i < GREEK_EXPONENT_REPLACEMENTS.length; i++) {
+    const [re, sym] = GREEK_EXPONENT_REPLACEMENTS[i];
+    out = out.replace(re, sym);
+  }
+  // Tighten space between Greek symbol and single Latin variable (e.g. "−μ x" -> "−μx")
+  out = out.replace(/([α-ωΑ-Ω])\s+([A-Za-z])(?![A-Za-z])/g, '$1$2');
+  return out;
+}
+
+function findBalancedEnd(text: string, openPos: number, openChar: string, closeChar: string): number {
+  let depth = 0;
+  for (let i = openPos; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === openChar) depth++;
+    else if (ch === closeChar) {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+function hasValidSubPrefixBoundary(text: string, pos: number): boolean {
+  if (pos === 0) return true;
+  const prev = text[pos - 1];
+  if (/[A-Za-z_\\@]/.test(prev)) return false;
+  if (prev === '.') {
+    // Allow range ellipsis like Q_3..Q_0, reject property/extension dots like obj.a_b
+    return pos >= 2 && text[pos - 2] === '.';
+  }
+  if (/[0-9]/.test(prev)) {
+    // Allow numeric physics multipliers like 2R_B, 2k_B, 2V_in, 10R_1
+    // Reject alphanumeric identifiers like var2x_1 or ic74x_out
+    let k = pos - 1;
+    while (k >= 0 && /[0-9]/.test(text[k])) {
+      k--;
+    }
+    if (k >= 0 && /[A-Za-z_]/.test(text[k])) {
+      return false;
+    }
     return true;
   }
-  // Reject relative executable paths like ./a_out or protocol fragments
+  return true;
+}
+
+function hasValidSubSuffixBoundary(text: string, endPos: number, isBraced: boolean): boolean {
+  if (endPos >= text.length) return true;
+  const after = text.slice(endPos);
+  if (!isBraced) {
+    if (/^[A-Za-z0-9_@]/.test(after)) return false;
+    // Reject file extensions like a_b.txt (but allow ellipsis Q_0..Q_3)
+    if (/^\.[A-Za-z0-9]+/.test(after)) return false;
+  }
+  return true;
+}
+
+function shouldSkipSubMatch(
+  fullText: string,
+  matchStart: number,
+  matchEnd: number,
+  base: string,
+  sub: string,
+  isBraced: boolean
+): boolean {
+  if (!isBraced) {
+    const after = fullText.slice(matchEnd);
+    if (/^\.[A-Za-z0-9]{1,5}(?![A-Za-z0-9])/.test(after)) {
+      return true;
+    }
+  }
   const beforeChar = matchStart > 0 ? fullText[matchStart - 1] : '';
   if (beforeChar === '/' && matchStart >= 2 && fullText[matchStart - 2] === '.') {
     return true;
@@ -108,29 +198,40 @@ function shouldSkipMatch(fullText: string, matchStart: number, matchEnd: number,
   if (beforeChar === ':' && matchStart >= 2 && fullText[matchStart - 2] === '/') {
     return true;
   }
-  // Reject if base is single lowercase 'e' followed by 'mail' (e_mail)
   if (base === 'e' && sub.toLowerCase() === 'mail') {
     return true;
   }
   return false;
 }
 
-/**
- * Fast check to avoid regex allocation for the 99% of strings that contain no underscores.
- */
-export function hasPotentialFormulaSubscript(text: string): boolean {
-  return text.includes('_');
+function hasValidSupPrefix(text: string, pos: number, prevWasFormulaToken: boolean): boolean {
+  if (prevWasFormulaToken) return true;
+  if (pos === 0) return false;
+  const prev = text[pos - 1];
+  return /[A-Za-z0-9α-ωΑ-Ω)\]}'′]/.test(prev);
 }
 
 /**
- * Parses a display string into plain text and subscript segments.
- * Returns null if no physics subscript tokens are found (fast zero-wrap path).
+ * Fast check to avoid scanning strings that contain no subscript, superscript, or e-notation markers.
+ */
+export function hasPotentialFormulaSubscript(text: string): boolean {
+  return text.includes('_') || text.includes('^') || SCI_FAST_RE.test(text);
+}
+
+/**
+ * Parses a display string into plain text, subscript, superscript, and scientific notation segments.
+ * Returns null if no physics/math tokens are found (fast zero-wrap path).
  */
 export function parseFormulaSubscripts(text: string): FormulaSegment[] | null {
-  if (!text || !text.includes('_')) return null;
+  if (!text || !hasPotentialFormulaSubscript(text)) return null;
 
   const skipRanges: Array<[number, number]> = [];
-  if (text.includes('://') || text.includes('@')) {
+  if (
+    text.includes('://') ||
+    text.includes('@') ||
+    text.includes('.') ||
+    text.includes('./')
+  ) {
     SKIP_SPAN_RE.lastIndex = 0;
     let skipMatch: RegExpExecArray | null;
     while ((skipMatch = SKIP_SPAN_RE.exec(text)) !== null) {
@@ -139,32 +240,135 @@ export function parseFormulaSubscripts(text: string): FormulaSegment[] | null {
   }
 
   const segments: FormulaSegment[] = [];
-  let lastIndex = 0;
+  let textStart = 0;
+  let pos = 0;
   let foundAny = false;
+  let prevWasFormulaToken = false;
 
-  FORMULA_SUB_RE.lastIndex = 0;
-  let match: RegExpExecArray | null;
-  while ((match = FORMULA_SUB_RE.exec(text)) !== null) {
-    const start = match.index;
-    const end = start + match[0].length;
-    const base = match[1];
-    const sub = match[2];
-
-    if (isInsideRanges(start, end, skipRanges)) continue;
-    if (shouldSkipMatch(text, start, end, base, sub)) continue;
-
-    if (start > lastIndex) {
-      segments.push({ type: 'text', text: text.slice(lastIndex, start) });
+  const flushText = (end: number) => {
+    if (end > textStart) {
+      segments.push({ type: 'text', text: text.slice(textStart, end) });
     }
-    segments.push({ type: 'sub', base, sub });
-    lastIndex = end;
-    foundAny = true;
+  };
+
+  while (pos < text.length) {
+    // Skip ahead if inside a protected URL, email, or filename range
+    let jumped = false;
+    for (let r = 0; r < skipRanges.length; r++) {
+      const [rStart, rEnd] = skipRanges[r];
+      if (pos >= rStart && pos < rEnd) {
+        pos = rEnd;
+        prevWasFormulaToken = false;
+        jumped = true;
+        break;
+      }
+    }
+    if (jumped) continue;
+
+    const ch = text[pos];
+
+    // 1. Scientific e-notation (e.g. 5.7200e-3, 1.66e-27, 5.145e+13)
+    if (ch >= '0' && ch <= '9') {
+      const prevChar = pos > 0 ? text[pos - 1] : '';
+      if (!/[A-Za-z0-9_.]/.test(prevChar)) {
+        const sciMatch = SCI_AT_START_RE.exec(text.slice(pos));
+        if (sciMatch) {
+          const matchEnd = pos + sciMatch[0].length;
+          if (!isInsideRanges(pos, matchEnd, skipRanges)) {
+            flushText(pos);
+            segments.push({
+              type: 'sci',
+              mantissa: sciMatch[1],
+              exp: formatScientificExponent(sciMatch[2]),
+            });
+            pos = matchEnd;
+            textStart = pos;
+            foundAny = true;
+            prevWasFormulaToken = true;
+            continue;
+          }
+        }
+      }
+    }
+
+    // 2. Superscript (^n, ^k, ^{n+1}, ^(-mu x), ^(3/2))
+    if (ch === '^' && hasValidSupPrefix(text, pos, prevWasFormulaToken)) {
+      const nextCh = pos + 1 < text.length ? text[pos + 1] : '';
+      let rawExp: string | null = null;
+      let matchEnd = -1;
+
+      if (nextCh === '{') {
+        const closeIdx = findBalancedEnd(text, pos + 1, '{', '}');
+        if (closeIdx > pos + 2) {
+          rawExp = text.slice(pos + 2, closeIdx);
+          matchEnd = closeIdx + 1;
+        }
+      } else if (nextCh === '(') {
+        const closeIdx = findBalancedEnd(text, pos + 1, '(', ')');
+        if (closeIdx > pos + 2) {
+          rawExp = text.slice(pos + 2, closeIdx);
+          matchEnd = closeIdx + 1;
+        }
+      } else if (nextCh) {
+        const bareMatch = BARE_SUP_RE.exec(text.slice(pos + 1));
+        if (bareMatch) {
+          rawExp = bareMatch[1];
+          matchEnd = pos + 1 + bareMatch[0].length;
+        }
+      }
+
+      if (rawExp !== null && matchEnd > pos + 1 && !isInsideRanges(pos, matchEnd, skipRanges)) {
+        flushText(pos);
+        segments.push({
+          type: 'sup',
+          base: '',
+          sup: formatExponentText(rawExp),
+        });
+        pos = matchEnd;
+        textStart = pos;
+        foundAny = true;
+        prevWasFormulaToken = true;
+        continue;
+      }
+    }
+
+    // 3. Subscript (V_{p,n+1}, 2R_B, 2k_B, y_{n+1}, Q_0, Q'_next, R_net, etc.)
+    if (hasValidSubPrefixBoundary(text, pos)) {
+      const subMatch = SUB_AT_START_RE.exec(text.slice(pos));
+      if (subMatch) {
+        const base = subMatch[1];
+        const bracedSub = subMatch[2];
+        const unbracedSub = subMatch[3];
+        const isBraced = bracedSub !== undefined;
+        const sub = isBraced ? bracedSub : unbracedSub;
+        const matchEnd = pos + subMatch[0].length;
+
+        if (
+          hasValidSubSuffixBoundary(text, matchEnd, isBraced) &&
+          !isInsideRanges(pos, matchEnd, skipRanges) &&
+          !shouldSkipSubMatch(text, pos, matchEnd, base, sub, isBraced)
+        ) {
+          flushText(pos);
+          segments.push({
+            type: 'sub',
+            base,
+            sub,
+          });
+          pos = matchEnd;
+          textStart = pos;
+          foundAny = true;
+          prevWasFormulaToken = true;
+          continue;
+        }
+      }
+    }
+
+    prevWasFormulaToken = false;
+    pos++;
   }
 
   if (!foundAny) return null;
 
-  if (lastIndex < text.length) {
-    segments.push({ type: 'text', text: text.slice(lastIndex) });
-  }
+  flushText(text.length);
   return segments;
 }

@@ -267,9 +267,9 @@ export const Ic555TimerPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =>
     setStatusMsg('Cleared all recorded IC-555 timer measurements.');
   };
 
-  // Step-by-step calculation reproducing displayed numbers verbatim
+  // Step-by-step calculation reproducing displayed numbers verbatim (gated while Result is locked)
   const calculationSteps: CalculationStep[] = useMemo(() => {
-    if (readings.length === 0) return [];
+    if (!summary.unlocked || readings.length === 0) return [];
     const latest = readings[readings.length - 1];
 
     if (recordedMode === 'astable') {
@@ -1037,6 +1037,8 @@ export const Ic555TimerPage: React.FC<ExperimentPageProps> = ({ onBackHome }) =>
             : 'T_W = 1.1 R_A C'
         }
         steps={calculationSteps}
+        locked={!summary.unlocked}
+        lockNotice={`Record at least ${TIMER555_MIN_READINGS} distinct RC combinations to unlock step-by-step frequency, duty-cycle, and percentage-error calculations.`}
         emptyText="Switch DC Power ON and record oscilloscope timings above to view step-by-step period, frequency, duty-cycle, and percentage-error calculations."
       />
 

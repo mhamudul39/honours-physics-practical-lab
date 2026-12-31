@@ -19,7 +19,11 @@ import { ConfirmClearButton } from '../components/ConfirmClearButton';
 import { LocalSaveNote } from '../components/LocalSaveNote';
 import { FtirSpectroscopySvg } from '../components/FtirSpectroscopySvg';
 import { FtirSpectroscopyGraph } from '../components/FtirSpectroscopyGraph';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import type { PrintGraphConfig } from '../utils/printGraphMath';
 import { STANDING_TEXTS } from '../data/sharedTexts';
 import {
@@ -55,17 +59,38 @@ interface FtirSpectroscopyPageProps {
 export const FtirSpectroscopyPage: React.FC<FtirSpectroscopyPageProps> = ({
   onBackHome,
 }) => {
+  const [readings, setReadings] = useExperimentReadings<FtirRecordedPeak>(EXPERIMENT_ID);
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings<{
+        sampleId: FtirSampleId;
+        backgroundScanned: boolean;
+      }>(EXPERIMENT_ID, {
+        sampleId: readings[0]?.sampleId ?? 'liquid-film',
+        backgroundScanned: readings.length > 0,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // FTIR spectrometer ALWAYS starts power OFF, including after reload
   const [powerOn, setPowerOn] = useState<boolean>(false);
-  const [backgroundScanned, setBackgroundScanned] = useState<boolean>(false);
-  const [sampleId, setSampleId] = useState<FtirSampleId>('liquid-film');
-  const [wavenumberCm1, setWavenumberCm1] = useState<number>(3400);
-  const [selectedGroupId, setSelectedGroupId] = useState<FtirGroupId>('oh-stretch');
+  const [backgroundScanned, setBackgroundScanned] = useState<boolean>(
+    initialSettings.backgroundScanned || readings.length > 0
+  );
+  const [sampleId, setSampleId] = useState<FtirSampleId>(initialSettings.sampleId);
+  const [wavenumberCm1, setWavenumberCm1] = useState<number>(
+    FTIR_SAMPLES[initialSettings.sampleId].bands[0].wavenumberCm1
+  );
+  const [selectedGroupId, setSelectedGroupId] = useState<FtirGroupId>(
+    FTIR_SAMPLES[initialSettings.sampleId].bands[0].groupId
+  );
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [statusTone, setStatusTone] = useState<'info' | 'warn' | 'ok'>('info');
   const [reportOpen, setReportOpen] = useState<boolean>(false);
 
-  const [readings, setReadings] = useExperimentReadings<FtirRecordedPeak>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { sampleId, backgroundScanned });
 
   const spec = FTIR_SAMPLES[sampleId];
   const clampedWn = Math.max(FTIR_MIN_CM1, Math.min(FTIR_MAX_CM1, wavenumberCm1));
@@ -85,12 +110,13 @@ export const FtirSpectroscopyPage: React.FC<FtirSpectroscopyPageProps> = ({
   const handleTogglePower = () => {
     setPowerOn((prev) => {
       const next = !prev;
-      if (!next) setBackgroundScanned(false);
       setStatusTone('info');
       setStatusMessage(
         next
-          ? 'FTIR Globar IR source energized. Run a Background Scan (empty beam / pure KBr) first before recording sample peaks.'
-          : 'FTIR spectrometer powered OFF.'
+          ? backgroundScanned
+            ? 'FTIR Globar IR source energized. Saved background scan (atmospheric H₂O/CO₂ subtraction) is restored (you can re-scan anytime).'
+            : 'FTIR Globar IR source energized. Run a Background Scan (empty beam / pure KBr) first before recording sample peaks.'
+          : 'FTIR spectrometer powered OFF. Saved background reference scan is retained.'
       );
       return next;
     });
@@ -521,6 +547,7 @@ export const FtirSpectroscopyPage: React.FC<FtirSpectroscopyPageProps> = ({
               {spec.bands.map((b, idx) => {
                 const isSelected = Math.abs(clampedWn - b.wavenumberCm1) < 15;
                 const recorded = isDuplicateFtirPeak(readings, b.wavenumberCm1);
+                const exactT = evaluateFtirSpectrum(sampleId, b.wavenumberCm1, true).transmittancePct;
                 return (
                   <button
                     key={b.id}
@@ -538,7 +565,7 @@ export const FtirSpectroscopyPage: React.FC<FtirSpectroscopyPageProps> = ({
                           : 'border-slate-700 bg-[#070c18] text-slate-200 hover:border-sky-500/60'
                     }`}
                   >
-                    {b.wavenumberCm1} cm⁻¹ ({b.minTransmittancePct}% T)
+                    {b.wavenumberCm1} cm⁻¹ ({exactT.toFixed(1)}% T)
                   </button>
                 );
               })}

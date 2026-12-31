@@ -74,27 +74,35 @@ test('validateAfReading refuses power OFF, duplicate frequencies, and stage mism
   assert.equal(validateAfReading(stageB, [r1]).ok, false);
 });
 
-test('computeAfSummary locks below 3 points or without both -3 dB crossings, then recovers midband gain and bandwidth and gates on stage change', () => {
+test('computeAfSummary locks below 5 points, without >=2 on both sides, or without both -3 dB crossings, then unlocks cleanly', () => {
   const mk = (f: number) =>
     createAfReading(
       computeAfLiveState({ powerOn: true, stageId: 'stage-a', frequencyHz: f, vinMv: 20 })
     );
 
-  // Only 2 points -> locked
-  const s2 = computeAfSummary([mk(20), mk(1000)], 'stage-a');
-  assert.equal(s2.isUnlocked, false);
-  assert.equal(s2.totalReadings, 2);
+  // Only 3 points -> locked (< 5)
+  const s3 = computeAfSummary([mk(20), mk(1000), mk(150000)], 'stage-a');
+  assert.equal(s3.isUnlocked, false);
+  assert.equal(s3.totalReadings, 3);
+  assert.match(s3.unlockReason ?? '', /5/);
 
-  // 3 midband points without -3 dB crossings -> locked with clear reason
-  const sMidOnly = computeAfSummary([mk(500), mk(1000), mk(5000)], 'stage-a');
+  // 5 points with only 1 on the high side -> still locked
+  const sOneHigh = computeAfSummary([mk(10), mk(40), mk(80), mk(1000), mk(150000)], 'stage-a');
+  assert.equal(sOneHigh.isUnlocked, false);
+  assert.equal(sOneHigh.highSideCount, 1);
+
+  // 5 points midband only without -3 dB crossings -> locked with clear reason
+  const sMidOnly = computeAfSummary([mk(400), mk(700), mk(1000), mk(3000), mk(6000)], 'stage-a');
   assert.equal(sMidOnly.isUnlocked, false);
   assert.ok(sMidOnly.unlockReason && sMidOnly.unlockReason.includes('−3 dB'));
 
-  // Full sweep spanning low roll-off, midband, high roll-off -> unlocks accurately
+  // Full sweep spanning low roll-off (>=2), midband, high roll-off (>=2) -> unlocks accurately
   const readings = [mk(20), mk(80), mk(1000), mk(40000), mk(150000)];
   const sFull = computeAfSummary(readings, 'stage-a');
   assert.equal(sFull.isUnlocked, true);
   assert.equal(sFull.totalReadings, 5);
+  assert.equal(sFull.lowSideCount, 2);
+  assert.equal(sFull.highSideCount, 2);
   assert.ok(sFull.midbandGain !== null && Math.abs(sFull.midbandGain - 50) < 1);
   assert.ok(sFull.lowerCutoffHz !== null && Math.abs(sFull.lowerCutoffHz - 80) < 5);
   assert.ok(sFull.upperCutoffHz !== null && Math.abs(sFull.upperCutoffHz - 40000) < 1500);

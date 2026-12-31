@@ -218,9 +218,9 @@ export const PulseGenerators555Page: React.FC<ExperimentPageProps> = ({ onBackHo
     setStatusMsg('Cleared all recorded readings.');
   };
 
-  // Step-by-step calculation reproducing displayed table values EXACTLY
+  // Step-by-step calculation reproducing displayed table values EXACTLY (gated while Result is locked)
   const calculationSteps: CalculationStep[] = useMemo(() => {
-    if (readings.length === 0) return [];
+    if (!summary.unlocked || readings.length === 0) return [];
     const chosenIdx = Math.min(selectedGraphIdx, readings.length - 1);
     const r = readings[chosenIdx] ?? readings[readings.length - 1];
 
@@ -267,7 +267,7 @@ export const PulseGenerators555Page: React.FC<ExperimentPageProps> = ({ onBackHo
         result: `${summary.meanPercentError.toFixed(2)}%`,
       },
     ];
-  }, [readings, selectedGraphIdx, summary.meanPercentError]);
+  }, [readings, selectedGraphIdx, summary.meanPercentError, summary.unlocked]);
 
   const resultItems = useMemo(() => {
     if (!summary.unlocked) return [];
@@ -907,6 +907,8 @@ export const PulseGenerators555Page: React.FC<ExperimentPageProps> = ({ onBackHo
       <CalculationSection
         formula="Astable: f = 1.44 / ((R_A + 2R_B)·C),  D = (R_A + R_B)/(R_A + 2R_B) × 100%  |  Monostable: T_W = 1.1 · R_A · C"
         steps={calculationSteps}
+        locked={!summary.unlocked}
+        lockNotice={`Record at least ${PULSE_555_MIN_READINGS} distinct IC 555 RC timing sets to unlock step-by-step calculations and mean percentage error.`}
         emptyText="Switch +5.0 V Power ON and record IC 555 timing readings above to view step-by-step frequency, duty cycle, pulse width, and percentage error calculations."
       />
 

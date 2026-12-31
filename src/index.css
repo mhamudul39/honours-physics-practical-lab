@@ -26,12 +26,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-sub.phys-sub {
+sub.phys-sub,
+sup.phys-sup {
   font-size: 0.72em;
   line-height: 0;
   position: relative;
   vertical-align: baseline;
+}
+
+sub.phys-sub {
   bottom: -0.24em;
+}
+
+sup.phys-sup {
+  top: -0.44em;
 }
 
 /* Custom range slider for lab controls */

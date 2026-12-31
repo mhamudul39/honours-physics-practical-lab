@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { STANDING_TEXTS } from '../data/sharedTexts';
 import { MIN_READINGS_FOR_RESULT } from '../utils/readingValidation';
+import { useResultLockState } from './ExperimentShell';
 
 export interface ResultMetric {
   label: string;
@@ -52,6 +53,26 @@ export const ResultSection: React.FC<ResultSectionProps> = ({
   const needsMoreReadings =
     readingsCount !== undefined && readingsCount < minReadings;
   const isLocked = needsMoreReadings || locked;
+  const progressDisplay =
+    readingsCount !== undefined
+      ? readingsCount > minReadings
+        ? `${readingsCount} recorded, min ${minReadings}`
+        : `${readingsCount}/${minReadings}`
+      : `0/${minReadings}`;
+  const lockNoticeText = isLocked
+    ? needsMoreReadings
+      ? `Take more readings — at least ${minReadings} ${requirementLabel} are required for a final result (current: ${progressDisplay}).`
+      : lockReason ??
+        `Complete the required measurement range to unlock the final result (current: ${progressDisplay}).`
+    : null;
+
+  const { reportLockState } = useResultLockState();
+  useLayoutEffect(() => {
+    reportLockState(isLocked, lockNoticeText);
+    return () => {
+      reportLockState(false, null);
+    };
+  }, [isLocked, lockNoticeText, reportLockState]);
 
   return (
     <section id="result" className="scroll-mt-20 space-y-3">
@@ -66,12 +87,7 @@ export const ResultSection: React.FC<ResultSectionProps> = ({
             className="flex items-start gap-2.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-amber-200"
           >
             <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>
-              {needsMoreReadings
-                ? `Take more readings — at least ${minReadings} ${requirementLabel} are required for a final result (current: ${readingsCount}/${minReadings}).`
-                : lockReason ??
-                  `Complete the required measurement range to unlock the final result (current: ${readingsCount ?? 0}/${minReadings}).`}
-            </span>
+            <span>{lockNoticeText}</span>
           </div>
         )}
 

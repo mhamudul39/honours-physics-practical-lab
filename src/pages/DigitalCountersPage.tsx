@@ -32,6 +32,7 @@ import {
   evaluateCounter,
   formatBinary,
   isDuplicateCounterReading,
+  isTruncatedModulusCounter,
   nextCounterState,
   summarizeCounterReadings,
   type CounterReading,
@@ -143,7 +144,7 @@ export const DigitalCountersPage: React.FC<ExperimentPageProps> = ({ onBackHome 
     setPulsesApplied((p) => p + spec.modulus);
     setWrapVerified(true);
     setStatusMsg(
-      `Completed full Mod-${spec.modulus} cycle (${spec.modulus} pulses): counted 0 → ${spec.maxCount} and wrapped cleanly back to 0000.`
+      `Completed full Mod-${spec.modulus} cycle (${spec.modulus} pulses): counted 0 → ${spec.maxCount} and wrapped cleanly back to ${formatBinary(0, spec.flipFlops)}.`
     );
   };
 
@@ -151,7 +152,7 @@ export const DigitalCountersPage: React.FC<ExperimentPageProps> = ({ onBackHome 
     setCurrentCount(0);
     setPulsesApplied(0);
     setWrapVerified(false);
-    setStatusMsg(`Asserted async CLEAR: ${spec.shortName} reset to 0000.`);
+    setStatusMsg(`Asserted async CLEAR: ${spec.shortName} reset to ${formatBinary(0, spec.flipFlops)}.`);
   };
 
   const handleRecordCounter = () => {
@@ -175,6 +176,12 @@ export const DigitalCountersPage: React.FC<ExperimentPageProps> = ({ onBackHome 
       );
       return;
     }
+    if (!wrapVerified) {
+      setStatusMsg(
+        `Verify one full Mod-${spec.modulus} cycle first: click "Run Full Mod-${spec.modulus} Cycle (${spec.modulus} Pulses)" or step ${spec.modulus} clock pulses until ${spec.maxCount} → 0 wrap-around is confirmed.`
+      );
+      return;
+    }
 
     const newReading: CounterReading = {
       id: `cnt-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -189,14 +196,14 @@ export const DigitalCountersPage: React.FC<ExperimentPageProps> = ({ onBackHome 
       percentError: measurement.percentError,
       totalDelayNs: measurement.totalDelayNs,
       fMaxMHz: measurement.fMaxMHz,
-      wrapVerified: wrapVerified || pulsesApplied >= spec.modulus,
+      wrapVerified: true,
       setup: { clockFreqKHz },
     };
 
     const next = [...readings, newReading];
     setReadings(next);
     setStatusMsg(
-      `Recorded Counter #${next.length}: ${newReading.shortName} (Mod-${newReading.modulus}, f_out = ${newReading.fOutMeasuredKHz.toFixed(
+      `Recorded Counter #${next.length}: ${newReading.shortName} (Mod-${newReading.modulus}, full cycle verified, f_out = ${newReading.fOutMeasuredKHz.toFixed(
         3
       )} kHz, t_total = ${newReading.totalDelayNs.toFixed(1)} ns).`
     );
@@ -213,7 +220,7 @@ export const DigitalCountersPage: React.FC<ExperimentPageProps> = ({ onBackHome 
   };
 
   const calculationSteps: CalculationStep[] = useMemo(() => {
-    if (readings.length === 0) return [];
+    if (!summary.unlocked || readings.length === 0) return [];
     const fClk = summary.recordedSetup.clockFreqKHz;
     return [
       {
@@ -346,12 +353,14 @@ export const DigitalCountersPage: React.FC<ExperimentPageProps> = ({ onBackHome 
           : [
               {
                 label: 'Status',
-                value: `Record at least ${COUNTER_MIN_READINGS} distinct counter designs to unlock frequency-division and delay comparison results.`,
+                value:
+                  summary.unlockReason ??
+                  `Record at least ${COUNTER_MIN_READINGS} distinct counter designs (≥1 ripple, ≥1 synchronous, ≥1 truncated modulus) to unlock results.`,
               },
             ]
       }
       calculationSteps={calculationSteps}
-      calculationSummary={[summary.verdict]}
+      calculationSummary={summary.unlocked ? [summary.verdict] : []}
       graph={printGraphConfig}
     />
   );
@@ -577,7 +586,7 @@ export const DigitalCountersPage: React.FC<ExperimentPageProps> = ({ onBackHome 
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-mono font-bold transition cursor-pointer"
               >
                 <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
-                Run Full Cycle ({spec.modulus} Pulses)
+                Run Full Mod-{spec.modulus} Cycle ({spec.modulus} Pulses)
               </button>
               <button
                 type="button"
@@ -593,13 +602,25 @@ export const DigitalCountersPage: React.FC<ExperimentPageProps> = ({ onBackHome 
 
           {/* Record Button */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               <div className="text-xs sm:text-sm font-mono text-slate-200" data-testid="cnt-progress-count">
-                Recorded: <strong>{readings.length}</strong> counter design{readings.length === 1 ? '' : 's'} (
-                {COUNTER_MIN_READINGS} distinct required to unlock Result)
+                Total: <strong>{readings.length}/{COUNTER_MIN_READINGS}+</strong> · Ripple:{' '}
+                <strong className={summary.rippleCount >= 1 ? 'text-emerald-300' : 'text-amber-300'}>
+                  {summary.rippleCount}/1+
+                </strong>{' '}
+                · Sync:{' '}
+                <strong className={summary.syncCount >= 1 ? 'text-emerald-300' : 'text-amber-300'}>
+                  {summary.syncCount}/1+
+                </strong>{' '}
+                · Truncated Mod-N:{' '}
+                <strong className={summary.modulusCount >= 1 ? 'text-emerald-300' : 'text-amber-300'}>
+                  {summary.modulusCount}/1+
+                </strong>
               </div>
               <div className="text-xs text-slate-400">
-                Record at least one ripple counter, Mod-10 decade (7490), and one synchronous JK counter to compare speed.
+                {wrapVerified
+                  ? `Full Mod-${spec.modulus} cycle verified (${spec.maxCount} → 0 wrap-around confirmed) — ready to record.`
+                  : `Run a full Mod-${spec.modulus} cycle (${spec.modulus} pulses) before recording. Unlock requires ≥1 ripple, ≥1 synchronous, and ≥1 truncated modulus counter (Mod-10, Mod-6, or Mod-12).`}
               </div>
             </div>
 
@@ -607,7 +628,11 @@ export const DigitalCountersPage: React.FC<ExperimentPageProps> = ({ onBackHome 
               type="button"
               data-testid="cnt-record-btn"
               onClick={handleRecordCounter}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow transition cursor-pointer"
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold shadow transition cursor-pointer ${
+                powerOn && wrapVerified
+                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                  : 'bg-slate-800 border border-slate-700 text-slate-300 hover:text-white'
+              }`}
             >
               <PlusCircle className="w-4 h-4" aria-hidden="true" />
               Record Counter Verification
@@ -648,6 +673,7 @@ export const DigitalCountersPage: React.FC<ExperimentPageProps> = ({ onBackHome 
               <tr>
                 <th className="px-3 py-2.5">#</th>
                 <th className="px-3 py-2.5">Counter Circuit</th>
+                <th className="px-3 py-2.5">Category</th>
                 <th className="px-3 py-2.5">n / Mod-N</th>
                 <th className="px-3 py-2.5">f_out Theory (kHz)</th>
                 <th className="px-3 py-2.5">f_out Meas (kHz)</th>
@@ -659,39 +685,51 @@ export const DigitalCountersPage: React.FC<ExperimentPageProps> = ({ onBackHome 
             <tbody className="divide-y divide-slate-800/70">
               {readings.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-6 text-center text-slate-400">
-                    No counter circuits recorded yet. Switch +5 V Power ON, select a counter, and
-                    click <strong>Record Counter Verification</strong>.
+                  <td colSpan={9} className="px-4 py-6 text-center text-slate-400">
+                    No counter circuits recorded yet. Switch +5 V Power ON, select a counter, run a
+                    full wrap-around cycle, and click <strong>Record Counter Verification</strong>.
                   </td>
                 </tr>
               ) : (
-                readings.map((r, idx) => (
-                  <tr key={r.id} className="hover:bg-slate-900/40">
-                    <td className="px-3 py-2.5 text-slate-300 font-bold">#{idx + 1}</td>
-                    <td className="px-3 py-2.5 text-sky-300 font-semibold">{r.shortName}</td>
-                    <td className="px-3 py-2.5 text-slate-300">
-                      {r.flipFlops} FFs / Mod-{r.modulus}
-                    </td>
-                    <td className="px-3 py-2.5 text-cyan-300">{r.fOutTheoryKHz.toFixed(3)}</td>
-                    <td className="px-3 py-2.5 text-emerald-300 font-bold">
-                      {r.fOutMeasuredKHz.toFixed(3)}
-                    </td>
-                    <td className="px-3 py-2.5 text-amber-300">{r.percentError.toFixed(3)}%</td>
-                    <td className="px-3 py-2.5 text-slate-200">
-                      {r.totalDelayNs.toFixed(1)} ns · {r.fMaxMHz.toFixed(1)} MHz
-                    </td>
-                    <td className="px-3 py-2.5 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteReading(r.id)}
-                        aria-label={`Delete counter reading ${idx + 1}`}
-                        className="p-1.5 rounded text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                readings.map((r, idx) => {
+                  const isMod = isTruncatedModulusCounter(r.modulus, r.flipFlops);
+                  const categoryLabel =
+                    r.architecture === 'synchronous'
+                      ? isMod
+                        ? `Sync · Mod-${r.modulus}`
+                        : 'Synchronous'
+                      : isMod
+                        ? `Ripple · Mod-${r.modulus}`
+                        : 'Ripple';
+                  return (
+                    <tr key={r.id} className="hover:bg-slate-900/40">
+                      <td className="px-3 py-2.5 text-slate-300 font-bold">#{idx + 1}</td>
+                      <td className="px-3 py-2.5 text-sky-300 font-semibold">{r.shortName}</td>
+                      <td className="px-3 py-2.5 text-slate-300">{categoryLabel}</td>
+                      <td className="px-3 py-2.5 text-slate-300">
+                        {r.flipFlops} FFs / Mod-{r.modulus}
+                      </td>
+                      <td className="px-3 py-2.5 text-cyan-300">{r.fOutTheoryKHz.toFixed(3)}</td>
+                      <td className="px-3 py-2.5 text-emerald-300 font-bold">
+                        {r.fOutMeasuredKHz.toFixed(3)}
+                      </td>
+                      <td className="px-3 py-2.5 text-amber-300">{r.percentError.toFixed(3)}%</td>
+                      <td className="px-3 py-2.5 text-slate-200">
+                        {r.totalDelayNs.toFixed(1)} ns · {r.fMaxMHz.toFixed(1)} MHz
+                      </td>
+                      <td className="px-3 py-2.5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteReading(r.id)}
+                          aria-label={`Delete counter reading ${idx + 1}`}
+                          className="p-1.5 rounded text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -710,7 +748,9 @@ export const DigitalCountersPage: React.FC<ExperimentPageProps> = ({ onBackHome 
       <CalculationSection
         formula="2^n ≥ N  |  f_out = f_clock / N  |  t_ripple = n × t_pd  |  t_sync = 1 × t_pd  |  f_max = 1 / t_total"
         steps={calculationSteps}
-        emptyText="Switch +5 V Power ON and record counter verifications above to view step-by-step frequency division and propagation delay calculations."
+        locked={!summary.unlocked}
+        lockMessage={summary.unlockReason ?? undefined}
+        emptyText="Switch +5 V Power ON and record ≥1 ripple, ≥1 synchronous, and ≥1 truncated modulus counter (each after a full cycle) to unlock calculations."
       />
 
       {/* Result */}
@@ -719,7 +759,8 @@ export const DigitalCountersPage: React.FC<ExperimentPageProps> = ({ onBackHome 
         readingsCount={readings.length}
         minReadings={COUNTER_MIN_READINGS}
         locked={!summary.unlocked}
-        requirementLabel={`Record at least ${COUNTER_MIN_READINGS} distinct counter designs (e.g., Ripple 7493, Mod-10 Decade 7490, Synchronous JK) to unlock frequency-division and delay comparison results.`}
+        lockReason={summary.unlockReason ?? undefined}
+        requirementLabel={`distinct counter designs covering ≥1 ripple, ≥1 synchronous, and ≥1 truncated modulus counter (Mod-10, Mod-6, or Mod-12)`}
         discussion={summary.unlocked ? <p>{summary.verdict}</p> : undefined}
       />
 

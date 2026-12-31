@@ -1200,7 +1200,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'RC Wave Shaping and Op-Amp',
     descriptionEn:
       'Study differentiator and integrator square-wave shaping using RC networks and an IC 741 op-amp stage on a dual-trace oscilloscope, measure τ = RC, frequency, and peak amplitudes, and verify conditions for good differentiation (τ ≪ T) and integration (τ ≫ T).',
-    formula: 'τ = RC  |  Differentiator: τ ≪ T  |  Integrator: τ ≫ T',
+    formula: 'τ = RC | Differentiator: τ ≪ T | Integrator: τ ≫ T',
     component: React.lazy(() =>
       import('../pages/RCWaveShapingOpAmpPage').then((m) => ({
         default: m.RCWaveShapingOpAmpPage,
@@ -1239,7 +1239,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'Pulse Generators: Astable and Monostable',
     descriptionEn:
       'Build IC 555 astable (free-running rectangular wave) and monostable (triggerable one-shot) multivibrators, enter R_A, R_B, and C, observe Pin 3 output and capacitor timing waveforms on an oscilloscope, and verify f = 1.44 / ((R_A + 2R_B)C) and T_W = 1.1 RC.',
-    formula: 'Astable: f = 1.44 / ((R_A + 2R_B)C)  |  Monostable: T_W = 1.1 RC',
+    formula: 'Astable: f = 1.44 / ((R_A + 2R_B)C) | Monostable: T_W = 1.1 RC',
     component: React.lazy(() =>
       import('../pages/PulseGenerators555Page').then((m) => ({
         default: m.PulseGenerators555Page,
@@ -1290,7 +1290,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'IC-555 Timer',
     descriptionEn:
       'Study IC-555 astable and monostable characteristics by entering R_A, R_B, C, and V_CC, measuring T_H, T_L, period T, frequency f, and duty cycle D on an oscilloscope, and verifying f = 1.44 / ((R_A + 2R_B)C) and D = (R_A + R_B) / (R_A + 2R_B).',
-    formula: 'f = 1.44 / ((R_A + 2R_B)C)  |  D = (R_A + R_B) / (R_A + 2R_B)  |  T_W = 1.1 R_A C',
+    formula: 'f = 1.44 / ((R_A + 2R_B)C) | D = (R_A + R_B) / (R_A + 2R_B) | T_W = 1.1 R_A C',
     component: React.lazy(() =>
       import('../pages/Ic555TimerPage').then((m) => ({
         default: m.Ic555TimerPage,
@@ -1303,7 +1303,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'Digital Logic Families',
     descriptionEn:
       'Compare TTL (74LS04), CMOS (74HC04), and ECL (MC10102) logic families by sweeping V_in vs V_out to plot voltage transfer curves and determine V_IL, V_IH, V_OL, V_OH, noise margins, static power, and propagation delay.',
-    formula: 'NM_H = V_OH,min − V_IH,min  |  NM_L = V_IL,max − V_OL,max  |  SPP = P_D × t_pd',
+    formula: 'NM_H = V_OH,min − V_IH,min | NM_L = V_IL,max − V_OL,max | SPP = P_D × t_pd',
     component: React.lazy(() =>
       import('../pages/DigitalLogicFamiliesPage').then((m) => ({
         default: m.DigitalLogicFamiliesPage,
@@ -1629,7 +1629,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'Strain by Williamson-Hall Plot',
     descriptionEn:
       'Measure nanopowder XRD peak widths (ZnO or TiO₂), subtract LaB₆ instrumental broadening, convert β to radians, and plot β cos θ vs 4 sin θ to separate lattice microstrain ε and true crystallite size D.',
-    formula: 'β cos θ = Kλ/D + 4 ε sin θ  |  β = βobs − βinst',
+    formula: 'β cos θ = Kλ/D + 4 ε sin θ | β = β_obs − β_inst',
     component: React.lazy(() =>
       import('../pages/WilliamsonHallPage').then((m) => ({
         default: m.WilliamsonHallPage,
@@ -1641,8 +1641,8 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     course: 'spectroscopy-crystallography',
     englishName: 'Heat Flow and Phase Transitions',
     descriptionEn:
-      'Measure steady-state temperatures along a composite copper–aluminium series bar to find unknown thermal conductivity k₂ via Fourier law, and record a solid-to-liquid heating curve to determine melting plateau temperature Tm.',
-    formula: 'k₁ |dT/dx|₁ = k₂ |dT/dx|₂  |  Plateau T = Tm',
+      'Measure steady-state temperatures along a composite copper–aluminium series bar to find unknown thermal conductivity k₂ via Fourier law, and record a solid-to-liquid heating curve to determine melting plateau temperature T_m.',
+    formula: 'k₁ |dT/dx|₁ = k₂ |dT/dx|₂ | Plateau T = T_m',
     component: React.lazy(() =>
       import('../pages/HeatFlowPhasePage').then((m) => ({
         default: m.HeatFlowPhasePage,
@@ -1667,8 +1667,8 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     course: 'spectroscopy-crystallography',
     englishName: 'Band Gap by Tauc Plot',
     descriptionEn:
-      'Measure UV-Visible absorbance of ZnO or TiO₂ thin films across 300–800 nm after blank glass baseline correction, construct a direct-allowed Tauc plot of (α hν)² vs hν, and extrapolate to find Eg.',
-    formula: 'hν = 1240/λ | α = 2.303 A/t | (α hν)² = C(hν − Eg)',
+      'Measure UV-Visible absorbance of ZnO or TiO₂ thin films across 300–800 nm after blank glass baseline correction, construct a direct-allowed Tauc plot of (α hν)² vs hν, and extrapolate to find E_g.',
+    formula: 'hν = 1240/λ | α = 2.303 A/t | (α hν)² = C(hν − E_g)',
     component: React.lazy(() =>
       import('../pages/TaucBandGapPage').then((m) => ({
         default: m.TaucBandGapPage,
@@ -1681,7 +1681,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'FTIR Force Constant',
     descriptionEn:
       'Record mid-infrared FTIR transmittance spectra (4000–400 cm⁻¹) of an organic film or KBr pellet after background subtraction, identify functional group and fingerprint bands, and calculate the C=O bond force constant k.',
-    formula: 'ν = c ν̃  |  μ = m₁m₂/(m₁+m₂)  |  k = 4π² μ ν²',
+    formula: 'ν = c ν̃ | μ = m₁m₂/(m₁+m₂) | k = 4π² μ ν²',
     component: React.lazy(() =>
       import('../pages/FtirSpectroscopyPage').then((m) => ({
         default: m.FtirSpectroscopyPage,
@@ -1694,7 +1694,7 @@ export const EXPERIMENTS_REGISTRY: ExperimentRegistryEntry[] = [
     englishName: 'Thin Film Thickness by UV-Visible Spectra',
     descriptionEn:
       'Zero with a blank glass slide and record UV-Visible transmittance interference fringes (400–900 nm) of ZnO or TiO₂ thin films to calculate mean film thickness d in nm and μm from consecutive fringe pairs.',
-    formula: '2 n d = m λ  |  d = m λ₁ λ₂ / [2 n (λ₁ − λ₂)]',
+    formula: '2 n d = m λ | d = m λ₁ λ₂ / [2 n (λ₁ − λ₂)]',
     component: React.lazy(() =>
       import('../pages/ThinFilmInterferencePage').then((m) => ({
         default: m.ThinFilmInterferencePage,
@@ -1755,24 +1755,50 @@ export function getExperimentsByCourse(
   return experiments.filter((entry) => entry.course === courseId);
 }
 
+function normalizeSearchText(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/['’`]/g, '')
+    .replace(/[-–—_/.,:;()|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /**
- * Filters experiments by title or description (case-insensitive).
+ * Tokenised, order-independent experiment search (normalizes hyphens, punctuation, and case).
+ * Every token in the query must match somewhere in the title, description, formula, or slug.
  */
 export function filterExperimentsByQuery<
   T extends Pick<
     ExperimentRegistryEntry,
     'banglaName' | 'englishName' | 'descriptionBn' | 'title'
-  >
+  > &
+    Partial<Pick<ExperimentRegistryEntry, 'descriptionEn' | 'formula' | 'id'>>
 >(experiments: T[], query: string): T[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return experiments;
-  return experiments.filter(
-    (entry) =>
-      entry.englishName.toLowerCase().includes(q) ||
-      entry.banglaName.toLowerCase().includes(q) ||
-      entry.descriptionBn.toLowerCase().includes(q) ||
-      entry.title.toLowerCase().includes(q)
-  );
+  const normalizedQuery = normalizeSearchText(query);
+  if (!normalizedQuery) return experiments;
+  const tokens = normalizedQuery.split(' ').filter(Boolean);
+  if (tokens.length === 0) return experiments;
+
+  return experiments.filter((entry) => {
+    const rawHaystack = [
+      entry.englishName,
+      entry.banglaName,
+      entry.descriptionEn ?? '',
+      entry.descriptionBn,
+      entry.title,
+      entry.formula ?? '',
+      entry.id ?? '',
+    ].join(' ');
+    const normalizedHaystack = normalizeSearchText(rawHaystack);
+    const compactHaystack = normalizedHaystack.replace(/\s+/g, '');
+
+    return tokens.every(
+      (token) =>
+        normalizedHaystack.includes(token) ||
+        (token.length >= 3 && compactHaystack.includes(token))
+    );
+  });
 }
 
 /**

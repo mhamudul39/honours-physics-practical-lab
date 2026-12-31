@@ -87,16 +87,21 @@ export default function App() {
   }, [pendingRedirect, route]);
 
   const navigate = useCallback((next: AppRoute, hash?: string) => {
-    const nextPath = next === 'home' ? '/' : `/${next}`;
+    const normalizedRoute =
+      next === 'home' ? 'home' : next.replace(/^\/+/, '').replace(/\/+$/, '').toLowerCase();
+    const nextPath = normalizedRoute === 'home' ? '/' : `/${normalizedRoute}`;
     const normalizedHash = hash ? (hash.startsWith('#') ? hash : `#${hash}`) : '';
     const fullTarget = `${nextPath}${normalizedHash}`;
-    if (
-      typeof window !== 'undefined' &&
-      (window.location.pathname !== nextPath || window.location.hash !== normalizedHash)
-    ) {
-      window.history.pushState({ route: next }, '', fullTarget);
+    if (typeof window !== 'undefined') {
+      applyRouteSeo(normalizedRoute);
+      if (
+        window.location.pathname !== nextPath ||
+        window.location.hash !== normalizedHash
+      ) {
+        window.history.pushState({ route: normalizedRoute }, '', fullTarget);
+      }
     }
-    setRouteState({ route: next, pathname: nextPath, pendingRedirect: null });
+    setRouteState({ route: normalizedRoute, pathname: nextPath, pendingRedirect: null });
     if (typeof window !== 'undefined') {
       if (normalizedHash) {
         const targetId = normalizedHash.slice(1);
@@ -161,7 +166,7 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     applyRouteSeo(route);
     if (
       route !== 'home' &&

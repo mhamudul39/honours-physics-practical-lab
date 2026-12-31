@@ -22,7 +22,7 @@ export const SHIFT_REG_REPORT: LabReportContent = {
   theory: [
     'A shift register is a cascade of n edge-triggered D flip-flops sharing a common clock so that each active clock edge transfers the stored bit of stage i into stage i + 1. Depending on how data enter and leave the chain, four fundamental modes arise: SISO (serial delay line), SIPO (serial-to-parallel converter, IC 74164), PISO (parallel-to-serial converter, IC 74165), and PIPO (parallel buffer latch, IC 7495).',
     'For an n-bit shift register clocked at frequency f_clock, SISO requires n pulses to load the word (delaying the first bit by n clock periods) and 2n − 1 pulses to shift the entire word completely out serially; SIPO requires n pulses before all bits appear simultaneously at the parallel outputs; PISO needs 1 load pulse plus n − 1 shift pulses; and PIPO transfers all n bits in 1 single clock pulse. Data transfer time equals t_transfer = N_pulses / f_clock.',
-    'Connecting the final stage back to the serial input converts a shift register into a synchronous feedback counter: direct feedback Q_3 → D_0 yields an n-state Ring counter (4 unique states for n = 4), whereas inverted feedback Q\'_3 → D_0 yields a twisted-ring Johnson counter with 2n = 8 unique, glitch-free states.',
+    'Connecting the final stage back to the serial input converts a shift register into a synchronous feedback counter: direct feedback Q_3 → D_0 yields an n-state Ring counter (4 unique states for n = 4), whereas inverted feedback Q\'_3 → D_0 yields a twisted-ring Johnson counter with 2n = 8 unique states where only one bit changes per clock edge, eliminating multi-bit transition race glitches during 2-input AND decoding.',
   ],
   formula:
     'SISO Delay = n pulses  |  SIPO Load = n pulses  |  t_transfer = N_pulses / f_clock  |  Ring = n states  |  Johnson = 2n states',
@@ -73,9 +73,9 @@ export const SHIFT_REG_VIVA: VivaItem[] = [
   },
   {
     id: 5,
-    question: 'Why is a Johnson counter completely free of decoding glitches?',
+    question: 'Why does a Johnson counter suppress decoding race glitches, and is it completely immune to all glitches?',
     answer:
-      'In a Johnson counter, exactly one flip-flop changes state on each clock edge (similar to Gray code), so no intermediate race states occur during transitions and every state can be uniquely decoded with a simple 2-input AND gate.',
+      'Because only one flip-flop changes state on each clock edge (like Gray code), a Johnson counter eliminates multi-bit transition race glitches and allows every state to be decoded with a simple 2-input AND gate. However, it is not strictly immune to every physical glitch: slight flip-flop propagation-delay skew, clock skew, or unequal inverter/gate delays in the decoding logic can still create brief narrow spikes unless outputs are synchronously strobed or registered.',
   },
   {
     id: 6,

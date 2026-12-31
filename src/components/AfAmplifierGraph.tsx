@@ -35,24 +35,10 @@ export const AfAmplifierGraph: React.FC<AfAmplifierGraphProps> = ({
     [readings]
   );
 
-  // Decade-aligned log10(f) X axis containing all recorded points
+  // Decade-aligned log10(f) X axis covering the full 10 Hz – 200 kHz slider range cleanly
   const { minExp, maxExp, xTicks } = useMemo(() => {
-    if (sorted.length === 0) {
-      return { minExp: 1, maxExp: 6, xTicks: [1, 2, 3, 4, 5, 6] };
-    }
-    const minLog = Math.log10(sorted[0].frequencyHz);
-    const maxLog = Math.log10(sorted[sorted.length - 1].frequencyHz);
-    let lo = Math.max(1, Math.floor(minLog));
-    let hi = Math.min(6, Math.ceil(maxLog));
-    if (hi <= lo) {
-      hi = Math.min(6, lo + 1);
-    }
-    const ticks: number[] = [];
-    for (let e = lo; e <= hi; e++) {
-      ticks.push(e);
-    }
-    return { minExp: lo, maxExp: hi, xTicks: ticks };
-  }, [sorted]);
+    return { minExp: 1, maxExp: 6, xTicks: [1, 2, 3, 4, 5, 6] };
+  }, []);
 
   // Auto-scaled Gain (dB) Y axis with strictly equal non-skipping ticks
   const yAxis = useMemo(() => {
@@ -290,10 +276,10 @@ export const AfAmplifierGraph: React.FC<AfAmplifierGraphProps> = ({
                 y={padT + plotH / 2}
                 textAnchor="middle"
                 fill="#64748b"
-                fontSize="11.5"
+                fontSize="10.5"
                 fontFamily="monospace"
               >
-                Record readings across low, midband, and high frequencies to plot response
+                Record low, midband &amp; high frequencies to plot gain
               </text>
             )}
           </svg>

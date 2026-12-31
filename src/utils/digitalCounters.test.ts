@@ -99,5 +99,30 @@ describe('digitalCounters frequency-division & propagation-delay engine', () => 
     const mismatch = summarizeCounterReadings(readings, { clockFreqKHz: 500 });
     assert.equal(mismatch.setupMismatch, true);
     assert.equal(mismatch.recordedSetup.clockFreqKHz, 100);
+
+    // 3 ripple/truncated counters without any synchronous counter must remain locked
+    const noSyncIds = ['ripple-4bit-7493', 'decade-mod10-7490', 'mod6-ripple-7493'] as const;
+    const noSyncReadings: CounterReading[] = noSyncIds.map((id, idx) => {
+      const m = evaluateCounter({ powerOn: true, counterId: id, clockFreqKHz: 100 })!;
+      return {
+        id: `ns-${idx}`,
+        counterId: id,
+        shortName: COUNTER_SPECS[id].shortName,
+        architecture: m.architecture,
+        flipFlops: m.flipFlops,
+        modulus: m.modulus,
+        maxCount: m.maxCount,
+        fOutTheoryKHz: m.fOutTheoryKHz,
+        fOutMeasuredKHz: m.fOutMeasuredKHz,
+        percentError: m.percentError,
+        totalDelayNs: m.totalDelayNs,
+        fMaxMHz: m.fMaxMHz,
+        wrapVerified: true,
+        setup: { clockFreqKHz: 100 },
+      };
+    });
+    const noSyncSummary = summarizeCounterReadings(noSyncReadings, { clockFreqKHz: 100 });
+    assert.equal(noSyncSummary.unlocked, false);
+    assert.match(noSyncSummary.unlockReason ?? '', /synchronous/i);
   });
 });

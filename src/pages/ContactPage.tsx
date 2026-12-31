@@ -106,7 +106,7 @@ export const ContactPage: React.FC = () => {
       } else {
         setErrorMsg(
           result.error ??
-            `Could not send your message right now. Your text has been kept below—please try again or email ${CONTACT_EMAIL}.`
+            `Could not send your message right now. Your text has been kept above—please try again or email ${CONTACT_EMAIL}.`
         );
       }
     } finally {
@@ -276,13 +276,21 @@ export const ContactPage: React.FC = () => {
               )}
 
               {errorMsg && (
-                <p
+                <div
                   role="alert"
                   data-testid="feedback-validation-error"
-                  className="text-xs sm:text-sm text-amber-300"
+                  className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-amber-200 space-y-2"
                 >
-                  {errorMsg}
-                </p>
+                  <p>{errorMsg}</p>
+                  <a
+                    href={fallbackMailtoHref}
+                    data-testid="feedback-error-mailto"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-100 underline underline-offset-4"
+                  >
+                    <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Open prefilled email to {CONTACT_EMAIL}</span>
+                  </a>
+                </div>
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

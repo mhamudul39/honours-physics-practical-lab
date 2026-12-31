@@ -57,7 +57,7 @@ export const TaucBandGapGraph: React.FC<TaucBandGapGraphProps> = ({
 
   // --- Chart 2: Tauc Plot (α hν)² vs Photon Energy hν (eV) ---
   const eMin = 1.5;
-  const eMax = 4.2;
+  const eMax = 4.5;
   const taucMaxScaled = useMemo(() => {
     const peakScaled =
       readings.length > 0
@@ -71,7 +71,7 @@ export const TaucBandGapGraph: React.FC<TaucBandGapGraphProps> = ({
   const yTauc = (yScaled: number) =>
     PAD.top + PLOT_H - (Math.min(taucMaxScaled, Math.max(0, yScaled)) / taucMaxScaled) * PLOT_H;
 
-  const energyTicksX = [1.5, 2.0, 2.5, 3.0, 3.5, 4.0];
+  const energyTicksX = [1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5];
   const taucTicksY = [0, 0.25, 0.5, 0.75, 1].map((f) => Number((taucMaxScaled * f).toFixed(1)));
 
   const taucCurvePath = sortedByEnergy

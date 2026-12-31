@@ -90,7 +90,8 @@ export const CORE_AREA_M2 = 2.0e-4; // 2.0 cm^2
 
 export const BH_PHASE_MIN_DEG = 0;
 export const BH_PHASE_MAX_DEG = 355;
-export const BH_MIN_READINGS = 3;
+export const BH_MIN_READINGS = 8;
+export const BH_MIN_PER_BRANCH = 3;
 
 export interface BhSetup {
   coreId: CoreMaterialId;
@@ -149,6 +150,8 @@ export interface BhValidation {
 export interface BhSummary {
   totalReadings: number;
   distinctReadingsCount: number;
+  upperBranchCount: number;
+  lowerBranchCount: number;
   sortedReadings: BhReading[];
   recordedSetup: BhSetup | null;
   setupMismatch: boolean;
@@ -490,21 +493,25 @@ export function computeBhSummary(
       ? `Recorded setup: ${CORE_MATERIALS[recordedSetup.coreId].shortLabel}, ${getIntegratorPreset(recordedSetup.integratorId).label}, ${recordedSetup.acFreqHz} Hz.`
       : null;
 
-  const isUnlocked = distinctReadingsCount >= BH_MIN_READINGS;
-  const unlockReason = isUnlocked
-    ? null
-    : `Record at least ${BH_MIN_READINGS} distinct (H, B) points around the hysteresis loop (${distinctReadingsCount}/${BH_MIN_READINGS} recorded) to calculate remanence B_r, coercivity H_c, and hysteresis energy loss per cycle.`;
+  const upperBranchCount = sortedReadings.filter((r) => r.branch === 'upper').length;
+  const lowerBranchCount = sortedReadings.filter((r) => r.branch === 'lower').length;
+
+  const hasEnoughTotal = distinctReadingsCount >= BH_MIN_READINGS;
+  const hasBothBranches =
+    upperBranchCount >= BH_MIN_PER_BRANCH && lowerBranchCount >= BH_MIN_PER_BRANCH;
 
   if (sortedReadings.length === 0 || !recordedSetup) {
     return {
       totalReadings: 0,
       distinctReadingsCount: 0,
+      upperBranchCount: 0,
+      lowerBranchCount: 0,
       sortedReadings: [],
       recordedSetup: null,
       setupMismatch: false,
       mismatchDetail: null,
       isUnlocked: false,
-      unlockReason,
+      unlockReason: `Record at least ${BH_MIN_READINGS} distinct (H, B) points covering both branches (≥${BH_MIN_PER_BRANCH} upper descending 0°–179° and ≥${BH_MIN_PER_BRANCH} lower ascending 180°–355°) to trace a real closed loop (current: 0/${BH_MIN_READINGS}, upper: 0/${BH_MIN_PER_BRANCH}, lower: 0/${BH_MIN_PER_BRANCH}).`,
       energyLossJm3: null,
       powerLossWm3: null,
       measuredBrTesla: null,
@@ -519,11 +526,25 @@ export function computeBhSummary(
 
   const reference = getCoreReferenceMetrics(recordedSetup.coreId);
   const measuredBmaxTesla = Math.max(...sortedReadings.map((r) => Math.abs(r.bTesla)));
+  const poly = computePolygonLoopMetrics(sortedReadings);
+  const crossesAxes = poly.measuredBrTesla !== null && poly.measuredHcAm !== null;
+
+  const isUnlocked = hasEnoughTotal && hasBothBranches && crossesAxes;
+
+  let unlockReason: string | null = null;
+  if (!hasEnoughTotal || !hasBothBranches) {
+    unlockReason = `Record at least ${BH_MIN_READINGS} distinct (H, B) points covering both branches (≥${BH_MIN_PER_BRANCH} upper descending 0°–179° and ≥${BH_MIN_PER_BRANCH} lower ascending 180°–355°) to trace a closed loop before unlocking Result (current: ${distinctReadingsCount}/${BH_MIN_READINGS} points · upper: ${upperBranchCount}/${BH_MIN_PER_BRANCH} · lower: ${lowerBranchCount}/${BH_MIN_PER_BRANCH}).`;
+  } else if (!crossesAxes) {
+    unlockReason =
+      'Extend your points across both H > 0 / H < 0 and B > 0 / B < 0 quadrants so the closed hysteresis loop crosses both axes (for B_r and H_c) before unlocking Result.';
+  }
 
   if (!isUnlocked) {
     return {
       totalReadings,
       distinctReadingsCount,
+      upperBranchCount,
+      lowerBranchCount,
       sortedReadings,
       recordedSetup,
       setupMismatch,
@@ -542,7 +563,7 @@ export function computeBhSummary(
     };
   }
 
-  const { areaJm3, measuredBrTesla, measuredHcAm } = computePolygonLoopMetrics(sortedReadings);
+  const { areaJm3, measuredBrTesla, measuredHcAm } = poly;
   const powerLossWm3 = areaJm3 * recordedSetup.acFreqHz;
   const pctErrorLoss =
     reference.energyLossJm3 > 0
@@ -560,6 +581,8 @@ export function computeBhSummary(
   return {
     totalReadings,
     distinctReadingsCount,
+    upperBranchCount,
+    lowerBranchCount,
     sortedReadings,
     recordedSetup,
     setupMismatch,

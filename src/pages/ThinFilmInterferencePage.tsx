@@ -19,7 +19,11 @@ import { ConfirmClearButton } from '../components/ConfirmClearButton';
 import { LocalSaveNote } from '../components/LocalSaveNote';
 import { ThinFilmInterferenceSvg } from '../components/ThinFilmInterferenceSvg';
 import { ThinFilmInterferenceGraph } from '../components/ThinFilmInterferenceGraph';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import type { PrintGraphConfig } from '../utils/printGraphMath';
 import { STANDING_TEXTS } from '../data/sharedTexts';
 import {
@@ -54,16 +58,33 @@ interface ThinFilmInterferencePageProps {
 export const ThinFilmInterferencePage: React.FC<ThinFilmInterferencePageProps> = ({
   onBackHome,
 }) => {
+  const [readings, setReadings] = useExperimentReadings<ThinFilmReading>(EXPERIMENT_ID);
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings<{
+        sampleId: ThinFilmSampleId;
+        baselineZeroed: boolean;
+      }>(EXPERIMENT_ID, {
+        sampleId: readings[0]?.sampleId ?? 'zno',
+        baselineZeroed: readings.length > 0,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // Spectrophotometer ALWAYS starts power OFF, including after reload
   const [powerOn, setPowerOn] = useState<boolean>(false);
-  const [baselineZeroed, setBaselineZeroed] = useState<boolean>(false);
-  const [sampleId, setSampleId] = useState<ThinFilmSampleId>('zno');
+  const [baselineZeroed, setBaselineZeroed] = useState<boolean>(
+    initialSettings.baselineZeroed || readings.length > 0
+  );
+  const [sampleId, setSampleId] = useState<ThinFilmSampleId>(initialSettings.sampleId);
   const [wavelengthNm, setWavelengthNm] = useState<number>(850);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [statusTone, setStatusTone] = useState<'info' | 'warn' | 'ok'>('info');
   const [reportOpen, setReportOpen] = useState<boolean>(false);
 
-  const [readings, setReadings] = useExperimentReadings<ThinFilmReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, { sampleId, baselineZeroed });
 
   // Determine the sample associated with existing readings (for setup freeze & restore)
   const recordedSampleId: ThinFilmSampleId =
@@ -108,12 +129,13 @@ export const ThinFilmInterferencePage: React.FC<ThinFilmInterferencePageProps> =
   const handleTogglePower = () => {
     setPowerOn((prev) => {
       const next = !prev;
-      if (!next) setBaselineZeroed(false);
       setStatusTone('info');
       setStatusMessage(
         next
-          ? 'UV-Visible spectrophotometer energized. Zero the baseline with the uncoated blank glass substrate before scanning the thin film.'
-          : 'UV-Visible spectrophotometer powered OFF.'
+          ? baselineZeroed
+            ? 'UV-Visible spectrophotometer energized. Saved blank glass 100% T baseline is restored (you can re-zero anytime).'
+            : 'UV-Visible spectrophotometer energized. Zero the baseline with the uncoated blank glass substrate before scanning the thin film.'
+          : 'UV-Visible spectrophotometer powered OFF. Saved blank glass baseline calibration is retained.'
       );
       return next;
     });

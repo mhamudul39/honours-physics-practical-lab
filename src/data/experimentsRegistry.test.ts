@@ -245,9 +245,9 @@ test('course filtering supports English title and English description across all
   assert.equal(allSections[14].sectionId, getCourseSectionId('spectroscopy-crystallography'));
 
   const searchEn = buildCourseSections(COURSES, EXPERIMENTS_REGISTRY, 'meter bridge');
-  assert.equal(searchEn.length, 1);
-  assert.equal(searchEn[0].course.id, 'electricity-magnetism');
-  assert.equal(searchEn[0].experiments[0].id, 'meter-bridge');
+  const emSection = searchEn.find((s) => s.course.id === 'electricity-magnetism');
+  assert.ok(emSection);
+  assert.equal(emSection.experiments[0].id, 'meter-bridge');
 
   const searchFlywheel = buildCourseSections(COURSES, EXPERIMENTS_REGISTRY, 'flywheel');
   assert.equal(searchFlywheel.length, 1);
@@ -261,4 +261,24 @@ test('course filtering supports English title and English description across all
 
   const searchMulti = filterExperimentsByQuery(EXPERIMENTS_REGISTRY, 'Band Gap');
   assert.equal(searchMulti.length, 3);
+
+  const searchTaucFwd = filterExperimentsByQuery(EXPERIMENTS_REGISTRY, 'Tauc Band Gap');
+  const searchTaucRev = filterExperimentsByQuery(EXPERIMENTS_REGISTRY, 'band gap tauc');
+  assert.equal(searchTaucFwd.length, 1);
+  assert.equal(searchTaucFwd[0].id, 'band-gap-tauc-plot');
+  assert.equal(searchTaucRev.length, 1);
+  assert.equal(searchTaucRev[0].id, 'band-gap-tauc-plot');
+
+  const searchHyphen = filterExperimentsByQuery(EXPERIMENTS_REGISTRY, 'four-probe germanium');
+  const searchSpace = filterExperimentsByQuery(EXPERIMENTS_REGISTRY, 'germanium four probe');
+  assert.equal(searchHyphen.length, 1);
+  assert.equal(searchHyphen[0].id, 'four-probe-germanium');
+  assert.equal(searchSpace.length, 1);
+  assert.equal(searchSpace[0].id, 'four-probe-germanium');
+
+  const searchOpAmp = filterExperimentsByQuery(EXPERIMENTS_REGISTRY, 'op amp integrator');
+  assert.ok(searchOpAmp.some((e) => e.id === 'op-amp-integrator-differentiator'));
+
+  const searchNone = filterExperimentsByQuery(EXPERIMENTS_REGISTRY, 'nonexistent quantum toaster');
+  assert.equal(searchNone.length, 0);
 });

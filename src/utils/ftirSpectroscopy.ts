@@ -16,12 +16,12 @@ export interface FtirGroupOption {
 }
 
 export const FTIR_GROUP_OPTIONS: readonly FtirGroupOption[] = [
-  { id: 'oh-stretch', label: 'O–H Stretch', shortLabel: 'O–H', rangeHint: '3200–3550 cm⁻¹ (broad)' },
+  { id: 'oh-stretch', label: 'O–H Stretch', shortLabel: 'O–H', rangeHint: '3200–3550 cm⁻¹, broad' },
   { id: 'ch-stretch', label: 'C–H Stretch', shortLabel: 'C–H', rangeHint: '2850–3100 cm⁻¹' },
-  { id: 'co-double', label: 'C=O Stretch', shortLabel: 'C=O', rangeHint: '1670–1750 cm⁻¹ (strong)' },
+  { id: 'co-double', label: 'C=O Stretch', shortLabel: 'C=O', rangeHint: '1670–1750 cm⁻¹, strong' },
   { id: 'cc-aromatic', label: 'C=C Aromatic Stretch', shortLabel: 'C=C', rangeHint: '1550–1620 cm⁻¹' },
   { id: 'ch-bend', label: 'C–H Bend', shortLabel: 'C–H bend', rangeHint: '1370–1460 cm⁻¹' },
-  { id: 'co-single', label: 'C–O Stretch', shortLabel: 'C–O', rangeHint: '1000–1310 cm⁻¹ (fingerprint)' },
+  { id: 'co-single', label: 'C–O Stretch', shortLabel: 'C–O', rangeHint: '1000–1310 cm⁻¹, fingerprint' },
 ];
 
 export interface FtirBandDef {

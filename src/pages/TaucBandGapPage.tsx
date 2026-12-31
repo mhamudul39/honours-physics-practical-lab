@@ -19,7 +19,11 @@ import { ConfirmClearButton } from '../components/ConfirmClearButton';
 import { LocalSaveNote } from '../components/LocalSaveNote';
 import { TaucBandGapSvg } from '../components/TaucBandGapSvg';
 import { TaucBandGapGraph } from '../components/TaucBandGapGraph';
-import { useExperimentReadings } from '../utils/useExperimentReadings';
+import {
+  loadInitialSettings,
+  useExperimentReadings,
+  usePersistExperimentSettings,
+} from '../utils/useExperimentReadings';
 import type { PrintGraphConfig } from '../utils/printGraphMath';
 import { STANDING_TEXTS } from '../data/sharedTexts';
 import {
@@ -29,6 +33,7 @@ import {
   TAUC_LN10,
   TAUC_MATERIALS,
   TAUC_MATERIAL_LIST,
+  TAUC_MIN_LINEAR_POINTS,
   TAUC_MIN_READINGS,
   TAUC_SCALE_DIVISOR,
   createTaucReading,
@@ -55,19 +60,41 @@ interface TaucBandGapPageProps {
 export const TaucBandGapPage: React.FC<TaucBandGapPageProps> = ({
   onBackHome,
 }) => {
+  const [readings, setReadings] = useExperimentReadings<TaucRecordedReading>(EXPERIMENT_ID);
+
+  const initialSettings = useMemo(
+    () =>
+      loadInitialSettings<{
+        materialId: TaucMaterialId;
+        thicknessNm: number;
+        baselineZeroed: boolean;
+      }>(EXPERIMENT_ID, {
+        materialId: readings[0]?.materialId ?? 'zno',
+        thicknessNm:
+          readings[0]?.thicknessNm ?? TAUC_MATERIALS.zno.defaultThicknessNm,
+        baselineZeroed: readings.length > 0,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // Spectrophotometer ALWAYS starts power OFF, including after reload
   const [powerOn, setPowerOn] = useState<boolean>(false);
-  const [baselineZeroed, setBaselineZeroed] = useState<boolean>(false);
-  const [materialId, setMaterialId] = useState<TaucMaterialId>('zno');
-  const [thicknessNm, setThicknessNm] = useState<number>(
-    TAUC_MATERIALS.zno.defaultThicknessNm
+  const [baselineZeroed, setBaselineZeroed] = useState<boolean>(
+    initialSettings.baselineZeroed || readings.length > 0
   );
+  const [materialId, setMaterialId] = useState<TaucMaterialId>(initialSettings.materialId);
+  const [thicknessNm, setThicknessNm] = useState<number>(initialSettings.thicknessNm);
   const [wavelengthNm, setWavelengthNm] = useState<number>(550);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [statusTone, setStatusTone] = useState<'info' | 'warn' | 'ok'>('info');
   const [reportOpen, setReportOpen] = useState<boolean>(false);
 
-  const [readings, setReadings] = useExperimentReadings<TaucRecordedReading>(EXPERIMENT_ID);
+  usePersistExperimentSettings(EXPERIMENT_ID, {
+    materialId,
+    thicknessNm,
+    baselineZeroed,
+  });
 
   const spec = TAUC_MATERIALS[materialId];
   const clampedLambda = Math.max(
@@ -101,14 +128,13 @@ export const TaucBandGapPage: React.FC<TaucBandGapPageProps> = ({
   const handleTogglePower = () => {
     setPowerOn((prev) => {
       const next = !prev;
-      if (!next) {
-        setBaselineZeroed(false);
-      }
       setStatusTone('info');
       setStatusMessage(
         next
-          ? 'UV-Visible spectrophotometer powered ON. Insert the blank glass substrate and click "Zero Baseline (Blank Glass)" before recording film absorbance.'
-          : 'Spectrophotometer powered OFF.'
+          ? baselineZeroed
+            ? 'UV-Visible spectrophotometer powered ON. Saved blank glass baseline calibration is restored (you can re-zero anytime).'
+            : 'UV-Visible spectrophotometer powered ON. Insert the blank glass substrate and click "Zero Baseline (Blank Glass)" before recording film absorbance.'
+          : 'Spectrophotometer powered OFF. Saved blank glass baseline calibration is retained.'
       );
       return next;
     });
@@ -712,9 +738,16 @@ export const TaucBandGapPage: React.FC<TaucBandGapPageProps> = ({
 
           {/* Record Reading Action Row */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
-            <p className="text-xs text-slate-400">
-              Minimum required: <strong className="text-slate-200">{TAUC_MIN_READINGS} wavelengths</strong> across 300–800 nm (with closely spaced points across the steep UV absorption edge).
-            </p>
+            <div className="space-y-1 text-xs text-slate-400">
+              <p>
+                Unlock requires: <strong className="text-slate-200">{TAUC_MIN_READINGS}+ wavelengths</strong> across 300–800 nm, <strong className="text-amber-300">{TAUC_MIN_LINEAR_POINTS}+ points in the UV linear region</strong>, and <strong className="text-sky-300">2+ tail/baseline points</strong>.
+              </p>
+              <p className="font-mono text-slate-300" data-testid="tauc-requirements-progress">
+                Total: <strong className={readings.length >= TAUC_MIN_READINGS ? 'text-emerald-300' : 'text-amber-300'}>{readings.length}/{TAUC_MIN_READINGS}+</strong> · Linear UV region:{' '}
+                <strong className={summary.linearPointCount >= TAUC_MIN_LINEAR_POINTS ? 'text-emerald-300' : 'text-amber-300'}>{summary.linearPointCount}/{TAUC_MIN_LINEAR_POINTS}+</strong> · Tail:{' '}
+                <strong className={summary.tailPointCount >= 2 ? 'text-emerald-300' : 'text-sky-300'}>{summary.tailPointCount}/2+</strong>
+              </p>
+            </div>
             <button
               type="button"
               onClick={handleRecordReading}
@@ -852,8 +885,10 @@ export const TaucBandGapPage: React.FC<TaucBandGapPageProps> = ({
 
       {/* Step-by-Step Calculation (Locked until 10+ valid readings spanning edge & linear region) */}
       <CalculationSection
-        formula="hν = 1240 / λ (eV)  |  α = 2.303 A / t (cm⁻¹)  |  (α hν)² = C (hν − Eg)"
+        formula="hν = 1240 / λ (eV)  |  α = 2.303 A / t (cm⁻¹)  |  (α hν)² = C (hν − E_g)"
         steps={calculationSteps}
+        locked={!summary.ready}
+        lockMessage={lockMessage}
         emptyText={lockMessage}
       />
 
@@ -863,7 +898,8 @@ export const TaucBandGapPage: React.FC<TaucBandGapPageProps> = ({
         readingsCount={readings.length}
         minReadings={TAUC_MIN_READINGS}
         locked={!summary.ready}
-        requirementLabel="distinct wavelengths across 300–800 nm (spanning tail and linear UV edge)"
+        lockReason={lockMessage}
+        requirementLabel={`distinct wavelengths across 300–800 nm including ≥${TAUC_MIN_LINEAR_POINTS} UV linear-region points and ≥2 tail points (linear: ${summary.linearPointCount}/${TAUC_MIN_LINEAR_POINTS}+, tail: ${summary.tailPointCount}/2+)`}
         notice={
           summary.setupMismatch ? (
             <span>
@@ -873,8 +909,6 @@ export const TaucBandGapPage: React.FC<TaucBandGapPageProps> = ({
               </strong>{' '}
               spectrum. Restore that setup or clear the table to analyze {spec.shortName}.
             </span>
-          ) : !summary.ready && readings.length >= TAUC_MIN_READINGS ? (
-            <span>{lockMessage}</span>
           ) : undefined
         }
         discussion={summary.ready ? <p>{resultStatement}</p> : undefined}

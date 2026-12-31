@@ -168,7 +168,7 @@ export const BandGapSemiconductorPage: React.FC<ExperimentPageProps> = ({ onBack
   const recordedDiode = BG_DIODES[summary.recordedDiodeId ?? diodeId];
 
   const calculationSteps = useMemo<CalculationStep[]>(() => {
-    if (readings.length === 0) return [];
+    if (!summary.isUnlocked || readings.length === 0) return [];
     const steps: CalculationStep[] = [];
 
     const sample = summary.sortedReadings[summary.sortedReadings.length - 1];
@@ -191,7 +191,7 @@ export const BandGapSemiconductorPage: React.FC<ExperimentPageProps> = ({ onBack
       steps.push({
         title: '2. Linear Regression of ln(I_s) vs 1000/T',
         expression: `OLS fit across ${summary.sortedReadings.length} temperatures: ln(I_s) = (${summary.slopePer1000InvT.toFixed(4)})(1000/T) + ${summary.interceptLn.toFixed(3)} (R² = ${summary.linearR2.toFixed(4)})`,
-        result: `Slope(1/T) = ${slopeInvT.toFixed(1)} K`,
+        result: `Slope(1000/T) = ${summary.slopePer1000InvT.toFixed(4)} × 10^3 K  →  Slope(1/T) = ${slopeInvT.toFixed(1)} K`,
       });
 
       steps.push({
@@ -216,7 +216,7 @@ export const BandGapSemiconductorPage: React.FC<ExperimentPageProps> = ({ onBack
     }
     return [
       `Measured Band Gap: E_g = ${summary.measuredEgEv.toFixed(3)} eV (Accepted Ge 0.66 eV · ${summary.errorPct.toFixed(2)}% err)`,
-      `Arrhenius Slope (vs 1000/T): ${summary.slopePer1000InvT!.toFixed(4)} K · Linearity R² = ${summary.linearR2!.toFixed(4)}`,
+      `Arrhenius Slope (vs 1000/T): ${summary.slopePer1000InvT!.toFixed(4)} × 10^3 K (= ${(summary.slopePer1000InvT! * 1000).toFixed(1)} K vs 1/T) · Linearity R² = ${summary.linearR2!.toFixed(4)}`,
     ];
   }, [summary]);
 
@@ -353,7 +353,7 @@ export const BandGapSemiconductorPage: React.FC<ExperimentPageProps> = ({ onBack
                   },
                   {
                     label: 'Arrhenius Slope (vs 1000/T)',
-                    value: `${summary.slopePer1000InvT!.toFixed(4)} K (R² = ${summary.linearR2!.toFixed(4)})`,
+                    value: `${summary.slopePer1000InvT!.toFixed(4)} × 10^3 K (R² = ${summary.linearR2!.toFixed(4)})`,
                   },
                 ]
               : [
@@ -651,6 +651,8 @@ export const BandGapSemiconductorPage: React.FC<ExperimentPageProps> = ({ onBack
         formula="ln(I_s) = −(E_g / 2k_B)(1/T) + C  ·  E_g = −2 k_B × slope(ln I_s vs 1/T)"
         steps={calculationSteps}
         summaryLines={calculationSummary}
+        locked={!summary.isUnlocked}
+        lockNotice={summary.unlockReason ?? undefined}
         emptyText="Record reverse saturation current I_s at least 3 distinct bath temperatures to calculate the energy band gap E_g of germanium."
       />
 
@@ -687,11 +689,11 @@ export const BandGapSemiconductorPage: React.FC<ExperimentPageProps> = ({ onBack
             label: 'Arrhenius Slope (vs 1000/T)',
             value:
               summary.isUnlocked && summary.slopePer1000InvT !== null
-                ? `${summary.slopePer1000InvT.toFixed(4)} K`
+                ? `${summary.slopePer1000InvT.toFixed(4)} × 10^3 K`
                 : '—',
             subValue:
-              summary.isUnlocked && summary.linearR2 !== null
-                ? `(Linear fit R² = ${summary.linearR2.toFixed(4)})`
+              summary.isUnlocked && summary.slopePer1000InvT !== null && summary.linearR2 !== null
+                ? `(= ${(summary.slopePer1000InvT * 1000).toFixed(1)} K vs 1/T · R² = ${summary.linearR2.toFixed(4)})`
                 : undefined,
             tone: summary.isUnlocked ? 'sky' : 'slate',
             testId: 'bg-result-slope',
